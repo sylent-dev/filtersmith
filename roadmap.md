@@ -38,7 +38,9 @@ The subagents (`code-reviewer`, `dependency-reviewer`) name no model and run on 
 ### Cycle 1: the V1 online
 
 - [x] **0. Project setup** (model: Opus 5.5): the template follow-up, Svelte 5 and Vitest, the README, `specs.md` from the brief, this roadmap, the technical choices, the repository settings (squash merging, ruleset on `main`, GitHub Pages and its preview variables). Pull request [#1](https://github.com/sylent-dev/filtersmith/pull/1).
-- [ ] **1. Specifications of the page** (model: Opus 5.5; specifications; 1 pull request expected): the open questions of `specs.md` that don't wait on the logic, settled with the owner: success criteria (1), budget (10), browsers (11), language of the game client (12), the phone visitor (13), legal notice (14), analytics (15), the answers between visits (16).
+- [ ] **1. Specifications of the page** (model: Opus 5.5; 2 pull requests expected, since the owner chose on 2026-12-18 an English site first, translated into French in cycle 2):
+  - [ ] **1a. English first** (specifications, build): the rules of `CLAUDE.md` and of `code-reviewer`, `specs.md` (audiences, URLs and languages, content), `docs/technical-choices.md` (Languages), the README; the interface texts in `src/i18n/en.json`, the content in English, `lang="en"`, the legal notice at `/legal-notice/`.
+  - [ ] **1b. Open questions of the page** (specifications): the open questions of `specs.md` that don't wait on the logic, settled with the owner: success criteria (1), budget (10), browsers (11), language of the game client (12), the phone visitor (13), legal notice (14), analytics (15), the answers between visits (16).
 - [ ] **2. NeverSink base** (model: Opus 5.5; build; 1 pull request expected): `scripts/update-neversink.ts`, run with Node.js, downloads the 7 `.filter` files and the `LICENSE` of a given NeverSink version (a tag or a commit, 1.0.1a first) into `src/lib/base/`, with a `VERSION` file; an `npm run update:neversink` command; the files committed; the README credit updated (the files are now there). Done when the script, run again on the same version, changes nothing.
 - [ ] **3. Parser** (model: Fable 5.2; build; 2 pull requests expected):
   - [ ] **3a. Blocks and round trip**: `src/lib/parser/`: a `.filter` text into typed lines and blocks (header `Show`/`Hide`/`#Show`/`#Hide`, conditions, actions, comments, section headers, empty lines, lines not understood kept as they are), and the writer back to text; the test of the round trip on each of the 7 base files (identical bytes, tabs and line ends included).
@@ -68,5 +70,9 @@ The subagents (`code-reviewer`, `dependency-reviewer`) name no model and run on 
 
 - [ ] **Polish** (model: Opus 5.5): the last touches, picked with the owner from `backlog.md`; the first update of NeverSink's base after a patch, with the test in the game.
 - [ ] **Second retrospective** (model: Opus 5.5): right after the polish, the same sorting on the lessons written since the first one, with the players' feedback and the success criteria that needed time as well.
+
+### Cycle 2: the French version
+
+- [ ] **14. French version** (model: Opus 5.5; specifications, build; pull requests sized when the step starts): the interface translated into French under `/fr/`, with translated paths, Astro's i18n routing and the `hreflang` links, a link to the other language on each page (docs/technical-choices.md, Languages); the French texts addressing the player with « tu », in French typography.
 
 The steps may be split into sub-steps when a pull request grows too large. When no step is left, Claude Code proposes the next items of the backlog to the owner.
