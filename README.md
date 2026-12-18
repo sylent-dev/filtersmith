@@ -1,61 +1,38 @@
-# ts-astro-static-website-template
+# Filtersmith
 
-Template for static brand websites built with [Astro](https://astro.build/) and hosted on GitHub Pages, with the project conventions, the process from an idea to a site online, and the Claude Code setup. First used for [sylent.art](https://github.com/sylent-dev/sylent.art).
+> Forge your Path of Exile 2 loot filter in a minute.
 
-![The process: the backlog feeds the roadmap; each change goes through the tools it needs to a pull request; a cycle ends with the launch and the retrospective.](docs/process-light.svg)
+Filtersmith is a static website that generates a personalised **loot filter for Path of Exile 2** from a short questionnaire: the level and progression of the character, its weapons and defence, trade or solo self-found, crafting, and how strict the filter should be. The player sees a live preview, then downloads a `.filter` file to load in the game. The filter is built on top of [NeverSink's filter for PoE2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), with a muted « dark fantasy » theme instead of the bright default colours.
 
-## What it contains
+Everything runs in the browser: no server, no account. The interface is in French first; the item names stay in English in the filter, as the game expects. The site will live at [filtersmith.sylent.tools](https://filtersmith.sylent.tools); it is in development (see the [roadmap](roadmap.md)).
+
+Filtersmith is not an official tool of Grinding Gear Games or of NeverSink, and is not endorsed by them.
+
+## Stack
+
+| Part | Choice | Version |
+|---|---|---|
+| Static site | [Astro](https://astro.build/), static output, hosted on GitHub Pages | 7.4 |
+| Interactive island (questionnaire, preview, download) | [Svelte](https://svelte.dev/) 5 with runes, through [`@astrojs/svelte`](https://docs.astro.build/en/guides/integrations-guide/svelte/), `client:load` | Svelte 5.61, `@astrojs/svelte` 9.1 |
+| Language | TypeScript, strict; the business logic in `src/lib/`, plain TypeScript with no Svelte dependency | 6.0 |
+| Unit tests | [Vitest](https://vitest.dev/) | 5.1 |
+| Checks | Prettier, ESLint, Stylelint, `astro check`, `svelte-check`, linkinator, Playwright (page width) | Prettier 3.9, ESLint 10, Stylelint 17 |
+| Runtime | Node.js, npm | 24 LTS |
+
+The reasons for each choice are in [docs/technical-choices.md](docs/technical-choices.md).
+
+## Project documents
 
 | File | Content |
 |---|---|
-| `process.md`, `docs/process.svg`, `docs/process-light.svg` | How a site goes from an idea to online and keeps growing: a toolbox (specifications, structure, wireframes, mock-up, design system, build, launch, retrospective) picked for each change, a backlog and a roadmap, the urgent fixes and the explorations, with its diagram, dark and light (the README and `process.md` show the light one). |
-| `design-journal.md` | The design experiences of past projects: choices kept and rejected, and why. A source of ideas, not rules. |
-| `CLAUDE.md` | Rules for Claude Code: communication, naming, language and French typography, specifications and roadmap, Git workflow, commit messages, code review, checks, deployment. |
-| `.claude/agents/code-reviewer.md` | Subagent that reviews a branch before its pull request, or the whole site area by area before the launch, and writes its notes, in French, to `outputs/`. |
-| `~/.claude/skills/` (not in the repository) | The shared skills used here (`excalidraw-wireframes`, `html-mockups`), from [sylent-dev/claude-skills](https://github.com/sylent-dev/claude-skills), installed once per computer (see its README). |
-| `~/.claude/agents/` (not in the repository) | The shared `dependency-reviewer` subagent, from the same repository: it reviews the open Dependabot pull requests and tells, in French, which to merge or set aside, with their links and the comments to post. |
-| `docs/agents.md` | The facts of the project that the shared agents read: the stack, the manifests, what the CI covers, the versions that move together. |
-| `.claude/settings.json` | The claude.ai connectors turned off and the unused skills hidden from the model, to save tokens. |
-| `specs.md`, `roadmap.md`, `backlog.md` | Skeletons of the specifications, of the roadmap (the size of the project and the steps of the first cycle) and of the backlog (polish, edge cases, features, large works, waiting on others). |
-| `docs/technical-choices.md` | The stack and its reasons, the commands, the deployment, the checks. |
-| `docs/branding.md` | The brand assets to ask for, then the visual identity and every design decision, with the tokens. |
-| `docs/lessons.md` | The lessons kept for the retrospectives. |
-| `docs/external-services.md` | The limits and terms of GitHub Pages, and the risks accepted by the owner. |
-| `src/` | The Astro skeleton: base layout (metadata, favicon, Open Graph), header and footer, design tokens, home page, legal notice, not-found page, redirect page in French, `robots.txt`; French texts in `src/i18n/fr.json` and `src/content/`. |
-| `src/data/urls.json` | The former addresses: kept as pages, redirected, or dropped. |
-| `scripts/` | The sitemap, the checks of the addresses and of the width of every page on a phone, and the brand images (favicon, iPhone icon, preview card). |
-| `.github/` | CI (`npm run check` on every pull request), deployment to GitHub Pages on every merge, Dependabot. |
-| `inputs/`, `outputs/` | Untracked working folders: temporary references given to Claude Code, and temporary files it produces (see `CLAUDE.md`). |
+| [specs.md](specs.md) | What the site does: the questionnaire, the theme, the generation of the filter, the tests, the open questions. |
+| [roadmap.md](roadmap.md) | The steps of the first version, one pull request each, and the model recommended for each. |
+| [backlog.md](backlog.md) | What is noted for later: other themes, a shareable profile link, the console, content pages, other languages. |
+| [process.md](process.md) | How the site goes from an idea to online, and keeps growing. |
+| [docs/](docs/) | Technical choices, branding, external services, lessons, the shared agents' facts. |
+| [CLAUDE.md](CLAUDE.md) | The rules of the project, for Claude Code and for anyone contributing. |
 
-## Start a new project
-
-1. Create the repository from this template, with the **Use this template** button or:
-
-   ```sh
-   gh repo create <name> --template sylent-dev/ts-astro-static-website-template --public --clone
-   ```
-
-   On a free account, the repository must be public for GitHub Pages and for the rulesets.
-
-2. Set the pull request settings, which are not copied from the template: allow only squash merging, and delete the branches once merged:
-
-   ```sh
-   gh repo edit --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false --delete-branch-on-merge
-   ```
-
-3. Protect `main` (**Settings › Rules › Rulesets**): require a pull request and the `check` job of CI, block force pushes and deletion.
-4. In **Settings › Pages**, set the source to **GitHub Actions**. For the `github.io` preview, add the repository variables `SITE_URL` (`https://<owner>.github.io`) and `BASE_PATH` (`/<name>`) in **Settings › Secrets and variables › Actions › Variables**.
-5. Fill the **Project** section of `CLAUDE.md`, the `name` of `package.json`, the `site` of `astro.config.mjs`, the texts of `src/i18n/fr.json`, and choose a port for the mock-up server in `docs/technical-choices.md` (Commands).
-6. Install and check:
-
-   ```sh
-   npm install
-   npx playwright install --only-shell chromium
-   npm run check
-   ```
-
-7. With Claude Code, follow [process.md](process.md): size the project, then write `specs.md` (brand assets and content tree first), and split it into steps in `roadmap.md`.
-8. Adapt this README to the project: keep the Requirements, Development and Deployment sections, replace the others.
+The project was made from [ts-astro-static-website-template](https://github.com/sylent-dev/ts-astro-static-website-template), whose conventions and process it keeps.
 
 ## Requirements
 
@@ -66,8 +43,12 @@ Template for static brand websites built with [Astro](https://astro.build/) and 
 ## Development
 
 ```sh
+npm ci
+npx playwright install --only-shell chromium   # once, for the width check
 npm run dev            # http://localhost:4321
-npm run check          # format, lint, build, links and addresses, width on a phone
+npm test               # unit tests of src/lib/ (Vitest)
+npm run lint           # astro check, svelte-check, ESLint, Stylelint
+npm run check          # format, lint, tests, build, links and addresses, width on a phone
 npm run brand:images   # favicon and preview card, from src/assets/brand/
 ```
 
@@ -75,7 +56,13 @@ Every command is described in [docs/technical-choices.md](docs/technical-choices
 
 ## Deployment
 
-Every merge into `main` deploys the site to GitHub Pages (`.github/workflows/deploy.yml`). Until the launch, the site is built for its `github.io` address from the `SITE_URL` and `BASE_PATH` variables; at the launch, the custom domain is set in the Pages settings and the two variables are deleted (see [process.md](process.md#7-launch)).
+Every merge into `main` deploys the site to GitHub Pages (`.github/workflows/deploy.yml`). Until the launch, the site is built for its preview address, [sylent-dev.github.io/filtersmith](https://sylent-dev.github.io/filtersmith/), from the `SITE_URL` and `BASE_PATH` repository variables; at the launch, the custom domain `filtersmith.sylent.tools` is set in the Pages settings and the two variables are deleted (see [process.md](process.md#launch)).
+
+## Credits
+
+The loot filter is built on [NeverSink's filter for Path of Exile 2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), by NeverSink, released under the MIT license. Its files and its `LICENSE` will be added to the repository, with the version used, in a later step of the [roadmap](roadmap.md); every generated `.filter` will keep the credit and the license notice in its header.
+
+Path of Exile is a trademark of Grinding Gear Games. Filtersmith is a fan project, not affiliated with Grinding Gear Games.
 
 ## License
 
