@@ -4,7 +4,7 @@
 
 Filtersmith is a static website that generates a personalised **loot filter for Path of Exile 2** from a short questionnaire: the level and progression of the character, its weapons and defence, trade or solo self-found, crafting, and how strict the filter should be. The player sees a live preview, then downloads a `.filter` file to load in the game. The filter is built on top of [NeverSink's filter for PoE2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), with a muted « dark fantasy » theme instead of the bright default colours.
 
-Everything runs in the browser: no server, no account. The interface is in French first; the item names stay in English in the filter, as the game expects. The site will live at [filtersmith.sylent.tools](https://filtersmith.sylent.tools); it is in development (see the [roadmap](roadmap.md)).
+Everything runs in the browser: no server, no account. The interface is in English first, then in French; the item names stay in English in the filter, as the game expects. The site will live at [filtersmith.sylent.tools](https://filtersmith.sylent.tools); it is in development (see the [roadmap](roadmap.md)).
 
 Filtersmith is not an official tool of Grinding Gear Games or of NeverSink, and is not endorsed by them.
 
@@ -27,7 +27,7 @@ The reasons for each choice are in [docs/technical-choices.md](docs/technical-ch
 |---|---|
 | [specs.md](specs.md) | What the site does: the questionnaire, the theme, the generation of the filter, the tests, the open questions. |
 | [roadmap.md](roadmap.md) | The steps of the first version, one pull request each, and the model recommended for each. |
-| [backlog.md](backlog.md) | What is noted for later: other themes, a shareable profile link, the console, content pages, other languages. |
+| [backlog.md](backlog.md) | What is noted for later: other themes, a shareable profile link, the console, content pages. |
 | [process.md](process.md) | How the site goes from an idea to online, and keeps growing. |
 | [docs/](docs/) | Technical choices, branding, external services, lessons, the shared agents' facts. |
 | [CLAUDE.md](CLAUDE.md) | The rules of the project, for Claude Code and for anyone contributing. |

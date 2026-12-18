@@ -6,14 +6,14 @@ A fact already written elsewhere is referred to, not copied. Sections read so fa
 
 ## Project
 
-Filtersmith (`filtersmith.sylent.tools`) generates a personalised loot filter for Path of Exile 2 from a short questionnaire, on top of NeverSink's PoE2 filter (MIT), with a muted « dark fantasy » theme; everything runs in the browser (`specs.md`). Its visitors are the players of Path of Exile 2 on PC, mostly French-speaking at first.
+Filtersmith (`filtersmith.sylent.tools`) generates a personalised loot filter for Path of Exile 2 from a short questionnaire, on top of NeverSink's PoE2 filter (MIT), with a muted « dark fantasy » theme; everything runs in the browser (`specs.md`). Its visitors are the players of Path of Exile 2 on PC, in English first, then in French (cycle 2).
 
 What is at stake: a generated `.filter` that the game refuses to load, or that hides a valuable drop (a unique, a major currency) the player never sees. The parser, the theme and the rules of the profile (`src/lib/`) must never change a condition, a `Show`/`Hide` or the order of NeverSink's blocks; their tests (Vitest) guard it. NeverSink's `LICENSE` and credit must stay in the README, on the site and in every generated file.
 
 ## Stack
 
 - Type: static website, built with Astro and deployed to GitHub Pages; no server (`CLAUDE.md`, Project).
-- Languages: TypeScript, Astro components and one Svelte 5 island (`src/components/*.svelte`), native CSS, the content in JSON and Markdown (`src/content/`, `src/i18n/fr.json`). The business logic is plain TypeScript in `src/lib/`, with no Svelte dependency, tested with Vitest (`src/**/*.test.ts`).
+- Languages: TypeScript, Astro components and one Svelte 5 island (`src/components/*.svelte`), native CSS, the content in JSON and Markdown (`src/content/`, `src/i18n/en.json`). The business logic is plain TypeScript in `src/lib/`, with no Svelte dependency, tested with Vitest (`src/**/*.test.ts`).
 - Dependency ecosystems: `npm`, `github-actions` (`.github/dependabot.yml`).
 
 ## Reviewed files

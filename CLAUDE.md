@@ -15,6 +15,7 @@
 - Filtersmith generates a personalised loot filter for Path of Exile 2 from a short questionnaire, on top of NeverSink's PoE2 filter (MIT), with a muted « dark fantasy » theme. It is a static site hosted on GitHub Pages at the custom domain `filtersmith.sylent.tools`, for the players of Path of Exile 2 on PC.
 - Everything runs in the browser: no server, no account, no AI on the site. The pages are Astro; the questionnaire, the live preview and the download are one Svelte 5 island; all the business logic lives in `src/lib/`, in plain TypeScript with no Svelte dependency, tested with Vitest (`docs/technical-choices.md`).
 - NeverSink's files are redistributed under the MIT license: keep their `LICENSE` and the credit in the README, on the site and in the header of every generated `.filter`. Filtersmith never presents itself as an official tool of Grinding Gear Games or of NeverSink.
+- The site is in English first, for the most players, then translated into French in cycle 2 (decided by the owner on 2026-12-18): English at the root (`/legal-notice/`), French under `/fr/` with translated paths (`/fr/mentions-legales/`).
 - Out of scope of the V1: the console (it needs the player's pathofexile.com account), user accounts and any back-end (`backlog.md`).
 - The site is static, built with Astro and hosted on GitHub Pages: everything must work without a server.
 - The repository is public: never commit secrets, personal data other than the public contact details, or private files.
@@ -23,13 +24,14 @@
 
 - Files and directories use kebab-case (e.g. `docs/getting-started.md`, `src/pages/a-propos.astro`), unless Astro or a tool imposes another name: then follow it, and write the exception in `docs/technical-choices.md`.
 - Standard names keep their conventional form (e.g. `README.md`, `CLAUDE.md`, `CNAME`, `package.json`).
-- File and directory names must be in English, except the paths of the pages, which are the URLs the visitors see, in the language of the site (`src/pages/mentions-legales.astro`).
+- File and directory names must be in English, except the paths of the pages, which are the URLs the visitors see, in the language of the page (`src/pages/legal-notice.astro`, and in French `src/pages/fr/mentions-legales.astro`).
 
 ## Language
 
 - Everything in the project (code, identifiers, comments, documentation, commit messages) must be written in English.
-- Exception: the content of the site (pages, metadata shown to visitors) is written in French. It lives in content or translation files (`src/content/`, `src/i18n/fr.json`), never hard-coded in the layouts or components, so that a translation can be added later.
+- Exception: the content of the site (pages, metadata shown to visitors) is written in English, its first language; the French translation comes in cycle 2. It lives in content or translation files (`src/content/`, `src/i18n/en.json`), never hard-coded in the layouts or components, so that the translation can be added.
 - Exception: the code review notes in `outputs/` are written in French.
+- English content uses the typographic apostrophe (’) and the ellipsis (…); its tone is short and direct, in the vocabulary of the players (loot filter, drop, SSF…).
 - French content follows French typography: a non-breaking space before `?`, `!`, `:`, `;` and inside « », the typographic apostrophe (’), and correct accents and capitals (e.g. « À propos »), even on capitals.
 
 ## Specifications and roadmap
@@ -142,7 +144,7 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - The same checks run in CI (`.github/workflows/ci.yml`) on every pull request.
 - When a bug reaches the owner that a check could have caught, add the check in the same pull request as the fix.
 - Before the pull request of a page step, go through the acceptance criteria of the page in `specs.md` on the built site, and say which ones a check covers and which ones the owner must look at; a step is done only when the facts of its **done when** in `process.md` (The tools) hold.
-- Every page has a title, a meta description, a language (`lang="fr"`) and is usable at phone width. Images have an `alt` text and are served in a light format (WebP, or JPEG for the preview card) at the size they are shown.
+- Every page has a title, a meta description, its language (`lang="en"`, `lang="fr"` for the French pages) and is usable at phone width. Images have an `alt` text and are served in a light format (WebP, or JPEG for the preview card) at the size they are shown.
 - Accessibility: semantic HTML, sufficient contrast (WCAG AA), every action reachable with the keyboard with a visible focus, and nothing that moves when the visitor asked their system to reduce motion.
 - A headless browser renders without the GPU: a color or WebGL bug the owner reports is checked with a small test page of variants, the owner naming the wrong ones.
 

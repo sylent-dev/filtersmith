@@ -13,7 +13,7 @@ The technical choices of the [roadmap](../roadmap.md), with their reasons and th
 | Unit tests | [Vitest](https://vitest.dev/) 5, in Node.js | See [Logic and tests](#logic-and-tests). |
 | Runtime and packages | Node.js 24 LTS, npm (`package-lock.json`) | The version is pinned in `.nvmrc` and in `engines` of `package.json`, and CI uses the same one. |
 | Styles | Native CSS, design tokens as CSS custom properties | See [Styles](#styles). |
-| Content | JSON and Markdown files in `src/content/`, interface texts in `src/i18n/fr.json` | The content stays out of the layouts and components, so that a translation can be added later (see [Content](#content)). |
+| Content | JSON and Markdown files in `src/content/`, interface texts in `src/i18n/en.json` | English first, French in cycle 2: the content stays out of the layouts and components, so that the translation can be added (see [Languages](#languages)). |
 | Formatter | Prettier, with `prettier-plugin-astro` and `prettier-plugin-svelte` | One tool for Astro, Svelte, CSS, TypeScript, JSON and the content. The documentation (`*.md` at the root, `docs/`, `.claude/`) is left out (`.prettierignore`): Prettier would pad every table to its widest cell. |
 | Linters | ESLint with `typescript-eslint`, `eslint-plugin-astro` and its strict accessibility rules (`jsx-a11y-strict`, with `eslint-plugin-jsx-a11y-x`), and `eslint-plugin-svelte`; Stylelint with `stylelint-config-standard` and `stylelint-config-html` (Astro and Svelte); `astro check` and `svelte-check` | Errors and missing accessibility attributes in the templates, invalid or duplicate CSS (the `<style>` blocks included), type errors and wrong component props. `eslint-plugin-jsx-a11y-x` is the maintained fork that `eslint-plugin-astro` supports. `astro check` doesn't read the `.svelte` files: `svelte-check` types them, and reports the warnings of the Svelte compiler (accessibility included), which `--fail-on-warnings` turns into errors. The lint setup follows the template, with the Svelte plugins of ts-sveltekit-agni; agni's stricter typed rules wait in the backlog. |
 | Link check | linkinator on the built site, plus `scripts/check-urls.mjs` | See [Addresses check](#addresses-check). |
@@ -37,7 +37,7 @@ Rejected:
 
 - **URLs with a final slash**: Astro writes each page as a folder with an `index.html` (`build.format: "directory"`), and GitHub Pages serves `a-propos/index.html` at `/a-propos/` and redirects `/a-propos` to it: the links and canonical URLs end with a slash, and `trailingSlash: "always"` makes the development server behave the same way.
 - **Redirects**: `src/data/urls.json` lists the former paths: those kept as pages, those redirected to a new page, and those dropped. `astro.config.mjs` reads its `redirects` and, since GitHub Pages has no server-side redirects, Astro writes for each a page with a canonical link and an immediate `<meta http-equiv="refresh">`. Astro doesn't add the base path to their destination: `astro.config.mjs` adds it. A redirect computed from the content (a former id in a content file) can be written by a dynamic page with `Astro.redirect`: add it to the check.
-- **Redirect pages in French**: `experimental.redirectPage` (Astro 7.4, experimental on 2026-10-30) writes each redirect with `src/pages/3xx.astro` instead of Astro's page in English. Astro also builds the template itself as `/3xx.html`: a hook of `astro.config.mjs` removes it. If the option disappears, Astro falls back to its own page and `scripts/check-urls.mjs` fails.
+- **Redirect pages in the language of the site**: `experimental.redirectPage` (Astro 7.4, experimental on 2026-10-30) writes each redirect with `src/pages/3xx.astro` instead of Astro's own page, so that their texts are translated with the others (cycle 2). Astro also builds the template itself as `/3xx.html`: a hook of `astro.config.mjs` removes it. If the option disappears, Astro falls back to its own page and `scripts/check-urls.mjs` fails.
 - **Sitemap and `robots.txt`**: `scripts/sitemap.mjs`, a small integration, writes `sitemap.xml` once the site is built, from the canonical link of every page that points to itself: the redirect pages and the not-found page are left out by construction, and a new page is listed without changing the script. `src/pages/robots.txt.ts` gives its address. Rejected: `@astrojs/sitemap`, whose filter would have to list every redirect.
 - **Open Graph**: `src/layouts/base-layout.astro` gives every page the tags that LinkedIn, Facebook and the messaging apps read to show a card for a link (`og:title`, `og:description`, `og:url`, `og:site_name`, `og:locale`, `twitter:card`) and one image, `src/assets/brand/social-card.png`, converted to JPEG at 1200 × 630 (the networks read JPEG everywhere, WebP not always); its name carries a hash of its content, so that a new image gets a new URL. The URLs are absolute, built from `site` and the base.
 - **Not-found page**: `src/pages/404.astro`, written as `404.html`, which GitHub Pages serves for every path without a page, with `noindex` and no canonical link.
@@ -50,7 +50,7 @@ Rejected:
 - **One island**: the questionnaire, the live preview and the download share the `Profile`, so they are one Svelte component tree, `src/components/filter-forge.svelte` (a placeholder until step 10 of the roadmap), rendered by the home page. The rest of the site (header, footer, install text, legal notice, the future content pages) stays in Astro, rendered as HTML with no JavaScript.
 - **`client:load`**: the tool is the reason of the page, so it runs as soon as the page loads; `client:visible` or `client:idle` would delay the first answer. Astro still renders the island as HTML at build time, so the page shows its first state before the script runs.
 - **Svelte 5 runes** (`$state`, `$derived`, `$props`) everywhere: `compilerOptions.runes` is on in `svelte.config.js`, read by the Astro integration, `svelte-check`, ESLint and Prettier. `vitePreprocess` lets a component use `<script lang="ts">`.
-- **Texts**: no French text in a component; the island receives its texts as props from `src/content/` (or `src/i18n/fr.json`), as the Astro components do (CLAUDE.md, Language).
+- **Texts**: no text shown to the visitor in a component; the island receives its texts as props from `src/content/` (or `src/i18n/en.json`), as the Astro components do (CLAUDE.md, Language).
 - **Logic**: the island only asks, shows and downloads; everything it computes is imported from `src/lib/`.
 - **Styles**: as in Astro, the `<style>` block of a Svelte component is scoped to it, and uses the design tokens of `src/styles/tokens.css`.
 - Following the [Astro guide of the Svelte integration](https://docs.astro.build/en/guides/integrations-guide/svelte/) (`npx astro add svelte`), not older projects.
@@ -81,11 +81,20 @@ Rejected:
 
 ## Content
 
-- `src/i18n/fr.json`: the interface texts (name of the site, navigation, footer, skip link), so that no French text is hard-coded in a component.
+- `src/i18n/en.json`: the interface texts (name of the site, navigation, footer, skip link), so that no text shown to the visitor is hard-coded in a component.
 - `src/content/<page>.json`: the texts of each page (`home.json`, `legal.json`, `not-found.json`, `redirect.json`), imported as JSON.
 - A list of similar entries (offers, articles, projects) becomes an Astro content collection, one Markdown file per entry, whose front matter is validated by a schema in `src/content.config.ts`: a missing field fails the build instead of publishing a broken page.
 - `src/data/urls.json`: the former addresses and their redirects.
-- `src/lib/url.ts`: every internal link goes through `href("/mentions-legales/")`, which adds the base path of the preview.
+- `src/lib/url.ts`: every internal link goes through `href("/legal-notice/")`, which adds the base path of the preview.
+
+## Languages
+
+Decided with the owner on 2026-12-18, at step 1a: the site is **in English first**, to reach the most players, and translated into French in cycle 2.
+
+- **English at the root** (`/`, `/legal-notice/`), **French under `/fr/`** with translated paths (`/fr/mentions-legales/`). In cycle 2, Astro's i18n routing (`i18n` in `astro.config.mjs`, `prefixDefaultLocale: false`) and an `hreflang` link on each page, which tells the search engines that `/legal-notice/` and `/fr/mentions-legales/` are the same page in two languages.
+- Rejected: `/en/` and `/fr/` with a root that sends the visitor to their language. Without a server, the root can only redirect in JavaScript after reading the language of the browser: a page more at every arrival, and a root that the search engines index badly. Changing the scheme after the launch would break addresses.
+- Rejected: the same English paths in both languages (`/fr/legal-notice/`): simpler to map, but the French visitor sees English addresses; the site has few pages, so the table of translated paths stays small.
+- The item names stay in English in the filter, whatever the language of the interface: the game expects them so.
 
 ## Addresses check
 
@@ -130,7 +139,7 @@ Run `npm ci` first, and `npx playwright install --only-shell chromium` once. The
 Imposed by Astro or the tools, everything else in kebab-case:
 
 - `src/pages/404.astro` and `src/pages/3xx.astro`: the names Astro gives the not-found page and the redirect page; `src/pages/robots.txt.ts`, named after the file it writes.
-- The pages are named after their URL, in the language of the site (`src/pages/mentions-legales.astro`); dynamic routes use brackets (`src/pages/offres/[offer].astro`).
+- The pages are named after their URL, in the language of the page (`src/pages/legal-notice.astro`, `src/pages/fr/mentions-legales.astro`); dynamic routes use brackets (`src/pages/guides/[guide].astro`).
 - Configuration files keep the names the tools look for: `astro.config.mjs`, `svelte.config.js`, `vitest.config.ts`, `src/content.config.ts`, `eslint.config.js`, `.prettierrc`, `.prettierignore`, `.stylelintrc.json`, `linkinator.config.json`, `.nvmrc`, `tsconfig.json`, `.vscode/extensions.json` (the VS Code extensions of Astro, Svelte, Vitest, Prettier, ESLint and Stylelint, proposed when the folder is opened).
 - Component files stay in kebab-case (`src/components/site-header.astro`, `src/components/filter-forge.svelte`), although the Astro and Svelte documentations name them in PascalCase; they are imported under a PascalCase name (`import SiteHeader from ...`), as Astro and Svelte require.
 - The unit tests are named after the module they test, with `.test.ts` (`src/lib/url.test.ts`), the suffix Vitest looks for.
