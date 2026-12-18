@@ -1,5 +1,6 @@
 // @ts-check
 import { rmSync } from "node:fs";
+import svelte from "@astrojs/svelte";
 import { defineConfig } from "astro/config";
 import sitemap from "./scripts/sitemap.mjs";
 import urls from "./src/data/urls.json" with { type: "json" };
@@ -35,6 +36,9 @@ export default defineConfig({
       },
     },
     sitemap(),
+    // The questionnaire, the live preview and the download: one Svelte 5 island
+    // (docs/technical-choices.md, Svelte island).
+    svelte(),
   ],
   experimental: {
     // Each redirect is written with src/pages/3xx.astro, a page in the language of the site,

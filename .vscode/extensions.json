@@ -1,6 +1,8 @@
 {
   "recommendations": [
     "astro-build.astro-vscode",
+    "svelte.svelte-vscode",
+    "vitest.explorer",
     "esbenp.prettier-vscode",
     "dbaeumer.vscode-eslint",
     "stylelint.vscode-stylelint"

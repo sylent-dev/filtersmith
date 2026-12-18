@@ -23,14 +23,18 @@
     "astro": "astro",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "astro check && eslint . && stylelint \"**/*.{css,astro}\"",
+    "lint": "astro check && svelte-check --fail-on-warnings && eslint . && stylelint \"**/*.{css,astro,svelte}\"",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "check:links": "linkinator dist && node scripts/check-urls.mjs",
     "check:overflow": "node scripts/check-overflow.mjs",
-    "check": "npm run format:check && npm run lint && npm run build && npm run check:links && npm run check:overflow",
+    "check": "npm run format:check && npm run lint && npm run test && npm run build && npm run check:links && npm run check:overflow",
     "brand:images": "node scripts/brand-images.mjs"
   },
   "dependencies": {
-    "astro": "^7.4.3"
+    "@astrojs/svelte": "^9.1.7",
+    "astro": "^7.4.3",
+    "svelte": "^5.61.1"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
@@ -39,16 +43,20 @@
     "eslint": "^10.13.0",
     "eslint-plugin-astro": "^3.2.1",
     "eslint-plugin-jsx-a11y-x": "^0.2.0",
+    "eslint-plugin-svelte": "^3.24.1",
     "globals": "^17.13.0",
     "linkinator": "^8.1.0",
     "playwright": "^1.64.1",
     "postcss-html": "^2.0.0",
     "prettier": "^3.9.10",
     "prettier-plugin-astro": "^1.1.2",
+    "prettier-plugin-svelte": "^4.2.0",
     "stylelint": "^17.16.0",
     "stylelint-config-html": "^2.0.0",
     "stylelint-config-standard": "^40.0.0",
+    "svelte-check": "^4.8.1",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.72.1"
+    "typescript-eslint": "^8.72.1",
+    "vitest": "^5.1.2"
   }
 }

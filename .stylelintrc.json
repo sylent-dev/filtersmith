@@ -1,5 +1,9 @@
 {
-  "extends": ["stylelint-config-standard", "stylelint-config-html/astro"],
+  "extends": [
+    "stylelint-config-standard",
+    "stylelint-config-html/astro",
+    "stylelint-config-html/svelte"
+  ],
   "ignoreFiles": ["dist/**", "docs/mockups/**"],
   "rules": {
     "color-hex-length": "long",
