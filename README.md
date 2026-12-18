@@ -50,6 +50,7 @@ npm test               # unit tests of src/lib/ (Vitest)
 npm run lint           # astro check, svelte-check, ESLint, Stylelint
 npm run check          # format, lint, tests, build, links and addresses, width on a phone
 npm run brand:images   # favicon and preview card, from src/assets/brand/
+npm run update:neversink -- latest   # NeverSink's base at its latest release (or a tag, a commit)
 ```
 
 Every command is described in [docs/technical-choices.md](docs/technical-choices.md#commands).
@@ -60,7 +61,7 @@ Every merge into `main` deploys the site to GitHub Pages (`.github/workflows/dep
 
 ## Credits
 
-The loot filter is built on [NeverSink's filter for Path of Exile 2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), by NeverSink, released under the MIT license. Its files and its `LICENSE` will be added to the repository, with the version used, in a later step of the [roadmap](roadmap.md); every generated `.filter` will keep the credit and the license notice in its header.
+The loot filter is built on [NeverSink's filter for Path of Exile 2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), by NeverSink, released under the MIT license. Its 7 files and its [`LICENSE`](src/lib/base/LICENSE) are in [`src/lib/base/`](src/lib/base/), with the version used in `version.json`, downloaded by `npm run update:neversink -- <version>`; every generated `.filter` will keep the credit and the license notice in its header.
 
 Path of Exile is a trademark of Grinding Gear Games. Filtersmith is a fan project, not affiliated with Grinding Gear Games.
 

@@ -49,7 +49,7 @@ export default defineConfig([
   },
   {
     // The configuration files and the check scripts run in Node.js.
-    files: ["*.{js,mjs}", "scripts/**/*.mjs"],
+    files: ["*.{js,mjs}", "scripts/**/*.{mjs,ts}"],
     languageOptions: { globals: globals.node },
   },
 ]);

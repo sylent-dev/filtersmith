@@ -128,6 +128,8 @@ NeverSink's filter 2 - 5-UBER-STRICT.filter
 NeverSink's filter 2 - 6-UBER-PLUS-STRICT.filter
 ```
 
+Filtersmith keeps them in `src/lib/base/` as `0-soft.filter` … `6-uber-plus-strict.filter`, with NeverSink's `LICENSE` and `version.json` (the version, the commit and the original names), downloaded by `npm run update:neversink` ([docs/technical-choices.md](docs/technical-choices.md#neversinks-base)).
+
 They differ almost only by `Show`/`Hide` blocks turned on, off or commented out (`#Show`). The repository also holds `(STYLE) …` folders (AURA, COBALT, DARKMODE…), which Filtersmith doesn't use: it applies its own theme.
 
 ### Structure of a block
@@ -221,7 +223,7 @@ To show on the site, in English (content of `src/content/`):
 >
 > A local file **doesn’t update by itself**: generate it again after some patches.
 
-**The language of the game client** (decided by the owner on 2026-12-18, open question 12): the text names the menus in English, gives the path of the folder, which doesn't depend on the language, and says in one line that the menus have other names in a client in another language. The exact words are written with the wireframes (step 6); the French page of cycle 2 may name the menus of the French client. To check in the game at step 4d: that the filter reads the English names of the items whatever the language of the client.
+**The language of the game client** (decided by the owner on 2026-12-18, open question 12): the text names the menus in English, gives the path of the folder, which doesn't depend on the language, and says in one line that the menus have other names in a client in another language. The exact words are written with the wireframes (step 5); the French page of cycle 2 may name the menus of the French client. To check in the game at step 4d: that the filter reads the English names of the items whatever the language of the client.
 
 ## URLs and redirects
 
@@ -253,7 +255,7 @@ The site lives at **`https://filtersmith.sylent.tools`** (decided by the owner o
 Decided by the owner on 2026-12-18 (open question 14): « as on exile-market.sylent.tools », the owner's other site ([docs/external-services.md](docs/external-services.md#legal-notice)), with the same donation link, which makes the publisher professional.
 
 - **Publisher**: a professional publisher (LCEN, article 1-1, I), since the donations are revenue of the owner's individual business: « Sylent », with the items of I, the domiciliation address in place of the owner's home address, and the director of publication; never the home address. The domiciliation address is expected the week of 2026-12-21; the exact items are written from Légifrance and exile-market's step 5e when it comes. **Contact**: the issues of the repository on GitHub, where the players also report a filter broken by a patch.
-- **Donations** (decided by the owner on 2026-12-18): a link to the same Ko-fi page as exile-market, [ko-fi.com/sylentdev](https://ko-fi.com/sylentdev), a plain link without a Ko-fi script, image or widget, so that the site loads nothing from Ko-fi before the click. The donations are free gifts: nothing is paid, nothing is unlocked, no image or logo of Grinding Gear Games stands near the link, and no text says or implies that Grinding Gear Games or NeverSink approves or supports them. Its place on the page is drawn on the wireframes (step 6). **The link is shown only once the legal notice follows article 1-1, I with the domiciliation address** (owner, 2026-12-18), never before.
+- **Donations** (decided by the owner on 2026-12-18): a link to the same Ko-fi page as exile-market, [ko-fi.com/sylentdev](https://ko-fi.com/sylentdev), a plain link without a Ko-fi script, image or widget, so that the site loads nothing from Ko-fi before the click. The donations are free gifts: nothing is paid, nothing is unlocked, no image or logo of Grinding Gear Games stands near the link, and no text says or implies that Grinding Gear Games or NeverSink approves or supports them. Its place on the page is drawn on the wireframes (step 5). **NeverSink is supported too** (decided by the owner on 2026-12-18, open question 19): next to the Ko-fi link, a short line invites the players to support NeverSink as well, whose filter Filtersmith rests on, with a plain link to [NeverSink's Patreon](https://www.patreon.com/Neversink), the support link of the filter's README; shown with the Ko-fi link, never alone before it. **The link is shown only once the legal notice follows article 1-1, I with the domiciliation address** (owner, 2026-12-18), never before.
 - **Host**: GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States, +1 877 448 4820.
 - **Credits**: NeverSink's filter for PoE2, its copyright and MIT license, linked; the fonts of the site and their licenses (chosen in the mock-up).
 - **Disclaimer**, in the footer of every page and in the header of every generated `.filter`: « Filtersmith isn’t affiliated with or endorsed by Grinding Gear Games or NeverSink in any way. Path of Exile is a trademark of Grinding Gear Games. »
@@ -293,4 +295,4 @@ What the brief left open, to settle with the owner in the step that needs it (ro
 16. **The answers between visits**: settled on 2026-12-18 ([Main action](#main-action)).
 17. **The console**: out of the V1; when and how to support it (the filter sent to the player's pathofexile.com account through the OAuth of Grinding Gear Games), in the backlog.
 18. **When the validation of the names fails** (a `Class` or `BaseType` of a rule no longer in the base, after a patch): the tests catch it before a deployment; at generation, whether the rule is dropped silently or the download is refused with a message.
-19. **Supporting NeverSink too**: whether a line next to the Ko-fi link invites the players to support NeverSink as well (his Patreon), since the filter rests on his work: the players may find it odd to give to a tool built on someone else's filter. Settled with the wireframes (step 6).
+19. **Supporting NeverSink too**: settled on 2026-12-18 ([Contact details and legal information](#contact-details-and-legal-information)).
