@@ -128,6 +128,8 @@ NeverSink's filter 2 - 5-UBER-STRICT.filter
 NeverSink's filter 2 - 6-UBER-PLUS-STRICT.filter
 ```
 
+Filtersmith keeps them in `src/lib/base/` as `0-soft.filter` … `6-uber-plus-strict.filter`, with NeverSink's `LICENSE` and `version.json` (the version, the commit and the original names), downloaded by `npm run update:neversink` ([docs/technical-choices.md](docs/technical-choices.md#neversinks-base)).
+
 They differ almost only by `Show`/`Hide` blocks turned on, off or commented out (`#Show`). The repository also holds `(STYLE) …` folders (AURA, COBALT, DARKMODE…), which Filtersmith doesn't use: it applies its own theme.
 
 ### Structure of a block

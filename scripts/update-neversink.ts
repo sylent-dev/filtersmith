@@ -5,14 +5,26 @@
 //   npm run update:neversink -- 8d52bb0   a commit
 //   npm run update:neversink -- latest    the latest release
 //
-// Every file is downloaded and checked before any is written: a failed run changes nothing.
-// Run again on the same version, it rewrites nothing.
+// Every file is downloaded and checked before any is written: a run that fails to download or
+// check a file changes nothing (`git restore src/lib/base/` undoes a run interrupted while
+// writing). Run again on the same version, it rewrites nothing.
 
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 
 const REPOSITORY = "NeverSinkDev/NeverSink-Filter-for-PoE2";
 const BASE_DIRECTORY = new URL("../src/lib/base/", import.meta.url);
 const HEADERS = { "User-Agent": "filtersmith-update-neversink" };
+/** A request that hangs fails after a minute instead of blocking the run. */
+const TIMEOUT_MS = 60_000;
+
+/** An answer of GitHub other than 2xx, with its status for the callers that explain it. */
+class HttpError extends Error {
+  readonly status: number;
+  constructor(url: string, response: Response) {
+    super(`${url}: HTTP ${response.status} ${response.statusText}`);
+    this.status = response.status;
+  }
+}
 
 /** The 7 severities: the name of the file in NeverSink's repository, and its name here. */
 const SEVERITIES = [
@@ -31,9 +43,23 @@ const SEVERITIES = [
 async function get(url: string, accept?: string): Promise<Response> {
   const response = await fetch(url, {
     headers: accept ? { ...HEADERS, Accept: accept } : HEADERS,
+    signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+  if (
+    (response.status === 403 || response.status === 429) &&
+    response.headers.get("x-ratelimit-remaining") === "0"
+  ) {
+    const reset = Number(response.headers.get("x-ratelimit-reset")) * 1000;
+    const time = new Date(reset).toLocaleTimeString([], {
+      hour: "2-digit",
+      minute: "2-digit",
+    });
+    throw new Error(
+      `The GitHub API rate limit is reached: try again after ${time}.`,
+    );
+  }
   if (!response.ok) {
-    throw new Error(`${url}: HTTP ${response.status} ${response.statusText}`);
+    throw new HttpError(url, response);
   }
   return response;
 }
@@ -53,9 +79,18 @@ async function latestTag(): Promise<string> {
 /** The full commit a tag, a branch or a short commit points to. */
 async function resolveCommit(ref: string): Promise<string> {
   const url = `https://api.github.com/repos/${REPOSITORY}/commits/${encodeURIComponent(ref)}`;
-  const sha = (
-    await (await get(url, "application/vnd.github.sha")).text()
-  ).trim();
+  const response = await get(url, "application/vnd.github.sha").catch(
+    (error: unknown) => {
+      // GitHub answers 404 or 422 for a name that is no tag, branch or commit.
+      if (error instanceof HttpError && [404, 422].includes(error.status)) {
+        throw new Error(
+          `${ref} is not a tag, a branch or a commit of ${REPOSITORY}.`,
+        );
+      }
+      throw error;
+    },
+  );
+  const sha = (await response.text()).trim();
   if (!/^[0-9a-f]{40}$/.test(sha)) {
     throw new Error(
       `${ref} doesn't resolve to a commit of ${REPOSITORY} (got "${sha}").`,
@@ -126,7 +161,19 @@ async function main(): Promise<void> {
     version = fileVersion;
     files.set(severity.file, bytes);
   }
-  files.set("LICENSE", await download(commit, "LICENSE"));
+  // The base is redistributed under NeverSink's MIT license, which version.json and the header
+  // of every generated filter state: a LICENSE that changed stops the update.
+  const license = await download(commit, "LICENSE");
+  const licenseText = license.toString("utf8");
+  if (
+    !licenseText.startsWith("MIT License") ||
+    !licenseText.includes("Permission is hereby granted, free of charge")
+  ) {
+    throw new Error(
+      "NeverSink's LICENSE is no longer the MIT license: read it before updating the base.",
+    );
+  }
+  files.set("LICENSE", license);
 
   const description = {
     version,
