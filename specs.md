@@ -230,7 +230,7 @@ The site lives at **`https://filtersmith.sylent.tools`** (decided by the owner o
 
 ## Content
 
-- The interface is **in English first**, to reach the most players, then **translated into French in cycle 2** (decided by the owner on 2026-12-18), where the player is addressed with « tu »; the item names stay in English in the filter, in both languages. The texts live in `src/content/` and `src/i18n/en.json`, so that the translation can be added.
+- The interface is **in English first**, in **British spelling** (colour, armour, personalised), the spelling of the game and of its item names, to reach the most players, then **translated into French in cycle 2** (decided by the owner on 2026-12-18), where the player is addressed with « tu »; the item names stay in English in the filter, in both languages. The texts live in `src/content/` and `src/i18n/en.json`, so that the translation can be added.
 - The texts of the questions, of the preview and of the install instructions are written with the wireframes; the tone is **short and direct**, to get to the point as fast as possible and keep the experience easy, in the vocabulary of the players (loot filter, drop, waystone, SSF…).
 
 ## Brand assets
@@ -248,7 +248,7 @@ The site lives at **`https://filtersmith.sylent.tools`** (decided by the owner o
 ## Constraints
 
 - The site is static, hosted on GitHub Pages: no server, no server-side redirects. **Everything runs in the browser**, with no AI on the site.
-- Every page has a title, a meta description, its language (`lang="en"`, `lang="fr"` for the French pages), and is usable at phone width.
+- Every page has a title, a meta description, its language (`lang="en-GB"`, `lang="fr"` for the French pages), and is usable at phone width.
 - Accessibility: semantic HTML, contrast WCAG AA, keyboard access, reduced motion respected. The colours of the theme are those of the game, shown on the preview as they will look in the game: the WCAG AA contrast applies to the interface of the site, not to the example drops.
 - The repository is **public** (decided by the owner on 2026-12-18).
 - Budget of a page: open question (10).
