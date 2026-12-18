@@ -1,20 +1,20 @@
 ---
 // The header of every page: the logo, which leads to the home page, and the main navigation, whose
-// links are listed in src/i18n/fr.json. The link of the current page is marked with aria-current.
+// labels are in src/i18n/en.json. The link of the current page is marked with aria-current.
 import logo from "../assets/brand/logo.svg?raw";
-import fr from "../i18n/fr.json";
+import ui from "../i18n/en.json";
 import { currentOf, href } from "../lib/url";
 
-const links = [{ path: "/", label: fr.nav.home }];
+const links = [{ path: "/", label: ui.nav.home }];
 const current = Astro.url.pathname;
 ---
 
 <header class="site-header">
   <div class="wrap">
-    <a class="logo" href={href("/")} aria-label={fr.site.name}>
+    <a class="logo" href={href("/")} aria-label={ui.site.name}>
       <Fragment set:html={logo} />
     </a>
-    <nav aria-label={fr.nav.label}>
+    <nav aria-label={ui.nav.label}>
       <ul>
         {links.map(({ path, label }) => (
           <li>

@@ -4,7 +4,7 @@ What Filtersmith says and does, from the owner's brief of 2026-12-18 and the dec
 
 ## Goal
 
-> « Forge ton loot filter PoE2 en une minute. »
+> “Forge your PoE2 loot filter in a minute.”
 
 A static website that generates a personalised **loot filter for Path of Exile 2** from a short questionnaire, with a **« dark fantasy » visual theme** (muted colours, close to the mood of the game) instead of the bright default colours. The player answers a few questions, sees a live preview, then downloads their `.filter` file.
 
@@ -16,7 +16,7 @@ Scope of the V1:
 2. The dark fantasy theme, with a live preview.
 3. The generation and the download of the `.filter`.
 
-Later, in [backlog.md](backlog.md): other themes, a profile shareable by link, the console, content pages (guides, gallery of themes, patch notes), other languages.
+Later, in [backlog.md](backlog.md): other themes, a profile shareable by link, the console, content pages (guides, gallery of themes, patch notes). The French version comes in cycle 2 ([Content](#content)).
 
 ## Success criteria
 
@@ -24,7 +24,7 @@ The brief sets none: see [Open questions](#open-questions) (1).
 
 ## Audiences
 
-- **The players of Path of Exile 2 on PC**, French-speaking first, who want a good filter without learning a filter editor: newcomers to the game or to filters, and players who find the existing tools too detailed. They come to get a file, quickly.
+- **The players of Path of Exile 2 on PC**, English-speaking first (the largest community), then French-speaking (cycle 2), who want a good filter without learning a filter editor: newcomers to the game or to filters, and players who find the existing tools too detailed. They come to get a file, quickly.
 - They must find, before acting: that the tool is free and runs without an account; what the questions change; a preview of what the filter looks like; how to install the file in the game; that it is built on NeverSink's filter, which they may already know.
 - The V1 is **PC only**: the console needs the filter to be sent to the player's pathofexile.com account (OAuth of Grinding Gear Games), out of the V1.
 
@@ -52,7 +52,7 @@ The layout of each page is agreed on the wireframes, then the mock-up is the ref
 
 Its blocks, in order, to be laid out on the wireframes:
 
-1. The promise in one sentence (« Forge ton loot filter PoE2 en une minute. ») and one line on what the tool does.
+1. The promise in one sentence (“Forge your PoE2 loot filter in a minute.”) and one line on what the tool does.
 2. **The questionnaire** ([The questionnaire](#the-questionnaire)).
 3. **The live preview**: a set of example drops shown with the theme and the profile, updated at each answer. It is indicative: the exact font and frame come from the game.
 4. **The download** of the `.filter`, with its file name.
@@ -70,9 +70,9 @@ Acceptance criteria:
 - Nothing is sent to a server: the site works with the network cut once the page and the base file are loaded.
 - At phone width, the page is readable and usable (see [Open questions](#open-questions), 13, for what a phone visitor does with a `.filter`).
 
-### Legal notice (`/mentions-legales/`)
+### Legal notice (`/legal-notice/`)
 
-The publisher and the host (GitHub Pages), the credit to NeverSink's filter with its MIT license, the trademarks (Path of Exile is a trademark of Grinding Gear Games; Filtersmith is not affiliated), and the statement that no personal data is collected. The publisher's details are an open question (14).
+The publisher and the host (GitHub Pages), the credit to NeverSink's filter with its MIT license, the trademarks (Path of Exile is a trademark of Grinding Gear Games; Filtersmith is not affiliated), and the statement that no personal data is collected. French law (LCEN) requires it, the publisher being in France, whatever the language of the site: in English first, in French under `/fr/mentions-legales/` in cycle 2. The publisher's details are an open question (14).
 
 ### Not-found page
 
@@ -205,12 +205,12 @@ The filter can't be tested in the game automatically. **Generating a first `.fil
 
 ## Player install text
 
-To show on the site, in French (content of `src/content/`):
+To show on the site, in English (content of `src/content/`):
 
-> **Installer ton filtre (PC)**
-> Dépose le fichier `.filter` dans le dossier qu’ouvre le bouton **dossier** à côté de **Options > Game > Item Filter** (en général `%userprofile%\Documents\My Games\Path of Exile 2`), appuie sur le bouton de rechargement, puis choisis le filtre dans la liste.
+> **Install your filter (PC)**
+> Drop the `.filter` file into the folder that the **folder** button next to **Options > Game > Item Filter** opens (usually `%userprofile%\Documents\My Games\Path of Exile 2`), press the reload button, then pick the filter in the list.
 >
-> Un fichier local **ne se met pas à jour tout seul** : génère-le à nouveau après certains patchs.
+> A local file **doesn’t update by itself**: generate it again after some patches.
 
 The names of the menus depend on the language of the game client: open question (12).
 
@@ -221,15 +221,17 @@ No former site: no former URL to keep.
 | URL | Page or redirect |
 |---|---|
 | `/` | Home page: questionnaire, preview, download, install instructions |
-| `/mentions-legales/` | Legal notice |
-| `/legal` | Redirect to `/mentions-legales/` (from the template) |
+| `/legal-notice/` | Legal notice |
+| `/legal` | Redirect to `/legal-notice/` (from the template) |
+
+**Languages** (decided by the owner on 2026-12-18): English at the root, French under `/fr/` in cycle 2, with translated paths (`/fr/` for the home page, `/fr/mentions-legales/`); each page links to its translation, and tells the search engines about it (`hreflang`). No redirect by the language of the browser: the visitor chooses. The reasons are in [docs/technical-choices.md](docs/technical-choices.md#languages).
 
 The site lives at **`https://filtersmith.sylent.tools`** (decided by the owner on 2026-12-18): a custom subdomain of GitHub Pages, set at the launch (a DNS `CNAME` record to `sylent-dev.github.io`, set by the owner; the domain in **Settings › Pages**, HTTPS enforced). Until then, the preview is `https://sylent-dev.github.io/filtersmith/`.
 
 ## Content
 
-- The interface is **in French first**, addressing the player with « tu » (as the promise does); the item names stay in English in the filter. The texts live in `src/content/` and `src/i18n/fr.json`, so that a translation can be added later.
-- The texts of the questions, of the preview and of the install instructions are written with the wireframes; the tone is short and direct, in the vocabulary of the players (loot filter, drop, waystone, SSF…).
+- The interface is **in English first**, in **British spelling** (colour, armour, personalised), the spelling of the game and of its item names, to reach the most players, then **translated into French in cycle 2** (decided by the owner on 2026-12-18), where the player is addressed with « tu »; the item names stay in English in the filter, in both languages. The texts live in `src/content/` and `src/i18n/en.json`, so that the translation can be added.
+- The texts of the questions, of the preview and of the install instructions are written with the wireframes; the tone is **short and direct**, to get to the point as fast as possible and keep the experience easy, in the vocabulary of the players (loot filter, drop, waystone, SSF…).
 
 ## Brand assets
 
@@ -246,7 +248,7 @@ The site lives at **`https://filtersmith.sylent.tools`** (decided by the owner o
 ## Constraints
 
 - The site is static, hosted on GitHub Pages: no server, no server-side redirects. **Everything runs in the browser**, with no AI on the site.
-- Every page has a title, a meta description, `lang="fr"`, and is usable at phone width.
+- Every page has a title, a meta description, its language (`lang="en-GB"`, `lang="fr"` for the French pages), and is usable at phone width.
 - Accessibility: semantic HTML, contrast WCAG AA, keyboard access, reduced motion respected. The colours of the theme are those of the game, shown on the preview as they will look in the game: the WCAG AA contrast applies to the interface of the site, not to the example drops.
 - The repository is **public** (decided by the owner on 2026-12-18).
 - Budget of a page: open question (10).
@@ -267,7 +269,7 @@ What the brief left open, to settle with the owner in the step that needs it (ro
 9. **What the profile rules hide**, and from which progression: hiding the other weapons during the campaign may hide a useful upgrade; the brief keeps what has value (uniques, high-level craft bases).
 10. **The budget of the page**: e.g. under 500 KB on the first load, the base file of the chosen severity (about 290 KB before compression) loaded only when needed; Lighthouse 90 or more on a phone.
 11. **The browsers supported**: e.g. the last two versions of Chrome, Firefox, Safari and Edge on a computer, Safari on iOS and Chrome on Android for reading.
-12. **The language of the game client**: the install text names the menus in English (Options > Game > Item Filter); a player with the French client sees other names.
+12. **The language of the game client**: the install text names the menus in English (Options > Game > Item Filter); a player with another client (French, German…) sees other names, and the French version of the site (cycle 2) may name the menus of the French client.
 13. **The phone visitor**: the V1 is PC only and a `.filter` is of no use on a phone; what the page says or offers at phone width (fill it in, then download it on the computer?).
 14. **The legal notice**: the publisher's details shown (an individual may publish under conditions), and a contact (an email, the GitHub issues).
 15. **Analytics**: none in the V1 (no consent banner, nothing to declare), or a privacy-friendly counter to measure the success criteria.

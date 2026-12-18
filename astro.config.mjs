@@ -17,8 +17,8 @@ const to = (/** @type {string} */ path) => `${base.replace(/\/$/, "")}${path}`;
 export default defineConfig({
   site,
   base,
-  // GitHub Pages serves a-propos/index.html at /a-propos/ and redirects /a-propos to it: links and
-  // canonical URLs end with a slash, in the development server too.
+  // GitHub Pages serves legal-notice/index.html at /legal-notice/ and redirects /legal-notice to
+  // it: links and canonical URLs end with a slash, in the development server too.
   trailingSlash: "always",
   // The former addresses that lead to a new page (src/data/urls.json): GitHub Pages has no
   // server-side redirects, so Astro writes a page that leads on at once.
@@ -42,7 +42,8 @@ export default defineConfig({
   ],
   experimental: {
     // Each redirect is written with src/pages/3xx.astro, a page in the language of the site,
-    // instead of Astro's page in English (docs/technical-choices.md, Astro).
+    // instead of Astro's own page, so that its texts are translated with the others
+    // (docs/technical-choices.md, Astro).
     redirectPage: true,
   },
   // Self-hosted fonts, downloaded at build time once the mock-up has chosen them

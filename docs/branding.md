@@ -18,7 +18,7 @@ What the owner provides (process.md, Specifications), where it is kept, and what
 | Fonts, with their license (self-hosting allowed) | Name, or files | | To ask |
 | Photos of the owner or the team, with their rights | JPEG or PNG, large | | To ask |
 | Logos of the partners or clients, with the permission to show them | SVG | | To ask |
-| Public contact details and legal information | Text | `src/i18n/fr.json`, `src/content/legal.json` | To ask |
+| Public contact details and legal information | Text | `src/i18n/en.json`, `src/content/legal.json` | To ask |
 
 ## Principles
 
@@ -57,7 +57,12 @@ What the owner provides (process.md, Specifications), where it is kept, and what
 
 ## Tone of the texts
 
-<!-- « vous » or « tu », length, how the calls to action and the errors are worded. -->
+Decided with the owner on 2026-12-18:
+
+- **Short and direct**: get to the point as fast as possible and keep the experience easy; one idea per sentence, no marketing filler.
+- **The vocabulary of the players**: loot filter, drop, waystone, SSF, the item names of the game as they are written in it.
+- **English first, in British spelling** (colour, armour, personalised), the spelling of the game; in the French version (cycle 2), the player is addressed with « tu », in French typography.
+- How the calls to action and the errors are worded: written with the wireframes (roadmap.md, step 6).
 
 ## Icons and images
 

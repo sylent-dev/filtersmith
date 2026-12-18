@@ -1,9 +1,9 @@
 ---
 // The footer of every page: the copyright and the link to the legal notice.
-import fr from "../i18n/fr.json";
+import ui from "../i18n/en.json";
 import { href } from "../lib/url";
 
-const copyright = fr.footer.copyright.replace(
+const copyright = ui.footer.copyright.replace(
   "{year}",
   String(new Date().getFullYear()),
 );
@@ -12,7 +12,7 @@ const copyright = fr.footer.copyright.replace(
 <footer class="site-footer">
   <div class="wrap">
     <p>{copyright}</p>
-    <a href={href("/mentions-legales/")}>{fr.footer.legal}</a>
+    <a href={href("/legal-notice/")}>{ui.footer.legal}</a>
   </div>
 </footer>
 
