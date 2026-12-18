@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 1b. Open questions of the page
+
+Pull request [#3](https://github.com/sylent-dev/filtersmith/pull/3), merged on 2026-12-18 (model: Opus 5.5).
+
+- The open questions 1 and 10 to 16 of `specs.md` settled with the owner: the success criteria, the budget of the page, the browsers supported, the language of the game client, the phone visitor, the legal notice, the visit counter (GoatCounter) and the answers kept in the browser (`localStorage`).
+- The professional legal notice (LCEN, article 1-1, I) with the domiciliation address, as on exile-market, and the Ko-fi link [ko-fi.com/sylentdev](https://ko-fi.com/sylentdev), shown only once that legal notice is written.
+- GoatCounter's terms, limits and risks in `docs/external-services.md`.
+
 ## 1a. English first
 
 Pull request [#2](https://github.com/sylent-dev/filtersmith/pull/2), merged on 2026-12-18 (model: Opus 5.5).
