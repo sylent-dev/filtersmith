@@ -2,7 +2,7 @@
   "$comment": "The interface texts shared by every page, in English, the language of the site: no text shown to the visitor is written in a layout or a component (CLAUDE.md, Language). The French translation comes in cycle 2 (roadmap.md), as src/i18n/fr.json.",
   "site": {
     "name": "Filtersmith",
-    "ogLocale": "en_US",
+    "ogLocale": "en_GB",
     "cardAlt": "The Filtersmith logo and the address of the site."
   },
   "skipLink": "Skip to content",
