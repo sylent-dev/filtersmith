@@ -37,11 +37,19 @@ Source: [NeverSinkDev/NeverSink-Filter-for-PoE2](https://github.com/NeverSinkDev
 
 ## Legal notice
 
-The same choice as on the owner's other site, exile-market.sylent.tools (owner, 2026-12-18), whose `docs/external-services.md` (Legal notice) reads the law of 21 June 2004 (LCEN) on Légifrance, consolidated text read on 2026-11-06.
+The same choices as on the owner's other site, exile-market.sylent.tools (owner, 2026-12-18), whose `docs/external-services.md` (Legal notice) reads the law of 21 June 2004 (LCEN) on Légifrance, consolidated text read on 2026-11-06.
 
-- **Chosen (owner, 2026-12-18): article 1-1, II**, which lets a publisher « à titre non professionnel » stay anonymous and name only the host, having given their identity to the host. The notice names « Sylent », says the host holds the publisher's identity through their account, and links to the issues of the repository. Why: the owner's name, phone number or SIRET would lead to their address; the site sells nothing, shows no advertising and asks for no donation.
-- **Limits accepted**: GitHub holds the data of the owner's account (name, email address), not a postal address: the usual practice of a site on GitHub Pages, but less than a strict reading of the article. The choice holds **only while the site stays non-professional**: a donation link (as on exile-market, whose donations are revenue of the owner's individual business) or any revenue makes the notice follow article 1-1, I, with a domiciliation address. Article 1-2 punishes a failure to comply with I or II with one year of imprisonment and a fine of 75,000 €.
+- **Chosen (owner, 2026-12-18): article 1-1, I**, the notice of a professional publisher, since the site links to the owner's Ko-fi page and the donations are revenue of their individual business (as on exile-market). I asks a natural person for « nom, prénoms, domicile et numéro de téléphone » and the registration number, and the name of the director of publication: the domiciliation address the owner requested stands in for the home address, which is never shown. Read by Claude Code, not by a lawyer; checked again on Légifrance when the notice is written.
+- **Until the domiciliation address comes** (expected the week of 2026-12-21): the site isn't launched and shows no donation link. The link appears only with the professional notice (owner, 2026-12-18), so that the notice never says something untrue (article 1-2 punishes a failure to comply with I with one year of imprisonment and a fine of 75,000 €).
 - **Accepted (owner, 2026-11-06, for sylent.art and exile-market): the phone number of the host**. GitHub's own pages publish none; the notice uses +1 877 448 4820, the number given for GitHub by third-party records ([datarequests.org](https://www.datarequests.org/db/github.json)), public but without an official source.
+
+## Ko-fi (donations)
+
+The owner's page [ko-fi.com/sylentdev](https://ko-fi.com/sylentdev), shared with exile-market (chosen there on 2026-11-14; owner, 2026-12-18 for Filtersmith).
+
+- Shown under the name « Sylent », paid through Stripe alone: the donors see neither the owner's legal name nor their personal email address. Ko-fi takes no fee on one-off donations; Stripe takes its card fee.
+- **For this site**: a plain link, without a Ko-fi script, button image or widget, so the site loads nothing from Ko-fi and sends it nothing before the click; the notice of the visit counter stays true.
+- NeverSink's MIT license allows a use that brings revenue; the risk is one of image, not of law (specs.md, open question 19).
 
 ## GoatCounter (visit counter)
 
