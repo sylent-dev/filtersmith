@@ -27,7 +27,7 @@ For Filtersmith: no sale, no payment, no account; a free fan tool. The commercia
 Source: [NeverSinkDev/NeverSink-Filter-for-PoE2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), version 1.0.1a examined on 2026-12-18.
 
 - **License MIT**: the files may be copied, modified and published, provided the copyright and license notice is kept. Filtersmith keeps NeverSink's `LICENSE` next to the files, the credit in the README and on the site, and the notice in the header of every generated `.filter` (specs.md, The NeverSink base).
-- The files are downloaded by a script of the project and committed, with their version: the site never loads them from GitHub at run time, so a change or an outage of that repository doesn't break the site.
+- The files are downloaded by a script of the project (`npm run update:neversink`, through the GitHub API, unauthenticated: 60 requests an hour, the script uses one or two) and committed, with their version: the site never loads them from GitHub at run time, so a change or an outage of that repository doesn't break the site.
 - **Risk**: the item names change with the patches of the game (1.0.0c renamed three currencies); until the base is updated, a generated filter may miss new items. The update script and the tests of the names keep the delay short.
 
 ## Path of Exile 2 (Grinding Gear Games)

@@ -1,0 +1,15 @@
+{
+  "version": "1.0.1a",
+  "commit": "8d52bb0f8c2134739cc06bf99bd8d16dda0f1941",
+  "repository": "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2",
+  "license": "MIT",
+  "files": {
+    "0-soft.filter": "NeverSink's filter 2 - 0-SOFT.filter",
+    "1-regular.filter": "NeverSink's filter 2 - 1-REGULAR.filter",
+    "2-semi-strict.filter": "NeverSink's filter 2 - 2-SEMI-STRICT.filter",
+    "3-strict.filter": "NeverSink's filter 2 - 3-STRICT.filter",
+    "4-very-strict.filter": "NeverSink's filter 2 - 4-VERY-STRICT.filter",
+    "5-uber-strict.filter": "NeverSink's filter 2 - 5-UBER-STRICT.filter",
+    "6-uber-plus-strict.filter": "NeverSink's filter 2 - 6-UBER-PLUS-STRICT.filter"
+  }
+}

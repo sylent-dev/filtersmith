@@ -61,7 +61,17 @@ Rejected:
 - **Vitest**: built on Vite, like Astro, it runs the TypeScript as it is, with no build step, fast enough to run at every save (`npm run test:watch`); the owner already uses it (ts-sveltekit-agni). `vitest.config.ts` is a plain Vitest configuration, in Node.js: the logic needs neither Astro nor Svelte, so Astro's `getViteConfig()`, which the Astro guide proposes for testing components, isn't needed; it comes back if a test ever renders a component. `expect.requireAssertions` fails a test that checks nothing.
 - **The tests sit next to the code**, as `src/lib/<module>.test.ts` (or `src/lib/<folder>/*.test.ts`), rather than in the `tests/` folder of the brief's first layout: a module and its test move together, and `vitest.config.ts` finds every `src/**/*.test.ts`.
 - **Unit tests only** for now: the round trip of the parser, the theme that only changes the style, the names validated against the base, snapshots of typical profiles (specs.md, Tests). The island is checked in a real browser by `scripts/check-overflow.mjs` (a script that throws fails it); tests of components (Vitest in a browser, `vitest-browser-svelte`) wait for a need.
-- **NeverSink's base** (step 2 of the roadmap): `scripts/update-neversink.ts` downloads the 7 files and the `LICENSE` of a version into `src/lib/base/`, committed with a `VERSION` file; it runs with Node.js 24, which executes TypeScript by stripping its types (only the syntax that can be erased: no `enum`, no namespace). How the site loads only the file of the chosen severity (a dynamic import of the text, or a fetch of a file of `public/`) is chosen in that step, with its weight.
+
+## NeverSink's base
+
+Built at step 2 of the roadmap (2026-12-18).
+
+- **`scripts/update-neversink.ts`**, run by `npm run update:neversink -- <tag | commit | latest>`, resolves the version to its commit through the GitHub API, downloads the 7 filters and the `LICENSE` at that commit from `raw.githubusercontent.com`, and writes them to `src/lib/base/` with `version.json` (NeverSink's version read from the header of the files, the commit, the repository, the license, and the original name of each file). It runs with Node.js 24, which executes TypeScript by stripping its types (only the syntax that can be erased: no `enum`, no namespace).
+- **Nothing is written before everything is checked**: every file downloaded, each one's header naming the expected severity (`# TYPE:`), all seven of the same version (`# VERSION:`). A file renamed upstream, or a version half published, fails the run and leaves the base as it was. A file is rewritten only when its bytes change: run again on the same version, the script changes nothing, and after a patch, `git diff` shows exactly what NeverSink changed.
+- **The bytes are kept as they are**: no line end converted, by the script or by Git (`src/lib/base/** -text` in `.gitattributes`), since the parser must give back the same bytes (step 3).
+- **The files are renamed** in kebab-case, by their severity (`0-soft.filter` … `6-uber-plus-strict.filter`), as the naming conventions ask; `version.json` keeps the original names. `LICENSE` keeps its standard name.
+- **`version.json` rather than a `VERSION` text file**: the generator imports it as it is, for the header of the generated file (NeverSink's version), with no parsing.
+- **The site loads only the file of the chosen severity** (to write at step 10c): `import.meta.glob("./base/*.filter", { query: "?raw", import: "default" })`, lazy by default, makes Vite write each filter as its own script, fetched only when it is asked for. Measured on 1.0.1a: about 317 KB each, about 31 KB compressed, which GitHub Pages serves compressed; the 6 other severities are never downloaded. The files get a hashed name, so a new base gets new URLs and no browser keeps an old one. Rejected: copying the files to `public/` and fetching them, which keeps a second copy of the files, an address to build with the base path, and no hash in the name.
 
 ## Deployment
 
@@ -131,6 +141,7 @@ Run `npm ci` first, and `npx playwright install --only-shell chromium` once. The
 | `npm run check:links` | linkinator and `scripts/check-urls.mjs` on `dist/` (after `npm run build`). |
 | `npm run check:overflow` | The width of every page on a phone and a computer (after `npm run build`). |
 | `npm run check` | Everything run before a commit and in CI: format, lint, tests, build, links, width. |
+| `npm run update:neversink -- <version>` | NeverSink's base at a tag (`1.0.1a`), a commit or `latest` into `src/lib/base/` ([NeverSink's base](#neversinks-base)); run again after a patch, then check `git diff` and the tests. |
 | `npm run brand:images` | The favicon, the iPhone icon and the preview card, from the brand assets. |
 | `python3 docs/mockups/serve.py <port>` | Serves the repository root without cache for the mock-up. The port of this project: `8747` (chosen at the setup, 2026-12-18, unused by the owner's other projects). |
 

@@ -1,0 +1,2 @@
+# NeverSink's base, kept byte for byte: the parser must give back the same bytes (docs/technical-choices.md, NeverSink's base).
+src/lib/base/** -text
