@@ -4,7 +4,15 @@ The steps chosen for the site described in [specs.md](specs.md), following [proc
 
 ## Size of the project
 
-<!-- Chosen with the owner at the setup (process.md, Size the project): the tools this project uses, and how far. For example: « A brand site of a few page types: every tool, in order, for the first cycle. » -->
+Chosen at the setup (2026-12-18), from the owner's brief: **a one-page tool with a large logic part**. One page does the job (questionnaire, live preview, download), but the value is in the generation of the filter, which must never break NeverSink's base. Hence:
+
+- **Specifications**: written at the setup from the brief; the open questions of `specs.md` are settled in the step that needs them (the theme ones at step 4, the profile ones at step 5, the page ones at step 1).
+- **Structure**: skipped for the V1 (one page and the legal notice); drawn in Excalidraw when the content pages come (backlog).
+- **The logic first**, in the order of the brief: parser and tests → generator and theme → rules of the profile → interface. All in `src/lib/`, plain TypeScript, tested with Vitest, with **a first `.filter` loaded in the game as early as possible** (step 4d), since the game is the only real validation.
+- **Then the interface**, through every tool: wireframes of the one page and its states, mock-up (3 or 4 styles in the mood of the dark fantasy theme), design system, build.
+- **Launch** on `filtersmith.sylent.tools`, then the retrospectives and the polish of the template.
+
+Sub-steps are sized for about 30 minutes of work and at most four commits each.
 
 ## Reference
 
@@ -12,7 +20,7 @@ Read only by the steps that need them:
 
 - [Technical choices](docs/technical-choices.md): the stack, the commands and the main designs, with their reasons.
 - [Branding](docs/branding.md): the brand assets, the visual identity and every design decision of the mock-up, with the tokens.
-- [External services](docs/external-services.md): limits and terms of the services, and the risks accepted by the owner.
+- [External services](docs/external-services.md): limits and terms of the services (GitHub Pages, NeverSink's repository), and the risks accepted by the owner.
 - [Lessons](docs/lessons.md): what working on the project taught, kept for the retrospectives.
 - [Roadmap archive](docs/roadmap-archive.md): the detail of the steps done, moved there once their pull request is merged.
 - [Backlog](backlog.md): what is noted and not chosen yet, read when the next work is chosen.
@@ -21,30 +29,44 @@ Read only by the steps that need them:
 
 Each step to come names the Claude model recommended for its session, so that the owner switches with `/model` before starting it; a new step or sub-step gets its model when it is written here. A judgment of what a quiet mistake would cost, not of the size of the step: Fable 5.2 for critical code (the rules of an external service the site must not break, what a form sends and to whom, the data a page states as true); Opus 5.5 for every other step (specifications, mock-up, pages, refactoring, launch, documentation).
 
+Here, the critical code is the generation of the filter: a parser that loses a line, a theme that touches a condition, or a rule of the profile that hides a valuable drop breaks the player's game quietly. Steps 3, 4b, 4c and 5 run on Fable 5.2.
+
 The subagents (`code-reviewer`, `dependency-reviewer`) name no model and run on the model of the session, but a code review, whose model follows what it reads: Opus 5.5 for a pull request of tests alone or of moves alone; Fable 5.2 for critical code; the model of the session otherwise. Claude Code gives `code-reviewer` its model when it launches it, and says it with the cost of the review; the notes of a review name at their top the model that wrote them. If a step proves harder than its model (a review that keeps finding medium recommendations, a design that doesn't settle), say so and propose to switch.
 
 ## Steps
 
-<!--
-The usual steps of the first cycle of a site; adapt them at the setup, one line per step done with its pull requests. Each step names its model, the tools it needs (process.md, Size a change) and the number of pull requests expected, e.g. « (model: Opus 5.5; specifications, build; 1 pull request expected) ». A later cycle adds its steps under a heading of its own (« Cycle 2: testimonials and an English version »), numbered after the last one.
--->
+### Cycle 1: the V1 online
 
-### Cycle 1: the site online
-
-- [ ] **0. Project setup** (model: Opus 5.5): the size of the project, the Project section of `CLAUDE.md`, the name of the site, the port of the mock-up server, the repository settings.
-- [ ] **1. Specifications and structure** (model: Opus 5.5): audiences, value proposition, success criteria, acceptance criteria per page type, page budget, brand assets, external services; the content tree in Excalidraw, the URLs and redirects.
-- [ ] **2. Wireframes** (model: Opus 5.5): one Excalidraw wireframe per page type, phone first.
-- [ ] **3. Mock-up** (model: Opus 5.5): 3 or 4 styles, then every page of the first release in `docs/mockups/`, checked on the owner's phone; decisions in `docs/branding.md`.
-- [ ] **4. Design system** (model: Opus 5.5): the tokens in `docs/branding.md`, the mock-up rewritten to use only them, an entry in `design-journal.md`.
-- [ ] **5. Skeleton and deployment** (model: Opus 5.5): the tokens and fonts of the mock-up in `src/styles/`, the brand assets (`npm run brand:images`), the header and footer, the deployment to the `github.io` preview.
-- [ ] **6. Pages** (model: Opus 5.5): one step per page type, as specified.
-- [ ] **7. Quality review** (model: Opus 5.5, Fable 5.2 for the critical areas): before the launch, the whole site reviewed area by area (process.md, Launch): `code-reviewer` in its area mode, one pass per area at once (the layouts and components, the pages, the styles, the scripts and the build), each told what the others read and given the results of `npm run check` run once before them, against SOLID, DRY and KISS. Its findings split into pull requests: the fixes of behavior, what needs a mock-up, the moves last.
-- [ ] **8. Launch** (model: Opus 5.5): the site checked on the preview (Lighthouse scores, keyboard pass, main action end to end), the DNS switched by the owner, the custom domain and HTTPS.
-- [ ] **9. First retrospective** (model: Opus 5.5): right after the launch, while the lessons are fresh: the success criteria checked, the lessons of `docs/lessons.md` sorted one by one with the owner (process.md, Retrospective), into this project, the templates, or dropped; the backlog sorted, the memory moved to the files.
+- [x] **0. Project setup** (model: Opus 5.5): the template follow-up, Svelte 5 and Vitest, the README, `specs.md` from the brief, this roadmap, the technical choices, the repository settings (squash merging, ruleset on `main`, GitHub Pages and its preview variables). Pull request [#1](https://github.com/sylent-dev/filtersmith/pull/1).
+- [ ] **1. Specifications of the page** (model: Opus 5.5; specifications; 1 pull request expected): the open questions of `specs.md` that don't wait on the logic, settled with the owner: success criteria (1), budget (10), browsers (11), language of the game client (12), the phone visitor (13), legal notice (14), analytics (15), the answers between visits (16).
+- [ ] **2. NeverSink base** (model: Opus 5.5; build; 1 pull request expected): `scripts/update-neversink.ts`, run with Node.js, downloads the 7 `.filter` files and the `LICENSE` of a given NeverSink version (a tag or a commit, 1.0.1a first) into `src/lib/base/`, with a `VERSION` file; an `npm run update:neversink` command; the files committed; the README credit updated (the files are now there). Done when the script, run again on the same version, changes nothing.
+- [ ] **3. Parser** (model: Fable 5.2; build; 2 pull requests expected):
+  - [ ] **3a. Blocks and round trip**: `src/lib/parser/`: a `.filter` text into typed lines and blocks (header `Show`/`Hide`/`#Show`/`#Hide`, conditions, actions, comments, section headers, empty lines, lines not understood kept as they are), and the writer back to text; the test of the round trip on each of the 7 base files (identical bytes, tabs and line ends included).
+  - [ ] **3b. Markers and actions**: the markers of the header comment (`$type`, `$tier`, `!style`, `%…`) and the style actions (`SetFontSize`, the three colours with their optional alpha, `PlayEffect`, `MinimapIcon`) read into typed values, with their tests on real blocks of the base; the list of the `Class` and `BaseType` names of the base, for the validation of step 5.
+- [ ] **4. Theme and generator** (model: Opus 5.5 for 4a and 4d, Fable 5.2 for 4b and 4c; specifications, build, test in the game; 4 pull requests expected):
+  - [ ] **4a. Theme decisions**: open questions 2, 3 and 4 settled with the owner (the font scale, `PlayEffect`/`MinimapIcon`, the categories outside the table), on a small page of the theme in `docs/mockups/` showing each row at its size; the mapping of `$type`/`$tier`/`!style` to the rows of the theme written in `specs.md`.
+  - [ ] **4b. Theme**: `src/lib/themes/dark-fantasy.ts`, the one file read by the generator and the preview, and the function that applies it to the parsed blocks; the test that the theme changes only the style actions (conditions, `Continue`, `Show`/`Hide` and the order identical before and after), on the 7 severities.
+  - [ ] **4c. Generator and first file**: `src/lib/generate.ts` (base + theme → text, with the header: Filtersmith and its version, NeverSink's version, credit and MIT license, date), and a local command that writes a themed `.filter` of each severity to `outputs/`, for the test in the game.
+  - [ ] **4d. First test in the game** (the owner, with Claude Code): the 7 files loaded in Path of Exile 2 on PC, following a guide written in `docs/tests/` (`hand-test-guides` skill): no loading error, the drops readable in the town and in a map; each error fixed with the test that would have caught it; the findings in `specs.md` (theme) and the backlog.
+- [ ] **5. Rules of the profile** (model: Fable 5.2; specifications, build, test in the game; 3 pull requests expected):
+  - [ ] **5a. Profile and severity**: open questions 5 to 8 settled with the owner; `src/lib/profile/`: the `Profile` type (serialisable to JSON), its defaults, and the suggested severity from the level and the progression, with their tests.
+  - [ ] **5b. Rules of the build**: open question 9 settled; `src/lib/rules/`: the blocks added at the top of the file (the weapons and the defence of the build highlighted, the other weapons and armours hidden without hiding what has value), the validation of every `Class`/`BaseType` against the base (open question 18), with their tests.
+  - [ ] **5c. Other rules and snapshots**: the Scrolls of Wisdom, the bases to craft, trade or SSF; the summary of the profile in the header; snapshots of the file generated for a few typical profiles; a second test in the game with two profiles, following the guide of 4d.
+- [ ] **6. Wireframes** (model: Opus 5.5; wireframes; 1 pull request expected): the home page in Excalidraw, phone first, then desktop, with its states (questionnaire empty, filled, severity changed by hand, download done, script failed), and the legal notice.
+- [ ] **7. Mock-up** (model: Opus 5.5; mock-up; 2 pull requests expected): 3 or 4 styles of the site in the mood of the dark fantasy theme, from sober to spectacular, with the real questions and a preview drawn from the theme of step 4b; then the chosen style on every state of the page, checked on the owner's phone; decisions in `docs/branding.md`, the logo and the icon included.
+- [ ] **8. Design system** (model: Opus 5.5; design system; 1 pull request expected): the tokens in `docs/branding.md`, the mock-up rewritten to use only them, an entry in `design-journal.md`.
+- [ ] **9. Skeleton and deployment** (model: Opus 5.5; build; 1 pull request expected): the tokens and fonts of the mock-up in `src/styles/`, the brand assets (`npm run brand:images`), the header and footer (with the credit to NeverSink and the statement that the tool is not official), the `github.io` preview checked after the merge.
+- [ ] **10. The island** (model: Opus 5.5; build; 3 pull requests expected): the placeholder `src/components/filter-forge.svelte` replaced, the logic always called from `src/lib/`:
+  - [ ] **10a. Questionnaire**: the 9 questions, the suggested severity and its change by hand, the `Profile` kept as decided in question 16; keyboard and labels.
+  - [ ] **10b. Live preview**: the example drops drawn with the theme and the profile, updated at each answer, with the note that the preview is indicative.
+  - [ ] **10c. Download and install text**: only the base file of the chosen severity loaded, the `.filter` generated and downloaded in the browser, the install instructions and the reminder to generate the file again after a patch; the legal notice written; the acceptance criteria of the page gone through on the preview.
+- [ ] **11. Quality review** (model: Opus 5.5, Fable 5.2 for `src/lib/`): before the launch, the whole site reviewed area by area (process.md, Launch): `code-reviewer` in its area mode, one pass per area at once (the logic of `src/lib/` and its tests, the island and the components, the pages and the styles, the scripts and the build), each told what the others read and given the results of `npm run check` run once before them, against SOLID, DRY and KISS. Its findings split into pull requests: the fixes of behavior, what needs a mock-up, the moves last.
+- [ ] **12. Launch, first release** (model: Opus 5.5; launch; 1 pull request expected): the generated filter tested again in the game for the 7 severities and the typical profiles (guide of 4d); the site checked on the preview (Lighthouse scores, keyboard pass, the download end to end on a computer); the DNS `CNAME` of `filtersmith.sylent.tools` set by the owner, the custom domain and HTTPS; version 1.0.0.
+- [ ] **13. First retrospective** (model: Opus 5.5): right after the launch, while the lessons are fresh: the success criteria checked, the lessons of `docs/lessons.md` sorted one by one with the owner (process.md, Retrospective), into this project, the templates, or dropped; the backlog sorted, the memory moved to the files.
 
 ### After the launch
 
-- [ ] **Polish** (model: Opus 5.5): the last touches, picked with the owner from `backlog.md`.
-- [ ] **Second retrospective** (model: Opus 5.5): right after the polish, the same sorting on the lessons written since the first one, with the visitors' feedback and the success criteria that needed time as well.
+- [ ] **Polish** (model: Opus 5.5): the last touches, picked with the owner from `backlog.md`; the first update of NeverSink's base after a patch, with the test in the game.
+- [ ] **Second retrospective** (model: Opus 5.5): right after the polish, the same sorting on the lessons written since the first one, with the players' feedback and the success criteria that needed time as well.
 
 The steps may be split into sub-steps when a pull request grows too large. When no step is left, Claude Code proposes the next items of the backlog to the owner.

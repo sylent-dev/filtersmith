@@ -1,5 +1,6 @@
 ---
 // The home page. Its texts are in src/content/home.json.
+import FilterForge from "../components/filter-forge.svelte";
 import page from "../content/home.json";
 import SiteLayout from "../layouts/site-layout.astro";
 ---
@@ -9,6 +10,7 @@ import SiteLayout from "../layouts/site-layout.astro";
     <div class="wrap">
       <h1 id="hero-title">{page.heading}</h1>
       <p class="lead">{page.lead}</p>
+      <FilterForge client:load {...page.forge} />
     </div>
   </section>
 </SiteLayout>

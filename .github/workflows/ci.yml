@@ -1,6 +1,7 @@
 # The checks run before every commit (docs/technical-choices.md, Commands), on every pull
-# request: format, lint, production build, internal links, former URLs and the width of the
-# pages on a phone, which needs the Chromium of Playwright.
+# request: format, lint and types, the unit tests of src/lib/ (Vitest), production build,
+# internal links, former URLs and the width of the pages on a phone, which needs the Chromium of
+# Playwright.
 name: CI
 
 on:

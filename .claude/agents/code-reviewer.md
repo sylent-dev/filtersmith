@@ -24,12 +24,14 @@ In the branch mode:
 
 1. Run `git fetch origin`, then `git diff origin/main...HEAD` and `git log origin/main..HEAD --oneline` to identify the changes. Compare with `origin/main`, not the local `main`, which may be behind.
 2. Review the changed templates, components, styles, scripts, content files, framework config, dependencies and workflows in `.github/`. Read the surrounding code when needed to judge a change.
-3. Run `npm run check` (formatter, linters, production build, links and former addresses, width of the pages), as listed in `docs/technical-choices.md` (Commands). If Chromium is missing, run `npx playwright install --only-shell chromium` first.
+3. Run `npm run check` (formatter, linters, unit tests, production build, links and former addresses, width of the pages), as listed in `docs/technical-choices.md` (Commands). If Chromium is missing, run `npx playwright install --only-shell chromium` first.
 
 Only run read-only commands (`git fetch`, `git diff`, `git log`, the build and the checks). Never commit, push, edit or format files.
 
 ## What to look for
 
+- **Logic and tests** (`src/lib/`): plain TypeScript with no Svelte or Astro import; every change of behavior has its Vitest test; the parser keeps every line of NeverSink's base (round trip), the theme changes only the style actions, never a condition, `Continue`, `Show`/`Hide` or the order of the blocks; a rule of the profile never hides what has value; NeverSink's license and credit kept in the generated header (specs.md, Generation pipeline).
+- **Svelte island**: Svelte 5 runes only, the logic imported from `src/lib/` rather than written in the component, its texts received as props from the content files, keyboard access and labels of the questionnaire.
 - **Correctness**: build errors or warnings, broken internal links, internal links that don't go through `href()` (they break under the base path of the preview), the former addresses of `src/data/urls.json` still resolving.
 - **HTML and accessibility**: semantic elements, heading order, labels of the form fields, `alt` texts, contrast, keyboard access and visible focus, `lang="fr"`.
 - **SEO**: title and meta description on every page, canonical links, redirects of the former URLs.

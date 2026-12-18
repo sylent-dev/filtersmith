@@ -1,23 +1,26 @@
 # Technical choices
 
-The technical choices of the [roadmap](../roadmap.md), with their reasons and the alternatives rejected. They come from the template, first used for sylent.art (2026-10): confirm or adapt them in the specifications step, and record each change here with its date.
+The technical choices of the [roadmap](../roadmap.md), with their reasons and the alternatives rejected. They come from the template, first used for sylent.art (2026-10), and were adapted to Filtersmith at its setup (2026-12-18): an Astro site with one Svelte island, the business logic in plain TypeScript tested with Vitest. Record each change here with its date.
 
 ## Stack
 
 | Topic | Choice | Reason |
 |---|---|---|
-| Hosting | GitHub Pages, with a custom domain | Free for a public repository, no server to maintain, HTTPS included. Limits in [external-services.md](external-services.md). |
-| Static site generator | [Astro](https://astro.build/) 7, static output | Built-in redirects, validated content collections, image optimization and zero JavaScript by default. Its syntax (HTML, CSS, a little JavaScript) is easy to read and edit. |
+| Hosting | GitHub Pages, with the custom domain `filtersmith.sylent.tools` (decided on 2026-12-18) | Free for a public repository, no server to maintain, HTTPS included; the whole tool runs in the browser, so a static host is enough. Limits in [external-services.md](external-services.md). |
+| Static site generator | [Astro](https://astro.build/) 7, static output | Chosen with the owner on 2026-12-18, in place of Svelte and Vite alone: the content pages planned later (guides, gallery of themes, patch notes) and the search ranking need pages rendered as HTML; Astro has routes per language for the i18n to come; and the template was ready (deployment to GitHub Pages, CI, conventions). Built-in redirects, validated content collections, image optimization and zero JavaScript by default. |
+| Interactive island | [Svelte](https://svelte.dev/) 5 with runes, through the official integration [`@astrojs/svelte`](https://docs.astro.build/en/guides/integrations-guide/svelte/): **one island**, `client:load`, for the questionnaire, the live preview and the download | See [Svelte island](#svelte-island). |
+| Business logic | Plain TypeScript in `src/lib/`, with no Svelte and no Astro dependency | The rule of the brief: the parser, the theme, the rules of the profile and the generator are tested alone, and would survive a change of interface. See [Logic and tests](#logic-and-tests). |
+| Unit tests | [Vitest](https://vitest.dev/) 5, in Node.js | See [Logic and tests](#logic-and-tests). |
 | Runtime and packages | Node.js 24 LTS, npm (`package-lock.json`) | The version is pinned in `.nvmrc` and in `engines` of `package.json`, and CI uses the same one. |
 | Styles | Native CSS, design tokens as CSS custom properties | See [Styles](#styles). |
 | Content | JSON and Markdown files in `src/content/`, interface texts in `src/i18n/fr.json` | The content stays out of the layouts and components, so that a translation can be added later (see [Content](#content)). |
-| Formatter | Prettier, with `prettier-plugin-astro` | One tool for Astro, CSS, JavaScript, JSON and the content. The documentation (`*.md` at the root, `docs/`, `.claude/`) is left out (`.prettierignore`): Prettier would pad every table to its widest cell. |
-| Linters | ESLint with `typescript-eslint`, `eslint-plugin-astro` and its strict accessibility rules (`jsx-a11y-strict`, with `eslint-plugin-jsx-a11y-x`); Stylelint with `stylelint-config-standard` and `stylelint-config-html`; `astro check` | Errors and missing accessibility attributes in the templates, invalid or duplicate CSS (the `<style>` blocks included), type errors and wrong component props. `eslint-plugin-jsx-a11y-x` is the maintained fork that `eslint-plugin-astro` supports. |
+| Formatter | Prettier, with `prettier-plugin-astro` and `prettier-plugin-svelte` | One tool for Astro, Svelte, CSS, TypeScript, JSON and the content. The documentation (`*.md` at the root, `docs/`, `.claude/`) is left out (`.prettierignore`): Prettier would pad every table to its widest cell. |
+| Linters | ESLint with `typescript-eslint`, `eslint-plugin-astro` and its strict accessibility rules (`jsx-a11y-strict`, with `eslint-plugin-jsx-a11y-x`), and `eslint-plugin-svelte`; Stylelint with `stylelint-config-standard` and `stylelint-config-html` (Astro and Svelte); `astro check` and `svelte-check` | Errors and missing accessibility attributes in the templates, invalid or duplicate CSS (the `<style>` blocks included), type errors and wrong component props. `eslint-plugin-jsx-a11y-x` is the maintained fork that `eslint-plugin-astro` supports. `astro check` doesn't read the `.svelte` files: `svelte-check` types them, and reports the warnings of the Svelte compiler (accessibility included), which `--fail-on-warnings` turns into errors. The lint setup follows the template, with the Svelte plugins of ts-sveltekit-agni; agni's stricter typed rules wait in the backlog. |
 | Link check | linkinator on the built site, plus `scripts/check-urls.mjs` | See [Addresses check](#addresses-check). |
 | Width check | `scripts/check-overflow.mjs`, in the Chromium of [Playwright](https://playwright.dev/) | See [Width check](#width-check). |
 | Brand images | `scripts/brand-images.mjs`, in the same Chromium | The favicon and the preview card made again in one command when the brand changes. See [Brand images](#brand-images). |
 | Deployment | GitHub Actions (`.github/workflows/deploy.yml`) on every push to `main`, with `withastro/action` and `actions/deploy-pages` | A merged pull request is deployed without a manual step. See [Deployment](#deployment). |
-| Checks in CI | GitHub Actions (`.github/workflows/ci.yml`) on every pull request | Runs `npm run check`, the same command as before a commit. |
+| Checks in CI | GitHub Actions (`.github/workflows/ci.yml`) on every pull request | Runs `npm run check`, the same command as before a commit: the unit tests included. |
 | Updates | Dependabot (`.github/dependabot.yml`), weekly | npm packages (minor and patch grouped) and GitHub Actions. The `dependency-reviewer` subagent reads its pull requests on demand and recommends, for each, to merge or to set aside (kept on 2026-10-31 to see how it works, before deciding between it and manual updates with security alerts only). |
 
 Rejected:
@@ -26,6 +29,9 @@ Rejected:
 - **Hugo**: one fast binary, but its Go template language is harder to read and edit.
 - **Hand-written HTML**: the header and footer copied in every page, and nothing checks the content or the redirects.
 - **An application framework (Vue, React, Laravel)**: it needs a server or ships a JavaScript application, for a handful of static pages.
+- **Svelte 5 and Vite alone** (the first idea of the brief, replaced on 2026-12-18): a single-page application, fine for the tool, but the content pages, their search ranking and the routes per language would have to be built by hand.
+- **SvelteKit with its static adapter**: the owner's most recent stack (ts-sveltekit-agni), but a framework of application for a site of mostly static pages, without the template's deployment, checks and conventions.
+- **React, Vue or Solid for the island**: Astro supports them as well; Svelte is the owner's framework, and compiles to a small script.
 
 ## Astro
 
@@ -37,13 +43,31 @@ Rejected:
 - **Not-found page**: `src/pages/404.astro`, written as `404.html`, which GitHub Pages serves for every path without a page, with `noindex` and no canonical link.
 - **Images**: the `astro:assets` `<Image>` component converts the images to WebP at the size they are shown and sets their width and height, which avoids layout shifts.
 - **Fonts**: Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font />` in the layout) downloads the fonts at build time and serves them from the site itself, with a fallback adjusted to their metrics so that the text doesn't move when they load. Only fonts whose license allows self-hosting (SIL Open Font License).
-- **JavaScript**: none by default. The scripts the mock-up needs (animations, 3D) are chosen after it, installed with npm and bundled by Astro, without a CDN; the content never depends on them, and nothing moves when the visitor asked to reduce motion.
+- **JavaScript**: none by default, but the Svelte island of the home page ([Svelte island](#svelte-island)). The scripts the mock-up may add (animations) are chosen after it, installed with npm and bundled by Astro, without a CDN; the content of the pages never depends on them, and nothing moves when the visitor asked to reduce motion.
+
+## Svelte island
+
+- **One island**: the questionnaire, the live preview and the download share the `Profile`, so they are one Svelte component tree, `src/components/filter-forge.svelte` (a placeholder until step 10 of the roadmap), rendered by the home page. The rest of the site (header, footer, install text, legal notice, the future content pages) stays in Astro, rendered as HTML with no JavaScript.
+- **`client:load`**: the tool is the reason of the page, so it runs as soon as the page loads; `client:visible` or `client:idle` would delay the first answer. Astro still renders the island as HTML at build time, so the page shows its first state before the script runs.
+- **Svelte 5 runes** (`$state`, `$derived`, `$props`) everywhere: `compilerOptions.runes` is on in `svelte.config.js`, read by the Astro integration, `svelte-check`, ESLint and Prettier. `vitePreprocess` lets a component use `<script lang="ts">`.
+- **Texts**: no French text in a component; the island receives its texts as props from `src/content/` (or `src/i18n/fr.json`), as the Astro components do (CLAUDE.md, Language).
+- **Logic**: the island only asks, shows and downloads; everything it computes is imported from `src/lib/`.
+- **Styles**: as in Astro, the `<style>` block of a Svelte component is scoped to it, and uses the design tokens of `src/styles/tokens.css`.
+- Following the [Astro guide of the Svelte integration](https://docs.astro.build/en/guides/integrations-guide/svelte/) (`npx astro add svelte`), not older projects.
+
+## Logic and tests
+
+- **`src/lib/`**, plain TypeScript: the parser of `.filter` files, the theme, the profile and its rules, the generator (the layout planned by the brief: `base/`, `parser/`, `profile/`, `rules/`, `themes/`, `generate.ts`). No file of `src/lib/` imports Svelte, Astro or a `.svelte`/`.astro` file: ESLint refuses it (`no-restricted-imports`).
+- **Vitest**: built on Vite, like Astro, it runs the TypeScript as it is, with no build step, fast enough to run at every save (`npm run test:watch`); the owner already uses it (ts-sveltekit-agni). `vitest.config.ts` is a plain Vitest configuration, in Node.js: the logic needs neither Astro nor Svelte, so Astro's `getViteConfig()`, which the Astro guide proposes for testing components, isn't needed; it comes back if a test ever renders a component. `expect.requireAssertions` fails a test that checks nothing.
+- **The tests sit next to the code**, as `src/lib/<module>.test.ts` (or `src/lib/<folder>/*.test.ts`), rather than in the `tests/` folder of the brief's first layout: a module and its test move together, and `vitest.config.ts` finds every `src/**/*.test.ts`.
+- **Unit tests only** for now: the round trip of the parser, the theme that only changes the style, the names validated against the base, snapshots of typical profiles (specs.md, Tests). The island is checked in a real browser by `scripts/check-overflow.mjs` (a script that throws fails it); tests of components (Vitest in a browser, `vitest-browser-svelte`) wait for a need.
+- **NeverSink's base** (step 2 of the roadmap): `scripts/update-neversink.ts` downloads the 7 files and the `LICENSE` of a version into `src/lib/base/`, committed with a `VERSION` file; it runs with Node.js 24, which executes TypeScript by stripping its types (only the syntax that can be erased: no `enum`, no namespace). How the site loads only the file of the chosen severity (a dynamic import of the text, or a fetch of a file of `public/`) is chosen in that step, with its weight.
 
 ## Deployment
 
 - `.github/workflows/deploy.yml` follows the [Astro guide](https://docs.astro.build/en/guides/deploy/github/): `withastro/action` installs, builds and uploads `dist/`, then `actions/deploy-pages` publishes it. In the repository's **Settings → Pages**, the source is **GitHub Actions**.
-- **Until the launch**, the site is checked at `https://<owner>.github.io/<repository>/`, a project site under a base path: the repository variables `SITE_URL` (`https://<owner>.github.io`) and `BASE_PATH` (`/<repository>`), in **Settings → Secrets and variables → Actions → Variables**, are read by `astro.config.mjs`. Every internal link goes through `href()` (`src/lib/url.ts`), and the layout adds `noindex` under a base.
-- **At the launch**, the custom domain is set in the Pages settings with HTTPS enforced, and the two variables are deleted: the site is then built for the `site` of `astro.config.mjs`, at the root. A workflow with `actions/deploy-pages` ignores a `CNAME` file: the domain lives in the Pages settings only.
+- **Until the launch**, the site is checked at `https://sylent-dev.github.io/filtersmith/`, a project site under a base path: the repository variables `SITE_URL` (`https://sylent-dev.github.io`) and `BASE_PATH` (`/filtersmith`), in **Settings → Secrets and variables → Actions → Variables**, set at the setup (2026-12-18), are read by `astro.config.mjs`. Every internal link goes through `href()` (`src/lib/url.ts`), and the layout adds `noindex` under a base.
+- **At the launch**, the owner sets a DNS `CNAME` record from `filtersmith.sylent.tools` to `sylent-dev.github.io`; the custom domain is then set in the Pages settings with HTTPS enforced, and the two variables are deleted: the site is then built for the `site` of `astro.config.mjs`, `https://filtersmith.sylent.tools`, at the root. A workflow with `actions/deploy-pages` ignores a `CNAME` file: the domain lives in the Pages settings only.
 - Only the `deploy` job may write to GitHub Pages (`pages: write`, `id-token: write`); the build job, which runs the dependencies, only reads the repository.
 - A ruleset on `main` requires a pull request, merged by squash only, whose `check` job passes, and forbids force pushes and deleting the branch.
 
@@ -92,12 +116,14 @@ Run `npm ci` first, and `npx playwright install --only-shell chromium` once. The
 | `npm run preview` | Serves the production build of `dist/` locally. |
 | `npm run format` | Formats every file with Prettier. |
 | `npm run format:check` | Checks the formatting without changing files. |
-| `npm run lint` | `astro check`, ESLint and Stylelint. |
+| `npm run lint` | `astro check`, `svelte-check` (warnings fail it), ESLint and Stylelint. |
+| `npm test` | The unit tests of `src/` (Vitest), once. |
+| `npm run test:watch` | The unit tests, run again at every save. |
 | `npm run check:links` | linkinator and `scripts/check-urls.mjs` on `dist/` (after `npm run build`). |
 | `npm run check:overflow` | The width of every page on a phone and a computer (after `npm run build`). |
-| `npm run check` | Everything run before a commit and in CI: format, lint, build, links, width. |
+| `npm run check` | Everything run before a commit and in CI: format, lint, tests, build, links, width. |
 | `npm run brand:images` | The favicon, the iPhone icon and the preview card, from the brand assets. |
-| `python3 docs/mockups/serve.py <port>` | Serves the repository root without cache for the mock-up. The port of this project: `<port>` (choose one between 8700 and 8799 at the setup, unused by the other projects). |
+| `python3 docs/mockups/serve.py <port>` | Serves the repository root without cache for the mock-up. The port of this project: `8747` (chosen at the setup, 2026-12-18, unused by the owner's other projects). |
 
 ## Exceptions to the naming conventions
 
@@ -105,5 +131,6 @@ Imposed by Astro or the tools, everything else in kebab-case:
 
 - `src/pages/404.astro` and `src/pages/3xx.astro`: the names Astro gives the not-found page and the redirect page; `src/pages/robots.txt.ts`, named after the file it writes.
 - The pages are named after their URL, in the language of the site (`src/pages/mentions-legales.astro`); dynamic routes use brackets (`src/pages/offres/[offer].astro`).
-- Configuration files keep the names the tools look for: `astro.config.mjs`, `src/content.config.ts`, `eslint.config.js`, `.prettierrc`, `.prettierignore`, `.stylelintrc.json`, `linkinator.config.json`, `.nvmrc`, `tsconfig.json`, `.vscode/extensions.json` (the VS Code extensions of Astro, Prettier, ESLint and Stylelint, proposed when the folder is opened).
-- Component files stay in kebab-case (`src/components/site-header.astro`), although the Astro documentation names them in PascalCase; they are imported under a PascalCase name (`import SiteHeader from ...`), as Astro requires.
+- Configuration files keep the names the tools look for: `astro.config.mjs`, `svelte.config.js`, `vitest.config.ts`, `src/content.config.ts`, `eslint.config.js`, `.prettierrc`, `.prettierignore`, `.stylelintrc.json`, `linkinator.config.json`, `.nvmrc`, `tsconfig.json`, `.vscode/extensions.json` (the VS Code extensions of Astro, Svelte, Vitest, Prettier, ESLint and Stylelint, proposed when the folder is opened).
+- Component files stay in kebab-case (`src/components/site-header.astro`, `src/components/filter-forge.svelte`), although the Astro and Svelte documentations name them in PascalCase; they are imported under a PascalCase name (`import SiteHeader from ...`), as Astro and Svelte require.
+- The unit tests are named after the module they test, with `.test.ts` (`src/lib/url.test.ts`), the suffix Vitest looks for.
