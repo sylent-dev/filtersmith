@@ -12,6 +12,8 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 <!-- Small touches, one small pull request each. -->
 
+- `npm audit` reports 17 advisories (16 moderate, 1 critical) in the packages inherited from the template, all fixable by `npm audit fix`: `astro` (an XSS through dynamic tag names, an image endpoint of `@astrojs/node`, which the site doesn't use), and, in the development tools only, `cross-spawn` (critical, on Windows), `minimatch`, `glob`, `semver`, `css-what`. Update them through the Dependabot pull requests or one `build` pull request, with `npm run check`. Depends on: nothing. Noted on 2026-12-18 (setup).
+
 ## Edge cases
 
 <!-- Cases at the margin that need thought before a pull request. -->
@@ -20,11 +22,18 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 <!-- New pages, sections or behaviors for a later cycle. -->
 
+- Other themes besides dark fantasy (steel / blue-grey, darker, more faded…), chosen on the questionnaire, each one file of `src/lib/themes/`. Depends on: the theme of the V1 tested in the game (step 4d). Noted on 2026-12-18 (brief).
+- A profile shareable by link: the `Profile` encoded in the URL, so that a player sends their settings or finds them again after a patch. Depends on: the `Profile` serialisable to JSON (step 5a); the length of the URL. Noted on 2026-12-18 (brief).
+- Content pages: guides, a gallery of the themes, notes of the updates of the base after each patch; the structure drawn in Excalidraw first (process.md, Structure). Depends on: the V1 online. Noted on 2026-12-18 (brief).
+
 ## Large works
 
 <!-- Works of several cycles, or that change the structure. -->
 
-- The method of the template lacks what the shared `refactoring-pass` skill needs, while `roadmap.md` plans refactoring (Models, step 7) and `CLAUDE.md` holds retrospectives « like the refactoring »: the rule of `CLAUDE.md`, Development, to refactor what the change touches before each commit; a Priorities section in `.claude/agents/code-reviewer.md` (the levels of a finding, read from its consequence); `docs/code-quality.md`, the rules of the code and its Refactoring section (the checks to run after each commit); and critical code in `CLAUDE.md`, Code review (a review run again, a test per fix, until no high or medium finding is left), which only `roadmap.md` (Models) names today. `rust-desktop-template` has all four, written for Rust: the rules for Astro, TypeScript and CSS are the owner's to choose, not copied. Until then, the skill stops at its Needs. Depends on: the owner's choice of the rules of the code. Noted on 2026-12-09 (prompt audit).
+- The console: the filter sent to the player's pathofexile.com account, the only way for a console player to use it, through the OAuth of Grinding Gear Games; a server or a client flow to design, and the terms of the API to read first (docs/external-services.md). Depends on: the access to the OAuth of GGG; it may break the « no server » rule. Noted on 2026-12-18 (brief).
+- Other languages (i18n): the interface translated (English first), with Astro's routes per language; the item names already stay in English in the filter. Depends on: the texts kept out of the components (`src/content/`, `src/i18n/fr.json`), already the rule. Noted on 2026-12-18 (brief).
+- Stricter lint rules, as in ts-sveltekit-agni: typescript-eslint `strictTypeChecked` and `stylisticTypeChecked` with the type information, `switch-exhaustiveness-check`, `no-unsafe-type-assertion`, an exception always one line with its reason, `--max-warnings 0`. Useful for the logic of `src/lib/`, where a quiet mistake breaks a filter; it costs a few rules to tune. Depends on: the owner's choice, before step 3 ideally. Noted on 2026-12-18 (setup).
+- The method of the template lacks what the shared `refactoring-pass` skill needs, while `roadmap.md` plans refactoring (Models, step 11) and `CLAUDE.md` holds retrospectives « like the refactoring »: the rule of `CLAUDE.md`, Development, to refactor what the change touches before each commit; a Priorities section in `.claude/agents/code-reviewer.md` (the levels of a finding, read from its consequence); `docs/code-quality.md`, the rules of the code and its Refactoring section (the checks to run after each commit); and critical code in `CLAUDE.md`, Code review (a review run again, a test per fix, until no high or medium finding is left), which only `roadmap.md` (Models) names today. `rust-desktop-template` has all four, written for Rust: the rules for Astro, TypeScript and CSS are the owner's to choose, not copied. Until then, the skill stops at its Needs. Depends on: the owner's choice of the rules of the code. Noted on 2026-12-09 (prompt audit).
 
 ## Waiting on others
 
