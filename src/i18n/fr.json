@@ -1,9 +1,9 @@
 {
-  "$comment": "The interface texts shared by every page, in French: no French text is written in a layout or a component (CLAUDE.md, Language). Replace the values at the setup of a project.",
+  "$comment": "The interface texts shared by every page, in French: no French text is written in a layout or a component (CLAUDE.md, Language).",
   "site": {
-    "name": "Nom du site",
+    "name": "Filtersmith",
     "ogLocale": "fr_FR",
-    "cardAlt": "Le logo et l’adresse du site."
+    "cardAlt": "Le logo de Filtersmith et l’adresse du site."
   },
   "skipLink": "Aller au contenu",
   "nav": {
@@ -12,6 +12,6 @@
   },
   "footer": {
     "legal": "Mentions légales",
-    "copyright": "© {year} Nom du site"
+    "copyright": "© {year} Filtersmith"
   }
 }

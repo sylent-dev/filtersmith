@@ -1,8 +1,18 @@
 {
-  "name": "astro-static-website",
+  "name": "filtersmith",
+  "description": "Forge your Path of Exile 2 loot filter in a minute: a short questionnaire, a dark fantasy theme, a .filter file to download.",
   "type": "module",
   "version": "0.0.1",
   "private": true,
+  "license": "MIT",
+  "homepage": "https://filtersmith.sylent.tools",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sylent-dev/filtersmith.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sylent-dev/filtersmith/issues"
+  },
   "engines": {
     "node": ">=24"
   },

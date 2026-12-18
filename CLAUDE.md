@@ -12,12 +12,10 @@
 
 ## Project
 
-<!-- Fill at the setup: what the site is, for whom, its domain, what is out of scope. For example:
-- `example.com` is the website of …, a static site hosted on GitHub Pages at the custom domain `example.com`.
-- Out of scope: user accounts and any back-end. Everything must work without a server.
-- Keep the URLs of the former site, or provide a redirect for each one (`src/data/urls.json`).
--->
-
+- Filtersmith generates a personalised loot filter for Path of Exile 2 from a short questionnaire, on top of NeverSink's PoE2 filter (MIT), with a muted « dark fantasy » theme. It is a static site hosted on GitHub Pages at the custom domain `filtersmith.sylent.tools`, for the players of Path of Exile 2 on PC.
+- Everything runs in the browser: no server, no account, no AI on the site. The pages are Astro; the questionnaire, the live preview and the download are one Svelte 5 island; all the business logic lives in `src/lib/`, in plain TypeScript with no Svelte dependency, tested with Vitest (`docs/technical-choices.md`).
+- NeverSink's files are redistributed under the MIT license: keep their `LICENSE` and the credit in the README, on the site and in the header of every generated `.filter`. Filtersmith never presents itself as an official tool of Grinding Gear Games or of NeverSink.
+- Out of scope of the V1: the console (it needs the player's pathofexile.com account), user accounts and any back-end (`backlog.md`).
 - The site is static, built with Astro and hosted on GitHub Pages: everything must work without a server.
 - The repository is public: never commit secrets, personal data other than the public contact details, or private files.
 

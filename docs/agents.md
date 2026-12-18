@@ -6,7 +6,9 @@ A fact already written elsewhere is referred to, not copied. Sections read so fa
 
 ## Project
 
-<!-- Filled in at the setup, in a few sentences: what the site is, for whom (its visitors), and what is at stake (what a quiet mistake would cost: a form that sends to the wrong place, a page that states wrong data, an address that stops resolving). -->
+Filtersmith (`filtersmith.sylent.tools`) generates a personalised loot filter for Path of Exile 2 from a short questionnaire, on top of NeverSink's PoE2 filter (MIT), with a muted « dark fantasy » theme; everything runs in the browser (`specs.md`). Its visitors are the players of Path of Exile 2 on PC, mostly French-speaking at first.
+
+What is at stake: a generated `.filter` that the game refuses to load, or that hides a valuable drop (a unique, a major currency) the player never sees. The parser, the theme and the rules of the profile (`src/lib/`) must never change a condition, a `Show`/`Hide` or the order of NeverSink's blocks; their tests (Vitest) guard it. NeverSink's `LICENSE` and credit must stay in the README, on the site and in every generated file.
 
 ## Stack
 
