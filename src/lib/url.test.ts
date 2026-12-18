@@ -5,14 +5,14 @@ import { currentOf, href } from "./url";
 
 describe("href", () => {
   it("keeps a path as it is at the root", () => {
-    expect(href("/mentions-legales/")).toBe("/mentions-legales/");
+    expect(href("/legal-notice/")).toBe("/legal-notice/");
   });
 });
 
 describe("currentOf", () => {
   it("marks the page itself, a page of its section, and nothing elsewhere", () => {
     expect(currentOf("/", "/")).toBe("page");
-    expect(currentOf("/guides/", "/guides/filtre/")).toBe("true");
-    expect(currentOf("/", "/mentions-legales/")).toBeUndefined();
+    expect(currentOf("/guides/", "/guides/install/")).toBe("true");
+    expect(currentOf("/", "/legal-notice/")).toBeUndefined();
   });
 });

@@ -1,10 +1,10 @@
 {
   "title": "Filtersmith",
-  "description": "Forge ton loot filter pour Path of Exile 2 en une minute : quelques questions, un thème dark fantasy, un fichier .filter à télécharger.",
-  "heading": "Forge ton loot filter PoE2 en une minute",
-  "lead": "Quelques questions sur ton personnage, un aperçu en direct, et ton filtre est prêt à charger dans le jeu.",
+  "description": "Forge your Path of Exile 2 loot filter in a minute: a few questions, a dark fantasy theme, a .filter file to download.",
+  "heading": "Forge your PoE2 loot filter in a minute",
+  "lead": "A few questions about your character, a live preview, and your filter is ready to load in the game.",
   "forge": {
-    "waiting": "Le formulaire se charge…",
-    "ready": "Le formulaire arrive bientôt."
+    "waiting": "Loading the form…",
+    "ready": "The form is coming soon."
   }
 }

@@ -2,7 +2,7 @@
 // The document shared by every page: language, metadata, icons, preview card and base styles.
 import { getImage } from "astro:assets";
 import socialCard from "../assets/brand/social-card.png";
-import fr from "../i18n/fr.json";
+import ui from "../i18n/en.json";
 import { href } from "../lib/url";
 import "../styles/global.css";
 
@@ -34,7 +34,7 @@ const cardUrl = new URL(card.src, Astro.site);
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -51,8 +51,8 @@ const cardUrl = new URL(card.src, Astro.site);
     {!noindex && <link rel="canonical" href={canonical} />}
     {(isPreview || noindex) && <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content={fr.site.name} />
-    <meta property="og:locale" content={fr.site.ogLocale} />
+    <meta property="og:site_name" content={ui.site.name} />
+    <meta property="og:locale" content={ui.site.ogLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {!noindex && <meta property="og:url" content={canonical} />}
@@ -60,7 +60,7 @@ const cardUrl = new URL(card.src, Astro.site);
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content={String(card.attributes.width)} />
     <meta property="og:image:height" content={String(card.attributes.height)} />
-    <meta property="og:image:alt" content={fr.site.cardAlt} />
+    <meta property="og:image:alt" content={ui.site.cardAlt} />
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>

@@ -4,7 +4,7 @@
 // that may, as a large faded word, goes inside it.
 import SiteFooter from "../components/site-footer.astro";
 import SiteHeader from "../components/site-header.astro";
-import fr from "../i18n/fr.json";
+import ui from "../i18n/en.json";
 import BaseLayout from "./base-layout.astro";
 
 interface Props {
@@ -18,7 +18,7 @@ const props = Astro.props;
 
 <BaseLayout {...props}>
   <a class="skip-link visually-hidden" href="#content">
-    {fr.skipLink}
+    {ui.skipLink}
   </a>
   <SiteHeader />
   <main id="content" tabindex="-1">
