@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 1a. English first
+
+Pull request [#2](https://github.com/sylent-dev/filtersmith/pull/2), merged on 2026-12-18 (model: Opus 5.5).
+
+- The owner chose an English site first, to reach the most players, translated into French in cycle 2: English at the root, French under `/fr/` with translated paths.
+- The interface texts in `src/i18n/en.json`, the content of `src/content/` in English, in British spelling as the game; `lang="en-GB"` and `og:locale` `en_GB`.
+- The legal notice moved from `/mentions-legales/` to `/legal-notice/`, with the `/legal` redirect.
+- The rules of `CLAUDE.md`, of the `code-reviewer` agent, `specs.md`, `docs/branding.md` (Tone of the texts) and the README updated; step 1 split into 1a and 1b, the French version planned as cycle 2 (step 14).
+
 ## 0. Project setup
 
 Pull request [#1](https://github.com/sylent-dev/filtersmith/pull/1), merged on 2026-12-18 (model: Opus 5.5).

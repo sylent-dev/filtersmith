@@ -18,6 +18,7 @@ Source: [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-w
 - Not for sensitive transactions (passwords, credit card numbers).
 - **Commercial use**: GitHub Pages « is not intended for or allowed to be used as a free web-hosting service to run your online business, e-commerce site, or any other website that is primarily directed at either facilitating commercial transactions or providing commercial software as a service (SaaS) ». A showcase site with no sale and no payment is a gray area, tolerated in practice. If GitHub ever suspended the site, the static build moves to Cloudflare Pages or Netlify (free plans that allow commercial use) in a few minutes, then the DNS records change. Record here whether the owner accepts this risk, with the date.
 - On a free account, the repository must be public for GitHub Pages and for the rulesets that protect `main`.
+- GitHub Pages logs the IP address of each visitor for security purposes ([GitHub Pages documentation](https://docs.github.com/en/pages/getting-started-with-github-pages/about-github-pages), as read for exile-market.sylent.tools on 2026-11-30): the legal notice says it, with a link to the GitHub General Privacy Statement.
 
 For Filtersmith: no sale, no payment, no account; a free fan tool. The commercial-use clause doesn't apply (noted on 2026-12-18).
 
@@ -36,7 +37,37 @@ Source: [NeverSinkDev/NeverSink-Filter-for-PoE2](https://github.com/NeverSinkDev
 
 ## Legal notice
 
-<!-- In France, article 6 of the LCEN: the publisher (name, address, phone, SIRET for a business) and the host (name, address, phone). Record the information the owner chooses not to show, and the risk accepted, with the date. GitHub's own pages give only the address of GitHub, Inc. (88 Colin P. Kelly Jr. Street, San Francisco, CA 94107), no phone number. -->
+The same choices as on the owner's other site, exile-market.sylent.tools (owner, 2026-12-18), whose `docs/external-services.md` (Legal notice) reads the law of 21 June 2004 (LCEN) on Légifrance, consolidated text read on 2026-11-06.
+
+- **Chosen (owner, 2026-12-18): article 1-1, I**, the notice of a professional publisher, since the site links to the owner's Ko-fi page and the donations are revenue of their individual business (as on exile-market). I asks a natural person for « nom, prénoms, domicile et numéro de téléphone » and the registration number, and the name of the director of publication: the domiciliation address the owner requested stands in for the home address, which is never shown. Read by Claude Code, not by a lawyer; checked again on Légifrance when the notice is written.
+- **Until the domiciliation address comes** (expected the week of 2026-12-21): the site isn't launched and shows no donation link. The link appears only with the professional notice (owner, 2026-12-18), so that the notice never says something untrue (article 1-2 punishes a failure to comply with I with one year of imprisonment and a fine of 75,000 €).
+- **Accepted (owner, 2026-11-06, for sylent.art and exile-market): the phone number of the host**. GitHub's own pages publish none; the notice uses +1 877 448 4820, the number given for GitHub by third-party records ([datarequests.org](https://www.datarequests.org/db/github.json)), public but without an official source.
+
+## Ko-fi (donations)
+
+The owner's page [ko-fi.com/sylentdev](https://ko-fi.com/sylentdev), shared with exile-market (chosen there on 2026-11-14; owner, 2026-12-18 for Filtersmith).
+
+- Shown under the name « Sylent », paid through Stripe alone: the donors see neither the owner's legal name nor their personal email address. Ko-fi takes no fee on one-off donations; Stripe takes its card fee.
+- **For this site**: a plain link, without a Ko-fi script, button image or widget, so the site loads nothing from Ko-fi and sends it nothing before the click; the notice of the visit counter stays true.
+- NeverSink's MIT license allows a use that brings revenue; the risk is one of image, not of law (specs.md, open question 19).
+
+## GoatCounter (visit counter)
+
+Sources, read on 2026-12-18: [home page and pricing](https://www.goatcounter.com/), [terms](https://www.goatcounter.com/help/terms) (dated 2020-01-16), [privacy](https://www.goatcounter.com/help/privacy) (dated 2025-06-08), [GDPR](https://www.goatcounter.com/help/gdpr), [events](https://www.goatcounter.com/help/events); the CNIL on [audience measurement exempt from consent](https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies-solutions-pour-les-outils-de-mesure-daudience) (dated 2025-07-04).
+
+| Point | Value |
+|---|---|
+| Plan | Free « for reasonable public usage »: a personal site is fine, millions of page views a day are not. No commercial clause, no attribution required; donations optional (GitHub Sponsors). |
+| Limits | No figure given: no cap of page views or events, no number of sites. |
+| Operator and data | Martin Tournoij, in Ireland; servers of Hetzner in Finland and Germany (inside the EU); no data shared with third parties. |
+| Data kept | Aggregates per hour or day: paths, referrer, browser and system names and versions, country (from the IP), language, width of the screen; events (`filter-downloaded`). |
+| Not kept | No IP address, no full User-Agent, no identifier; the hash that counts a unique visit lives in memory for 8 hours at most. No cookie, no `localStorage` on the visitor's browser. |
+| Changes of the terms | At least two weeks of notice by email. |
+| Events | `window.goatcounter.count({ path: 'filter-downloaded', event: true })` when the file is generated and downloaded (the event name cannot start with `/`). |
+
+- **Consent**: the CNIL exempts an audience measurement tool from consent when it serves only the publisher, produces anonymous statistics only, and allows no tracking across sites nor cross-referencing with other data; it recommends informing the visitors and keeping the data 25 months at most. GoatCounter fits these conditions as described by its privacy page: no consent banner. The legal notice says what is measured, by whom, where, and links to GoatCounter's privacy page; never present the tool as « approved by the CNIL ».
+- **Risks accepted by the owner on 2026-12-18**: the retention of the aggregates is not stated by GoatCounter (the CNIL recommends 25 months at most): the publisher can delete the data from the dashboard, or ask GoatCounter; GoatCounter is run by one person and may stop or change: the site doesn't depend on it (the counter fails silently, and the success criteria lose their figures, nothing else); a content blocker removes the counter for some visitors, so the figures are a lower bound.
+- The script (`count.js`) is loaded from GoatCounter or served by the site itself: chosen in the build (docs/technical-choices.md).
 
 ## Other services
 

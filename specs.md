@@ -20,7 +20,11 @@ Later, in [backlog.md](backlog.md): other themes, a profile shareable by link, t
 
 ## Success criteria
 
-The brief sets none: see [Open questions](#open-questions) (1).
+Decided by the owner on 2026-12-18 (open question 1), checked some weeks after the launch (process.md, Launch):
+
+1. The generated filter loads in the game without an error for the 7 severities, after each update of NeverSink's base (checked by hand, [Validation in the game](#validation-in-the-game)).
+2. A first-time visitor downloads a filter in under a minute, at desktop width, with the suggested answers.
+3. The filter is downloaded every week, and some visits come from the players' forums or Reddit: read in the visit counter ([Contact details and legal information](#contact-details-and-legal-information)), the downloads as the event `filter-downloaded`, the origin as the referrer.
 
 ## Audiences
 
@@ -36,9 +40,13 @@ The brief sets none: see [Open questions](#open-questions) (1).
 
 ## Main action
 
-Answer the questionnaire, look at the preview, **download the `.filter`**, then install it in the game following the instructions shown on the site ([Player install text](#player-install-text)). Nothing is sent anywhere: the file is generated in the browser.
+Answer the questionnaire, look at the preview, **download the `.filter`**, then install it in the game following the instructions shown on the site ([Player install text](#player-install-text)). The answers are never sent: the file is generated in the browser.
 
 A local filter file **does not update by itself**: the site says it must be generated again after some patches.
+
+**The answers are kept between visits** (decided by the owner on 2026-12-18, open question 16): the `Profile` is saved in the browser (`localStorage`, on this device only, never sent), so that a player who comes back after a patch finds their answers and downloads their filter again at once. A « Forget my answers » button clears them and brings back the suggested answers. A saved profile that no longer matches the questionnaire (a question added or changed) is read as far as it can be, and the rest takes the suggested answers.
+
+**The phone visitor** (decided by the owner on 2026-12-18, open question 13): the page stays fully usable at phone width, the download included, but a short note says that the filter is installed on a PC and invites the visitor to open the page on their computer. Since the answers stay on the device, they must be given again there; the profile shareable by link (backlog) would carry them.
 
 ## Content tree
 
@@ -65,14 +73,15 @@ Acceptance criteria:
 - The severity is suggested from the level and the progression, and can be changed; the preview and the file follow the change.
 - Every answer changes the preview at once, without reloading the page.
 - The downloaded file loads in the game without an error, for each of the 7 severities (checked by hand in the game: [Validation in the game](#validation-in-the-game)).
-- The header of the downloaded file names Filtersmith and its version, NeverSink's version, the credit and the MIT license, the date and the summary of the profile.
+- The header of the downloaded file names Filtersmith and its version, NeverSink's version, the credit and the MIT license, the disclaimer ([Contact details and legal information](#contact-details-and-legal-information)), the date and the summary of the profile.
 - The questionnaire is usable with the keyboard only, every field has a visible label, and the focus is visible.
-- Nothing is sent to a server: the site works with the network cut once the page and the base file are loaded.
-- At phone width, the page is readable and usable (see [Open questions](#open-questions), 13, for what a phone visitor does with a `.filter`).
+- No answer is sent to a server: the site works with the network cut once the page and the base file are loaded (the visit counter then counts nothing, without an error).
+- A visitor who comes back finds their answers; « Forget my answers » brings back the suggested answers.
+- At phone width, the page is readable and usable and a note says that the filter is installed on a PC ([Main action](#main-action)).
 
 ### Legal notice (`/legal-notice/`)
 
-The publisher and the host (GitHub Pages), the credit to NeverSink's filter with its MIT license, the trademarks (Path of Exile is a trademark of Grinding Gear Games; Filtersmith is not affiliated), and the statement that no personal data is collected. French law (LCEN) requires it, the publisher being in France, whatever the language of the site: in English first, in French under `/fr/mentions-legales/` in cycle 2. The publisher's details are an open question (14).
+One column, in this order ([Contact details and legal information](#contact-details-and-legal-information)): the publisher, the host, the personal data (the visit counter, the answers kept in the browser, the logs of the host), the credits (NeverSink's filter and its MIT license, the fonts), the trademarks (Path of Exile belongs to Grinding Gear Games, Filtersmith is not affiliated), and a link back to the home page. French law (LCEN) requires it, the publisher being in France, whatever the language of the site: in English first, in French under `/fr/mentions-legales/` in cycle 2. One page holds the personal data too: with no form and no account, a separate privacy policy would say little more.
 
 ### Not-found page
 
@@ -212,7 +221,7 @@ To show on the site, in English (content of `src/content/`):
 >
 > A local file **doesn’t update by itself**: generate it again after some patches.
 
-The names of the menus depend on the language of the game client: open question (12).
+**The language of the game client** (decided by the owner on 2026-12-18, open question 12): the text names the menus in English, gives the path of the folder, which doesn't depend on the language, and says in one line that the menus have other names in a client in another language. The exact words are written with the wireframes (step 6); the French page of cycle 2 may name the menus of the French client. To check in the game at step 4d: that the filter reads the English names of the items whatever the language of the client.
 
 ## URLs and redirects
 
@@ -241,8 +250,16 @@ The site lives at **`https://filtersmith.sylent.tools`** (decided by the owner o
 
 ## Contact details and legal information
 
-- The legal notice names the publisher and the host (GitHub, Inc.); the publisher's details are an open question (14).
-- No personal data is collected: no account, no form, no analytics in the V1 (see open question 15). The answers stay in the browser.
+Decided by the owner on 2026-12-18 (open question 14): « as on exile-market.sylent.tools », the owner's other site ([docs/external-services.md](docs/external-services.md#legal-notice)), with the same donation link, which makes the publisher professional.
+
+- **Publisher**: a professional publisher (LCEN, article 1-1, I), since the donations are revenue of the owner's individual business: « Sylent », with the items of I, the domiciliation address in place of the owner's home address, and the director of publication; never the home address. The domiciliation address is expected the week of 2026-12-21; the exact items are written from Légifrance and exile-market's step 5e when it comes. **Contact**: the issues of the repository on GitHub, where the players also report a filter broken by a patch.
+- **Donations** (decided by the owner on 2026-12-18): a link to the same Ko-fi page as exile-market, [ko-fi.com/sylentdev](https://ko-fi.com/sylentdev), a plain link without a Ko-fi script, image or widget, so that the site loads nothing from Ko-fi before the click. The donations are free gifts: nothing is paid, nothing is unlocked, no image or logo of Grinding Gear Games stands near the link, and no text says or implies that Grinding Gear Games or NeverSink approves or supports them. Its place on the page is drawn on the wireframes (step 6). **The link is shown only once the legal notice follows article 1-1, I with the domiciliation address** (owner, 2026-12-18), never before.
+- **Host**: GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States, +1 877 448 4820.
+- **Credits**: NeverSink's filter for PoE2, its copyright and MIT license, linked; the fonts of the site and their licenses (chosen in the mock-up).
+- **Disclaimer**, in the footer of every page and in the header of every generated `.filter`: « Filtersmith isn’t affiliated with or endorsed by Grinding Gear Games or NeverSink in any way. Path of Exile is a trademark of Grinding Gear Games. »
+- No account and no form. The answers of the questionnaire stay in the browser (`localStorage`), never sent.
+- **Visit counter** (decided by the owner on 2026-12-18, open question 15): **GoatCounter**, a counter without cookies, which keeps only anonymous statistics (the pages seen, the referrer, the browser, the system, the country, the language, the width of the screen; no IP address and no identifier) and one event, `filter-downloaded`, counted when the file is downloaded. It measures the success criteria. Audience measurement of this kind is exempt from a consent banner in France under the conditions of the CNIL (anonymous statistics for the publisher only, no tracking across sites): no banner, but the legal notice says what is measured, by whom, and links to GoatCounter's privacy page. Its terms, limits and risks are in [docs/external-services.md](docs/external-services.md#goatcounter-visit-counter). If the counter is blocked or down, the site works the same.
+- **The logs of the host**: GitHub Pages logs the IP address of each visitor for security purposes; the legal notice says it, with a link to GitHub's privacy statement.
 - NeverSink's license and credit, and the trademark notice of Grinding Gear Games, are shown on the site.
 
 ## Constraints
@@ -251,14 +268,14 @@ The site lives at **`https://filtersmith.sylent.tools`** (decided by the owner o
 - Every page has a title, a meta description, its language (`lang="en-GB"`, `lang="fr"` for the French pages), and is usable at phone width.
 - Accessibility: semantic HTML, contrast WCAG AA, keyboard access, reduced motion respected. The colours of the theme are those of the game, shown on the preview as they will look in the game: the WCAG AA contrast applies to the interface of the site, not to the example drops.
 - The repository is **public** (decided by the owner on 2026-12-18).
-- Budget of a page: open question (10).
-- Browsers supported: open question (11).
+- **Budget of the page** (decided by the owner on 2026-12-18, open question 10): under 300 KB transferred on the first load (HTML, styles, scripts, fonts, images; the visit counter included); the base file of the chosen severity (about 290 KB, much less compressed) loaded only when it is needed, never the 7; Lighthouse 90 or more on a phone in its four categories (performance, accessibility, best practices, SEO), checked at the launch. A heavy effect of the mock-up (a 3D scene) is loaded apart, after the page, or set aside.
+- **Browsers supported** (decided by the owner on 2026-12-18, open question 11): the last two versions of Chrome, Edge, Firefox and Safari on a computer, where the filter is generated and installed; Safari on iOS and Chrome on Android on a phone ([Main action](#main-action), the phone visitor).
 
 ## Open questions
 
 What the brief left open, to settle with the owner in the step that needs it (roadmap.md):
 
-1. **Success criteria**: two or three facts to check after the launch. Proposals: the generated filter loads in the game without an error for the 7 severities after each patch of NeverSink's base; a first-time visitor downloads a filter in under a minute; some visits a week come from the players' forums or Reddit.
+1. **Success criteria**: settled on 2026-12-18 ([Success criteria](#success-criteria)).
 2. **The font size scale** of the theme, in the game (up to 45): e.g. 45 / 42 / 38 / 34… for the rows of the theme table, and the size of the « minimised » items.
 3. **`PlayEffect` and `MinimapIcon`**: whether the theme changes them, and for which categories (the brief keeps the beams for the very large drops).
 4. **The categories outside the theme table** (flasks, charms, jewels, omens, fragments, normal and magic gear, gold…): which row of the table each `$type`/`$tier` maps to, or whether NeverSink's style stays for them.
@@ -267,12 +284,13 @@ What the brief left open, to settle with the owner in the step that needs it (ro
 7. **Trade or SSF**: what each answer keeps or hides exactly.
 8. **Scrolls of Wisdom « discreet »**: what it means in the filter (a smaller font, no sound, no icon…).
 9. **What the profile rules hide**, and from which progression: hiding the other weapons during the campaign may hide a useful upgrade; the brief keeps what has value (uniques, high-level craft bases).
-10. **The budget of the page**: e.g. under 500 KB on the first load, the base file of the chosen severity (about 290 KB before compression) loaded only when needed; Lighthouse 90 or more on a phone.
-11. **The browsers supported**: e.g. the last two versions of Chrome, Firefox, Safari and Edge on a computer, Safari on iOS and Chrome on Android for reading.
-12. **The language of the game client**: the install text names the menus in English (Options > Game > Item Filter); a player with another client (French, German…) sees other names, and the French version of the site (cycle 2) may name the menus of the French client.
-13. **The phone visitor**: the V1 is PC only and a `.filter` is of no use on a phone; what the page says or offers at phone width (fill it in, then download it on the computer?).
-14. **The legal notice**: the publisher's details shown (an individual may publish under conditions), and a contact (an email, the GitHub issues).
-15. **Analytics**: none in the V1 (no consent banner, nothing to declare), or a privacy-friendly counter to measure the success criteria.
-16. **The answers between visits**: kept in the browser (`localStorage`) so that the player finds their profile after a patch, or nothing kept until the shareable link.
+10. **The budget of the page**: settled on 2026-12-18 ([Constraints](#constraints)).
+11. **The browsers supported**: settled on 2026-12-18 ([Constraints](#constraints)).
+12. **The language of the game client**: settled on 2026-12-18 ([Player install text](#player-install-text)).
+13. **The phone visitor**: settled on 2026-12-18 ([Main action](#main-action)).
+14. **The legal notice**: settled on 2026-12-18 ([Contact details and legal information](#contact-details-and-legal-information)).
+15. **Analytics**: settled on 2026-12-18 ([Contact details and legal information](#contact-details-and-legal-information)).
+16. **The answers between visits**: settled on 2026-12-18 ([Main action](#main-action)).
 17. **The console**: out of the V1; when and how to support it (the filter sent to the player's pathofexile.com account through the OAuth of Grinding Gear Games), in the backlog.
 18. **When the validation of the names fails** (a `Class` or `BaseType` of a rule no longer in the base, after a patch): the tests catch it before a deployment; at generation, whether the rule is dropped silently or the download is refused with a message.
+19. **Supporting NeverSink too**: whether a line next to the Ko-fi link invites the players to support NeverSink as well (his Patreon), since the filter rests on his work: the players may find it odd to give to a tool built on someone else's filter. Settled with the wireframes (step 6).
