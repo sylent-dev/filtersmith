@@ -6,17 +6,17 @@ What Filtersmith says and does, from the owner's brief of 2026-12-18 and the dec
 
 > “Forge your PoE2 loot filter in a minute.”
 
-A static website that generates a personalised **loot filter for Path of Exile 2** from a short questionnaire, with a **« dark fantasy » visual theme** (muted colours, close to the mood of the game) instead of the bright default colours. The player answers a few questions, sees a live preview, then downloads their `.filter` file.
+A static website that generates a personalised **loot filter for Path of Exile 2** from a short questionnaire, with **muted visual themes** close to the mood of the game (« dark fantasy » by default) instead of the bright default colours. The player answers a few questions, sees a live preview, then downloads their `.filter` file.
 
 The filter is not written from scratch: it is built on top of **NeverSink's filter for PoE2** (MIT license), the reference filter of the game, which Filtersmith themes and adjusts to the player's profile.
 
 Scope of the V1:
 
 1. The questionnaire (on-boarding).
-2. The dark fantasy theme, with a live preview.
+2. Three themes (dark fantasy by default, ink and vellum, grimoire), with a live preview.
 3. The generation and the download of the `.filter`.
 
-Later, in [backlog.md](backlog.md): other themes, a profile shareable by link, the console, content pages (guides, gallery of themes, patch notes). The French version comes in cycle 2 ([Content](#content)).
+Later, in [backlog.md](backlog.md): more themes, a profile shareable by link, the console, content pages (guides, gallery of themes, patch notes). The French version comes in cycle 2 ([Content](#content)).
 
 ## Success criteria
 
@@ -102,6 +102,7 @@ The answers are stored in a typed `Profile` object, serialisable to JSON (so tha
 | 7 | **Craft** | Yes / no: show or not the bases to craft. |
 | 8 | **Scrolls of Wisdom** | Yes / discreet / no. |
 | 9 | **Severity** | Suggested from the level and the progression, and changeable. |
+| 10 | **Theme** | Dark fantasy (default), ink and vellum or grimoire, seen on the live preview ([The themes](#the-themes)). |
 
 Severity suggested by default:
 
@@ -152,7 +153,7 @@ Show # %H8 $type->currency $tier->a !currency_a
   - `$tier->…`: the tier within the category (`s`, `a`, `b`, `c`, `d`, `e`, `t1`, `t2`, `exhide`…);
   - `!…`: NeverSink's style (`apex_stier`, `currency_a`, `uniques_a`, `gear_highlightedsize`, `utility_minimize`…);
   - `%H8`, `%D5`…: NeverSink's internal markers.
-- **The theme relies on these markers** (`$type` / `$tier` / `!style`), never on a guess from the existing colours.
+- **The theme relies on these markers** (the `!style`, and the `$type` of a block without one), never on a guess from the existing colours ([The themes](#the-themes)).
 - A block ends with an empty line. Indentation by tab.
 - The file also holds section headers as comments (`# [[0100]] …`, `# !! Waypoint …`).
 
@@ -168,32 +169,79 @@ Rules the generated file must respect. Official reference of the syntax: <https:
 
 What the game does **not** allow: changing the font, the shape of the frame, rounding the corners, adding images or gradients. The colours of the **beams** (`PlayEffect`) and of the minimap icons are imposed by the game and stay rather bright → keep them for the very large drops.
 
-## The dark fantasy theme
+## The themes
 
-Validated by the owner. Principle: rarity reads mostly through **size** and **contrast**. Common drops blend into the scenery; only the major currency has a real blood-red background. Thin borders, tones of old gold, bronze, blood red and verdigris.
+Validated by the owner on 2026-12-19: **three themes**, which the player chooses near the end of the questionnaire (question 10): **dark fantasy** (the default), **ink and vellum** and **grimoire**. They were chosen among thirteen on the page of the themes, [docs/mockups/theme.html](docs/mockups/theme.html), which keeps the ten set aside, every style of the base and the choices below. Principle: rarity reads mostly through **size** and **contrast**, and the common drops blend into the scenery.
 
-| Category | Text | Background | Border | Size (preview) |
-|---|---|---|---|---|
-| Major currency | `#f0dfb4` | `#4a1a16` | `#c9a45c` | the largest |
-| Useful currency | `#d9bd82` | `#2b2114` | `#8f7240` | large |
-| Common currency | `#ab9a78` | `#1c1814` | `#4a4030` | small |
-| Unique | `#cf8a58` | `#2a170e` | `#8c4f2b` | large |
-| Rare of the build | `#d6c78f` | `#24211a` | `#857a4e` | large |
-| Other rare | `#a39a74` | `#1a1815` | `#3d392c` | small |
-| Base to craft | `#c9cdc6` | `#20262a` | `#6f7f86` | large |
-| Gem | `#8fb0a6` | `#14211f` | `#476b63` | medium |
-| Waystone | `#c8bba6` | `#2a2420` | `#7d6b58` | medium |
+Each theme lives in **one file** of `src/lib/themes/` (`dark-fantasy.ts`, `ink-and-vellum.ts`, `grimoire.ts`), read **both** by the preview and by the generator. The three themes share everything but their colours: the rows, the mapping of the styles, the font sizes, the beams.
 
-- Font sizes in the game go up to 45 (NeverSink uses about 18 to « minimise » and 45 for the top). The scale is an open question (2).
-- The theme lives in **one file** (e.g. `src/lib/themes/dark-fantasy.ts`), used **both** by the preview and by the generator.
-- NeverSink's `utility_minimize` style and the `Hide` blocks are kept as they are: they serve to hide.
+### The rows
+
+Each cell: text, background, border.
+
+| Row | Dark fantasy | Ink and vellum | Grimoire |
+|---|---|---|---|
+| Major currency | `#f0dfb4` `#4a1a16` `#c9a45c` | `#1d1712` `#e6d8b8` `#6b4a2b` | `#3a0a0a` `#f2e2b8` `#b8860b` |
+| Useful currency | `#d9bd82` `#2b2114` `#8f7240` | `#e9dcc0` `#2a241c` `#a08a64` | `#2a1f10` `#e0cfa0` `#8a6a2a` |
+| Common currency | `#ab9a78` `#1c1814` `#4a4030` | `#b5a88e` `#1c1915` `#4d4537` | `#c8b890` `#2a2418` `#5a4c30` |
+| Unique | `#cf8a58` `#2a170e` `#8c4f2b` | `#e0a670` `#2b1c12` `#9a6a42` | `#5a1e00` `#f0c898` `#a0501a` |
+| Rare of the build | `#d6c78f` `#24211a` `#857a4e` | `#ede1b8` `#26231a` `#9e9466` | `#1e2a10` `#e6e0a8` `#6a7a2a` |
+| Other rare and gear | `#a39a74` `#1a1815` `#3d392c` | `#aaa190` `#1a1816` `#403b33` | `#b0a888` `#1e1c16` `#4a4636` |
+| Base to craft | `#c9cdc6` `#20262a` `#6f7f86` | `#d8d4c8` `#22221f` `#7d7a70` | `#1a2430` `#d8dce0` `#4a5a6a` |
+| Gem | `#8fb0a6` `#14211f` `#476b63` | `#9cc2b5` `#16211e` `#557a6e` | `#0a3028` `#c8e8dc` `#2a6a5a` |
+| Waystone | `#c8bba6` `#2a2420` `#7d6b58` | `#d2c3a8` `#29231c` `#7f6d55` | `#2a2018` `#d8c8b0` `#6a5640` |
+| Fragment and splinter | `#b7a3c2` `#1f1626` `#6e5480` | `#c3b0cc` `#211b25` `#75628a` | `#2a1438` `#e0d0ec` `#6a4a8a` |
+| Gold | `#c2a468` `#1d1810` `#6b5a35` | `#d6b46a` `#221c10` `#806637` | `#3a2800` `#f0d888` `#a07a10` |
+| Flask and charm | `#a8b39a` `#181d17` `#4c5a44` | `#b0bb9c` `#1a1d16` `#55604a` | `#1a2a10` `#d8e4c0` `#5a7a3a` |
+
+- **Dark fantasy**: old gold, bronze, blood red and verdigris, thin borders; only the major currency has a real blood-red background.
+- **Ink and vellum**: sepia and bone; the major currency alone on a light vellum, the rest in ink.
+- **Grimoire**: an illuminated manuscript; what has value is drawn on parchment with gold leaf, the common currency and the gear stay in the dark.
+- The first 9 rows come from the brief; the last 3 cover what it didn't (decided on 2026-12-19).
+- The background of **Other rare and gear** stays dark in every theme: the game draws the text of the gear in the colour of its rarity (white, blue, yellow), which must stay readable on it.
+- **Rare of the build** is written only by the rules of the profile (step 6b), never on a block of the base.
+
+### From NeverSink's styles to the rows
+
+The theme reads the `!style` of each block (NeverSink's style: one size and one look per style), and the `$type` of the few blocks that have none. Each style is listed: a style the list doesn't hold, written by NeverSink after a patch, fails the test of the themes before any deployment, rather than being given a row by a guess. The `Show` blocks of the 7 files of 1.0.1a hold these 92 styles, and 6 categories without a style (the decorators, blocks with `Continue`, included):
+
+| Row | NeverSink's styles |
+|---|---|
+| Major currency | `apex_stier`, `currency_a`, `fragments_a`, `fragments_splinter1`, `fragments_splinter2`, `xeno_a` |
+| Useful currency | `currency_b`, `currency_c`, `xeno_b`, `xeno_c`, `typebased_quest` |
+| Common currency | `currency_d`, `currency_e`, `currency_supply2`, `currency_supply4`, `xeno_d`, `xeno_e`; without a style, `$type->currency->leveling` |
+| Unique | `uniques_a`, `uniques_b`, `uniques_c`, `uniques_exceptional`, `uniques_x`, `uniques_xbossdrop` |
+| Other rare and gear | `gear_highlight3`, `gear_highlight4`, `gear_highlightdrop2`, `gear_highlightdrop3`, `gear_highlightedsize`, `gear_jewellery1`, `gear_jewellery2`, `gear_unstyled`, `gear_vendor`, `gear_weakrare1`, `gear_weakrare2`, `gear_weakrareleveling1`, `itemproperty_level82`, `itemproperty_salvage1`, `itemproperty_salvage2`, `itemproperty_salvagelvl1`, `utility_basicraredecorator`, `utility_decoremovermagic`, `utility_decoremovernormal`, `utility_unremarkabledrop`; without a style, `$type->lowstrictnessshowlayer` |
+| Base to craft | `exotics_artifact`, `exotics_artifacthigh`, `exotics_btier`, `exotics_corrupt`, `exotics_corrupthigh`, `exotics_ctier`, `exotics_dtier`, `exotics_identifiedmod`, `gear_decojewellery`, `gear_jewelmagic`, `gear_jewelmagiclow`, `gear_jewelrare`, `gear_tieredjewellery`, `itemproperty_achancing`, `itemproperty_aecocraft`, `itemproperty_bchancing`, `itemproperty_becocraft`, `itemproperty_toplevelbased1` |
+| Gem | `typebased_gems1`, `typebased_gems2`, `typebased_gems3` |
+| Waystone | `maps_deco1`, `maps_deco2`, `maps_deco3`, `maps_deco4`, `maps_decooverlevel`, `maps_decotierupgrade`, `maps_regularhigh`, `maps_regularhighest`, `maps_regularlow`, `maps_regularmid`, `maps_specialb`, `maps_specialc` |
+| Fragment and splinter | `fragments_b`, `fragments_c`, `fragments_d`, `fragments_e`, `fragments_fragdmuted`, `fragments_splinter3`, `fragments_splinter4`, `fragments_splinter5` |
+| Gold | `gold_pilehuge`, `gold_pilelarge`, `gold_pilemedium`, `gold_pilesmall` |
+| Flask and charm | `typebased_flaskcharms`, `typebased_flaskcharms1high`; without a style, `$type->endgame->flasks`, `$type->leveling->flasks->life`, `$type->leveling->flasks->mana` |
+| NeverSink's style kept | `utility_minimize` (it serves to hide), `utility_unknownitem` (an item NeverSink doesn't know yet, after a patch: a loud warning); without a style, `$type->hidelayer` (shown minimised in the softest files) |
+
+The `Hide` blocks are kept as they are.
+
+### What the theme writes
+
+- **Text and background together**: a block that writes its text colour or its background gets both from its row, so that a light background never meets the game's text, nor a dark text the game's dark background. Except the row **Other rare and gear**, where only what is written is replaced: the gear keeps the colour of its rarity from the game.
+- **The border and the font size** are replaced only where NeverSink writes them: the decorators (52 blocks with `Continue` in Regular, such as the 16 that mark a waystone of a higher tier) give a border or a size that a later block doesn't overwrite.
+- **The alpha** NeverSink writes is kept; a colour the theme adds writes none (the game's default).
+- **The font size** keeps NeverSink's order of the tiers and pulls the lower ones down, so that rarity reads through size, without growing anything (decided on 2026-12-19, « not too large, what it takes to be readable »; checked in the game at step 4d):
+
+  | NeverSink | 45 | 42 | 40 | 38 | 35 | 32 | 30 | 26 | 18 |
+  |---|---|---|---|---|---|---|---|---|---|
+  | Theme | 45 | 40 | 36 | 34 | 32 | 30 | 28 | 26 | 18 |
+
+- **The beams** (`PlayEffect`): a lasting beam stays only where NeverSink's is red (his top tier: 44 blocks in Regular); every other lasting beam becomes `Temp` (it flashes when the item drops, then goes out); a `Temp` beam and `PlayEffect None` stay. The colours stay NeverSink's: the game imposes them.
+- **The minimap icons** (`MinimapIcon`) stay as NeverSink writes them: they show where a drop is, and the game imposes their colours.
 - The preview of the site is indicative: the exact font and frame come from the game.
 
 ## Generation pipeline
 
 1. Choose the base file of the chosen severity.
 2. **Parse** it into blocks, keeping the comments and the lines not understood as they are.
-3. **Apply the theme**: replace only the style actions (`SetTextColor`, `SetBackgroundColor`, `SetBorderColor`, `SetFontSize`, maybe `PlayEffect`/`MinimapIcon`: open question 3) from the `$type`/`$tier` markers. **Never touch** the conditions, `Continue`, `Show`/`Hide`, nor the order.
+3. **Apply the theme** chosen: change only the style actions (the colours, `SetFontSize`, `PlayEffect`) from the `!style` marker, as [What the theme writes](#what-the-theme-writes) says. **Never touch** the conditions, `Continue`, `Show`/`Hide`, nor the order.
 4. **Add the rules of the profile at the top**: highlight the weapons and the defence type of the build, hide the useless weapons and armours (without hiding what has value: uniques, high-level craft bases, etc.), the Scrolls of Wisdom, the bases to craft if craft is yes, etc.
 5. **Add a header**: Filtersmith and its version, NeverSink's version, the credit and the MIT license, the date, the summary of the profile.
 6. **Validate**: every `Class` / `BaseType` used in Filtersmith's rules exists in the base.
@@ -206,7 +254,8 @@ All the logic lives in `src/lib/`, in plain TypeScript with no Svelte dependency
 With Vitest, on `src/lib/`:
 
 - **Round trip of the parser**: parse then write back the base without a theme → identical file, for each of the 7 severities.
-- **The theme only changes the style**: conditions, `Continue`, `Show`/`Hide` and order identical before and after.
+- **The theme only changes the style**: conditions, `Continue`, `Show`/`Hide` and order identical before and after, for each theme.
+- **Every style has a row**: each `!style` of the `Show` blocks of the 7 files (and each `$type` of a block without one) is listed in the mapping of the themes.
 - **Valid names**: every `Class` / `BaseType` of Filtersmith's rules exists in the base.
 - A few typical profiles → snapshot of the generated file.
 
@@ -247,7 +296,7 @@ The site lives at **`https://filtersmith.sylent.tools`** (decided by the owner o
 ## Brand assets
 
 - Name: **Filtersmith** (one word).
-- Colours: the theme table above gives the palette of the filter; the colours and fonts of the site itself are chosen in the mock-up, in the same mood.
+- Colours: the rows of [The themes](#the-themes) give the palettes of the filter; the colours and fonts of the site itself are chosen in the mock-up, in the same mood.
 - Missing: a logo and an icon (placeholders of the template for now), the fonts of the site (with a license that allows self-hosting). Designed in the mock-up step unless the owner provides them.
 
 ## Contact details and legal information
@@ -278,9 +327,9 @@ Decided by the owner on 2026-12-18 (open question 14): « as on exile-market.syl
 What the brief left open, to settle with the owner in the step that needs it (roadmap.md):
 
 1. **Success criteria**: settled on 2026-12-18 ([Success criteria](#success-criteria)).
-2. **The font size scale** of the theme, in the game (up to 45): e.g. 45 / 42 / 38 / 34… for the rows of the theme table, and the size of the « minimised » items.
-3. **`PlayEffect` and `MinimapIcon`**: whether the theme changes them, and for which categories (the brief keeps the beams for the very large drops).
-4. **The categories outside the theme table** (flasks, charms, jewels, omens, fragments, normal and magic gear, gold…): which row of the table each `$type`/`$tier` maps to, or whether NeverSink's style stays for them.
+2. **The font size scale**: settled on 2026-12-19 ([What the theme writes](#what-the-theme-writes)).
+3. **`PlayEffect` and `MinimapIcon`**: settled on 2026-12-19 ([What the theme writes](#what-the-theme-writes)).
+4. **The categories outside the theme table**: settled on 2026-12-19 ([From NeverSink's styles to the rows](#from-neversinks-styles-to-the-rows)).
 5. **The suggested severity**: the exact thresholds (which act or waystone tier switches from Semi-Strict to Strict, then to Very Strict).
 6. **The level and the class / ascendancy**: what each changes in the filter beyond the suggested severity (e.g. a default for the weapons and the defence).
 7. **Trade or SSF**: what each answer keeps or hides exactly.

@@ -20,6 +20,15 @@ What the owner provides (process.md, Specifications), where it is kept, and what
 | Logos of the partners or clients, with the permission to show them | SVG | | To ask |
 | Public contact details and legal information | Text | `src/i18n/en.json`, `src/content/legal.json` | Given: « Sylent » and the GitHub issues (specs.md, Contact details and legal information); written in the files at step 10c |
 
+## Themes of the filter
+
+The colours the generated `.filter` draws in the game, apart from the colours of the site itself (below). Settled with the owner on 2026-12-19, on the page of the themes [docs/mockups/theme.html](mockups/theme.html), which draws every style of NeverSink's base with each theme; the values and the rules are in [specs.md, The themes](../specs.md#the-themes).
+
+- **Three themes**, chosen by the player near the end of the questionnaire: **dark fantasy** (the default), **ink and vellum** and **grimoire**. The owner kept the light backgrounds of grimoire, which brought the rule « text and background written together ».
+- **Font scale « contrasted »**: NeverSink's order of the tiers kept, the lower ones pulled down (42 → 40, 40 → 36, 38 → 34…), « not too large, what it takes to be readable ».
+- **Beams**: lasting for NeverSink's red only, `Temp` for the others; the minimap icons kept as NeverSink writes them.
+- The page keeps every option compared, set aside included, at the owner's request, in case they go back.
+
 ## Principles
 
 <!-- Three to five sentences: what the site must convey, for whom, and the main rule of the style. -->
@@ -75,3 +84,8 @@ Decided with the owner on 2026-12-18:
 ## Set aside
 
 <!-- The options compared and not kept, with the reason, so that they are not proposed again. -->
+
+- **Ten themes of the filter** (2026-12-19), kept on the page of the themes and in the backlog for later: slate, moss (normal); ember, frost, royal velvet (high); neon, inferno, signal (explosive); abyss, phosphor (fun). The owner preferred dark fantasy, ink and vellum and grimoire; each theme kept costs its test in the game.
+- **NeverSink's font sizes as they are**, and the « strong » scale (2026-12-19): NeverSink's sizes are almost all at 40 or 42, so the size barely tells the rarity; the strong scale risks unreadable common drops at 1080p.
+- **NeverSink's beams as they are**, and the beams for the red tier only (2026-12-19): the brief keeps the beams for the very large drops, and a `Temp` beam still signals the drop.
+- **The theme leaving every unwritten action to the game**, and **the theme writing every action** (2026-12-19): the first makes the light backgrounds unreadable, the second takes the colour of its rarity from the gear and the mark of the decorators.

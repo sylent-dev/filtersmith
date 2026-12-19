@@ -22,7 +22,7 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 <!-- New pages, sections or behaviors for a later cycle. -->
 
-- Other themes besides dark fantasy (steel / blue-grey, darker, more faded…), chosen on the questionnaire, each one file of `src/lib/themes/`. Depends on: the theme of the V1 tested in the game (step 4d). Noted on 2026-12-18 (brief).
+- More themes beside the three of the V1, chosen on the questionnaire, each one file of colours in `src/lib/themes/`: the ten set aside on the page of the themes (`docs/mockups/theme.html`: slate, moss, ember, frost, royal velvet, neon, inferno, signal, abyss, phosphor), or new ones. Each costs its test in the game, and again after each update of the base. Depends on: the three themes of the V1 tested in the game (step 4d); the players' feedback. Noted on 2026-12-18 (brief), updated on 2026-12-19.
 - A profile shareable by link: the `Profile` encoded in the URL, so that a player sends their settings or finds them again after a patch. Depends on: the `Profile` serialisable to JSON (step 6a); the length of the URL. Noted on 2026-12-18 (brief).
 - Content pages: guides, a gallery of the themes, notes of the updates of the base after each patch; the structure drawn in Excalidraw first (process.md, Structure). Depends on: the V1 online. Noted on 2026-12-18 (brief).
 
