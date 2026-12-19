@@ -572,6 +572,7 @@ describe("what a theme leaves as it is", () => {
           '  Class   ==  "Stackable Currency"   # odd spaces',
           "\tSetFontSize   45 # the largest",
           "\tPlayAlertSound  1  300",
+          "\tPlayEffect  Red   # his top tier",
           "\tMinimapIcon   0 Red Circle",
           "\tContinue   # goes on",
         ),
@@ -582,10 +583,21 @@ describe("what a theme leaves as it is", () => {
         '  Class   ==  "Stackable Currency"   # odd spaces',
         "\tSetFontSize   45 # the largest",
         "\tPlayAlertSound  1  300",
+        "\tPlayEffect  Red   # his top tier",
         "\tMinimapIcon   0 Red Circle",
         "\tContinue   # goes on",
       ),
     );
+    // A beam that already goes out, and a beam turned off, stay as written too.
+    const beams = text(
+      "Show # $type->gold $tier->any !gold_pilelarge",
+      "\tSetTextColor 194 164 104",
+      "\tSetBorderColor 107 90 53",
+      "\tSetBackgroundColor 29 24 16",
+      "\tPlayEffect  Orange\tTemp # flashes",
+      "\tPlayEffect   None # none",
+    );
+    expect(themed(beams)).toBe(beams);
   });
 
   it("writes a line it changes anew: its layout and its comment go", () => {

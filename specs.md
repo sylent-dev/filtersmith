@@ -230,18 +230,20 @@ The `Hide` blocks are kept as they are.
 
 ### What the theme writes
 
-- **Every colour, on every block** (decided on 2026-12-19, for an even look): each `Show` block of a row gets the text, the background and the border of its row, whether NeverSink writes them or not, so that every label of a category looks the same, and a light background never meets the game's text.
-- **The rarity of the gear is kept**: in the row **Other rare and gear**, the text takes the theme's colour of the rarity the block names (`Rarity Rare` → the rare colour of the table above); a block that names several rarities (NeverSink's normal and magic craft bases, `Rarity Normal Magic`) or none writes no text colour, so that the game draws each item in the colour of its rarity.
+- **Every colour, on every block that shows an item** (decided on 2026-12-19, for an even look): each `Show` block of a row gets the text, the background and the border of its row, whether NeverSink writes them or not, so that every label of a category looks the same, and a light background never meets the game's text. The blocks turned off (`#Show`) are themed like the others: the severities differ by them, and one turned back on by hand has the look of the rest of the file.
+- **A decorator gets nothing added** (found at step 4b on 2026-12-19): a block with `Continue` only marks an item on its way to the block that shows it, and the game keeps on the item every action that the last block doesn't write again. The theme replaces the colours NeverSink writes on a decorator and adds none: a text added there would stay under a block of the gear that writes none (a white item of level 82, marked as a base to craft, then shown by a block that names two rarities), dark on dark in grimoire. No decorator outside the gear writes a text or a background in 1.0.1a, which the test of the themes checks.
+- **The rarity of the gear is kept**: in the row **Other rare and gear**, the text takes the theme's colour of the rarity the block names (`Rarity Rare` → the rare colour of the table above); a block that names several rarities (NeverSink's normal and magic craft bases, `Rarity Normal Magic`) or none writes no text colour, so that the game draws each item in the colour of its rarity; the one NeverSink would write there is removed (no such block in 1.0.1a). The rarity is read from a plain list (`Rarity Rare`), the one shape the base writes: a condition with an operator (`Rarity <= Magic`) counts as none.
 - **The font size** is replaced only where NeverSink writes it: the decorators (52 blocks with `Continue` in Regular) that give a size keep it under a block that writes none.
 - **Accepted loss** (by the owner on 2026-12-19): the decorators that give only a border lose their mark, since the block that follows them now writes its own; among them the 16 that mark a waystone of a higher tier, and those of some rares (corrupted, exceptional). A way to give it back is in the backlog.
-- **The alpha** NeverSink writes is kept; a colour the theme adds writes none (the game's default).
+- **The alpha** NeverSink writes is kept; a colour the theme adds writes none (the game's default). A label he makes see-through stays so, on the light backgrounds too (the small piles of gold in grimoire): to look at in the game at step 4d.
+- **What the theme doesn't read, it leaves**: a line whose value isn't one of the official reference (a size over 45, a colour of two numbers), or a size outside the table below, stays as NeverSink writes it, and the test of the themes fails on such a size.
 - **The font size** keeps NeverSink's order of the tiers and pulls the lower ones down, so that rarity reads through size, without growing anything (decided on 2026-12-19, « not too large, what it takes to be readable »; checked in the game at step 4d):
 
   | NeverSink | 45 | 42 | 40 | 38 | 35 | 32 | 30 | 26 | 18 |
   |---|---|---|---|---|---|---|---|---|---|
   | Theme | 45 | 40 | 36 | 34 | 32 | 30 | 28 | 26 | 18 |
 
-- **The beams** (`PlayEffect`): a lasting beam stays only where NeverSink's is red (his top tier: 44 blocks in Regular); every other lasting beam becomes `Temp` (it flashes when the item drops, then goes out); a `Temp` beam and `PlayEffect None` stay. The colours stay NeverSink's: the game imposes them.
+- **The beams** (`PlayEffect`): a lasting beam stays only where NeverSink's is red (his top tier: 44 blocks in Regular, turned on or off); every other lasting beam becomes `Temp` (it flashes when the item drops, then goes out); a `Temp` beam and `PlayEffect None` stay. The colours stay NeverSink's: the game imposes them.
 - **The minimap icons** (`MinimapIcon`) stay as NeverSink writes them: they show where a drop is, and the game imposes their colours.
 - The preview of the site is indicative: the exact font and frame come from the game.
 
@@ -262,7 +264,7 @@ All the logic lives in `src/lib/`, in plain TypeScript with no Svelte dependency
 With Vitest, on `src/lib/`:
 
 - **Round trip of the parser**: parse then write back the base without a theme → identical file, for each of the 7 severities.
-- **The theme only changes the style**: conditions, `Continue`, `Show`/`Hide` and order identical before and after, for each theme.
+- **The theme only changes the style**: conditions, `Continue`, `Show`/`Hide` and order identical before and after, for each theme on each of the 7 severities; the themed file reads back from its text as the same tree.
 - **Every style has a row**: each `!style` of the `Show` blocks of the 7 files (and each `$type` of a block without one) is listed in the mapping of the themes.
 - **Valid names**: every `Class` / `BaseType` of Filtersmith's rules exists in the base.
 - A few typical profiles → snapshot of the generated file.
