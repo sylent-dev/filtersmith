@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 3b. Markers and actions
+
+Pull request [#6](https://github.com/sylent-dev/filtersmith/pull/6), merged on 2026-12-19 (model: Fable 5.2; build; 2 pull requests expected for step 3, 2 delivered).
+
+- `src/lib/parser/`: `readValues`, `readMarkers` (`%H8`, `$type->…` as a path of names, `$tier->…`, `!…`), `readFontSize`, `readColour`, `readPlayEffect`, `readMinimapIcon` with the lists and ranges of the official reference, `STYLE_KEYWORDS`, and `listNames`, the exact `Class ==` and `BaseType ==` names of a file (46 classes and 1,422 base types in 1.0.1a) for the validation of step 6b.
+- A reader gives nothing for a value the reference or NeverSink doesn't write, rather than a guess: the layout read widely, the values strictly.
+- The test of the base reads every marker, style action and name of the 7 files and writes each one back as its text; 315 tests in all.
+- Code review on Fable 5.2: no high, 3 medium and 5 low recommendations, all applied.
+
 ## 3a. Blocks and round trip
 
 Pull request [#5](https://github.com/sylent-dev/filtersmith/pull/5), merged on 2026-12-19 (model: Fable 5.2; build; 2 pull requests expected for step 3).
