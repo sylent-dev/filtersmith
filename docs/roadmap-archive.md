@@ -2,6 +2,13 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 4d. Guide of the test in the game
+
+Pull request [#10](https://github.com/sylent-dev/filtersmith/pull/10), merged on 2026-12-19 (model: Opus 5.5; specifications; 4 pull requests expected for step 4).
+
+- [docs/tests/filter-in-game.md](tests/filter-in-game.md) (`hand-test-guides` skill), listed in `docs/tests/README.md`: 9 tests in about 40 minutes, one map included: the install text, the 21 files loaded, the rows of each theme on a kit dropped in a map, the beams, a map played with grimoire, a white or blue item of level 82, the hidden items with the highlight key, the language of the client. The 21 files come from `npm run generate:filters`.
+- Decided by the owner: a test by hand doesn't block the roadmap; step 4e (the test itself) is run when the owner plays, and recalled at the start of step 6.
+
 ## 4c. Generator and first file
 
 Pull request [#9](https://github.com/sylent-dev/filtersmith/pull/9), merged on 2026-12-19 (model: Fable 5.2; build; 4 pull requests expected for step 4).
