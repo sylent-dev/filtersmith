@@ -198,7 +198,13 @@ Each cell: text, background, border.
 - **Ink and vellum**: sepia and bone; the major currency alone on a light vellum, the rest in ink.
 - **Grimoire**: an illuminated manuscript; what has value is drawn on parchment with gold leaf, the common currency and the gear stay in the dark.
 - The first 9 rows come from the brief; the last 3 cover what it didn't (decided on 2026-12-19).
-- The background of **Other rare and gear** stays dark in every theme: the game draws the text of the gear in the colour of its rarity (white, blue, yellow), which must stay readable on it.
+- The text of **Other rare and gear** follows the rarity of the item, in muted tones of each theme ([What the theme writes](#what-the-theme-writes)): its background stays dark in every theme, so that these colours, and the game's when a block names several rarities, stay readable on it.
+
+  | Gear text | Dark fantasy | Ink and vellum | Grimoire |
+  |---|---|---|---|
+  | Normal | `#b8b2a2` | `#c4bba8` | `#c0b8a0` |
+  | Magic | `#8e9cc0` | `#9aa8c8` | `#98a6c4` |
+  | Rare | `#d2bd6a` | `#dcc87a` | `#d8c070` |
 - **Rare of the build** is written only by the rules of the profile (step 6b), never on a block of the base.
 
 ### From NeverSink's styles to the rows
@@ -224,8 +230,10 @@ The `Hide` blocks are kept as they are.
 
 ### What the theme writes
 
-- **Text and background together**: a block that writes its text colour or its background gets both from its row, so that a light background never meets the game's text, nor a dark text the game's dark background. Except the row **Other rare and gear**, where only what is written is replaced: the gear keeps the colour of its rarity from the game.
-- **The border and the font size** are replaced only where NeverSink writes them: the decorators (52 blocks with `Continue` in Regular, such as the 16 that mark a waystone of a higher tier) give a border or a size that a later block doesn't overwrite.
+- **Every colour, on every block** (decided on 2026-12-19, for an even look): each `Show` block of a row gets the text, the background and the border of its row, whether NeverSink writes them or not, so that every label of a category looks the same, and a light background never meets the game's text.
+- **The rarity of the gear is kept**: in the row **Other rare and gear**, the text takes the theme's colour of the rarity the block names (`Rarity Rare` → the rare colour of the table above); a block that names several rarities (NeverSink's normal and magic craft bases, `Rarity Normal Magic`) or none writes no text colour, so that the game draws each item in the colour of its rarity.
+- **The font size** is replaced only where NeverSink writes it: the decorators (52 blocks with `Continue` in Regular) that give a size keep it under a block that writes none.
+- **Accepted loss** (by the owner on 2026-12-19): the decorators that give only a border lose their mark, since the block that follows them now writes its own; among them the 16 that mark a waystone of a higher tier, and those of some rares (corrupted, exceptional). A way to give it back is in the backlog.
 - **The alpha** NeverSink writes is kept; a colour the theme adds writes none (the game's default).
 - **The font size** keeps NeverSink's order of the tiers and pulls the lower ones down, so that rarity reads through size, without growing anything (decided on 2026-12-19, « not too large, what it takes to be readable »; checked in the game at step 4d):
 

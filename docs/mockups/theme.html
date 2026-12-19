@@ -143,6 +143,13 @@
       "#000000 #ffb000 #ffd070", "#ffc040 #1a1000 #ffb000", "#8a6020 #0a0600 #3a2800", "#ffd890 #2a1800 #e0a030", "#ffe0a0 #201400 #ffc040", "#9a7030 #0c0800 #4a3410",
       "#ffcc66 #140c00 #c08a20", "#ffb84d #100a00 #a07018", "#e0a040 #140c00 #806020", "#ffa020 #1a0e00 #c07010", "#ffd040 #1a1200 #d0a020", "#c08a30 #0e0800 #6a4818"] },
   };
+  // The text of the gear by rarity, for the choice "all colours by the theme, rarity kept": a
+  // muted white, blue and yellow, so that the rarity still reads. Only for the themes kept.
+  const GEAR_RARITY = {
+    darkfantasy: { Normal: "#b8b2a2", Magic: "#8e9cc0", Rare: "#d2bd6a" },
+    vellum: { Normal: "#c4bba8", Magic: "#9aa8c8", Rare: "#dcc87a" },
+    grimoire: { Normal: "#c0b8a0", Magic: "#98a6c4", Rare: "#d8c070" },
+  };
   const themeName = (key) => `${THEMES[key].kept ? "Kept" : "Set aside"} · ${THEMES[key].group} · ${THEMES[key].title}`;
   const THEME_ORDER = [...Object.keys(THEMES).filter((key) => THEMES[key].kept), ...Object.keys(THEMES).filter((key) => !THEMES[key].kept)];
   const rowsOf = (themeKey) => Object.fromEntries(ROW_KEYS.map((key, index) => {
@@ -178,7 +185,7 @@
     theme: { label: "Theme", select: true, options: Object.fromEntries(THEME_ORDER.map((key) => [key, themeName(key)])), fallback: "darkfantasy" },
     scale: { label: "Font scale", options: Object.fromEntries(Object.entries(SCALES).map(([key, scale]) => [key, scale.title])), fallback: "contrasted" },
     beams: { label: "Beams", options: { keep: "NeverSink’s", temp: "Lasting for red only", red: "Red only" }, fallback: "temp" },
-    fill: { label: "Unwritten actions", options: { replace: "Left to the game", pair: "Text and background together", fill: "All written by the theme" }, fallback: "pair" },
+    fill: { label: "Unwritten actions", options: { replace: "Left to the game", pair: "Text and background together", fill: "All written by the theme", raritywritten: "Rarity kept, borders where written", rarity: "Rarity kept, borders everywhere", noborder: "Rarity kept, no border" }, fallback: "rarity" },
     ground: { label: "Ground", options: { map: "Map", town: "Town" }, fallback: "map" },
     zoom: { label: "Zoom", range: { min: 0.4, max: 1, step: 0.05 }, variable: "--zoom", fallback: "0.6" },
   };
@@ -204,6 +211,11 @@
 
   // The look of a style: NeverSink's as written, or the theme's with the choices of the bar.
   const neverSinkLook = (s) => ({ size: s.size, text: rgba(s.text), bg: rgba(s.bg), border: rgba(s.border), beam: s.beam, icon: s.icon });
+  const lasting = (written) => {
+    const beam = written && written !== "off" ? written : null;
+    if (!beam || chosen.beams === "keep" || beam.colour === "Red") return beam;
+    return chosen.beams === "temp" ? { ...beam, temporary: true } : null;
+  };
   const themeLook = (s, themeKey = chosen.theme) => {
     const key = ROW_OF(s.style);
     if (key === "neversink") return neverSinkLook(s);
@@ -214,8 +226,21 @@
     const pair = chosen.fill === "pair" && key !== "rare" && (s.text || s.bg);
     const write = (written, value) => (written || fill ? value : null);
     const size = s.size ?? (fill ? GAME_SIZE : null);
-    let beam = s.beam && s.beam !== "off" ? s.beam : null;
-    if (beam && chosen.beams !== "keep" && beam.colour !== "Red") beam = chosen.beams === "temp" ? { ...beam, temporary: true } : null;
+    // "Rarity kept": every block gets the text and background of its row; the gear gets the
+    // theme's colour of its rarity when the block names one rarity (the game's colour when it
+    // names several); the size stays where NeverSink writes it, and the border where NeverSink
+    // writes it, on every block, or on none.
+    if (["raritywritten", "rarity", "noborder"].includes(chosen.fill)) {
+      const rarities = s.rarity?.split(" ") ?? [];
+      const gear = GEAR_RARITY[themeKey] && rarities.length === 1 ? GEAR_RARITY[themeKey][rarities[0]] : null;
+      return {
+        size: size && (SCALES[chosen.scale].map[size] ?? size),
+        text: key === "rare" ? (gear ?? (rarities.length > 1 ? null : row.text)) : row.text, bg: row.bg,
+        border: { raritywritten: write(s.border, row.border), rarity: row.border, noborder: null }[chosen.fill],
+        beam: lasting(s.beam), icon: s.icon,
+      };
+    }
+    const beam = lasting(s.beam);
     return {
       size: size && (SCALES[chosen.scale].map[size] ?? size),
       text: write(s.text || pair, row.text), bg: write(s.bg || pair, row.bg), border: write(s.border, row.border),
@@ -241,7 +266,7 @@
     return `<span class="app-drop">${beam}<span class="app-label" style="font-size:calc(var(--zoom) * ${size}px);color:${look.text ?? gameText(s)};background:${look.bg ?? GAME_BG};border-color:${look.border ?? "transparent"}">${s.sample}</span>${iconSvg(look.icon)}</span>`;
   };
   const byStyle = Object.fromEntries(STYLES.map((s) => [s.style, s]));
-  const SCENE = ["apex_stier", "currency_a", "currency_b", "currency_c", "currency_d", "currency_e", "currency_supply4", "uniques_a", "uniques_b", "uniques_c", "gear_highlightedsize", "gear_weakrare2", "gear_unstyled", "gear_jewellery1", "exotics_btier", "itemproperty_achancing", "typebased_gems2", "maps_regularmid", "fragments_c", "fragments_splinter4", "gold_pilemedium", "typebased_flaskcharms", "itemproperty_salvage2", "utility_minimize"];
+  const SCENE = ["apex_stier", "currency_a", "currency_b", "currency_c", "currency_d", "currency_e", "currency_supply4", "uniques_a", "uniques_b", "uniques_c", "gear_highlightedsize", "gear_highlightdrop2", "gear_weakrare2", "gear_unstyled", "gear_jewellery1", "exotics_btier", "itemproperty_achancing", "typebased_gems2", "maps_regularmid", "fragments_c", "fragments_splinter4", "gold_pilemedium", "typebased_flaskcharms", "itemproperty_salvage2", "utility_minimize"];
 
   const beamText = (b) => !b || b === "off" ? "—" : `${b.colour}${b.temporary ? " Temp" : ""}`;
   const sizeText = (look) => look.size ?? "—";
@@ -250,7 +275,7 @@
     const swatches = row ? [row.text, row.bg, row.border].map((c) => `<span class="app-swatch" style="background:${c}" title="${c}"></span>`).join("") : "";
     return `<span class="app-rowname${NEW_ROWS.includes(key) ? " is-new" : ""}">${swatches}${ROW_TITLES[key]}</span>`;
   };
-  const CARD_SCENE = ["apex_stier", "currency_b", "currency_d", "currency_supply4", "uniques_b", "gear_highlightedsize", "gear_weakrare2", "exotics_btier", "typebased_gems2", "maps_regularmid", "fragments_c", "gold_pilemedium", "typebased_flaskcharms"];
+  const CARD_SCENE = ["apex_stier", "currency_b", "currency_d", "currency_supply4", "uniques_b", "gear_highlightedsize", "gear_highlightdrop2", "exotics_btier", "typebased_gems2", "maps_regularmid", "fragments_c", "gold_pilemedium", "typebased_flaskcharms"];
   const themeCard = (key) => `<button type="button" class="app-theme-card" data-pick="${key}" aria-pressed="${chosen.theme === key}"><span class="app-card-title">${themeName(key)}</span><span class="app-card-text">${THEMES[key].text}</span><span class="app-card-drops">${CARD_SCENE.map((k) => drop(byStyle[k], themeLook(byStyle[k], key))).join("")}</span></button>`;
 
   const SECTIONS = [
@@ -283,8 +308,8 @@
       html: () => `<div class="app-scale">${[45, 42, 40, 38, 35, 32, 30, 26, 18].map((n) => `<span>${n} → <b>${SCALES[chosen.scale].map[n] ?? n}</b></span>`).join("")}</div>` },
     { id: "beams", title: "Beams and minimap icons (question 3): lasting for red only",
       text: "NeverSink lights a beam on 266 blocks of Regular, a lasting one on 214 of them, a red one on 44. «&nbsp;Lasting for red only&nbsp;»: the lasting beam stays for his top tier (red: apex, currency A, uniques A, fragments A, chancing A), every other beam flashes only at the drop (Temp). «&nbsp;Red only&nbsp;»: the others are taken off. The colours stay those of the game, and the minimap icons stay as NeverSink writes them in every case: they show where a drop is, and the game imposes their colours." },
-    { id: "fill", title: "The actions a block doesn’t write: text and background together",
-      text: "Of the 547 blocks, 100 write no size and 282 no text colour. NeverSink leaves them out on purpose: the gear keeps the colour of its rarity (white, blue, yellow) from the game, and the decorators (blocks with <code>Continue</code>, 52 of them, such as the 16 that mark a waystone of a higher tier) give a border or a size that a later block doesn’t overwrite. «&nbsp;Left to the game&nbsp;» replaces only what is written: a light background (grimoire, the major currency of ink and vellum) then meets the game’s text, or a dark text the game’s dark background, and the label can’t be read (try grimoire). «&nbsp;Text and background together&nbsp;», kept: a block that writes one of the two gets both from the theme, but the gear (row «&nbsp;Other rare and gear&nbsp;»), which keeps the colour of its rarity, and whose background stays dark in every theme; the size and the border are replaced only where written. «&nbsp;All written by the theme&nbsp;» shows what is lost when the theme writes everything: the rares lose their yellow, the decorators their mark." },
+    { id: "fill", title: "The actions a block doesn’t write: rarity kept, borders everywhere",
+      text: "Of the 547 blocks, 100 write no size and 282 no text colour. NeverSink leaves them out on purpose: the gear keeps the colour of its rarity (white, blue, yellow) from the game, and the decorators (blocks with <code>Continue</code>, 52 of them, such as the 16 that mark a waystone of a higher tier) give a border or a size that a later block doesn’t overwrite. «&nbsp;Left to the game&nbsp;» replaces only what is written: a light background (grimoire, the major currency of ink and vellum) then meets the game’s text, or a dark text the game’s dark background, and the label can’t be read (try grimoire). «&nbsp;Text and background together&nbsp;», kept: a block that writes one of the two gets both from the theme, but the gear (row «&nbsp;Other rare and gear&nbsp;»), which keeps the colour of its rarity, and whose background stays dark in every theme; the size and the border are replaced only where written. «&nbsp;All written by the theme&nbsp;»: every label in the colours of its row, the most even look, but a rare and a magic item of the same row share their text, and the border and size of the decorators are overwritten by the block that follows them. «&nbsp;Rarity kept&nbsp;»: every block gets the text and background of its row, the gear gets a muted white, blue or yellow of the theme from its rarity (the game’s colour when a block names several rarities, as NeverSink’s normal and magic craft bases), and the size stays where NeverSink writes it; the border three ways: where NeverSink writes it (the decorators keep their mark), on every block (kept on 2026-12-19: the most even look; the decorators that give only a border, such as the 16 of the waystones of a higher tier, lose their mark), or on none (a test: every label as a plain block of colour)." },
   ];
 
   const tabs = () => Object.entries(VARIANTS).map(([key, variant]) => variant.select
