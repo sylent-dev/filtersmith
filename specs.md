@@ -14,7 +14,7 @@ Scope of the V1:
 
 1. The questionnaire (on-boarding).
 2. Three themes (dark fantasy by default, ink and vellum, grimoire), with a live preview.
-3. The generation and the download of the `.filter`.
+3. The generation and the download of the filters: a pack of filters, one for each stage of the progression, built with the player's answers ([Open questions](#open-questions), 20).
 
 Later, in [backlog.md](backlog.md): more themes, a profile shareable by link, the console, content pages (guides, gallery of themes, patch notes). The French version comes in cycle 2 ([Content](#content)).
 
@@ -34,7 +34,7 @@ Decided by the owner on 2026-12-18 (open question 1), checked some weeks after t
 
 ## Value proposition
 
-- **Positioning**: FilterBlade (by NeverSink) and poe2filter.com already exist and go very far in the settings. Filtersmith stands out by its **simplicity** (a few questions, a filter ready in a minute) and by **themes consistent with the mood of the game**.
+- **Positioning**: FilterBlade (by NeverSink) and poe2filter.com already exist and go very far in the settings. Filtersmith doesn't compete with them: it stands out by its **simplicity** for the beginners (a few questions, a filter ready in a minute), by **a pack of filters that follows the progression**, from the first act to the maps, so that the player moves to the next file from the game without coming back to the site (decided by the owner on 2026-12-19), and by **themes consistent with the mood of the game**.
 - **Proof**: the base is NeverSink's filter, credited and linked; the preview shows the theme before the download; the questions are visible at once.
 - Filtersmith **never presents itself as an official tool** of Grinding Gear Games or of NeverSink.
 
@@ -377,3 +377,4 @@ What the brief left open, to settle with the owner in the step that needs it (ro
 17. **The console**: out of the V1; when and how to support it (the filter sent to the player's pathofexile.com account through the OAuth of Grinding Gear Games), in the backlog.
 18. **When the validation of the names fails** (a `Class` or `BaseType` of a rule no longer in the base, after a patch): the tests catch it before a deployment; at generation, whether the rule is dropped silently or the download is refused with a message.
 19. **Supporting NeverSink too**: settled on 2026-12-18 ([Contact details and legal information](#contact-details-and-legal-information)).
+20. **The pack of filters** (decided by the owner on 2026-12-19: in the V1, step 10d): the download gives one filter for each stage of the progression, each with the loot level suggested for that stage and the player's profile and theme, named so that the game's list shows them in order, so that a beginner moves to the next file from the game as they progress. To settle at step 6a, with the thresholds of question 5: the stages (one per act and waystone tier range, or one per change of loot level, which avoids files that differ only by their name, since NeverSink's file follows the level of the area by itself), whether the player picks them or always gets the whole pack, the naming of the files, one archive (`.zip`) or several files, and what the install text and the download block say.
