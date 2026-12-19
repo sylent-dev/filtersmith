@@ -2,6 +2,17 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 4c. Generator and first file
+
+Pull request [#9](https://github.com/sylent-dev/filtersmith/pull/9), merged on 2026-12-19 (model: Fable 5.2; build; 4 pull requests expected for step 4).
+
+- `src/lib/generate.ts` (`generateFilter`: the text of a base file, a theme and a date → the text of the `.filter`) and `src/lib/header.ts` (`headerOf`: Filtersmith and its version, the address of the site, the date, the theme, NeverSink's version and repository, the disclaimer, what Filtersmith changed, where to report a problem, then the whole text of NeverSink's MIT `LICENSE`), its values read from `package.json`, `version.json` and `LICENSE`, none retyped.
+- `src/lib/parser/`: `writeChecked`, which parses its own text again and refuses a tree that doesn't read back (`sameTree`), or a text that holds a character the game may read as a line end where the parser reads none.
+- The local command `npm run generate:filters`, which runs the logic through Vite and writes a themed `.filter` of each severity and each theme to `outputs/filters/` (21 files, `filtersmith-<theme>-<severity>.filter`), for the test in the game.
+- Decided by the owner: the whole licence in the header; the header in plain ASCII and in English; « licence » as the noun in every text the player reads; the problems sent to Filtersmith's issues; `vite` imported by the command without being a dependency of `package.json` ([Generator](technical-choices.md#generator)).
+- The tests: each of the 21 files compared with NeverSink's on the text, line by line, without the parser nor the theme; the lines of the header written a second time; 19 trees that don't read back and 10 that hold a line end the parser doesn't read, refused; 1,002 tests in all.
+- Code review on Fable 5.2: no high, 2 medium and 5 low recommendations, all applied.
+
 ## 4b. Themes
 
 Pull request [#8](https://github.com/sylent-dev/filtersmith/pull/8), merged on 2026-12-19 (model: Fable 5.2; build; 4 pull requests expected for step 4).
