@@ -1,0 +1,7 @@
+# Tests by hand
+
+What only the game or a real browser shows, written as guides that stay blank: the results come back in the conversation or the pull request, never in the file. Every guide is run again before a release, and the ones of the filter after each update of NeverSink's base too ([specs.md, Validation in the game](../../specs.md#validation-in-the-game)).
+
+| Guide | What it tests | Step |
+|---|---|---|
+| [The generated filter, in the game](filter-in-game.md) | The 21 generated files load in Path of Exile 2 on PC, and each theme reads on the ground of a map. | 4d |
