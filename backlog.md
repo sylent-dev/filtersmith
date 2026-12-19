@@ -10,8 +10,8 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 ## Polish
 
-
 <!-- Small touches, one small pull request each. -->
+
 - The mark of the decorators that give only a border (the 16 blocks of the waystones of a higher tier, some rares: corrupted, exceptional), lost since the themes write a border on every block (specs.md, What the theme writes): carry it another way, such as a size one step larger written on the decorator, where the block that follows writes none. Depends on: the themes tested in the game (step 4d). Noted on 2026-12-19.
 
 - `npm audit` reports 17 advisories (16 moderate, 1 critical) in the packages inherited from the template, all fixable by `npm audit fix`: `astro` (an XSS through dynamic tag names, an image endpoint of `@astrojs/node`, which the site doesn't use), and, in the development tools only, `cross-spawn` (critical, on Windows), `minimatch`, `glob`, `semver`, `css-what`. Update them through the Dependabot pull requests or one `build` pull request, with `npm run check`. Depends on: nothing. Noted on 2026-12-18 (setup).
