@@ -3,7 +3,7 @@
 // Only the style actions of the `Show` blocks change: their colours, their font size and their
 // beam. The conditions, `Continue`, `Show`/`Hide`, the sounds, the minimap icons and the order of
 // the blocks stay as they are, and so does every line the theme doesn't write, kept as written.
-// A block turned off (`#Show`) is themed like the others: the severities differ by these blocks,
+// A block turned off (`#Show`) is themed like the others: the severities differ mostly by them,
 // and one turned back on by hand has the look of the rest of the file.
 //
 // What the theme leaves as it is:

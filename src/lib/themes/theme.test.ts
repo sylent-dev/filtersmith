@@ -32,6 +32,59 @@ function luminance(hex: Hex): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/**
+ * The tables of specs.md (The rows), written a second time: each row as its text, its background
+ * and its border, then the text of the gear by rarity (normal, magic, rare). A colour changed in
+ * a theme file alone still reads on its background, and nothing else would notice it.
+ */
+const SPECIFIED: Record<string, string> = {
+  "dark-fantasy": `
+    majorCurrency #f0dfb4 #4a1a16 #c9a45c
+    usefulCurrency #d9bd82 #2b2114 #8f7240
+    commonCurrency #ab9a78 #1c1814 #4a4030
+    unique #cf8a58 #2a170e #8c4f2b
+    buildRare #d6c78f #24211a #857a4e
+    gear #a39a74 #1a1815 #3d392c
+    craftBase #c9cdc6 #20262a #6f7f86
+    gem #8fb0a6 #14211f #476b63
+    waystone #c8bba6 #2a2420 #7d6b58
+    fragment #b7a3c2 #1f1626 #6e5480
+    gold #c2a468 #1d1810 #6b5a35
+    flask #a8b39a #181d17 #4c5a44
+    gearText #b8b2a2 #8e9cc0 #d2bd6a
+  `,
+  "ink-and-vellum": `
+    majorCurrency #1d1712 #e6d8b8 #6b4a2b
+    usefulCurrency #e9dcc0 #2a241c #a08a64
+    commonCurrency #b5a88e #1c1915 #4d4537
+    unique #e0a670 #2b1c12 #9a6a42
+    buildRare #ede1b8 #26231a #9e9466
+    gear #aaa190 #1a1816 #403b33
+    craftBase #d8d4c8 #22221f #7d7a70
+    gem #9cc2b5 #16211e #557a6e
+    waystone #d2c3a8 #29231c #7f6d55
+    fragment #c3b0cc #211b25 #75628a
+    gold #d6b46a #221c10 #806637
+    flask #b0bb9c #1a1d16 #55604a
+    gearText #c4bba8 #9aa8c8 #dcc87a
+  `,
+  grimoire: `
+    majorCurrency #3a0a0a #f2e2b8 #b8860b
+    usefulCurrency #2a1f10 #e0cfa0 #8a6a2a
+    commonCurrency #c8b890 #2a2418 #5a4c30
+    unique #5a1e00 #f0c898 #a0501a
+    buildRare #1e2a10 #e6e0a8 #6a7a2a
+    gear #b0a888 #1e1c16 #4a4636
+    craftBase #1a2430 #d8dce0 #4a5a6a
+    gem #0a3028 #c8e8dc #2a6a5a
+    waystone #2a2018 #d8c8b0 #6a5640
+    fragment #2a1438 #e0d0ec #6a4a8a
+    gold #3a2800 #f0d888 #a07a10
+    flask #1a2a10 #d8e4c0 #5a7a3a
+    gearText #c0b8a0 #98a6c4 #d8c070
+  `,
+};
+
 describe("the themes", () => {
   it("are the three of the questionnaire, dark fantasy first and by default", () => {
     expect(THEMES).toEqual([darkFantasy, inkAndVellum, grimoire]);
@@ -43,54 +96,22 @@ describe("the themes", () => {
     expect(DEFAULT_THEME).toBe(darkFantasy);
   });
 
-  it("hold the colours of the specifications", () => {
-    // A few cells of the tables of specs.md (The rows), a second time: the first and the last
-    // row of each theme, and the text of the gear.
-    expect(darkFantasy.rows.majorCurrency).toEqual({
-      text: "#f0dfb4",
-      background: "#4a1a16",
-      border: "#c9a45c",
-    });
-    expect(darkFantasy.rows.flask).toEqual({
-      text: "#a8b39a",
-      background: "#181d17",
-      border: "#4c5a44",
-    });
-    expect(inkAndVellum.rows.majorCurrency).toEqual({
-      text: "#1d1712",
-      background: "#e6d8b8",
-      border: "#6b4a2b",
-    });
-    expect(inkAndVellum.rows.flask).toEqual({
-      text: "#b0bb9c",
-      background: "#1a1d16",
-      border: "#55604a",
-    });
-    expect(grimoire.rows.majorCurrency).toEqual({
-      text: "#3a0a0a",
-      background: "#f2e2b8",
-      border: "#b8860b",
-    });
-    expect(grimoire.rows.flask).toEqual({
-      text: "#1a2a10",
-      background: "#d8e4c0",
-      border: "#5a7a3a",
-    });
-    expect(darkFantasy.gearText).toEqual({
-      Normal: "#b8b2a2",
-      Magic: "#8e9cc0",
-      Rare: "#d2bd6a",
-    });
-    expect(inkAndVellum.gearText).toEqual({
-      Normal: "#c4bba8",
-      Magic: "#9aa8c8",
-      Rare: "#dcc87a",
-    });
-    expect(grimoire.gearText).toEqual({
-      Normal: "#c0b8a0",
-      Magic: "#98a6c4",
-      Rare: "#d8c070",
-    });
+  it.each(THEMES)("$id holds the colours of the specifications", (theme) => {
+    const lines = SPECIFIED[theme.id].trim().split(/\n\s*/);
+    const cells = lines.map((line) => line.split(" "));
+    const rows = Object.fromEntries(
+      cells
+        .filter(([name]) => name !== "gearText")
+        .map(([name, text, background, border]) => [
+          name,
+          { text, background, border },
+        ]),
+    );
+    const [, Normal, Magic, Rare] =
+      cells.find(([name]) => name === "gearText") ?? [];
+    expect(lines).toHaveLength(13);
+    expect(theme.rows).toEqual(rows);
+    expect(theme.gearText).toEqual({ Normal, Magic, Rare });
   });
 });
 
@@ -112,7 +133,8 @@ describe.each(THEMES)("the theme $id", (theme) => {
   });
 
   it("has a text that reads on its background in every row", () => {
-    // WCAG AA for a text: 4.5. The lowest of the three themes is 6.1.
+    // WCAG AA for a text: 4.5. The lowest of the three themes is 6.05, the unique of dark
+    // fantasy.
     const faint = ROWS.filter((row) => {
       const { text, background } = theme.rows[row];
       return contrast(text, background) < 4.5;

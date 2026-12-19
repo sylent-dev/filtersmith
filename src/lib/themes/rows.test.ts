@@ -148,8 +148,8 @@ describe("lookOf", () => {
 });
 
 describe("NeverSink's base", () => {
-  // The `Show` blocks of the 7 files, turned on or off: the severities differ by the blocks they
-  // turn off, and the theme writes on both (apply.ts).
+  // The `Show` blocks of the 7 files, turned on or off: the severities differ mostly by the
+  // blocks they turn off, and the theme writes on both (apply.ts).
   const shown = Object.keys(version.files).flatMap((name) => {
     const url = new URL(`../base/${name}`, import.meta.url);
     const file = parseFilter(readFileSync(url, "utf8"));

@@ -20,6 +20,8 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 <!-- Cases at the margin that need thought before a pull request. -->
 
+- The `Hide` blocks keep NeverSink's colours (specs.md, From NeverSink's styles to the rows): if the game draws a hidden item with them while the player holds the highlight key, give the `Hide` blocks of a row the colours of the theme, without touching their size, or write the limit in `specs.md`. Depends on: the test in the game (step 4d). Noted on 2026-12-19 (review of step 4b).
+
 ## Features
 
 <!-- New pages, sections or behaviors for a later cycle. -->

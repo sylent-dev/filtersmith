@@ -454,6 +454,40 @@ describe("a decorator", () => {
     );
   });
 
+  it("has the colours it writes replaced by those of its row, whatever they are", () => {
+    // No decorator of the base writes a text or a background outside the gear, which the test
+    // of the base checks: one that did would get the colours of its row, and no more.
+    expect(
+      themed(
+        text(
+          "Show # $type->waystones $tier->decomap1 !maps_deco1",
+          "\tWaystoneTier >= 15",
+          "\tSetTextColor 0 0 0 255",
+          "\tSetBackgroundColor 235 235 235 255",
+          "\tContinue",
+        ),
+      ),
+    ).toBe(
+      text(
+        "Show # $type->waystones $tier->decomap1 !maps_deco1",
+        "\tWaystoneTier >= 15",
+        "\tSetTextColor 200 187 166 255",
+        "\tSetBackgroundColor 42 36 32 255",
+        "\tContinue",
+      ),
+    );
+  });
+
+  it("has its lasting beam made temporary, as on any block of a row", () => {
+    const header = "Show # $type->waystones $tier->decomap1 !maps_deco1";
+    expect(themed(text(header, "\tPlayEffect Blue", "\tContinue"))).toBe(
+      text(header, "\tPlayEffect Blue Temp", "\tContinue"),
+    );
+    expect(themed(text(header, "\tPlayEffect Red", "\tContinue"))).toBe(
+      text(header, "\tPlayEffect Red", "\tContinue"),
+    );
+  });
+
   it("stays as it is when it writes no style", () => {
     const block = text(
       "Show # $type->decorators->rareeg $tier->largerares !gear_unstyled",
@@ -645,6 +679,24 @@ describe("what a theme leaves as it is", () => {
     },
   );
 
+  it("leaves a text it doesn't read on a block of the gear that must write none", () => {
+    // The theme removes the text NeverSink writes there, but not a line it can't read.
+    const block = text(
+      "Show # $type->endgame->salvagable $tier->any !gear_unstyled",
+      "\tRarity Normal Magic",
+      "\tSetTextColor 256 0 0",
+    );
+    expect(themed(block)).toBe(
+      text(
+        "Show # $type->endgame->salvagable $tier->any !gear_unstyled",
+        "\tRarity Normal Magic",
+        "\tSetTextColor 256 0 0",
+        "\tSetBorderColor 61 57 44",
+        "\tSetBackgroundColor 26 24 21",
+      ),
+    );
+  });
+
   it("leaves the file it is given as it was", () => {
     const filter = text(
       "Show # $type->currency $tier->b !currency_b",
@@ -663,18 +715,38 @@ describe("what a theme leaves as it is", () => {
     expect(writeFilter(file)).toBe(filter);
   });
 
-  it("gives the same file when it is applied twice", () => {
-    // A filter already themed, themed again with the same theme or with another: the second
-    // theme alone shows, but for the sizes, which go one more step down the scale.
-    const filter = text(
-      "Show # $type->currency $tier->a !currency_a",
-      "\tSetFontSize 45",
-      "\tSetTextColor 255 255 255 255",
-      "\tPlayEffect Blue",
+  it("writes the same colours and beams when it is applied twice, but not the same sizes", () => {
+    // A filter already themed, themed again: the colours and the beams of the second theme
+    // alone show. A size goes down again when the theme's size is one NeverSink writes too
+    // (42 → 40 → 36): the generator starts from NeverSink's file, never from a themed one.
+    const filter = (size: number) =>
+      text(
+        "Show # $type->currency $tier->a !currency_a",
+        `\tSetFontSize ${size}`,
+        "\tSetTextColor 255 255 255 255",
+        "\tPlayEffect Blue",
+      );
+    const once = themed(filter(42), grimoire);
+    expect(once).toBe(
+      text(
+        "Show # $type->currency $tier->a !currency_a",
+        "\tSetFontSize 40",
+        "\tSetTextColor 58 10 10 255",
+        "\tSetBorderColor 184 134 11",
+        "\tSetBackgroundColor 242 226 184",
+        "\tPlayEffect Blue Temp",
+      ),
     );
-    const once = themed(filter, grimoire);
-    expect(themed(themed(filter, darkFantasy), grimoire)).toBe(once);
-    expect(themed(once, grimoire)).toBe(once);
+    const twice = once.replace("SetFontSize 40", "SetFontSize 36");
+    expect(themed(once, grimoire)).toBe(twice);
+    expect(themed(themed(filter(42), darkFantasy), grimoire)).toBe(twice);
+    // 36 is no size of NeverSink's: a size that reaches it stays there.
+    expect(themed(themed(filter(40), grimoire), grimoire)).toBe(
+      themed(filter(40), grimoire),
+    );
+    expect(themed(filter(45), grimoire)).toBe(
+      themed(themed(filter(45), grimoire), grimoire),
+    );
   });
 });
 
@@ -714,6 +786,43 @@ function expected(hex: Hex, replaced: RuleLine | undefined): Colour {
   return { ...colourOf(hex), alpha };
 }
 
+/** The lasting red beams of the `Show` blocks of a text, counted without the parser. */
+function redBeamsShown(source: string): number {
+  let shown = false;
+  let beams = 0;
+  for (const line of source.split("\n")) {
+    const header = /^#?(Show|Hide)\b/.exec(line);
+    if (header) shown = header[1] === "Show";
+    else if (shown && /^#?\tPlayEffect Red$/.test(line)) beams++;
+  }
+  return beams;
+}
+
+it("counts the red beams of the Show blocks alone", () => {
+  expect(
+    redBeamsShown(
+      [
+        "Show # one",
+        "\tPlayEffect Red",
+        "",
+        "#Show # two",
+        "#\tPlayEffect Red",
+        "\tPlayEffect Red Temp",
+        "Hide # three",
+        "\tPlayEffect Red",
+        "#Hide # four",
+        "#\tPlayEffect Red",
+      ].join("\n"),
+    ),
+  ).toBe(2);
+});
+
+it("has the one see-through background the themes know, in the softest file", () => {
+  expect(BASE[0].source).toMatch(
+    /^Show .* !gold_pilesmall\n(\t.*\n)*\tSetBackgroundColor \d+ \d+ \d+ 180\n/m,
+  );
+});
+
 it("covers the 7 severities and the 3 themes", () => {
   expect(BASE).toHaveLength(7);
   expect(THEMES).toHaveLength(3);
@@ -748,16 +857,16 @@ describe.each(BASE)("NeverSink's $name", ({ source, file }) => {
   it("has no decorator outside the gear that writes a text or a background", () => {
     // The theme adds nothing to a decorator, and replaces what it writes: a text of another
     // row written there would stay on the item under a block of the gear that writes none, and
-    // a light background under a block that keeps NeverSink's look. A block listed here needs
-    // a decision in apply.ts.
-    const risky = blocks.filter((block) => {
-      const look = lookOf(readMarkers(block.tail));
+    // a light background under a block that keeps NeverSink's look. A `Hide` block or a block
+    // that keeps NeverSink's look counts too, whose colours the theme doesn't even replace. A
+    // block listed here needs a decision in apply.ts.
+    const decorators = blocks.filter(isDecorator);
+    expect(decorators.length).toBeGreaterThan(40);
+    const risky = decorators.filter((block) => {
+      const ofTheGear =
+        block.keyword === "Show" && lookOf(readMarkers(block.tail)) === "gear";
       return (
-        block.keyword === "Show" &&
-        isDecorator(block) &&
-        look !== undefined &&
-        look !== NEVERSINK &&
-        look !== "gear" &&
+        !ofTheGear &&
         block.lines.some(
           (line) =>
             line.keyword === "SetTextColor" ||
@@ -766,6 +875,27 @@ describe.each(BASE)("NeverSink's $name", ({ source, file }) => {
       );
     });
     expect(risky).toEqual([]);
+  });
+
+  it("makes no background see-through on a row that a theme draws light, but the small gold", () => {
+    // The theme keeps NeverSink's alpha: under a light background made see-through, the dark
+    // text of grimoire would stand on the ground of the game. The gear keeps a dark background
+    // in every theme. A block listed here writes a new alpha: look at it in the game, then add
+    // it to the known ones (specs.md, What the theme writes).
+    const KNOWN = ["gold_pilesmall 180"];
+    const seeThrough = blocks.flatMap((block) => {
+      const { style, type } = readMarkers(block.tail);
+      const look = lookOf({ style, type });
+      if (block.keyword !== "Show" || look === undefined) return [];
+      if (look === NEVERSINK || look === "gear") return [];
+      return linesOf(block, "SetBackgroundColor").flatMap((line) => {
+        const alpha = readColour(line.tail)?.alpha;
+        return alpha === undefined || alpha === 255
+          ? []
+          : `${style ?? type?.join("->")} ${alpha}`;
+      });
+    });
+    expect(seeThrough.filter((found) => !KNOWN.includes(found))).toEqual([]);
   });
 
   describe.each(THEMES)("with the theme $id", (theme) => {
@@ -1008,13 +1138,11 @@ describe.each(BASE)("NeverSink's $name", ({ source, file }) => {
         );
       });
       expect(wrong).toEqual([]);
-      // NeverSink's top tier, 44 blocks in each file of 1.0.1a, turned on or off.
+      // NeverSink's top tier, 44 blocks in each file of 1.0.1a, turned on or off: counted on
+      // the text, in the `Show` blocks alone.
       const red = beams.filter(({ after }) => lasting(after));
       expect(red.length).toBeGreaterThan(0);
-      expect(red).toHaveLength(
-        source.split("\n").filter((line) => /^#?\tPlayEffect Red$/.test(line))
-          .length,
-      );
+      expect(red).toHaveLength(redBeamsShown(source));
       expect(
         beams.filter(({ before }) => lasting(before)).length,
       ).toBeGreaterThan(red.length);

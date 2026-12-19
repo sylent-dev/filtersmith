@@ -30,7 +30,7 @@ export type Row = (typeof ROWS)[number];
 /**
  * Not a row: the blocks that keep NeverSink's look, untouched by every theme. `utility_minimize`
  * serves to hide, `utility_unknownitem` is a loud warning on an item NeverSink doesn't know yet,
- * and the hide layer is shown minimised in the softest files.
+ * and the hide layer is shown minimised in the softest file alone (5 blocks of Soft).
  */
 export const NEVERSINK = "neversink";
 
