@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 4a. Theme decisions
+
+Pull request [#7](https://github.com/sylent-dev/filtersmith/pull/7), merged on 2026-12-19 (model: Opus 5.5; specifications; 4 pull requests expected for step 4).
+
+- On the page of the themes `docs/mockups/theme.html`, drawn from the real data of the base: three themes kept among thirteen (dark fantasy by default, ink and vellum, grimoire), chosen by the player at question 10; the ten others set aside, in the backlog, and every option compared kept on the page, at the owner's request.
+- Open questions 2, 3 and 4 settled: the contrasted font scale, the lasting beams for NeverSink's red only, 12 rows and every style of the base mapped to one.
+- Every colour written on every block, the rarity of the gear kept in muted tones ([The themes](../specs.md#the-themes)); the border marks of the decorators given up, a way to bring them back in the backlog.
+
 ## 3b. Markers and actions
 
 Pull request [#6](https://github.com/sylent-dev/filtersmith/pull/6), merged on 2026-12-19 (model: Fable 5.2; build; 2 pull requests expected for step 3, 2 delivered).
