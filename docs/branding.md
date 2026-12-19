@@ -71,6 +71,7 @@ Decided with the owner on 2026-12-18:
 - **Short and direct**: get to the point as fast as possible and keep the experience easy; one idea per sentence, no marketing filler.
 - **The vocabulary of the players**: loot filter, drop, waystone, SSF, the item names of the game as they are written in it.
 - **English first, in British spelling** (colour, armour, personalised), the spelling of the game; in the French version (cycle 2), the player is addressed with « tu », in French typography.
+- **« licence » is the noun** in every text the player reads (the header of the generated file, the footer, the legal notice): « the MIT licence » (decided by the owner on 2026-12-19, at the review of step 4c). « MIT License », the first line of NeverSink's own text, is a name and stays as he writes it. The documents of the project keep « license », as the files of the repository are named.
 - How the calls to action and the errors are worded: written with the wireframes (roadmap.md, step 5).
 
 ## Icons and images

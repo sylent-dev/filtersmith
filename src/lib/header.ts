@@ -10,7 +10,9 @@
 //
 // Every line is plain ASCII, whatever editor or encoding the player opens the file with: hence
 // the straight apostrophes, where the site writes typographic ones. `comment` refuses any other
-// character.
+// character. The spelling is British, as in every text the player reads: « licence » is the
+// noun, and « MIT License » the name NeverSink's text gives itself (docs/branding.md, Tone of
+// the texts).
 import { bugs, homepage, version } from "../../package.json";
 import license from "./base/LICENSE?raw";
 import neversink from "./base/version.json";
@@ -65,12 +67,12 @@ export function headerOf({
     SECTION_RULER,
     comment(""),
     comment(
-      "This file is NeverSink's filter, whose own header follows this one, with the look of a",
+      "This file is NeverSink's filter with the look of a Filtersmith theme: the colours and the",
     ),
     comment(
-      "Filtersmith theme: the colours, the font sizes and the beams of the labels. What the filter",
+      "font sizes of the labels, and the beams of the drops. What the filter shows and hides is",
     ),
-    comment("shows and hides is NeverSink's work."),
+    comment("NeverSink's work. NeverSink's own header follows this one."),
     comment(""),
     comment(
       "It isn't NeverSink's own file: report a problem with it to Filtersmith, not to NeverSink.",
@@ -78,11 +80,11 @@ export function headerOf({
     comment(`REPORT A PROBLEM: ${bugs.url}`),
     comment(""),
     SECTION_RULER,
-    comment("CREDIT AND LICENSE"),
+    comment("CREDIT AND LICENCE"),
     SECTION_RULER,
     comment(""),
     comment(
-      `NeverSink's filter for Path of Exile 2 is used and changed under the ${neversink.license} license:`,
+      `NeverSink's filter for Path of Exile 2 is used and changed under the ${neversink.license} licence:`,
     ),
     comment(""),
     ...license.trimEnd().split(/\r?\n/).map(comment),

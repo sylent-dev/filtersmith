@@ -19,9 +19,12 @@ const date = new Date(2026, 11, 19);
 /** The number of lines of the header, its empty line included. */
 const HEADER_LINES = headerOf({ theme: darkFantasy, date }).length;
 
-/** A line that draws an item, in a block turned on or off: the only lines a theme writes. */
+/**
+ * A line a theme may write, in a block turned on or off: the size, the three colours and the
+ * beam. The icons of the minimap are not among them: a theme leaves them as NeverSink writes them.
+ */
 const STYLE_LINE =
-  /^#?\t(SetFontSize|SetTextColor|SetBorderColor|SetBackgroundColor|PlayEffect|MinimapIcon)(?=[ \t]|$)/;
+  /^#?\t(SetFontSize|SetTextColor|SetBorderColor|SetBackgroundColor|PlayEffect)(?=[ \t]|$)/;
 
 describe("generateFilter", () => {
   const base = [
@@ -167,9 +170,10 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       expect(header[6]).toContain(`version ${version.version}`);
     });
 
-    it("is NeverSink's file, line for line, but the lines that draw an item", () => {
+    it("is NeverSink's file, line for line, but the lines a theme may write", () => {
       // On the text, without the parser nor the theme: every condition, `Continue`, sound,
-      // `Show`/`Hide`, comment and empty line of the base, in its order, and nothing more.
+      // minimap icon, `Show`/`Hide`, comment and empty line of the base, in its order, and
+      // nothing more.
       const kept = body.filter((line) => !STYLE_LINE.test(line));
       const expected = baseLines.filter((line) => !STYLE_LINE.test(line));
       expect(kept.length).toBeGreaterThan(3500);
@@ -184,13 +188,15 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       expect(body.join("\n")).not.toBe(base);
     });
 
-    it("has the line ends and the bytes of a file the game reads", () => {
+    it("has the line ends of the base, and its names outside ASCII", () => {
       expect(text).not.toContain("\r");
       expect(text.endsWith("\n")).toBe(true);
-      // Written as UTF-8, the text is read back as itself: no character is lost in the file.
-      const bytes = Buffer.from(text, "utf8");
-      expect(bytes.toString("utf8")).toBe(text);
-      expect(bytes.subarray(0, 3).toString("latin1")).toBe("#==");
+      // The base is read here as the script and the site read it, as UTF-8, and its bytes come
+      // back from the text: the two names it writes with an accent reach the generated file.
+      expect(Buffer.from(base, "utf8").equals(source)).toBe(true);
+      expect(text).toContain(`"Mórrigan's Insight"`);
+      expect(text).toContain(`"Oisín's Oath"`);
+      expect(text.startsWith("#==")).toBe(true);
     });
   });
 });

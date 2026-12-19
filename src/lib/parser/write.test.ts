@@ -3,7 +3,12 @@
 // parser (parser.test.ts, base.test.ts).
 import { describe, expect, it } from "vitest";
 import { parseFilter } from "./parse";
-import type { Entry, FilterFile } from "./syntax";
+import type {
+  ActionKeyword,
+  ConditionKeyword,
+  Entry,
+  FilterFile,
+} from "./syntax";
 import { writeChecked, writeFilter } from "./write";
 
 /** A file of `\n` lines, ended by one, from its entries. */
@@ -85,7 +90,8 @@ describe("writeChecked", () => {
           ],
         }),
       ),
-      'entry 1 of 1, "Show # $type->gold $tier->any"',
+      // The rule at fault, not the header of its block.
+      'entry 1 of 1, "\\tSetFontSize40"',
     ],
     [
       "a line end in a comment, and the block it would add",
@@ -162,6 +168,70 @@ describe("writeChecked", () => {
       'entry 1 of 1, "Showall"',
     ],
     [
+      "a rule whose kind isn't the one of its keyword, though its text is right",
+      fileOf(
+        block({
+          lines: [
+            {
+              kind: "condition",
+              indent: "\t",
+              keyword: "SetFontSize" as ConditionKeyword,
+              tail: " 40",
+            },
+          ],
+        }),
+      ),
+      'entry 1 of 1, "\\tSetFontSize 40"',
+    ],
+    [
+      "a rule cut elsewhere than after its keyword, though its text is right",
+      fileOf(
+        block({
+          lines: [
+            {
+              kind: "action",
+              indent: "\t",
+              keyword: "SetFontSize 40" as ActionKeyword,
+              tail: "",
+            },
+          ],
+        }),
+      ),
+      'entry 1 of 1, "\\tSetFontSize 40"',
+    ],
+    [
+      "the second rule of a block, named rather than the first",
+      fileOf(
+        block({
+          lines: [
+            {
+              kind: "action",
+              indent: "\t",
+              keyword: "SetFontSize",
+              tail: " 40",
+            },
+            {
+              kind: "action",
+              indent: "\t",
+              keyword: "PlayEffect",
+              tail: "Red",
+            },
+          ],
+        }),
+      ),
+      'entry 1 of 1, "\\tPlayEffectRed"',
+    ],
+    [
+      "an empty line held as a line not understood, though its text is right",
+      fileOf(comment("# A"), { kind: "unknown", text: "" }),
+      'entry 2 of 2, ""',
+    ],
+    [
+      "a comment held as a line not understood, though its text is right",
+      fileOf({ kind: "unknown", text: "# A" }),
+      'entry 1 of 1, "# A"',
+    ],
+    [
       "a line end the text doesn't hold",
       { lineEnd: "\r\n", endsWithLineEnd: false, entries: [comment("# A")] },
       "its line ends",
@@ -184,6 +254,81 @@ describe("writeChecked", () => {
     expect(() => writeChecked(file)).toThrow(
       `This filter doesn't read back as it was built (${where}`,
     );
+  });
+
+  it.each<[string, FilterFile, string]>([
+    [
+      "a carriage return alone in a comment",
+      fileOf(comment("# Theme: none\rHide"), empty, block()),
+      '"\\r", line 1',
+    ],
+    [
+      "a carriage return alone in the value of a rule",
+      fileOf(
+        comment("# A"),
+        block({
+          lines: [
+            {
+              kind: "action",
+              indent: "\t",
+              keyword: "SetFontSize",
+              tail: " 40\rHide",
+            },
+          ],
+        }),
+      ),
+      '"\\r", line 3',
+    ],
+    [
+      "a carriage return alone in the header of a block",
+      fileOf(block({ tail: "\rHide" })),
+      '"\\r", line 1',
+    ],
+    [
+      "a carriage return at the end of a file that doesn't end with a line end",
+      { lineEnd: "\n", endsWithLineEnd: false, entries: [comment("# A\r")] },
+      '"\\r", line 1',
+    ],
+    ["a vertical tab", fileOf(comment("# A\vHide")), '"\\u000b", line 1'],
+    ["a form feed", fileOf(comment("# A\fHide")), '"\\f", line 1'],
+    ["a next line of Unicode", fileOf(comment("# A\u0085Hide")), "line 1"],
+    ["a line separator of Unicode", fileOf(comment("# A\u2028Hide")), "line 1"],
+    [
+      "a paragraph separator of Unicode",
+      fileOf(comment("# A\u2029Hide")),
+      "line 1",
+    ],
+    ["a null", fileOf(comment("# A\0Hide")), '"\\u0000", line 1'],
+  ])("refuses %s, which reads back as written", (_, file, where) => {
+    // Each of these trees is the tree of its own text: only the game may read another one.
+    expect(parseFilter(writeFilter(file))).toEqual(file);
+    const error = (() => {
+      try {
+        return writeChecked(file);
+      } catch (thrown) {
+        return String(thrown);
+      }
+    })();
+    expect(error).toContain(
+      "This filter holds a character the game may read as the end of a line (",
+    );
+    expect(error).toContain(`${where}): the file isn't given.`);
+  });
+
+  it("gives a file whose every line ends with a carriage return and a line end", () => {
+    const file: FilterFile = {
+      lineEnd: "\r\n",
+      endsWithLineEnd: true,
+      entries: [comment("# A"), empty, block()],
+    };
+    expect(writeChecked(file)).toBe(
+      "# A\r\n\r\nShow # $type->gold $tier->any\r\n\tSetFontSize 40\r\n",
+    );
+  });
+
+  it("gives a file that mixes the line ends, as it was read", () => {
+    const text = "# A\r\n# B\n\nShow\r\n\tSetFontSize 40\r\n";
+    expect(writeChecked(parseFilter(text))).toBe(text);
   });
 
   it("quotes the start of a long line only", () => {

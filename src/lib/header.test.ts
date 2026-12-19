@@ -2,7 +2,7 @@
 // and legal information), written a second time here, and the shape of its lines. The versions,
 // the addresses and NeverSink's license are read from their files, without the code checked.
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DISCLAIMER, headerOf } from "./header";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
@@ -54,18 +54,18 @@ describe("headerOf", () => {
       "# WHAT FILTERSMITH CHANGED",
       small,
       "#",
-      "# This file is NeverSink's filter, whose own header follows this one, with the look of a",
-      "# Filtersmith theme: the colours, the font sizes and the beams of the labels. What the filter",
-      "# shows and hides is NeverSink's work.",
+      "# This file is NeverSink's filter with the look of a Filtersmith theme: the colours and the",
+      "# font sizes of the labels, and the beams of the drops. What the filter shows and hides is",
+      "# NeverSink's work. NeverSink's own header follows this one.",
       "#",
       "# It isn't NeverSink's own file: report a problem with it to Filtersmith, not to NeverSink.",
       `# REPORT A PROBLEM: ${filtersmith.bugs.url}`,
       "#",
       small,
-      "# CREDIT AND LICENSE",
+      "# CREDIT AND LICENCE",
       small,
       "#",
-      "# NeverSink's filter for Path of Exile 2 is used and changed under the MIT license:",
+      "# NeverSink's filter for Path of Exile 2 is used and changed under the MIT licence:",
       "#",
       "# MIT License",
     ]);
@@ -112,13 +112,31 @@ describe("headerOf", () => {
     expect(linesOf(theme)[5]).toBe(`# THEME:     ${theme.id}`);
   });
 
-  it("writes the day of the player's calendar, year first", () => {
-    const dayOf = (date: Date) => linesOf(darkFantasy, date)[4].slice(13);
+  /** The day the header writes for a date. */
+  const dayOf = (date: Date) => linesOf(darkFantasy, date)[4].slice(13);
+
+  it("writes the day year first, each part on two digits", () => {
     expect(dayOf(new Date(2026, 11, 19))).toBe("2026-12-19");
     expect(dayOf(new Date(2027, 0, 5))).toBe("2027-01-05");
-    // The day is the one of the clock of the player, at any hour, not the day in Greenwich.
     expect(dayOf(new Date(2026, 11, 31, 0, 0, 0))).toBe("2026-12-31");
     expect(dayOf(new Date(2026, 11, 31, 23, 59, 59))).toBe("2026-12-31");
+  });
+
+  describe("at one moment, on both sides of Greenwich", () => {
+    // The time zone is set here: on a machine in the time of Greenwich (the CI), the day of
+    // the player and the day in Greenwich are the same, and a header that wrote the second
+    // would pass.
+    afterEach(() => {
+      vi.unstubAllEnvs();
+    });
+
+    it.each([
+      ["Pacific/Kiritimati", "2027-01-01"], // 14 hours ahead of Greenwich
+      ["Pacific/Pago_Pago", "2026-12-31"], // 11 hours behind
+    ])("writes the day of the player's clock in %s", (zone, day) => {
+      vi.stubEnv("TZ", zone);
+      expect(dayOf(new Date(Date.UTC(2026, 11, 31, 11, 30)))).toBe(day);
+    });
   });
 
   it("refuses a date that isn't one", () => {
