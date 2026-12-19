@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 2. NeverSink base
+
+Pull request [#4](https://github.com/sylent-dev/filtersmith/pull/4), merged on 2026-12-18 (model: Opus 5.5; build; 1 pull request expected, 1 opened).
+
+- `scripts/update-neversink.ts`, run with Node.js by `npm run update:neversink`, downloads the 7 `.filter` files and the `LICENSE` of a given NeverSink version (a tag or a commit, 1.0.1a first) into `src/lib/base/`, with a `version.json` file; the files committed, their bytes kept as they are.
+- Nothing is written before everything is checked (the 7 files, their severity and version, the MIT license), and each error of the update names its cause.
+- The README credit updated (the files are now there); the line supporting NeverSink next to the Ko-fi link in `specs.md`; the wireframes moved before the rules of the profile in the roadmap.
+- Done when the script, run again on the same version, changes nothing.
+
 ## 1b. Open questions of the page
 
 Pull request [#3](https://github.com/sylent-dev/filtersmith/pull/3), merged on 2026-12-18 (model: Opus 5.5).
