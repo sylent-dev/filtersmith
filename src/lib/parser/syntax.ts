@@ -1,10 +1,21 @@
 // The shape of a parsed `.filter` file (docs/technical-choices.md, Parser).
 //
-// The tree is a partition of the text: every character of the file belongs to exactly one field
-// (a keyword, what follows it, an indentation, a whole line), so writing the tree back is a
-// concatenation, and a file that nothing changed comes back byte for byte. Typed values (the
-// markers of a header, a colour, a font size) are read from these fields, never stored next to
-// them: one source of truth.
+// The tree cuts the text and keeps every piece as written: the keyword of a line, what follows
+// it, an indentation, a whole comment. Only two things are not kept as text, and the writer puts
+// them back: the line ends (one for the whole file, `lineEnd`) and the `#` in front of each line
+// of a block turned off (`disabled`). So a file that nothing changed comes back byte for byte.
+// Typed values (the markers of a header, a colour, a font size) are read from these fields,
+// never stored next to them: one source of truth.
+//
+// A tree built or changed by hand has rules the types don't hold, and the writer checks nothing:
+// - no field holds a line end (`\n`, `\r\n`);
+// - an `indent` is made of spaces and tabs only, and starts with a tab in a block turned off;
+// - a `tail` is empty, or starts with a space, a tab or `#`: ` 45`, never `45`;
+// - a line outside a block that would read as a rule (`\tSetFontSize 40`) doesn't follow a block.
+// The check of such a tree is to read it back: `parseFilter(writeFilter(tree))` must equal `tree`.
+//
+// In a tree read from a file, a `tail` is whatever the line holds after the keyword: several
+// spaces or tabs, a comment after the value, a `\r` at its end in a file that mixes line ends.
 
 /** The keywords that open a block (`Minimal` only in the filters of the Ruthless mode). */
 export const BLOCK_KEYWORDS = ["Show", "Hide", "Minimal"] as const;
@@ -131,14 +142,15 @@ export type RuleLine = ConditionLine | ActionLine | ContinueLine;
 
 /**
  * A block: its header line and the rule lines that follow it without a break. It ends before the
- * first line that isn't one of its rules (an empty line, a comment, another header).
+ * first line that isn't one of its rules (an empty line, a comment, another header). The lines
+ * of a block turned off are held without their `#`.
  */
 export interface Block {
   readonly kind: "block";
   readonly keyword: BlockKeyword;
   /**
-   * A block turned off: `#Show`, and every line of its body commented out the same way (`#` then
-   * the line). The game ignores it; FilterBlade and the severities turn such blocks on.
+   * A block turned off: `#Show`, and every line of its body commented out the same way, `#` then
+   * the line, which starts with a tab. The game ignores it; the severities differ by such blocks.
    */
   readonly disabled: boolean;
   /** What follows the keyword on the header line, as written: ` # %D7 $type->gold $tier->stack3`. */
@@ -152,7 +164,24 @@ export interface EmptyLine {
   readonly text: string;
 }
 
-/** A comment outside a block, `#` included: the header of the file, a section title, a note. */
+/**
+ * The title of a section, `# [[0100]] Gold`, or of one of its sub-sections,
+ * `#   [0301] Crafting and Chancing Bases`. NeverSink writes each one twice: in the table of
+ * contents at the top of the file, then above its blocks, between two lines of `=` or `-`.
+ */
+export interface SectionLine {
+  readonly kind: "section";
+  /** The white space between `#` and the brackets. */
+  readonly indent: string;
+  /** 1: a section, in double brackets; 2: a sub-section, in single brackets. */
+  readonly level: 1 | 2;
+  /** The four digits between the brackets: `0100`. */
+  readonly id: string;
+  /** What follows the brackets, as written: ` Gold`. */
+  readonly tail: string;
+}
+
+/** Any other comment outside a block, `#` included: the header of the file, a note. */
 export interface CommentLine {
   readonly kind: "comment";
   readonly text: string;
@@ -167,12 +196,13 @@ export interface UnknownLine {
   readonly text: string;
 }
 
-export type Item = Block | EmptyLine | CommentLine | UnknownLine;
+/** A piece of a file: a block, or a line outside the blocks. */
+export type Entry = Block | EmptyLine | SectionLine | CommentLine | UnknownLine;
 
 export interface FilterFile {
   /** The line end of the file: `\r\n` only when every line ends with it. */
   readonly lineEnd: "\n" | "\r\n";
   /** Whether the last line ends with a line end, as NeverSink's files do. */
   readonly endsWithLineEnd: boolean;
-  readonly items: readonly Item[];
+  readonly entries: readonly Entry[];
 }

@@ -6,25 +6,29 @@ import {
   CONDITION_KEYWORDS,
   type ActionKeyword,
   type BlockKeyword,
-  type CommentLine,
   type ConditionKeyword,
-  type EmptyLine,
+  type Entry,
   type FilterFile,
-  type Item,
   type RuleLine,
-  type UnknownLine,
 } from "./syntax";
 
-// The `s` flag everywhere: `.` must also match a stray `\r`, or a line would match no pattern.
+// A line never holds its line end, but it may hold a stray `\r` (a file that mixes line ends) or
+// a Unicode line separator, which `.` doesn't match: hence the `s` flag on the patterns that
+// capture the rest of a line. Without it, such a line would be read as `unknown`.
+
 const EMPTY = /^[ \t\r]*$/;
 const COMMENT = /^[ \t]*#/;
+/** A keyword ends where the line does, or at a space, a tab or a comment: `Show-1` isn't `Show`. */
+const KEYWORD_END = "(?=[ \\t\\r#]|$)";
 /** The header of a block: an optional `#` (turned off), the keyword, then anything. */
 const HEADER = new RegExp(
-  `^(#?)(${BLOCK_KEYWORDS.join("|")})(?![A-Za-z0-9_])(.*)$`,
+  `^(#?)(${BLOCK_KEYWORDS.join("|")})${KEYWORD_END}(.*)$`,
   "s",
 );
 /** A rule: an indentation, a keyword, then anything. Its keyword is looked up afterwards. */
-const RULE = /^([ \t]*)([A-Za-z]+)(?![A-Za-z0-9_])(.*)$/s;
+const RULE = new RegExp(`^([ \\t]*)([A-Za-z]+)${KEYWORD_END}(.*)$`, "s");
+/** A section title: `#`, white space, four digits in double or single brackets, then its name. */
+const SECTION = /^#([ \t]*)(?:\[\[(\d{4})\]\]|\[(\d{4})\])(?=[ \t\r]|$)(.*)$/s;
 
 const CONDITIONS: ReadonlySet<string> = new Set(CONDITION_KEYWORDS);
 const ACTIONS: ReadonlySet<string> = new Set(ACTION_KEYWORDS);
@@ -46,7 +50,7 @@ export function parseFilter(text: string): FilterFile {
   const endsWithLineEnd = lines.length > 1 && lines.at(-1) === "";
   if (endsWithLineEnd) lines.pop();
 
-  const items: Item[] = [];
+  const entries: Entry[] = [];
   // The block whose body is being read, with the array its rules go to.
   let open: { disabled: boolean; rules: RuleLine[] } | undefined;
   for (const line of lines) {
@@ -62,7 +66,7 @@ export function parseFilter(text: string): FilterFile {
     if (header) {
       const [, hash, keyword, tail] = header;
       open = { disabled: hash === "#", rules: [] };
-      items.push({
+      entries.push({
         kind: "block",
         keyword: keyword as BlockKeyword,
         disabled: open.disabled,
@@ -70,25 +74,35 @@ export function parseFilter(text: string): FilterFile {
         lines: open.rules,
       });
     } else {
-      items.push(readLooseLine(line));
+      entries.push(readLooseLine(line));
     }
   }
-  return { lineEnd, endsWithLineEnd, items };
+  return { lineEnd, endsWithLineEnd, entries };
 }
 
 /** A line outside a block. A rule found here belongs to no block: `unknown`. */
-function readLooseLine(line: string): EmptyLine | CommentLine | UnknownLine {
+function readLooseLine(line: string): Exclude<Entry, { kind: "block" }> {
   if (EMPTY.test(line)) return { kind: "empty", text: line };
+  const section = SECTION.exec(line);
+  if (section) {
+    const [, indent, double, single, tail] = section;
+    return double === undefined
+      ? { kind: "section", indent, level: 2, id: single, tail }
+      : { kind: "section", indent, level: 1, id: double, tail };
+  }
   if (COMMENT.test(line)) return { kind: "comment", text: line };
   return { kind: "unknown", text: line };
 }
 
 /**
- * A line of the body of a block, or nothing when the line isn't one: the body ends there. In a
- * block turned off, a rule is written `#` then the rule; any other line ends the body.
+ * A line of the body of a block, or nothing when the line isn't one: the body ends there.
+ *
+ * In a block turned off, a rule is `#`, a tab, then the rule, the one shape NeverSink writes:
+ * turning a block off is its convention, not the game's, and a looser reading would take a
+ * comment that starts with a keyword (`# Class of the weapons below`) for a rule.
  */
 function readRule(line: string, disabled: boolean): RuleLine | undefined {
-  if (disabled && !line.startsWith("#")) return undefined;
+  if (disabled && !line.startsWith("#\t")) return undefined;
   const match = RULE.exec(disabled ? line.slice(1) : line);
   if (!match) return undefined;
   const [, indent, keyword, tail] = match;
