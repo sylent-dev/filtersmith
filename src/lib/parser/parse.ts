@@ -1,12 +1,10 @@
 // A `.filter` text into blocks and lines (syntax.ts). Nothing is dropped or normalised: a line
 // the parser doesn't understand is kept as `unknown`, so that write.ts gives the text back.
 import {
-  ACTION_KEYWORDS,
   BLOCK_KEYWORDS,
-  CONDITION_KEYWORDS,
-  type ActionKeyword,
+  isActionKeyword,
+  isConditionKeyword,
   type BlockKeyword,
-  type ConditionKeyword,
   type Entry,
   type FilterFile,
   type RuleLine,
@@ -29,17 +27,6 @@ const HEADER = new RegExp(
 const RULE = new RegExp(`^([ \\t]*)([A-Za-z]+)${KEYWORD_END}(.*)$`, "s");
 /** A section title: `#`, white space, four digits in double or single brackets, then its name. */
 const SECTION = /^#([ \t]*)(?:\[\[(\d{4})\]\]|\[(\d{4})\])(?=[ \t\r]|$)(.*)$/s;
-
-const CONDITIONS: ReadonlySet<string> = new Set(CONDITION_KEYWORDS);
-const ACTIONS: ReadonlySet<string> = new Set(ACTION_KEYWORDS);
-
-function isCondition(keyword: string): keyword is ConditionKeyword {
-  return CONDITIONS.has(keyword);
-}
-
-function isAction(keyword: string): keyword is ActionKeyword {
-  return ACTIONS.has(keyword);
-}
 
 export function parseFilter(text: string): FilterFile {
   // `\r\n` only when no line ends with a bare `\n`: in a file that mixes both, the lines are
@@ -108,7 +95,9 @@ function readRule(line: string, disabled: boolean): RuleLine | undefined {
   const [, indent, keyword, tail] = match;
   if (keyword === "Continue")
     return { kind: "continue", indent, keyword, tail };
-  if (isCondition(keyword)) return { kind: "condition", indent, keyword, tail };
-  if (isAction(keyword)) return { kind: "action", indent, keyword, tail };
+  if (isConditionKeyword(keyword))
+    return { kind: "condition", indent, keyword, tail };
+  if (isActionKeyword(keyword))
+    return { kind: "action", indent, keyword, tail };
   return undefined;
 }

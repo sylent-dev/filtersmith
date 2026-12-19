@@ -3,17 +3,22 @@
 import { describe, expect, it } from "vitest";
 import { parseFilter } from "./parse";
 import {
+  colourValues,
   EFFECT_COLOURS,
+  fontSizeValues,
   ICON_SHAPES,
   isStyleKeyword,
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
+  minimapIconValues,
+  playEffectValues,
   readColour,
   readFontSize,
   readMinimapIcon,
   readPlayEffect,
   STYLE_KEYWORDS,
 } from "./style";
+import { writeValues } from "./values";
 
 describe("the values of the reference", () => {
   // Copied from https://www.pathofexile.com/item-filter/about (read on 2026-12-19), a second
@@ -349,5 +354,65 @@ describe("readMinimapIcon", () => {
     ["the off value between quotes", ' "-1"'],
   ])("gives nothing for %s: %j", (_, tail) => {
     expect(readMinimapIcon(tail)).toBeUndefined();
+  });
+});
+
+describe("the values written back", () => {
+  // Each typed value to the tail NeverSink writes, which its reader reads as the same value.
+  it("writes a font size", () => {
+    expect(writeValues(fontSizeValues(45))).toBe(" 45");
+    expect(readFontSize(writeValues(fontSizeValues(1)))).toBe(1);
+  });
+
+  it("writes a colour with its alpha, or without when it has none", () => {
+    const opaque = { red: 245, green: 105, blue: 90, alpha: 255 };
+    const bare = { red: 0, green: 7, blue: 255, alpha: undefined };
+    const clear = { red: 20, green: 20, blue: 0, alpha: 0 };
+    expect(writeValues(colourValues(opaque))).toBe(" 245 105 90 255");
+    expect(writeValues(colourValues(bare))).toBe(" 0 7 255");
+    // An alpha of 0 is an alpha: the label is see-through, not left to the game.
+    expect(writeValues(colourValues(clear))).toBe(" 20 20 0 0");
+    for (const colour of [opaque, bare, clear])
+      expect(readColour(writeValues(colourValues(colour)))).toEqual(colour);
+  });
+
+  it("writes a beam, lasting or not, and a beam turned off", () => {
+    expect(
+      writeValues(playEffectValues({ colour: "Red", temporary: false })),
+    ).toBe(" Red");
+    expect(
+      writeValues(playEffectValues({ colour: "Cyan", temporary: true })),
+    ).toBe(" Cyan Temp");
+    expect(writeValues(playEffectValues("off"))).toBe(" None");
+  });
+
+  it("writes a minimap icon, and an icon turned off", () => {
+    expect(
+      writeValues(
+        minimapIconValues({ size: 0, colour: "Red", shape: "Circle" }),
+      ),
+    ).toBe(" 0 Red Circle");
+    expect(writeValues(minimapIconValues("off"))).toBe(" -1");
+  });
+
+  it.each(EFFECT_COLOURS)("writes each beam as it is read: %s", (colour) => {
+    for (const temporary of [false, true]) {
+      const beam = { colour, temporary };
+      expect(readPlayEffect(writeValues(playEffectValues(beam)))).toEqual(beam);
+    }
+  });
+
+  it.each(ICON_SHAPES)("writes each icon as it is read: %s", (shape) => {
+    for (const size of [0, 1, 2] as const) {
+      const icon = { size, colour: "Purple" as const, shape };
+      expect(readMinimapIcon(writeValues(minimapIconValues(icon)))).toEqual(
+        icon,
+      );
+    }
+  });
+
+  it("reads back the two values turned off", () => {
+    expect(readPlayEffect(writeValues(playEffectValues("off")))).toBe("off");
+    expect(readMinimapIcon(writeValues(minimapIconValues("off")))).toBe("off");
   });
 });

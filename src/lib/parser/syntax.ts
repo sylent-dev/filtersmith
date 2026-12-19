@@ -110,6 +110,21 @@ export const ACTION_KEYWORDS = [
 export type BlockKeyword = (typeof BLOCK_KEYWORDS)[number];
 export type ConditionKeyword = (typeof CONDITION_KEYWORDS)[number];
 export type ActionKeyword = (typeof ACTION_KEYWORDS)[number];
+/** The keyword of a line of the body of a block. */
+export type RuleKeyword = ConditionKeyword | ActionKeyword | "Continue";
+
+const CONDITIONS: ReadonlySet<string> = new Set(CONDITION_KEYWORDS);
+const ACTIONS: ReadonlySet<string> = new Set(ACTION_KEYWORDS);
+
+export function isConditionKeyword(
+  keyword: string,
+): keyword is ConditionKeyword {
+  return CONDITIONS.has(keyword);
+}
+
+export function isActionKeyword(keyword: string): keyword is ActionKeyword {
+  return ACTIONS.has(keyword);
+}
 
 /** `Class == "Bows" "Quivers"`: what an item must be for the block to apply. */
 export interface ConditionLine {
