@@ -1,0 +1,344 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filtersmith · theme specimen</title>
+<!--
+  The specimen of the dark fantasy theme (roadmap step 4a): every style NeverSink writes in the
+  base (1.0.1a, Regular, blocks without Continue), drawn with NeverSink's look and with
+  Filtersmith's, to settle the open questions 2, 3 and 4 of specs.md and whether the theme adds
+  the style actions a block doesn't write.
+  - STYLES is read from src/lib/base/1-regular.filter with the parser of src/lib/parser/: the
+    first block of each style gives its size, colours, beam, icon and rarity.
+  - VARIANTS holds one group of tabs per open decision; the address keeps the choices. Remove a
+    group once decided.
+  - Indicative only: the font (Fontin in the game) and the frame come from the game, and the
+    size of a label on screen depends on the resolution (the zoom slider).
+  Serve the repository root without cache, on the port of the project (docs/technical-choices.md):
+    python3 docs/mockups/serve.py 8747
+  then open http://127.0.0.1:8747/docs/mockups/theme.html
+-->
+<style>
+  body { margin: 0; background: #2a2d31; color: #e9ecef; font: 14px/1.45 system-ui, sans-serif; }
+  .page-tabs { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 10px 16px; background: #1b1d20; border-bottom: 1px solid #3a3f45; }
+  .page-tabs .group { display: flex; align-items: center; gap: 4px; }
+  .page-tabs .group > span { margin-right: 4px; color: #adb5bd; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+  .page-tabs button { padding: 4px 10px; border: 1px solid #3a3f45; border-radius: 4px; background: #24272b; color: #dee2e6; font: inherit; cursor: pointer; }
+  .page-tabs button[aria-pressed="true"] { background: #e9ecef; color: #1b1d20; border-color: #e9ecef; }
+  .page-tabs button:focus-visible, .page-tabs input:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+  .page-tabs input[type="range"] { width: 120px; accent-color: #e9ecef; }
+  .page-tabs select { padding: 3px 4px; border: 1px solid #3a3f45; border-radius: 4px; background: #24272b; color: #dee2e6; font: inherit; cursor: pointer; }
+  .page-tabs output { min-width: 3ch; color: #dee2e6; font-variant-numeric: tabular-nums; }
+  .page-header { padding: 18px 16px 0; }
+  .page-header h1 { margin: 0 0 4px; font-size: 20px; }
+  .page-header p, .page-section > p { margin: 0 0 8px; max-width: 860px; color: #adb5bd; }
+  .page-section { padding: 8px 16px 24px; scroll-margin-top: 110px; }
+  .page-section h2 { margin: 18px 0 6px; font-size: 15px; color: #dee2e6; font-weight: 600; }
+  .page-section h2 .is-open { margin-right: 8px; padding: 1px 6px; border-radius: 3px; background: #8a6a10; color: #fff; font-size: 11px; text-transform: uppercase; letter-spacing: .06em; }
+  .page-contents { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: 10px; font-size: 13px; }
+  .page-contents a { color: #adb5bd; }
+  .page-warning { margin: 0; padding: 10px 16px; background: #8a6a10; color: #fff; }
+  code { color: #ffd9a0; font-size: 12.5px; }
+
+  /* The ground under the labels: a map at night, or the stone of a town by day. */
+  :root { --zoom: .6; --ground: radial-gradient(circle at 30% 40%, #2a2a22 0, transparent 55%), radial-gradient(circle at 75% 70%, #1f2420 0, transparent 50%), #161613; }
+  :root[data-ground="town"] { --ground: radial-gradient(circle at 25% 35%, #8a826f 0, transparent 55%), radial-gradient(circle at 70% 75%, #6d6b5c 0, transparent 50%), #77705f; }
+  .app-scenes { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
+  .app-scene { position: relative; padding: 70px 18px 22px; background: var(--ground); border: 1px solid #3a3f45; }
+  .app-scene > h3 { position: absolute; top: 8px; left: 12px; margin: 0; font-size: 12px; font-weight: 600; color: #e9ecef; text-shadow: 0 1px 2px #000; }
+  .app-drops { display: flex; flex-wrap: wrap; gap: 54px 22px; align-items: flex-end; justify-content: center; }
+
+  /* An item label: the game draws a rectangle, a thin border and the name in small capitals. */
+  .app-drop { position: relative; display: inline-flex; align-items: center; gap: 4px; }
+  .app-label { display: inline-block; padding: .12em .45em; border: 2px solid transparent; font-family: Georgia, "Times New Roman", serif; font-variant: small-caps; line-height: 1.15; white-space: nowrap; }
+  .app-beam { position: absolute; bottom: 100%; left: 50%; width: 6px; height: 46px; margin-left: -3px; border-radius: 3px 3px 0 0; opacity: .85; }
+  .app-beam.is-temp { height: 22px; opacity: .5; background-image: repeating-linear-gradient(0deg, transparent 0 4px, #0008 4px 7px) !important; }
+  .app-icon { flex: none; filter: drop-shadow(0 0 1px #000); }
+
+  .app-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
+  .app-theme-card { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px 14px; background: var(--ground); border: 1px solid #3a3f45; color: #e9ecef; font: inherit; text-align: left; cursor: pointer; }
+  .app-theme-card[aria-pressed="true"] { outline: 2px solid #e9ecef; outline-offset: 2px; }
+  .app-theme-card:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+  .app-card-title { font-weight: 600; text-shadow: 0 1px 2px #000; }
+  .app-card-text { color: #ced4da; font-size: 12px; text-shadow: 0 1px 2px #000; }
+  .app-card-drops { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; --zoom: .42; }
+  .app-card-drops .app-beam { display: none; }
+  .app-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .app-table th, .app-table td { padding: 6px 8px; border-bottom: 1px solid #3a3f45; text-align: left; vertical-align: middle; }
+  .app-table th { position: sticky; top: 92px; background: #2a2d31; color: #adb5bd; font-weight: 600; z-index: 2; }
+  .app-table td.app-cell-ground { padding: 34px 10px 8px; background: var(--ground); }
+  .app-table .app-beam { height: 26px; }
+  .app-table .app-beam.is-temp { height: 14px; }
+  .app-table td.app-nowrap { white-space: nowrap; }
+  .app-table .app-muted { color: #8b949e; font-size: 12px; }
+  .app-swatch { display: inline-block; width: 14px; height: 14px; margin-right: 4px; border: 1px solid #000; vertical-align: -2px; }
+  .app-rowname { white-space: nowrap; }
+  .app-rowname.is-new::after { content: "new"; margin-left: 6px; padding: 0 4px; border-radius: 3px; background: #4b6b8a; font-size: 10px; text-transform: uppercase; }
+  .app-scale { display: flex; flex-wrap: wrap; gap: 6px 18px; font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+<p class="page-warning" id="file-warning" hidden>Opened as a file: serve the repository root (see the comment at the top of this page).</p>
+<nav class="page-tabs" id="tabs" aria-label="Open decisions and view"></nav>
+<header class="page-header">
+  <h1>Filtersmith · theme specimen</h1>
+  <p>Every style NeverSink writes in the base (1.0.1a, Regular), drawn with NeverSink’s look and with a theme of Filtersmith (dark fantasy, or one of the twelve others), to settle step 4a. Indicative: the game draws its own font and frame, and the size on screen depends on the resolution (zoom). An action NeverSink doesn’t write is drawn with the game’s default: the colour of the rarity for the text, a dark translucent background, no border, size 32.</p>
+  <nav class="page-contents" aria-label="Sections">
+    <a href="#themes">The themes</a><a href="#scene">The drops side by side</a><a href="#rows">The rows of the theme</a><a href="#styles">Every style to its row</a><a href="#scale">Font scale</a><a href="#beams">Beams and icons</a><a href="#fill">Actions a block doesn’t write</a>
+  </nav>
+</header>
+<main id="sheet"></main>
+<script>
+  const STYLES = [{"style":"gold_pilehuge","blocks":1,"size":40,"text":[255,255,255,255],"bg":[20,20,0,255],"border":[255,255,255,255],"beam":{"colour":"Orange","temporary":false},"icon":{"size":1,"colour":"Yellow","shape":"Cross"},"rarity":null,"type":"gold","sample":"Gold"},{"style":"gold_pilelarge","blocks":3,"size":null,"text":[255,255,255,255],"bg":null,"border":[255,255,255,255],"beam":{"colour":"Orange","temporary":true},"icon":{"size":1,"colour":"White","shape":"Cross"},"rarity":null,"type":"gold","sample":"Gold"},{"style":"gold_pilemedium","blocks":4,"size":null,"text":[255,255,255,255],"bg":null,"border":[255,255,255,255],"beam":{"colour":"Orange","temporary":true},"icon":null,"rarity":null,"type":"gold","sample":"Gold"},{"style":"gold_pilesmall","blocks":1,"size":null,"text":[180,180,180,null],"bg":[20,20,0,180],"border":[0,0,0,255],"beam":null,"icon":null,"rarity":null,"type":"gold","sample":"Gold"},{"style":"exotics_btier","blocks":26,"size":42,"text":[0,240,190,255],"bg":[0,75,30,255],"border":[0,240,190,255],"beam":{"colour":"Blue","temporary":false},"icon":{"size":0,"colour":"Blue","shape":"Diamond"},"rarity":"Normal Magic Rare","type":"exoticbases","sample":"Aberrant Sledge"},{"style":"exotics_ctier","blocks":23,"size":40,"text":[0,240,190,255],"bg":null,"border":null,"beam":{"colour":"Blue","temporary":false},"icon":{"size":1,"colour":"Blue","shape":"Diamond"},"rarity":"Normal Magic Rare","type":"exoticbases","sample":"Biostatic Ring"},{"style":"gear_jewelmagic","blocks":3,"size":42,"text":[0,70,255,255],"bg":[30,0,70,255],"border":[0,70,255,255],"beam":{"colour":"Blue","temporary":false},"icon":{"size":1,"colour":"Blue","shape":"Diamond"},"rarity":"Normal Magic","type":"exoticbases","sample":"Breach Ring"},{"style":"gear_jewelmagiclow","blocks":1,"size":38,"text":[0,70,255,255],"bg":null,"border":[0,70,255,255],"beam":{"colour":"Blue","temporary":true},"icon":{"size":2,"colour":"Blue","shape":"Diamond"},"rarity":"Normal Magic","type":"exoticbases","sample":"Breach Ring"},{"style":"typebased_quest","blocks":2,"size":42,"text":[74,230,58,255],"bg":null,"border":null,"beam":{"colour":"Green","temporary":false},"icon":{"size":0,"colour":"Green","shape":"Pentagon"},"rarity":null,"type":"questlikeexception","sample":"Bronze Key"},{"style":"exotics_artifact","blocks":1,"size":40,"text":[240,0,0,255],"bg":[20,20,0,255],"border":[240,0,0,255],"beam":{"colour":"Orange","temporary":false},"icon":{"size":1,"colour":"Orange","shape":"Pentagon"},"rarity":"Normal Magic Rare","type":"artifact","sample":"Fishing Rods"},{"style":"exotics_artifacthigh","blocks":3,"size":42,"text":[240,0,0,255],"bg":[70,0,20,255],"border":[240,0,0,255],"beam":{"colour":"Orange","temporary":false},"icon":{"size":0,"colour":"Orange","shape":"Pentagon"},"rarity":"Normal Magic Rare","type":"exotic>exceptional","sample":"Adherent Cuffs"},{"style":"itemproperty_achancing","blocks":4,"size":45,"text":[125,255,89,255],"bg":[0,50,0,null],"border":[125,255,89,255],"beam":{"colour":"Red","temporary":false},"icon":{"size":0,"colour":"Red","shape":"Diamond"},"rarity":"Normal","type":"exotic>exceptional","sample":"Aberrant Sledge"},{"style":"apex_stier","blocks":18,"size":45,"text":[255,0,0,255],"bg":[255,255,255,255],"border":[255,0,0,255],"beam":{"colour":"Red","temporary":false},"icon":{"size":0,"colour":"Red","shape":"Star"},"rarity":"Normal","type":"chancing","sample":"Aldur's Legacy"},{"style":"itemproperty_bchancing","blocks":1,"size":40,"text":null,"bg":null,"border":[0,200,95,null],"beam":{"colour":"Green","temporary":true},"icon":{"size":1,"colour":"Green","shape":"Diamond"},"rarity":"Normal","type":"chancing","sample":"Silver Charm"},{"style":"exotics_identifiedmod","blocks":7,"size":42,"text":[0,240,190,255],"bg":[47,0,74,255],"border":[0,240,190,255],"beam":{"colour":"Blue","temporary":false},"icon":{"size":0,"colour":"Blue","shape":"Diamond"},"rarity":"Normal Magic Rare","type":"exoticmods","sample":"Boots"},{"style":"itemproperty_aecocraft","blocks":2,"size":45,"text":[255,255,255,255],"bg":[65,0,0,null],"border":[255,127,127,255],"beam":{"colour":"Red","temporary":false},"icon":{"size":0,"colour":"Red","shape":"Diamond"},"rarity":"Normal","type":"endgame>normalcraft>economy","sample":"Ancestral Sword"},{"style":"itemproperty_becocraft","blocks":3,"size":40,"text":null,"bg":[20,20,0,255],"border":[255,127,127,null],"beam":{"colour":"Yellow","temporary":false},"icon":{"size":1,"colour":"Yellow","shape":"Diamond"},"rarity":"Normal","type":"endgame>normalcraft>economy","sample":"Blacksteel Sabatons"},{"style":"gear_highlightedsize","blocks":37,"size":40,"text":null,"bg":[20,20,0,255],"border":null,"beam":null,"icon":null,"rarity":"Rare","type":"ut>rare","sample":"Adherent Cuffs"},{"style":"gear_tieredjewellery","blocks":6,"size":42,"text":[255,255,0,255],"bg":[75,75,0,null],"border":[220,220,0,null],"beam":{"colour":"Yellow","temporary":false},"icon":{"size":1,"colour":"Yellow","shape":"Diamond"},"rarity":"Rare","type":"ut>rare","sample":"Amethyst Ring"},{"style":"gear_highlightdrop2","blocks":16,"size":42,"text":null,"bg":[30,0,70,255],"border":null,"beam":null,"icon":null,"rarity":"Magic","type":"ut>magic","sample":"Adherent Cuffs"},{"style":"(none) endgame>flasks","blocks":2,"size":40,"text":null,"bg":[10,60,40,null],"border":[245,175,0,null],"beam":null,"icon":null,"rarity":"Normal Magic","type":"endgame>flasks","sample":"Ultimate Life Flask"},{"style":"typebased_flaskcharms","blocks":6,"size":40,"text":null,"bg":[10,60,40,null],"border":[100,100,100,null],"beam":null,"icon":null,"rarity":"Normal Magic","type":"endgame>flasks","sample":"Ultimate Life Flask"},{"style":"typebased_flaskcharms1high","blocks":2,"size":40,"text":null,"bg":[10,60,40,null],"border":[245,175,0,null],"beam":null,"icon":null,"rarity":"Normal Magic","type":"endgame>charms","sample":"Amethyst Charm"},{"style":"itemproperty_toplevelbased1","blocks":2,"size":null,"text":null,"bg":null,"border":[122,87,0,null],"beam":null,"icon":null,"rarity":"Normal Magic","type":"endgame>normalcraft>extra","sample":"Dueling Wand"},{"style":"gear_unstyled","blocks":33,"size":null,"text":null,"bg":null,"border":null,"beam":null,"icon":null,"rarity":"Normal Magic","type":"endgame>normalcraft>any","sample":"Adherent Cuffs"},{"style":"gear_highlight3","blocks":2,"size":40,"text":null,"bg":null,"border":null,"beam":null,"icon":null,"rarity":"Normal Magic","type":"endgame>jewellery","sample":"Crimson Amulet"},{"style":"gear_highlightdrop3","blocks":2,"size":40,"text":null,"bg":[30,0,70,255],"border":null,"beam":null,"icon":null,"rarity":"Normal Magic","type":"endgame>jewellery","sample":"Amethyst Ring"},{"style":"gear_highlight4","blocks":3,"size":38,"text":null,"bg":null,"border":null,"beam":null,"icon":null,"rarity":"Normal Magic","type":"endgame>jewellery","sample":"Crimson Amulet"},{"style":"itemproperty_salvage2","blocks":16,"size":35,"text":null,"bg":null,"border":[127,127,127,null],"beam":null,"icon":null,"rarity":"Normal Magic","type":"endgame>salvagable","sample":"Bows"},{"style":"itemproperty_salvage1","blocks":5,"size":38,"text":null,"bg":null,"border":[180,180,180,null],"beam":null,"icon":null,"rarity":"Normal Magic","type":"endgame>salvagable","sample":"Sceptres"},{"style":"exotics_dtier","blocks":2,"size":40,"text":[0,240,190,255],"bg":null,"border":null,"beam":{"colour":"Blue","temporary":true},"icon":null,"rarity":"Normal Magic Rare","type":"special>alwaysshow","sample":"Amulets"},{"style":"utility_unremarkabledrop","blocks":2,"size":26,"text":null,"bg":[20,20,0,140],"border":[0,0,0,0],"beam":null,"icon":null,"rarity":"Normal Magic","type":"lowstrictnessshowlayer","sample":"Amulets"},{"style":"gear_jewellery1","blocks":5,"size":42,"text":null,"bg":[75,75,0,null],"border":null,"beam":{"colour":"Yellow","temporary":false},"icon":{"size":1,"colour":"White","shape":"Diamond"},"rarity":"Rare","type":"rr>jewelleryeg","sample":"Amethyst Ring"},{"style":"gear_jewellery2","blocks":4,"size":40,"text":null,"bg":[20,20,0,255],"border":null,"beam":{"colour":"Yellow","temporary":false},"icon":{"size":1,"colour":"White","shape":"Diamond"},"rarity":"Rare","type":"rr>jewelleryeg","sample":"Crimson Amulet"},{"style":"gear_weakrare1","blocks":7,"size":35,"text":null,"bg":[35,35,35,240],"border":null,"beam":null,"icon":null,"rarity":"Rare","type":"rr","sample":"Abyssal Cuirass"},{"style":"gear_weakrare2","blocks":4,"size":32,"text":null,"bg":[80,80,80,190],"border":null,"beam":null,"icon":null,"rarity":"Rare","type":"rr","sample":"Adorned Coat"},{"style":"xeno_a","blocks":2,"size":45,"text":[255,255,255,255],"bg":[28,55,135,255],"border":[255,255,255,255],"beam":{"colour":"Red","temporary":false},"icon":{"size":0,"colour":"Red","shape":"UpsideDownHouse"},"rarity":null,"type":"xenotiering","sample":"Bloodvial of Eldra"},{"style":"xeno_b","blocks":2,"size":42,"text":[0,0,0,255],"bg":[70,130,225,255],"border":[0,0,0,255],"beam":{"colour":"Yellow","temporary":false},"icon":{"size":1,"colour":"Yellow","shape":"UpsideDownHouse"},"rarity":null,"type":"xenotiering","sample":"Auric Gold"},{"style":"xeno_c","blocks":2,"size":42,"text":[0,0,0,255],"bg":[125,180,240,255],"border":[0,0,0,255],"beam":{"colour":"Yellow","temporary":false},"icon":{"size":1,"colour":"White","shape":"UpsideDownHouse"},"rarity":null,"type":"xenotiering","sample":"Crimson Iron"},{"style":"xeno_d","blocks":3,"size":40,"text":[180,215,248,255],"bg":null,"border":[180,215,248,255],"beam":{"colour":"Yellow","temporary":true},"icon":{"size":2,"colour":"White","shape":"UpsideDownHouse"},"rarity":null,"type":"xenotiering","sample":"Verisium"},{"style":"xeno_e","blocks":1,"size":38,"text":[180,215,248,255],"bg":null,"border":null,"beam":{"colour":"Purple","temporary":true},"icon":{"size":2,"colour":"Grey","shape":"UpsideDownHouse"},"rarity":null,"type":"xenotiering","sample":"Item"},{"style":"currency_d","blocks":8,"size":40,"text":[0,0,0,255],"bg":[240,180,100,255],"border":[0,0,0,255],"beam":{"colour":"White","temporary":false},"icon":{"size":2,"colour":"White","shape":"Circle"},"rarity":null,"type":"sockets>general","sample":"Adept Rune"},{"style":"currency_supply2","blocks":3,"size":38,"text":[220,175,132,null],"bg":null,"border":[220,175,132,null],"beam":null,"icon":null,"rarity":null,"type":"sockets>general","sample":"Body Rune"},{"style":"currency_a","blocks":7,"size":45,"text":[255,255,255,255],"bg":[245,105,90,255],"border":[255,255,255,255],"beam":{"colour":"Red","temporary":false},"icon":{"size":0,"colour":"Red","shape":"Circle"},"rarity":null,"type":"sockets>general","sample":"Amanamu's Gaze"},{"style":"currency_b","blocks":7,"size":42,"text":[0,0,0,255],"bg":[245,105,90,255],"border":[0,0,0,255],"beam":{"colour":"Yellow","temporary":false},"icon":{"size":1,"colour":"Yellow","shape":"Circle"},"rarity":null,"type":"sockets>general","sample":"Ancient Rune of Decay"},{"style":"currency_c","blocks":8,"size":42,"text":[0,0,0,255],"bg":[245,139,87,255],"border":[0,0,0,255],"beam":{"colour":"White","temporary":false},"icon":{"size":1,"colour":"Yellow","shape":"Circle"},"rarity":null,"type":"sockets>general","sample":"Ancient Rune of Discovery"},{"style":"currency_e","blocks":6,"size":40,"text":[240,207,132,null],"bg":null,"border":[240,207,132,null],"beam":{"colour":"White","temporary":true},"icon":{"size":2,"colour":"Grey","shape":"Circle"},"rarity":null,"type":"sockets>general","sample":"Greater Body Rune"},{"style":"utility_unknownitem","blocks":11,"size":45,"text":[0,255,255,255],"bg":[255,0,255,255],"border":[0,255,255,255],"beam":{"colour":"Pink","temporary":false},"icon":{"size":0,"colour":"Pink","shape":"Pentagon"},"rarity":null,"type":"sockets>general","sample":"Idol"},{"style":"gear_jewelrare","blocks":1,"size":42,"text":[220,220,0,null],"bg":[75,75,0,null],"border":[220,220,0,null],"beam":{"colour":"Yellow","temporary":false},"icon":{"size":1,"colour":"Yellow","shape":"Diamond"},"rarity":"Rare","type":"jewels>generic","sample":"Emerald"},{"style":"utility_minimize","blocks":1,"size":18,"text":null,"bg":[20,20,0,0],"border":null,"beam":null,"icon":null,"rarity":"Normal Magic","type":"relics>generic","sample":"Amphora Relic"},{"style":"uniques_a","blocks":3,"size":45,"text":[255,255,255,255],"bg":[188,96,37,255],"border":[255,255,255,255],"beam":{"colour":"Red","temporary":false},"icon":{"size":0,"colour":"Yellow","shape":"Star"},"rarity":null,"type":"gems>lineage","sample":"Ahn's Citadel"},{"style":"uniques_x","blocks":3,"size":42,"text":[0,0,0,255],"bg":[188,96,37,255],"border":[0,0,0,255],"beam":{"colour":"Blue","temporary":false},"icon":{"size":1,"colour":"Blue","shape":"Star"},"rarity":null,"type":"gems>lineage","sample":"Arakaali's Lust"},{"style":"uniques_b","blocks":6,"size":42,"text":[188,96,37,255],"bg":[53,13,13,255],"border":[188,96,37,255],"beam":{"colour":"Brown","temporary":false},"icon":{"size":1,"colour":"Brown","shape":"Star"},"rarity":null,"type":"gems>lineage","sample":"Helbrym's Hide"},{"style":"uniques_c","blocks":2,"size":40,"text":[188,96,37,255],"bg":null,"border":null,"beam":{"colour":"Brown","temporary":false},"icon":{"size":2,"colour":"Brown","shape":"Star"},"rarity":null,"type":"gems>lineage","sample":"Acrid Wand"},{"style":"typebased_gems1","blocks":3,"size":42,"text":[20,240,240,null],"bg":[6,0,60,null],"border":[20,240,240,null],"beam":{"colour":"Cyan","temporary":false},"icon":{"size":1,"colour":"Cyan","shape":"Triangle"},"rarity":null,"type":"gems>special","sample":"Skill Gems"},{"style":"typebased_gems2","blocks":18,"size":42,"text":[20,240,240,null],"bg":null,"border":[20,240,240,null],"beam":{"colour":"Cyan","temporary":false},"icon":{"size":1,"colour":"Cyan","shape":"Triangle"},"rarity":null,"type":"gems>special","sample":"Skill Gems"},{"style":"typebased_gems3","blocks":3,"size":35,"text":[20,240,240,null],"bg":null,"border":[20,240,240,null],"beam":{"colour":"Cyan","temporary":true},"icon":null,"rarity":null,"type":"gems>special","sample":"Animus Exchange"},{"style":"maps_specialb","blocks":3,"size":null,"text":[145,30,220,255],"bg":[235,220,245,255],"border":[145,30,220,255],"beam":{"colour":"Red","temporary":false},"icon":{"size":0,"colour":"Purple","shape":"Square"},"rarity":null,"type":"waystones","sample":"Waystone (Tier 12)"},{"style":"maps_specialc","blocks":3,"size":null,"text":[145,30,220,255],"bg":[200,200,200,255],"border":[145,30,220,255],"beam":{"colour":"Yellow","temporary":false},"icon":{"size":2,"colour":"Purple","shape":"Square"},"rarity":null,"type":"waystones","sample":"Waystone (Tier 12)"},{"style":"maps_regularhighest","blocks":1,"size":null,"text":[0,0,0,255],"bg":[235,235,235,255],"border":null,"beam":{"colour":"Yellow","temporary":false},"icon":{"size":1,"colour":"Red","shape":"Square"},"rarity":null,"type":"waystones","sample":"Waystone (Tier 12)"},{"style":"maps_regularhigh","blocks":3,"size":null,"text":[0,0,0,255],"bg":[200,200,200,255],"border":null,"beam":{"colour":"Yellow","temporary":true},"icon":{"size":1,"colour":"Yellow","shape":"Square"},"rarity":null,"type":"waystones","sample":"Waystone (Tier 12)"},{"style":"maps_regularmid","blocks":5,"size":null,"text":[255,255,255,255],"bg":[20,20,0,255],"border":null,"beam":{"colour":"White","temporary":true},"icon":{"size":1,"colour":"White","shape":"Square"},"rarity":null,"type":"waystones","sample":"Waystone (Tier 12)"},{"style":"maps_regularlow","blocks":7,"size":null,"text":[255,255,255,255],"bg":[20,20,0,255],"border":null,"beam":{"colour":"White","temporary":true},"icon":{"size":2,"colour":"White","shape":"Square"},"rarity":null,"type":"waystones","sample":"Waystone (Tier 12)"},{"style":"(none) currency>leveling","blocks":3,"size":42,"text":[0,0,0,255],"bg":[240,180,100,255],"border":[0,0,0,255],"beam":{"colour":"White","temporary":false},"icon":{"size":2,"colour":"White","shape":"Circle"},"rarity":null,"type":"currency>leveling","sample":"Artificer's Orb"},{"style":"currency_supply4","blocks":2,"size":35,"text":[170,158,130,null],"bg":null,"border":null,"beam":null,"icon":null,"rarity":null,"type":"currency>leveling","sample":"Scroll of Wisdom"},{"style":"fragments_a","blocks":4,"size":45,"text":[255,255,255,255],"bg":[220,0,255,255],"border":[255,255,255,255],"beam":{"colour":"Red","temporary":false},"icon":{"size":0,"colour":"Red","shape":"Hexagon"},"rarity":null,"type":"maplike>special","sample":"Olroth's Reliquary Key"},{"style":"fragments_b","blocks":2,"size":42,"text":[0,0,0,255],"bg":[220,0,255,255],"border":[0,0,0,255],"beam":{"colour":"Purple","temporary":false},"icon":{"size":1,"colour":"Yellow","shape":"Hexagon"},"rarity":null,"type":"maplike>special","sample":"Twilight Reliquary Key"},{"style":"uniques_exceptional","blocks":5,"size":42,"text":[0,0,0,255],"bg":[188,96,37,255],"border":[0,240,190,255],"beam":{"colour":"Purple","temporary":false},"icon":{"size":0,"colour":"Purple","shape":"Star"},"rarity":"Unique","type":"uniques","sample":"Exceptional unique"},{"style":"uniques_xbossdrop","blocks":1,"size":42,"text":[188,96,37,255],"bg":[53,13,13,255],"border":[188,96,37,255],"beam":{"colour":"Brown","temporary":false},"icon":{"size":2,"colour":"Blue","shape":"Star"},"rarity":"Unique","type":"uniques","sample":"Abyssal Signet"},{"style":"fragments_splinter1","blocks":1,"size":45,"text":[255,255,255,255],"bg":[220,0,255,255],"border":[255,255,255,255],"beam":{"colour":"Red","temporary":false},"icon":{"size":0,"colour":"Red","shape":"Kite"},"rarity":null,"type":"currency>splinter","sample":"Breach Splinter"},{"style":"fragments_splinter2","blocks":1,"size":45,"text":[0,0,0,255],"bg":[220,0,255,255],"border":[0,0,0,255],"beam":{"colour":"Purple","temporary":false},"icon":{"size":0,"colour":"Red","shape":"Kite"},"rarity":null,"type":"currency>splinter","sample":"Breach Splinter"},{"style":"fragments_splinter3","blocks":1,"size":42,"text":[0,0,0,255],"bg":[180,75,225,255],"border":[0,0,0,255],"beam":{"colour":"Purple","temporary":false},"icon":{"size":1,"colour":"Orange","shape":"Kite"},"rarity":null,"type":"currency>splinter","sample":"Breach Splinter"},{"style":"fragments_splinter4","blocks":1,"size":40,"text":[200,75,200,255],"bg":[50,0,75,null],"border":[200,75,200,255],"beam":{"colour":"Purple","temporary":true},"icon":{"size":1,"colour":"Yellow","shape":"Kite"},"rarity":null,"type":"currency>splinter","sample":"Breach Splinter"},{"style":"fragments_splinter5","blocks":1,"size":38,"text":[200,75,200,255],"bg":null,"border":[200,75,200,255],"beam":{"colour":"Purple","temporary":true},"icon":{"size":1,"colour":"White","shape":"Kite"},"rarity":null,"type":"currency>splinter","sample":"Breach Splinter"},{"style":"fragments_c","blocks":6,"size":42,"text":[0,0,0,255],"bg":[180,75,225,255],"border":[0,0,0,255],"beam":{"colour":"Purple","temporary":true},"icon":{"size":1,"colour":"White","shape":"Hexagon"},"rarity":null,"type":"fragments>generic","sample":"Djinn Barya"},{"style":"fragments_d","blocks":1,"size":40,"text":[200,75,200,255],"bg":[50,0,75,null],"border":[200,75,200,255],"beam":{"colour":"Purple","temporary":true},"icon":{"size":2,"colour":"White","shape":"Hexagon"},"rarity":null,"type":"fragments>generic","sample":"Item"},{"style":"fragments_e","blocks":1,"size":38,"text":[180,75,225,255],"bg":null,"border":null,"beam":{"colour":"Purple","temporary":true},"icon":{"size":2,"colour":"Grey","shape":"Hexagon"},"rarity":null,"type":"fragments>generic","sample":"Item"},{"style":"fragments_fragdmuted","blocks":3,"size":40,"text":[200,75,200,255],"bg":[50,0,75,null],"border":[200,75,200,255],"beam":{"colour":"Purple","temporary":true},"icon":{"size":2,"colour":"White","shape":"Hexagon"},"rarity":null,"type":"miscmapitemsextra","sample":"Djinn Barya"},{"style":"itemproperty_salvagelvl1","blocks":10,"size":40,"text":null,"bg":null,"border":[180,180,180,null],"beam":null,"icon":null,"rarity":"Normal Magic","type":"leveling>salvagable","sample":"Bows"},{"style":"(none) leveling>flasks>life","blocks":8,"size":40,"text":null,"bg":[10,60,40,null],"border":[100,100,100,null],"beam":null,"icon":null,"rarity":null,"type":"leveling>flasks>life","sample":"Medium Life Flask"},{"style":"(none) leveling>flasks>mana","blocks":8,"size":40,"text":null,"bg":[10,60,40,null],"border":[100,100,100,null],"beam":null,"icon":null,"rarity":null,"type":"leveling>flasks>mana","sample":"Medium Mana Flask"},{"style":"gear_weakrareleveling1","blocks":2,"size":38,"text":null,"bg":[35,35,35,240],"border":null,"beam":null,"icon":null,"rarity":"Rare","type":"leveling>rare>remaining","sample":"Rare Spear"},{"style":"gear_vendor","blocks":3,"size":30,"text":null,"bg":[20,20,0,180],"border":[0,0,0,0],"beam":null,"icon":null,"rarity":"Magic","type":"leveling>magic>remaining","sample":"Amulets"},{"style":"(none) lowstrictnessshowlayer","blocks":1,"size":32,"text":null,"bg":[20,20,0,180],"border":[0,0,0,0],"beam":null,"icon":null,"rarity":null,"type":"lowstrictnessshowlayer","sample":"Amulets"}];
+
+  // The rows of a theme: the 9 of specs.md, and 3 proposed for the categories outside it.
+  const ROW_TITLES = {
+    major: "Major currency", useful: "Useful currency", common: "Common currency", unique: "Unique",
+    buildrare: "Rare of the build (rules of step 6)", rare: "Other rare and gear", craft: "Base to craft",
+    gem: "Gem", waystone: "Waystone", fragment: "Fragment and splinter", gold: "Gold", flask: "Flask and charm",
+    neversink: "NeverSink’s style kept",
+  };
+  const ROW_KEYS = Object.keys(ROW_TITLES).filter((key) => key !== "neversink");
+  const NEW_ROWS = ["fragment", "gold", "flask"];
+  // The themes: each row as "text background border", in the order of ROW_KEYS.
+  const THEMES = {
+    darkfantasy: { group: "Default", kept: true, title: "Dark fantasy", text: "Old gold, bronze, blood red and verdigris: the theme of specs.md.", rows: [
+      "#f0dfb4 #4a1a16 #c9a45c", "#d9bd82 #2b2114 #8f7240", "#ab9a78 #1c1814 #4a4030", "#cf8a58 #2a170e #8c4f2b", "#d6c78f #24211a #857a4e", "#a39a74 #1a1815 #3d392c",
+      "#c9cdc6 #20262a #6f7f86", "#8fb0a6 #14211f #476b63", "#c8bba6 #2a2420 #7d6b58", "#b7a3c2 #1f1626 #6e5480", "#c2a468 #1d1810 #6b5a35", "#a8b39a #181d17 #4c5a44"] },
+    slate: { group: "Normal", title: "Slate", text: "Cool blue greys, like wet stone; only the uniques keep a warm hint.", rows: [
+      "#e8edf2 #2b3a4a #9fb3c8", "#c9d3dc #1f2730 #6c7f92", "#9aa4ad #171b1f #3b444d", "#d6a77a #2a1f17 #8a6a4c", "#d9d2a8 #22231d #8a855f", "#9c9e94 #18191a #3a3c3d",
+      "#b8c7d6 #1b2430 #5a7088", "#8fc0b4 #142320 #4f7d72", "#c4bdb2 #24221f #6f675c", "#b4a9c9 #1e1b28 #6a5f86", "#cdb57a #1f1c14 #77693f", "#a9b8a0 #181c17 #4e5a48"] },
+    vellum: { group: "Normal", kept: true, title: "Ink and vellum", text: "Sepia and bone; the major currency alone on a light vellum, the rest in ink.", rows: [
+      "#1d1712 #e6d8b8 #6b4a2b", "#e9dcc0 #2a241c #a08a64", "#b5a88e #1c1915 #4d4537", "#e0a670 #2b1c12 #9a6a42", "#ede1b8 #26231a #9e9466", "#aaa190 #1a1816 #403b33",
+      "#d8d4c8 #22221f #7d7a70", "#9cc2b5 #16211e #557a6e", "#d2c3a8 #29231c #7f6d55", "#c3b0cc #211b25 #75628a", "#d6b46a #221c10 #806637", "#b0bb9c #1a1d16 #55604a"] },
+    moss: { group: "Normal", title: "Moss", text: "Deep greens and bark: a forest floor, the valuable in pale lichen.", rows: [
+      "#eef0d8 #2f4a2a #b3c48a", "#d3d9b4 #232b1c #7d8c5c", "#a2a68e #191c16 #424835", "#d49a62 #2c1d12 #8f603a", "#e0d79a #26251a #8f8656", "#9fa18c #181a15 #3b3e33",
+      "#bfcfc4 #1a2420 #5f7a6f", "#95c7b0 #12231c #4a8068", "#c6bca4 #25221b #716650", "#b9a7c4 #1e1a24 #6d5f80", "#cfb56e #201c11 #7a6a3a", "#b6c28e #1a1f14 #5b6a3c"] },
+    ember: { group: "High", title: "Ember", text: "Charcoal with a glow of embers: the rarer the drop, the hotter it burns.", rows: [
+      "#fff1d6 #7a2a0e #ffb347", "#f2c28a #2e1a10 #c07a3a", "#a89580 #1a1512 #4a3a2e", "#ff9a5a #3a160a #d0602a", "#f5d98e #2b2212 #b8913f", "#a8977c #191512 #3f342a",
+      "#d7d2cc #252220 #8a807a", "#9ad0c0 #10241f #3f8a76", "#d9c2a0 #2e2219 #93714d", "#d6a6d0 #2a1328 #9a5a92", "#ffcf6a #2a1e08 #b08a2a", "#c7c08a #1f1d12 #6f6a3a"] },
+    frost: { group: "High", title: "Frost", text: "Ice blues and white, a winter night; the uniques stay amber to stand out.", rows: [
+      "#ffffff #1d4a7a #bfe3ff", "#d8ecff #142638 #6fa0cf", "#9fb0c0 #121820 #3a4a5c", "#f0b48a #2a1a14 #b07650", "#eaf2c8 #1e2420 #9aac7e", "#a5adb5 #15181c #3a424b",
+      "#e2eef5 #1c2a34 #8fb0c4", "#9ef0e0 #0e2a28 #3fb0a0", "#cdd6dd #20262c #75848f", "#cdb8f0 #1c1730 #7c64b8", "#f0d890 #222016 #a89a5a", "#b8e0c8 #142019 #4f8a68"] },
+    velvet: { group: "High", title: "Royal velvet", text: "Wine and plum velvet with gold thread: a treasury.", rows: [
+      "#fff0c8 #4a1238 #e0b04a", "#e8c98a #2a1626 #a8843e", "#b09aa8 #1c151b #4a3646", "#e79a6a #2e140e #a85a34", "#ecdca0 #262014 #a89458", "#a898a4 #1a1519 #40343e",
+      "#d0cce0 #201d2c #7a7496", "#9ccfc4 #12221f #4a8478", "#d4c0b4 #2a201e #846a5e", "#d8b0e8 #2a1438 #9058b0", "#f0c860 #2a1e0a #b08a30", "#b8c09c #1c1e16 #5c6448"] },
+    neon: { group: "Explosive", title: "Neon", text: "Black and neon, synthwave: every category has its own electric colour.", rows: [
+      "#ffffff #ff2a6d #ffe04a", "#ffe04a #1a1030 #ff9e2a", "#9a8fc0 #0e0a18 #3a2f60", "#ff8a3d #2a0f00 #ff5a00", "#c8ff4a #121a00 #8aff00", "#8f8aa8 #0e0c16 #2e2a44",
+      "#4af0ff #001a20 #00b8d0", "#3dffb0 #001a10 #00d080", "#f0c8ff #1a0a24 #b04aff", "#ff6aff #24002a #e000ff", "#ffd700 #1a1400 #ffb000", "#a0ff7a #0a1a04 #50d020"] },
+    inferno: { group: "Explosive", title: "Inferno", text: "Blood and fire: the major currency on a blazing red, the rest on hot coals.", rows: [
+      "#fffbe0 #c40000 #ffd000", "#ffcc33 #3a0a00 #ff7a00", "#c08a6a #1e0c06 #5a2a14", "#ff7a2a #400c00 #ff4a00", "#fff07a #2e1e00 #e0b000", "#b0907a #1a0e08 #4a2a1a",
+      "#f0e0d0 #2a1810 #c08a60", "#7affd0 #00261a #00c088", "#ffd0a0 #3a1a08 #d07a30", "#ff8aff #3a0030 #e030c0", "#ffe040 #3a2600 #ffb000", "#d0ff6a #1a2600 #80c000"] },
+    signal: { group: "Explosive", title: "Signal", text: "Flat, loud signal colours on black or white: readability first, like road signs.", rows: [
+      "#000000 #ffffff #ff0000", "#000000 #ffd400 #000000", "#d0d0d0 #000000 #606060", "#000000 #ff8a00 #000000", "#000000 #a8ff00 #000000", "#e0e0e0 #000000 #808080",
+      "#000000 #00d0ff #000000", "#000000 #00ff9a #000000", "#ffffff #5a2aa0 #ffffff", "#ffffff #b000c0 #ffffff", "#000000 #ffe040 #806000", "#000000 #8ad04a #000000"] },
+    grimoire: { group: "Fun", kept: true, title: "Grimoire", text: "An illuminated manuscript: what has value is drawn on parchment with gold leaf, the rest stays in the dark.", rows: [
+      "#3a0a0a #f2e2b8 #b8860b", "#2a1f10 #e0cfa0 #8a6a2a", "#c8b890 #2a2418 #5a4c30", "#5a1e00 #f0c898 #a0501a", "#1e2a10 #e6e0a8 #6a7a2a", "#b0a888 #1e1c16 #4a4636",
+      "#1a2430 #d8dce0 #4a5a6a", "#0a3028 #c8e8dc #2a6a5a", "#2a2018 #d8c8b0 #6a5640", "#2a1438 #e0d0ec #6a4a8a", "#3a2800 #f0d888 #a07a10", "#1a2a10 #d8e4c0 #5a7a3a"] },
+    abyss: { group: "Fun", title: "Abyss", text: "The deep sea at night: the drops glow like bioluminescent creatures.", rows: [
+      "#eaffff #00505a #5affff", "#8affd8 #002a24 #2ac0a0", "#5a8a88 #050f10 #183a3a", "#ffb0ff #2a0a2a #d050d0", "#e0ff8a #142000 #9ad02a", "#6a8888 #070f10 #1e3434",
+      "#a0d8ff #001828 #3090d0", "#6affa0 #002a10 #20c060", "#c0c8ff #0a0e2a #5a6ad0", "#ff8ad8 #2a0020 #d02aa0", "#f0ff8a #1a2000 #b0c020", "#8affff #002020 #20a0a0"] },
+    phosphor: { group: "Fun", title: "Phosphor", text: "An amber terminal of the eighties, one colour only: the value reads through brightness and size alone.", rows: [
+      "#000000 #ffb000 #ffd070", "#ffc040 #1a1000 #ffb000", "#8a6020 #0a0600 #3a2800", "#ffd890 #2a1800 #e0a030", "#ffe0a0 #201400 #ffc040", "#9a7030 #0c0800 #4a3410",
+      "#ffcc66 #140c00 #c08a20", "#ffb84d #100a00 #a07018", "#e0a040 #140c00 #806020", "#ffa020 #1a0e00 #c07010", "#ffd040 #1a1200 #d0a020", "#c08a30 #0e0800 #6a4818"] },
+  };
+  const themeName = (key) => `${THEMES[key].kept ? "Kept" : "Set aside"} · ${THEMES[key].group} · ${THEMES[key].title}`;
+  const THEME_ORDER = [...Object.keys(THEMES).filter((key) => THEMES[key].kept), ...Object.keys(THEMES).filter((key) => !THEMES[key].kept)];
+  const rowsOf = (themeKey) => Object.fromEntries(ROW_KEYS.map((key, index) => {
+    const [text, bg, border] = THEMES[themeKey].rows[index].split(" ");
+    return [key, { text, bg, border }];
+  }));
+
+  // Each style of NeverSink to its row (question 4, settled on 2026-12-19). A style written after a patch would
+  // have no row: the test of the theme (step 4b) would fail on it before any deployment.
+  const ROW_OF = (style) => {
+    if (["apex_stier", "currency_a", "fragments_a", "fragments_splinter1", "fragments_splinter2", "xeno_a"].includes(style)) return "major";
+    if (["currency_b", "currency_c", "xeno_b", "xeno_c", "typebased_quest"].includes(style)) return "useful";
+    if (/^currency_|^xeno_|currency>leveling/.test(style)) return "common";
+    if (/^uniques_/.test(style)) return "unique";
+    if (["gear_jewellery1", "gear_jewellery2"].includes(style)) return "rare";
+    if (/^exotics_|chancing$|ecocraft$|toplevelbased|jewel/.test(style)) return "craft";
+    if (/^typebased_gems/.test(style)) return "gem";
+    if (/^maps_/.test(style)) return "waystone";
+    if (/^fragments_/.test(style)) return "fragment";
+    if (/^gold_/.test(style)) return "gold";
+    if (/flask/.test(style)) return "flask";
+    if (["utility_minimize", "utility_unknownitem"].includes(style)) return "neversink";
+    return "rare";
+  };
+
+  // The font scales (open question 2): NeverSink's size of a style to the theme's.
+  const SCALES = {
+    neversink: { title: "NeverSink’s", map: {} },
+    contrasted: { title: "Contrasted", map: { 42: 40, 40: 36, 38: 34, 35: 32, 32: 30, 30: 28 } },
+    strong: { title: "Strong", map: { 42: 38, 40: 32, 38: 30, 35: 28, 32: 26, 30: 24, 26: 22 } },
+  };
+  const VARIANTS = {
+    theme: { label: "Theme", select: true, options: Object.fromEntries(THEME_ORDER.map((key) => [key, themeName(key)])), fallback: "darkfantasy" },
+    scale: { label: "Font scale", options: Object.fromEntries(Object.entries(SCALES).map(([key, scale]) => [key, scale.title])), fallback: "contrasted" },
+    beams: { label: "Beams", options: { keep: "NeverSink’s", temp: "Lasting for red only", red: "Red only" }, fallback: "temp" },
+    fill: { label: "Unwritten actions", options: { replace: "Left to the game", pair: "Text and background together", fill: "All written by the theme" }, fallback: "pair" },
+    ground: { label: "Ground", options: { map: "Map", town: "Town" }, fallback: "map" },
+    zoom: { label: "Zoom", range: { min: 0.4, max: 1, step: 0.05 }, variable: "--zoom", fallback: "0.6" },
+  };
+  const params = new URLSearchParams(location.search);
+  const accepts = (variant, value) => variant.range
+    ? value !== null && Number(value) >= variant.range.min && Number(value) <= variant.range.max
+    : value in variant.options;
+  const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) =>
+    [key, accepts(variant, params.get(key)) ? params.get(key) : variant.fallback]));
+
+  // What the game draws when a block doesn't write an action.
+  const GAME_TEXT = { Normal: "#c8c8c8", Magic: "#8888ff", Rare: "#ffff77", Unique: "#af6025" };
+  const gameText = (style) => {
+    const rarity = style.rarity?.split(" ").pop();
+    if (rarity) return GAME_TEXT[rarity];
+    if (/gems/.test(style.type)) return "#1ba29b";
+    return "#aa9e82";
+  };
+  const GAME_BG = "rgba(0, 0, 0, .7)";
+  const GAME_SIZE = 32;
+  const EFFECT = { Red: "#ff3b30", Green: "#43e04a", Blue: "#3f7dff", Brown: "#a8672e", White: "#f4f4f4", Yellow: "#ffe14a", Cyan: "#2ff0f0", Grey: "#9a9a9a", Orange: "#ff9a1f", Pink: "#ff5fc8", Purple: "#b04bff" };
+  const rgba = (c) => c && `rgba(${c[0]}, ${c[1]}, ${c[2]}, ${(c[3] ?? 255) / 255})`;
+
+  // The look of a style: NeverSink's as written, or the theme's with the choices of the bar.
+  const neverSinkLook = (s) => ({ size: s.size, text: rgba(s.text), bg: rgba(s.bg), border: rgba(s.border), beam: s.beam, icon: s.icon });
+  const themeLook = (s, themeKey = chosen.theme) => {
+    const key = ROW_OF(s.style);
+    if (key === "neversink") return neverSinkLook(s);
+    const row = rowsOf(themeKey)[key];
+    const fill = chosen.fill === "fill";
+    // "Together": a block that writes its text or its background gets both, but the gear, which
+    // keeps the colour of its rarity from the game.
+    const pair = chosen.fill === "pair" && key !== "rare" && (s.text || s.bg);
+    const write = (written, value) => (written || fill ? value : null);
+    const size = s.size ?? (fill ? GAME_SIZE : null);
+    let beam = s.beam && s.beam !== "off" ? s.beam : null;
+    if (beam && chosen.beams !== "keep" && beam.colour !== "Red") beam = chosen.beams === "temp" ? { ...beam, temporary: true } : null;
+    return {
+      size: size && (SCALES[chosen.scale].map[size] ?? size),
+      text: write(s.text || pair, row.text), bg: write(s.bg || pair, row.bg), border: write(s.border, row.border),
+      beam, icon: s.icon,
+    };
+  };
+
+  // Minimap icons as SVG shapes in their colour; the shapes the base uses.
+  const SHAPES = {
+    Circle: '<circle cx="8" cy="8" r="6"/>', Diamond: '<path d="M8 1.5 14.5 8 8 14.5 1.5 8z"/>',
+    Hexagon: '<path d="M4.5 2h7L15 8l-3.5 6h-7L1 8z"/>', Square: '<path d="M2.5 2.5h11v11h-11z"/>',
+    Star: '<path d="M8 1.2l2 4.4 4.8.5-3.6 3.2 1 4.7L8 11.6 3.8 14l1-4.7L1.2 6.1 6 5.6z"/>',
+    Triangle: '<path d="M8 1.8 14.6 14H1.4z"/>', Cross: '<path d="M6 1.5h4v4.5h4.5v4H10v4.5H6V10H1.5V6H6z"/>',
+    Kite: '<path d="M8 1 13 6 8 15 3 6z"/>', Pentagon: '<path d="M8 1.5 14.5 6.2 12 14H4L1.5 6.2z"/>',
+    UpsideDownHouse: '<path d="M2 2h12v7l-6 5.5L2 9z"/>',
+  };
+  const iconSvg = (icon) => icon && icon !== "off"
+    ? `<svg class="app-icon" width="${[18, 14, 11][icon.size]}" height="${[18, 14, 11][icon.size]}" viewBox="0 0 16 16" fill="${EFFECT[icon.colour]}" aria-label="${icon.colour} ${icon.shape}, size ${icon.size}">${SHAPES[icon.shape] ?? SHAPES.Circle}</svg>`
+    : "";
+  const drop = (s, look) => {
+    const size = look.size ?? GAME_SIZE;
+    const beam = look.beam ? `<span class="app-beam${look.beam.temporary ? " is-temp" : ""}" style="background:${EFFECT[look.beam.colour]}" title="${look.beam.colour}${look.beam.temporary ? " Temp" : ""}"></span>` : "";
+    return `<span class="app-drop">${beam}<span class="app-label" style="font-size:calc(var(--zoom) * ${size}px);color:${look.text ?? gameText(s)};background:${look.bg ?? GAME_BG};border-color:${look.border ?? "transparent"}">${s.sample}</span>${iconSvg(look.icon)}</span>`;
+  };
+  const byStyle = Object.fromEntries(STYLES.map((s) => [s.style, s]));
+  const SCENE = ["apex_stier", "currency_a", "currency_b", "currency_c", "currency_d", "currency_e", "currency_supply4", "uniques_a", "uniques_b", "uniques_c", "gear_highlightedsize", "gear_weakrare2", "gear_unstyled", "gear_jewellery1", "exotics_btier", "itemproperty_achancing", "typebased_gems2", "maps_regularmid", "fragments_c", "fragments_splinter4", "gold_pilemedium", "typebased_flaskcharms", "itemproperty_salvage2", "utility_minimize"];
+
+  const beamText = (b) => !b || b === "off" ? "—" : `${b.colour}${b.temporary ? " Temp" : ""}`;
+  const sizeText = (look) => look.size ?? "—";
+  const rowCell = (key) => {
+    const row = rowsOf(chosen.theme)[key];
+    const swatches = row ? [row.text, row.bg, row.border].map((c) => `<span class="app-swatch" style="background:${c}" title="${c}"></span>`).join("") : "";
+    return `<span class="app-rowname${NEW_ROWS.includes(key) ? " is-new" : ""}">${swatches}${ROW_TITLES[key]}</span>`;
+  };
+  const CARD_SCENE = ["apex_stier", "currency_b", "currency_d", "currency_supply4", "uniques_b", "gear_highlightedsize", "gear_weakrare2", "exotics_btier", "typebased_gems2", "maps_regularmid", "fragments_c", "gold_pilemedium", "typebased_flaskcharms"];
+  const themeCard = (key) => `<button type="button" class="app-theme-card" data-pick="${key}" aria-pressed="${chosen.theme === key}"><span class="app-card-title">${themeName(key)}</span><span class="app-card-text">${THEMES[key].text}</span><span class="app-card-drops">${CARD_SCENE.map((k) => drop(byStyle[k], themeLook(byStyle[k], key))).join("")}</span></button>`;
+
+  const SECTIONS = [
+    { id: "themes", title: "The themes",
+      text: "Three themes kept on 2026-12-19, which the player chooses near the end of the questionnaire: dark fantasy (the default), ink and vellum, grimoire. The ten others stay here, set aside, in case: three normal (calm, close to dark fantasy), three high (more character), three explosive (saturated), three for fun and exploration. A click on a card applies it to the whole page.",
+      html: () => `<div class="app-cards">${THEME_ORDER.map(themeCard).join("")}</div>` },
+    { id: "scene", title: "The drops side by side",
+      text: "A few drops of each kind, as they fall: NeverSink’s look on the left, the theme on the right, with the choices of the bar above.",
+      html: () => `<div class="app-scenes">${[["NeverSink’s look", neverSinkLook], [`Filtersmith · ${THEMES[chosen.theme].title}`, (st) => themeLook(st)]].map(([title, look]) =>
+        `<div class="app-scene"><h3>${title}</h3><div class="app-drops">${SCENE.map((k) => drop(byStyle[k], look(byStyle[k]))).join("")}</div></div>`).join("")}</div>` },
+    { id: "rows", title: "The rows of the theme",
+      text: "The 9 rows of specs.md and the 3 proposed, in the theme chosen, each at the sizes of its tiers.",
+      html: () => `<table class="app-table"><thead><tr><th>Row</th><th>Text · background · border</th><th>Its tiers</th></tr></thead><tbody>${
+        Object.entries(rowsOf(chosen.theme)).map(([key, row]) => {
+          const tiers = STYLES.filter((s) => ROW_OF(s.style) === key).sort((a, b) => (b.size ?? 0) - (a.size ?? 0));
+          const sizes = [...new Set(tiers.map((s) => themeLook(s).size ?? GAME_SIZE))];
+          const sample = tiers[0] ?? { sample: "Expert Hunter Bow of the build", rarity: "Rare", type: "" };
+          return `<tr><td>${rowCell(key)}</td><td><code>${row.text} · ${row.bg} · ${row.border}</code></td><td class="app-cell-ground">${(sizes.length ? sizes : [40]).map((n) =>
+            `<span class="app-label" style="margin:0 8px 6px 0;font-size:calc(var(--zoom) * ${n}px);color:${row.text};background:${row.bg};border-color:${row.border}">${sample.sample} · ${n}</span>`).join("")}</td></tr>`;
+        }).join("")}</tbody></table>` },
+    { id: "styles", title: "Every style of the base to a row of the theme (question 4)",
+      text: "The 84 styles NeverSink writes on the blocks of Regular that show an item (the decorators follow the same rows). Three rows are added for what the table of specs.md doesn’t cover: fragments, gold, flasks and charms. Two styles keep NeverSink’s look: <code>utility_minimize</code> (it serves to hide) and <code>utility_unknownitem</code> (an item NeverSink doesn’t know yet, after a patch: a loud pink warning).",
+      html: () => `<table class="app-table"><thead><tr><th>Style</th><th>NeverSink</th><th>Filtersmith</th><th>Row</th><th>Size</th><th>Beam</th></tr></thead><tbody>${
+        [...STYLES].sort((a, b) => Object.keys(ROW_TITLES).indexOf(ROW_OF(a.style)) - Object.keys(ROW_TITLES).indexOf(ROW_OF(b.style)) || (b.size ?? 0) - (a.size ?? 0)).map((s) => {
+          const ns = neverSinkLook(s), fs = themeLook(s);
+          return `<tr><td><code>${s.style}</code><br><span class="app-muted">${s.blocks} block${s.blocks > 1 ? "s" : ""} · ${s.type}</span></td><td class="app-cell-ground">${drop(s, ns)}</td><td class="app-cell-ground">${drop(s, fs)}</td><td>${rowCell(ROW_OF(s.style))}</td><td class="app-nowrap">${sizeText(ns)} → ${sizeText(fs)}</td><td class="app-nowrap">${beamText(ns.beam)} → ${beamText(fs.beam)}</td></tr>`;
+        }).join("")}</tbody></table>` },
+    { id: "scale", title: "Font scale (question 2): contrasted",
+      text: "NeverSink writes 9 sizes, almost all at 40 or 42: the major currency at 45 stands out little. The theme keeps NeverSink’s order of the tiers, and only pulls the lower ones down, so that rarity reads through size. 45 (the top) and 18 (minimised) never change; a block without a size keeps the game’s.",
+      html: () => `<div class="app-scale">${[45, 42, 40, 38, 35, 32, 30, 26, 18].map((n) => `<span>${n} → <b>${SCALES[chosen.scale].map[n] ?? n}</b></span>`).join("")}</div>` },
+    { id: "beams", title: "Beams and minimap icons (question 3): lasting for red only",
+      text: "NeverSink lights a beam on 266 blocks of Regular, a lasting one on 214 of them, a red one on 44. «&nbsp;Lasting for red only&nbsp;»: the lasting beam stays for his top tier (red: apex, currency A, uniques A, fragments A, chancing A), every other beam flashes only at the drop (Temp). «&nbsp;Red only&nbsp;»: the others are taken off. The colours stay those of the game, and the minimap icons stay as NeverSink writes them in every case: they show where a drop is, and the game imposes their colours." },
+    { id: "fill", title: "The actions a block doesn’t write: text and background together",
+      text: "Of the 547 blocks, 100 write no size and 282 no text colour. NeverSink leaves them out on purpose: the gear keeps the colour of its rarity (white, blue, yellow) from the game, and the decorators (blocks with <code>Continue</code>, 52 of them, such as the 16 that mark a waystone of a higher tier) give a border or a size that a later block doesn’t overwrite. «&nbsp;Left to the game&nbsp;» replaces only what is written: a light background (grimoire, the major currency of ink and vellum) then meets the game’s text, or a dark text the game’s dark background, and the label can’t be read (try grimoire). «&nbsp;Text and background together&nbsp;», kept: a block that writes one of the two gets both from the theme, but the gear (row «&nbsp;Other rare and gear&nbsp;»), which keeps the colour of its rarity, and whose background stays dark in every theme; the size and the border are replaced only where written. «&nbsp;All written by the theme&nbsp;» shows what is lost when the theme writes everything: the rares lose their yellow, the decorators their mark." },
+  ];
+
+  const tabs = () => Object.entries(VARIANTS).map(([key, variant]) => variant.select
+    ? `<label class="group"><span>${variant.label}</span><select data-key="${key}">${Object.entries(variant.options).map(([value, label]) => `<option value="${value}"${chosen[key] === value ? " selected" : ""}>${label}</option>`).join("")}</select></label>`
+    : variant.range
+    ? `<label class="group"><span>${variant.label}</span><input type="range" data-key="${key}" min="${variant.range.min}" max="${variant.range.max}" step="${variant.range.step}" value="${chosen[key]}"><output>${chosen[key]}</output></label>`
+    : `<div class="group" role="group" aria-label="${variant.label}"><span>${variant.label}</span>${Object.entries(variant.options).map(([value, label]) =>
+      `<button type="button" data-key="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${label}</button>`).join("")}</div>`).join("");
+  const render = () => {
+    document.documentElement.dataset.ground = chosen.ground;
+    document.documentElement.style.setProperty("--zoom", chosen.zoom);
+    document.getElementById("tabs").innerHTML = tabs();
+    const ordered = [...SECTIONS.filter((s) => s.open), ...SECTIONS.filter((s) => !s.open)];
+    document.getElementById("sheet").innerHTML = ordered.map((s) =>
+      `<section class="page-section" id="${s.id}"><h2>${s.open ? '<span class="is-open">Open</span>' : ""}${s.title}</h2><p>${s.text}</p>${s.html ? s.html() : ""}</section>`).join("");
+  };
+  document.getElementById("tabs").addEventListener("click", (event) => {
+    const button = event.target.closest("button[data-key]");
+    if (!button) return;
+    chosen[button.dataset.key] = button.dataset.value;
+    params.set(button.dataset.key, button.dataset.value);
+    history.replaceState(null, "", `?${params}`);
+    render();
+    document.querySelector(`button[data-key="${button.dataset.key}"][data-value="${button.dataset.value}"]`)?.focus();
+  });
+  const choose = (key, value) => {
+    chosen[key] = value;
+    params.set(key, value);
+    history.replaceState(null, "", `?${params}`);
+    render();
+  };
+  document.getElementById("tabs").addEventListener("change", (event) => {
+    const select = event.target.closest("select[data-key]");
+    if (!select) return;
+    choose(select.dataset.key, select.value);
+    document.querySelector(`select[data-key="${select.dataset.key}"]`)?.focus();
+  });
+  document.getElementById("sheet").addEventListener("click", (event) => {
+    const card = event.target.closest("button[data-pick]");
+    if (!card) return;
+    choose("theme", card.dataset.pick);
+    document.querySelector(`button[data-pick="${card.dataset.pick}"]`)?.focus();
+  });
+  document.getElementById("tabs").addEventListener("input", (event) => {
+    const input = event.target.closest("input[data-key]");
+    if (!input) return;
+    chosen[input.dataset.key] = input.value;
+    input.nextElementSibling.value = input.value;
+    document.documentElement.style.setProperty("--zoom", input.value);
+    params.set(input.dataset.key, input.value);
+    history.replaceState(null, "", `?${params}`);
+  });
+  if (location.protocol === "file:") document.getElementById("file-warning").hidden = false;
+  render();
+</script>
+</body>
+</html>
