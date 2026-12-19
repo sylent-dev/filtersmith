@@ -8,7 +8,9 @@
 // never stored next to them: one source of truth.
 //
 // A tree built or changed by hand has rules the types don't hold, and the writer checks nothing:
-// - no field holds a line end (`\n`, `\r\n`);
+// - no field holds a line end (`\n`, `\r\n`), nor a character the game may read as one where
+//   the parser reads none (a `\r` alone, a vertical tab, a form feed, a line separator of
+//   Unicode, a null): reading the tree back doesn't show these, and `writeChecked` refuses them;
 // - an `indent` is made of spaces and tabs only, and starts with a tab in a block turned off;
 // - a `tail` is empty, or starts with a space, a tab or `#`: ` 45`, never `45`;
 // - a line outside a block that would read as a rule (`\tSetFontSize 40`) doesn't follow a block.

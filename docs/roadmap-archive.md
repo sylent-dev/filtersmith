@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 4b. Themes
+
+Pull request [#8](https://github.com/sylent-dev/filtersmith/pull/8), merged on 2026-12-19 (model: Fable 5.2; build; 4 pull requests expected for step 4).
+
+- `src/lib/themes/`: the mapping of the styles to the 12 rows (`rows.ts`), the font scale and the beams shared by the three themes (`theme.ts`), one file of colours per theme (`dark-fantasy.ts`, `ink-and-vellum.ts`, `grimoire.ts`), and `applyTheme` (`apply.ts`), which writes a theme on the `Show` blocks of a parsed filter, as [What the theme writes](../specs.md#what-the-theme-writes) says.
+- `src/lib/parser/`: the rule lines built by one function that puts the indentation and the space before the value (`buildRule`, `withValues`, `writeValues`); the writers of the values (a size, a colour, a beam, an icon to its text) moved from `base.test.ts` to `style.ts`, so that the test of the base runs the code delivered; `readRarities`, for the text of the gear.
+- A rule of the specifications changed, confirmed by the owner: a decorator (a block with `Continue`) gets nothing added by the theme, since the game keeps on an item the actions of every block it went through; the blocks turned off (`#Show`) are themed like the others.
+- The tests: every style of the `Show` blocks of the 7 files has a row; each theme on each of the 7 severities changes only the style actions (conditions, `Continue`, `Show`/`Hide` and the order identical before and after), and the themed tree reads back from its text; 837 tests in all.
+- Code review on Fable 5.2: no high, 2 medium and 4 low recommendations; 1 to 5 applied, the sixth (the `Hide` blocks keep NeverSink's colours) left to the test in the game of step 4d and to the backlog.
+
 ## 4a. Theme decisions
 
 Pull request [#7](https://github.com/sylent-dev/filtersmith/pull/7), merged on 2026-12-19 (model: Opus 5.5; specifications; 4 pull requests expected for step 4).
