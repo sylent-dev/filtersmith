@@ -4,4 +4,4 @@ What only the game or a real browser shows, written as guides that stay blank: t
 
 | Guide | What it tests | Step |
 |---|---|---|
-| [The generated filter, in the game](filter-in-game.md) | The 21 generated files load in Path of Exile 2 on PC, and each theme reads on the ground of a map. | 4d |
+| [The generated filter, in the game](filter-in-game.md) | The 21 generated files load in Path of Exile 2 on PC, and each theme reads on the ground of a map. | 4d, first run at 4e |

@@ -226,7 +226,7 @@ The theme reads the `!style` of each block (NeverSink's style: one size and one 
 | Flask and charm | `typebased_flaskcharms`, `typebased_flaskcharms1high`; without a style, `$type->endgame->flasks`, `$type->leveling->flasks->life`, `$type->leveling->flasks->mana` |
 | NeverSink's style kept | `utility_minimize` (it serves to hide), `utility_unknownitem` (an item NeverSink doesn't know yet, after a patch: a loud warning); without a style, `$type->hidelayer` (shown minimised in the softest file alone: 5 blocks of Soft, `Hide` in the 6 others) |
 
-The `Hide` blocks are kept as they are, with NeverSink's colours: the strict files hide blocks that the softer ones show (1 block of a row in Semi-Strict, 40 in Uber Plus Strict). Whether the game draws a hidden item with these colours while the player holds the highlight key is checked at step 4d.
+The `Hide` blocks are kept as they are, with NeverSink's colours: the strict files hide blocks that the softer ones show (1 block of a row in Semi-Strict, 40 in Uber Plus Strict). Whether the game draws a hidden item with these colours while the player holds the highlight key is checked at step 4e.
 
 ### What the theme writes
 
@@ -235,9 +235,9 @@ The `Hide` blocks are kept as they are, with NeverSink's colours: the strict fil
 - **The rarity of the gear is kept**: in the row **Other rare and gear**, the text takes the theme's colour of the rarity the block names (`Rarity Rare` → the rare colour of the table above); a block that names several rarities (NeverSink's normal and magic craft bases, `Rarity Normal Magic`) or none writes no text colour, so that the game draws each item in the colour of its rarity; the one NeverSink would write there is removed (no such block in 1.0.1a). The rarity is read from a plain list (`Rarity Rare`), the one shape the base writes: a condition with an operator (`Rarity <= Magic`) counts as none.
 - **The font size** is replaced only where NeverSink writes it: the decorators (52 blocks with `Continue` in Regular) that give a size keep it under a block that writes none.
 - **Accepted loss** (by the owner on 2026-12-19): the decorators that give only a border lose their mark, since the block that follows them now writes its own; among them the 16 that mark a waystone of a higher tier, and those of some rares (corrupted, exceptional). The orange text that marks a rare of level 82 (`itemproperty_level82`) goes too: it becomes the theme's colour of a rare, like the text of any block of the gear (noted by the review of step 4b). A way to give these marks back is in the backlog.
-- **The alpha** NeverSink writes is kept; a colour the theme adds writes none (the game's default). A label he makes see-through stays so, on the light backgrounds too: outside the gear, whose background is dark in every theme, only the small piles of gold have one in 1.0.1a (`gold_pilesmall`, an alpha of 180), to look at in the game at step 4d; the test of the themes fails on another one, which an update of the base may bring.
+- **The alpha** NeverSink writes is kept; a colour the theme adds writes none (the game's default). A label he makes see-through stays so, on the light backgrounds too: outside the gear, whose background is dark in every theme, only the small piles of gold have one in 1.0.1a (`gold_pilesmall`, an alpha of 180), to look at in the game at step 4e; the test of the themes fails on another one, which an update of the base may bring.
 - **What the theme doesn't read, it leaves**: a line whose value isn't one of the official reference (a size over 45, a colour of two numbers), or a size outside the table below, stays as NeverSink writes it, and the test of the themes fails on such a size.
-- **The font size** keeps NeverSink's order of the tiers and pulls the lower ones down, so that rarity reads through size, without growing anything (decided on 2026-12-19, « not too large, what it takes to be readable »; checked in the game at step 4d):
+- **The font size** keeps NeverSink's order of the tiers and pulls the lower ones down, so that rarity reads through size, without growing anything (decided on 2026-12-19, « not too large, what it takes to be readable »; checked in the game at step 4e):
 
   | NeverSink | 45 | 42 | 40 | 38 | 35 | 32 | 30 | 26 | 18 |
   |---|---|---|---|---|---|---|---|---|---|
@@ -284,7 +284,7 @@ To show on the site, in English (content of `src/content/`):
 >
 > A local file **doesn’t update by itself**: generate it again after some patches.
 
-**The language of the game client** (decided by the owner on 2026-12-18, open question 12): the text names the menus in English, gives the path of the folder, which doesn't depend on the language, and says in one line that the menus have other names in a client in another language. The exact words are written with the wireframes (step 5); the French page of cycle 2 may name the menus of the French client. To check in the game at step 4d: that the filter reads the English names of the items whatever the language of the client.
+**The language of the game client** (decided by the owner on 2026-12-18, open question 12): the text names the menus in English, gives the path of the folder, which doesn't depend on the language, and says in one line that the menus have other names in a client in another language. The exact words are written with the wireframes (step 5); the French page of cycle 2 may name the menus of the French client. To check in the game at step 4e: that the filter reads the English names of the items whatever the language of the client.
 
 ## URLs and redirects
 
