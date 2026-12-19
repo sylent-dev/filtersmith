@@ -1,7 +1,7 @@
 // The values of a tail: where a value ends, what a quote holds, what the comment takes, and the
-// tails that give nothing.
+// tails that give nothing; then the way back, from values to the tail NeverSink would write.
 import { describe, expect, it } from "vitest";
-import { readValues } from "./values";
+import { readValues, writeValues, type Value } from "./values";
 
 /** The values of a tail as written: quoted ones between quotes, so that both kinds show. */
 function valuesOf(tail: string): string[] | undefined {
@@ -94,5 +94,57 @@ describe("readValues", () => {
     expect(readValues(tail)).toEqual(readValues(tail));
     expect(readValues(' == "Bows')).toBeUndefined();
     expect(valuesOf(tail)).toEqual(["==", '"Bows"', '"Quivers"']);
+  });
+});
+
+describe("writeValues", () => {
+  const bare = (text: string): Value => ({ text, quoted: false });
+  const quoted = (text: string): Value => ({ text, quoted: true });
+
+  it("puts a space before each value", () => {
+    expect(writeValues([bare("45")])).toBe(" 45");
+    expect(writeValues([bare("0"), bare("Red"), bare("Circle")])).toBe(
+      " 0 Red Circle",
+    );
+  });
+
+  it("puts a value marked as quoted between quotes", () => {
+    expect(
+      writeValues([bare("=="), quoted("Bows"), quoted("Stackable Currency")]),
+    ).toBe(' == "Bows" "Stackable Currency"');
+    expect(writeValues([quoted("Liquid ")])).toBe(' "Liquid "');
+    expect(writeValues([quoted("")])).toBe(' ""');
+    expect(writeValues([quoted("==")])).toBe(' "=="');
+  });
+
+  it("writes nothing for no value: the tail of `Continue`", () => {
+    expect(writeValues([])).toBe("");
+  });
+
+  it.each([
+    [bare("45")],
+    [bare("=="), quoted("Mórrigan's Insight"), quoted("Liquid ")],
+    [bare(">=1"), quoted("Hellion's")],
+    [quoted(""), bare("-1"), quoted("a\tb")],
+    [],
+  ])("writes a tail that reads back as the same values: %j", (...values) => {
+    expect(readValues(writeValues(values))).toEqual(values);
+  });
+
+  it.each([
+    ["a quote in a quoted value", quoted('Orb "of" Chance')],
+    ["a # in a quoted value", quoted("Orb #1")],
+    ["a line feed in a quoted value", quoted("Orb\nShow")],
+    ["a carriage return in a quoted value", quoted("Orb\r")],
+    ["an empty bare value", bare("")],
+    ["a space in a bare value", bare("Stackable Currency")],
+    ["a tab in a bare value", bare("0\tRed")],
+    ["a line feed in a bare value", bare("45\nHide")],
+    ["a carriage return in a bare value", bare("45\r")],
+    ["a quote in a bare value", bare('"Bows"')],
+    ["a # in a bare value", bare("45#")],
+  ])("refuses %s", (_, value) => {
+    // Written anyway, each of these would read back as other values, or as another line.
+    expect(() => writeValues([bare("1"), value])).toThrow(RangeError);
   });
 });

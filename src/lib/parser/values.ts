@@ -11,6 +11,9 @@
 // The values are cut at the white space only: `>=1` is one value, where the game reads an
 // operator and a number (the base writes `HasExplicitMod >=1 "Hellion's"`). A reader of such a
 // condition has to cut it itself; `readNames` refuses a name that holds an operator sign.
+//
+// `writeValues` is the way back, for a line the theme or a rule of the profile writes: the one
+// place that puts the space before each value and the quotes around a name.
 
 /** One value of a line: `45`, `Red`, `==`, `"Stackable Currency"`. */
 export interface Value {
@@ -34,4 +37,26 @@ export function readValues(tail: string): readonly Value[] | undefined {
       ? { text: bare, quoted: false }
       : { text: quoted, quoted: true },
   );
+}
+
+/** A value that `readValues` would not give back as it is: it can't be written. */
+const UNWRITABLE = { quoted: /["#\r\n]/, bare: /^$|[ \t\r\n"#]/ };
+
+/**
+ * The tail of a line that holds these values, the way NeverSink writes it: a space before each
+ * value, a value marked as quoted between double quotes. `readValues` gives the same values back.
+ *
+ * It throws for a value no tail can hold (a quote or a `#` in it, a bare value that is empty or
+ * holds white space): written anyway, it would quietly become another line of the filter.
+ */
+export function writeValues(values: readonly Value[]): string {
+  return values
+    .map(({ text, quoted }) => {
+      if ((quoted ? UNWRITABLE.quoted : UNWRITABLE.bare).test(text))
+        throw new RangeError(
+          `A filter line can't hold the value ${JSON.stringify(text)}`,
+        );
+      return quoted ? ` "${text}"` : ` ${text}`;
+    })
+    .join("");
 }

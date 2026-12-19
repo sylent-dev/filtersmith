@@ -7,6 +7,9 @@
 // that doesn't follow it gives nothing (`undefined`) rather than a guess: a size out of range, a
 // colour of two numbers, a value too many, a number written another way (`045`, `4e1`). The test of the base reads every style action of the
 // 7 files: a value NeverSink starts using shows there, and is added to the right list.
+//
+// Each typed value also goes back to the values of its line (`colourValues` and the others), for
+// the lines the theme writes: `writeValues` makes their tail, `buildRule` their line (build.ts).
 import type { ActionKeyword } from "./syntax";
 import { readValues, type Value } from "./values";
 
@@ -155,4 +158,32 @@ export function readMinimapIcon(tail: string): Icon | "off" | undefined {
   const shape = readWord(values[2], ICON_SHAPES);
   if (!size || !colour || !shape) return undefined;
   return { size: Number(size) as Icon["size"], colour, shape };
+}
+
+/** The values of a line, each one a number or a word written without quotes. */
+function bare(...values: readonly (string | number)[]): Value[] {
+  return values.map((value) => ({ text: String(value), quoted: false }));
+}
+
+/** 45 → the values of `SetFontSize 45`. */
+export function fontSizeValues(size: number): Value[] {
+  return bare(size);
+}
+
+/** A colour → the values of its line: three numbers, and the alpha when the colour has one. */
+export function colourValues({ red, green, blue, alpha }: Colour): Value[] {
+  return alpha === undefined
+    ? bare(red, green, blue)
+    : bare(red, green, blue, alpha);
+}
+
+/** A beam → the values of `PlayEffect Red Temp`; `"off"` → those of `PlayEffect None`. */
+export function playEffectValues(beam: Beam | "off"): Value[] {
+  if (beam === "off") return bare("None");
+  return beam.temporary ? bare(beam.colour, "Temp") : bare(beam.colour);
+}
+
+/** An icon → the values of `MinimapIcon 0 Red Circle`; `"off"` → those of `MinimapIcon -1`. */
+export function minimapIconValues(icon: Icon | "off"): Value[] {
+  return icon === "off" ? bare(-1) : bare(icon.size, icon.colour, icon.shape);
 }

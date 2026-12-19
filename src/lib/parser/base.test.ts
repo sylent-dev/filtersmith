@@ -9,8 +9,13 @@ import version from "../base/version.json";
 import { readMarkers } from "./markers";
 import { listNames, readNames } from "./names";
 import { parseFilter } from "./parse";
+import { readRarities } from "./rarity";
 import {
+  colourValues,
+  fontSizeValues,
   isStyleKeyword,
+  minimapIconValues,
+  playEffectValues,
   readColour,
   readFontSize,
   readMinimapIcon,
@@ -19,6 +24,7 @@ import {
   type StyleKeyword,
 } from "./style";
 import type { FilterFile } from "./syntax";
+import { writeValues, type Value } from "./values";
 import { writeFilter } from "./write";
 
 const files = Object.keys(version.files);
@@ -28,42 +34,27 @@ function read(name: string): Buffer {
 }
 
 /**
- * Each style action read, then written back the way NeverSink writes it: a space before each
- * value, and nothing else. A line that isn't read, or is read as another value, doesn't come
- * back as its tail.
+ * Each style action read, then written back by the code that writes the lines of the theme: the
+ * way NeverSink writes it, a space before each value, and nothing else. A line that isn't read,
+ * or is read as another value, doesn't come back as its tail.
  */
 const STYLE_WRITTEN_BACK: Record<
   StyleKeyword,
   (tail: string) => string | undefined
 > = {
-  SetFontSize: (tail) => {
-    const size = readFontSize(tail);
-    return size === undefined ? undefined : ` ${size}`;
-  },
-  SetTextColor: colourWrittenBack,
-  SetBorderColor: colourWrittenBack,
-  SetBackgroundColor: colourWrittenBack,
-  PlayEffect: (tail) => {
-    const beam = readPlayEffect(tail);
-    if (beam === undefined) return undefined;
-    if (beam === "off") return " None";
-    return ` ${beam.colour}${beam.temporary ? " Temp" : ""}`;
-  },
-  MinimapIcon: (tail) => {
-    const icon = readMinimapIcon(tail);
-    if (icon === undefined) return undefined;
-    if (icon === "off") return " -1";
-    return ` ${icon.size} ${icon.colour} ${icon.shape}`;
-  },
+  SetFontSize: (tail) => writtenBack(readFontSize(tail), fontSizeValues),
+  SetTextColor: (tail) => writtenBack(readColour(tail), colourValues),
+  SetBorderColor: (tail) => writtenBack(readColour(tail), colourValues),
+  SetBackgroundColor: (tail) => writtenBack(readColour(tail), colourValues),
+  PlayEffect: (tail) => writtenBack(readPlayEffect(tail), playEffectValues),
+  MinimapIcon: (tail) => writtenBack(readMinimapIcon(tail), minimapIconValues),
 };
 
-function colourWrittenBack(tail: string): string | undefined {
-  const colour = readColour(tail);
-  if (colour === undefined) return undefined;
-  const { red, green, blue, alpha } = colour;
-  const numbers =
-    alpha === undefined ? [red, green, blue] : [red, green, blue, alpha];
-  return ` ${numbers.join(" ")}`;
+function writtenBack<Read>(
+  read: Read | undefined,
+  valuesOf: (read: Read) => readonly Value[],
+): string | undefined {
+  return read === undefined ? undefined : writeValues(valuesOf(read));
 }
 
 /** The exact names of a file, as sorted arrays: two files are compared name by name. */
@@ -200,6 +191,26 @@ describe.each(files)("%s", (name) => {
           STYLE_WRITTEN_BACK[rule.keyword](rule.tail) !== rule.tail,
       ),
     ).toEqual([]);
+  });
+
+  it("reads every Rarity condition, each rarity as written", () => {
+    // The theme writes the text of a piece of gear from the rarity its block names: a line
+    // written another way after a patch (`Rarity <= Magic`) shows here.
+    const conditions = rules.filter((rule) => rule.keyword === "Rarity");
+    expect(conditions).toHaveLength(count(text, /^#?\tRarity\b/));
+    expect(conditions.length).toBeGreaterThan(0);
+    const misread = conditions.filter((condition) => {
+      const rarities = readRarities(condition.tail);
+      const written = rarities?.map((rarity) => ` ${rarity}`).join("");
+      return written !== condition.tail;
+    });
+    expect(misread).toEqual([]);
+    // And no block names its rarities twice: the theme has nothing to choose between.
+    const twice = blocks.filter(
+      (block) =>
+        block.lines.filter((line) => line.keyword === "Rarity").length > 1,
+    );
+    expect(twice).toEqual([]);
   });
 
   it("reads every Class and BaseType condition, each name as written", () => {

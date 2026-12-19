@@ -24,7 +24,7 @@ What the owner provides (process.md, Specifications), where it is kept, and what
 
 The colours the generated `.filter` draws in the game, apart from the colours of the site itself (below). Settled with the owner on 2026-12-19, on the page of the themes [docs/mockups/theme.html](mockups/theme.html), which draws every style of NeverSink's base with each theme; the values and the rules are in [specs.md, The themes](../specs.md#the-themes).
 
-- **Three themes**, chosen by the player near the end of the questionnaire: **dark fantasy** (the default), **ink and vellum** and **grimoire**. Every colour (text, background, border) is written on every block, for an even look, and the gear keeps its rarity in muted tones of each theme (« Rarity kept, borders everywhere », with the decorators' border marks given up).
+- **Three themes**, chosen by the player near the end of the questionnaire: **dark fantasy** (the default), **ink and vellum** and **grimoire**. Every colour (text, background, border) is written on every block that shows an item, for an even look, and the gear keeps its rarity in muted tones of each theme (« Rarity kept, borders everywhere », with the decorators' border marks given up; a decorator, a block with `Continue`, gets nothing added: step 4b).
 - **Font scale « contrasted »**: NeverSink's order of the tiers kept, the lower ones pulled down (42 → 40, 40 → 36, 38 → 34…), « not too large, what it takes to be readable ».
 - **Beams**: lasting for NeverSink's red only, `Temp` for the others; the minimap icons kept as NeverSink writes them.
 - The page keeps every option compared, set aside included, at the owner's request, in case they go back.
