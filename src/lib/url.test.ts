@@ -1,5 +1,4 @@
-// The links of the site, built at the root (the base of Vitest is "/"): the trivial test that
-// proves the setup of Vitest, until the parser brings the real ones (roadmap.md).
+// The links of the site, built at the root (the base of Vitest is "/").
 import { describe, expect, it } from "vitest";
 import { currentOf, href } from "./url";
 
