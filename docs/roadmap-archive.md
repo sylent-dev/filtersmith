@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 3a. Blocks and round trip
+
+Pull request [#5](https://github.com/sylent-dev/filtersmith/pull/5), merged on 2026-12-19 (model: Fable 5.2; build; 2 pull requests expected for step 3).
+
+- `src/lib/parser/`: a `.filter` text into typed lines and blocks (header `Show`/`Hide`/`#Show`/`#Hide`, conditions, actions, comments, section headers, empty lines, lines not understood kept as they are), and the writer back to text.
+- The test of the round trip on each of the 7 base files (identical bytes, tabs and line ends included), with the blocks, the rules and the sections counted on the text without the parser, and the shape NeverSink writes.
+- The section titles typed (decided by the owner: robustness first); the keywords as closed lists copied from the official reference; the design in `docs/technical-choices.md` (Parser).
+- Code review on Fable 5.2: no high, 3 medium and 4 low recommendations, all applied.
+
 ## 2. NeverSink base
 
 Pull request [#4](https://github.com/sylent-dev/filtersmith/pull/4), merged on 2026-12-18 (model: Opus 5.5; build; 1 pull request expected, 1 opened).
