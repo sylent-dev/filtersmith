@@ -15,8 +15,12 @@
 export interface Markers {
   /** `%H8` → `H8`: NeverSink's internal marker. */
   readonly internal: string | undefined;
-  /** `$type->currency->omen` → `currency->omen`: the category, a path of one or more names. */
-  readonly type: string | undefined;
+  /**
+   * `$type->currency->omen` → `["currency", "omen"]`: the category, a path of one or more names.
+   * In names, not in one text: `waystone` and `waystones`, `exotic` and `exoticbases` are
+   * different categories of the base, which a text compared by its start would confuse.
+   */
+  readonly type: readonly string[] | undefined;
   /** `$tier->a` → `a`: the tier within the category. */
   readonly tier: string | undefined;
   /** `!currency_a` → `currency_a`: NeverSink's style. */
@@ -39,7 +43,7 @@ export function readMarkers(tail: string): Markers {
   };
   return {
     internal: read(INTERNAL),
-    type: read(TYPE),
+    type: read(TYPE)?.split("->"),
     tier: read(TIER),
     style: read(STYLE),
   };

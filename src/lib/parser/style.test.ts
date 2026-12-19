@@ -5,12 +5,14 @@ import { parseFilter } from "./parse";
 import {
   EFFECT_COLOURS,
   ICON_SHAPES,
+  isStyleKeyword,
   MAX_FONT_SIZE,
   MIN_FONT_SIZE,
   readColour,
   readFontSize,
   readMinimapIcon,
   readPlayEffect,
+  STYLE_KEYWORDS,
 } from "./style";
 
 describe("the values of the reference", () => {
@@ -54,16 +56,37 @@ describe("the values of the reference", () => {
   });
 });
 
+describe("the style actions", () => {
+  it("are the six actions that draw an item", () => {
+    expect([...STYLE_KEYWORDS].sort()).toEqual([
+      "MinimapIcon",
+      "PlayEffect",
+      "SetBackgroundColor",
+      "SetBorderColor",
+      "SetFontSize",
+      "SetTextColor",
+    ]);
+    expect(STYLE_KEYWORDS.filter(isStyleKeyword)).toEqual(STYLE_KEYWORDS);
+  });
+
+  it.each(["PlayAlertSound", "DisableDropSound", "Class", "Continue", "Show"])(
+    "don't count %s",
+    (keyword) => {
+      expect(isStyleKeyword(keyword)).toBe(false);
+    },
+  );
+});
+
 describe("a block of the base", () => {
   it("has its style read line by line", () => {
-    // 3-strict.filter, section of the currency, its names shortened.
+    // 3-strict.filter, section of the currency, its list of names shortened.
     const text = [
       "Show # %H8 $type->currency $tier->a !currency_a",
       '\tClass == "Incubators" "Stackable Currency"',
       '\tBaseType == "Architect\'s Orb" "Orb of Annulment"',
       "\tSetFontSize 45",
       "\tSetTextColor 255 255 255 255",
-      "\tSetBorderColor 255 255 255",
+      "\tSetBorderColor 255 255 255 255",
       "\tSetBackgroundColor 245 105 90 255",
       "\tPlayAlertSound 1 300",
       "\tPlayEffect Red",
@@ -90,7 +113,7 @@ describe("a block of the base", () => {
       red: 255,
       green: 255,
       blue: 255,
-      alpha: undefined,
+      alpha: 255,
     });
     expect(readColour(tailOf("SetBackgroundColor"))).toEqual({
       red: 245,
@@ -133,6 +156,8 @@ describe("readFontSize", () => {
     ["a negative size", " -38"],
     ["a size with a sign", " +38"],
     ["a size with a point", " 38.5"],
+    ["a size with a zero in front", " 038"],
+    ["a size with a zero in front", " 01"],
     ["a size in another notation", " 0x26"],
     ["a size in another notation", " 3e1"],
     ["a size between quotes", ' "38"'],
@@ -146,10 +171,11 @@ describe("readFontSize", () => {
 
 describe("readColour", () => {
   it("reads three numbers, the alpha left to the game", () => {
-    expect(readColour(" 245 105 90")).toEqual({
-      red: 245,
-      green: 105,
-      blue: 90,
+    // `SetBorderColor 0 200 95`, in 3-strict.filter.
+    expect(readColour(" 0 200 95")).toEqual({
+      red: 0,
+      green: 200,
+      blue: 95,
       alpha: undefined,
     });
   });
@@ -191,6 +217,9 @@ describe("readColour", () => {
     ["an alpha that isn't a number", " 0 0 0 Temp"],
     ["a number that isn't one", " 0 0 x"],
     ["a number with a point", " 0 0 0.5"],
+    ["a number with a zero in front", " 0255 0 0"],
+    ["a number with a zero in front", " 0 00 0"],
+    ["an alpha with a zero in front", " 0 0 0 0240"],
     ["a number between quotes", ' 0 0 "0"'],
     ["a colour by its name", " Red"],
     ["a colour in another notation", " #f0dfb4"],
@@ -299,6 +328,10 @@ describe("readMinimapIcon", () => {
     ["a size over the range", " 3 Red Circle"],
     ["a negative size", " -1 Red Circle"],
     ["a size written another way", " 00 Red Circle"],
+    ["a size written another way", " 02 Red Circle"],
+    ["a size written another way", " 1e0 Red Circle"],
+    ["a size written another way", " 0x1 Red Circle"],
+    ["a size written another way", " 1.0 Red Circle"],
     ["a size between quotes", ' "0" Red Circle'],
     ["no size", " Red Circle"],
     ["the shape before the colour", " 0 Circle Red"],
@@ -311,6 +344,8 @@ describe("readMinimapIcon", () => {
     ["the off value of the beam", " None"],
     ["an off value with an icon", " -1 Red Circle"],
     ["another negative number", " -2"],
+    ["the off value written another way", " -01"],
+    ["the off value written another way", " -1.0"],
     ["the off value between quotes", ' "-1"'],
   ])("gives nothing for %s: %j", (_, tail) => {
     expect(readMinimapIcon(tail)).toBeUndefined();

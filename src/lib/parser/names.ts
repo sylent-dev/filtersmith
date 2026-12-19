@@ -24,6 +24,8 @@ export interface Names {
 
 /** A value made of operator signs alone: `==`, `>=`, `!`. */
 const OPERATOR = /^[=!<>]+$/;
+/** An operator sign anywhere in a value: `==Bows`, where the game reads an operator and a name. */
+const OPERATOR_SIGN = /[=!<>]/;
 
 function isNameOperator(text: string): text is NameOperator {
   return (NAME_OPERATORS as readonly string[]).includes(text);
@@ -31,8 +33,9 @@ function isNameOperator(text: string): text is NameOperator {
 
 /**
  * The names of a `Class` or `BaseType` condition, or nothing when the line isn't an optional
- * operator followed by one name or more: an operator for numbers, an operator after a name, an
- * empty name, a line with no name.
+ * operator followed by one name or more: an operator for numbers, an operator after a name or
+ * glued to it (`==Bows`), an empty name, a line with no name. A name between quotes is a name,
+ * whatever it holds.
  */
 export function readNames(tail: string): Names | undefined {
   const values = readValues(tail);
@@ -45,7 +48,7 @@ export function readNames(tail: string): Names | undefined {
   if (names.length === 0) return undefined;
   for (const name of names) {
     if (name.text === "") return undefined;
-    if (!name.quoted && OPERATOR.test(name.text)) return undefined;
+    if (!name.quoted && OPERATOR_SIGN.test(name.text)) return undefined;
   }
   return { operator, names: names.map((name) => name.text) };
 }
@@ -61,7 +64,8 @@ export interface FileNames {
 /**
  * The names a file gives as exact: those of its `Class ==` and `BaseType ==` conditions. A name
  * written without `==` is a piece of a name that the game looks for in the names (`"Omen "`,
- * `"Liquid "`, `"Legacy of"`), not a name: it isn't listed.
+ * `"Liquid "`, `"Legacy of"`), which may or may not be a whole name (`"Uncut Skill Gem"`): the
+ * file doesn't say, so it isn't listed.
  *
  * The blocks turned off are read too: the severities of NeverSink differ by them, and a name
  * turned off in a strict file is turned on in a softer one.

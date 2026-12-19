@@ -2,9 +2,15 @@
 // the white space, without the comment that may end the line. The readers of the typed values
 // (style.ts, names.ts) start here, so that they all cut a line the same way.
 //
-// A tail that isn't a plain list of values gives nothing (`undefined`) rather than a guess: a
-// quote that never closes, a quote glued to another value (`"Bows""Quivers"`), a `#` between
-// quotes, which the official reference doesn't say is a comment or a part of the name.
+// The layout is read widely, the values strictly. The white space is spaces, tabs and a stray
+// `\r`, in any number; a `#` outside quotes starts a comment, as on a block header, though the
+// official reference says nothing of comments and no rule line of the base has one. A tail that
+// isn't a plain list of values gives nothing (`undefined`) rather than a guess: a quote that
+// never closes, a quote glued to another value (`"Bows""Quivers"`), a `#` between quotes.
+//
+// The values are cut at the white space only: `>=1` is one value, where the game reads an
+// operator and a number (the base writes `HasExplicitMod >=1 "Hellion's"`). A reader of such a
+// condition has to cut it itself; `readNames` refuses a name that holds an operator sign.
 
 /** One value of a line: `45`, `Red`, `==`, `"Stackable Currency"`. */
 export interface Value {

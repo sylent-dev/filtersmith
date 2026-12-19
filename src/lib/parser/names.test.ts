@@ -82,6 +82,13 @@ describe("readNames", () => {
     ["an operator after a name", ' "Bows" == "Quivers"'],
     ["an operator at the end", ' == "Bows" !'],
     ["an operator glued to the name", ' =="Bows"'],
+    ["an operator glued to the name", " ==Bows"],
+    ["an operator glued to the name", " !Bows"],
+    ["an operator glued to the name", " !=Bows Quivers"],
+    ["an operator glued to the name", ' == "Quivers" ==Bows'],
+    ["an operator glued to a number", " >=5"],
+    ["an operator glued to the end of a name", " == Bows=="],
+    ["an operator sign in a name without quotes", " == Bo<ws"],
     ["an empty name", ' == ""'],
     ["an empty name among others", ' == "Bows" "" "Quivers"'],
     ["a quote that never closes", ' == "Bows" "Quivers'],
@@ -98,7 +105,7 @@ describe("listNames", () => {
   }
 
   it("lists the exact names of the blocks, each one once", () => {
-    // Two blocks of 3-strict.filter, their names shortened.
+    // Three blocks of 3-strict.filter, their lists of names and their actions shortened.
     expect(
       namesOf([
         "Show # %H8 $type->currency $tier->a !currency_a",
@@ -106,21 +113,32 @@ describe("listNames", () => {
         '\tBaseType == "Architect\'s Orb" "Orb of Annulment"',
         "\tSetFontSize 45",
         "",
+        "Show # %H7 $type->currency $tier->b !currency_b",
+        '\tClass == "Incubators" "Stackable Currency"',
+        '\tBaseType == "Chaos Orb" "Gemcutter\'s Prism"',
+        "\tSetFontSize 42",
+        "",
         "Show # %D5 $type->gold $tier->stack1 !gold_pilemedium",
         "\tStackSize >= 650",
-        '\tClass == "Stackable Currency"',
         '\tBaseType == "Gold"',
         "\tSetTextColor 255 255 255 255",
         "",
       ]),
     ).toEqual({
       classes: ["Incubators", "Stackable Currency"],
-      baseTypes: ["Architect's Orb", "Gold", "Orb of Annulment"],
+      baseTypes: [
+        "Architect's Orb",
+        "Chaos Orb",
+        "Gemcutter's Prism",
+        "Gold",
+        "Orb of Annulment",
+      ],
     });
   });
 
   it("leaves out the pieces of names: a condition without ==", () => {
-    // 3-strict.filter: the liquid emotions, then the fragments not known yet.
+    // 3-strict.filter: the liquid emotions, then the fragments not known yet, their actions
+    // shortened.
     expect(
       namesOf([
         "Show # $type->currency->emotions $tier->restex !utility_unknownitem",
@@ -130,7 +148,6 @@ describe("listNames", () => {
         "",
         "Show # $type->fragments->generic $tier->restex !utility_unknownitem",
         '\tClass "Map Fragments" "Tablet"',
-        '\tBaseType = "Tablet"',
         "\tSetFontSize 45",
         "",
       ]),
@@ -138,6 +155,7 @@ describe("listNames", () => {
   });
 
   it("lists the names of a block turned off", () => {
+    // Adapted from 3-strict.filter: a `Class` line added, the other lines shortened.
     expect(
       namesOf([
         "#Show # %D2 $type->chancing $tier->chanceany !itemproperty_bchancing",
@@ -156,6 +174,8 @@ describe("listNames", () => {
         "Show",
         '\tClass != "Bows"',
         '\tClass ! "Quivers"',
+        '\tClass = "Tablet"',
+        "\tClass ==Daggers",
         '\tClass == "Spears" "Wands',
         '\tBaseType >= "Gold"',
         '\tRarity == "Rare"',
@@ -163,6 +183,15 @@ describe("listNames", () => {
         "",
       ]),
     ).toEqual({ classes: [], baseTypes: [] });
+  });
+
+  it("keeps an exact name as written, the spaces at its ends too", () => {
+    expect(
+      namesOf(["Show", '\tBaseType == "Gold " " Gold" "Gold"', ""]),
+    ).toEqual({
+      classes: [],
+      baseTypes: [" Gold", "Gold", "Gold "],
+    });
   });
 
   it("leaves out the names written outside the blocks", () => {

@@ -10,10 +10,13 @@ import { readMarkers } from "./markers";
 import { listNames, readNames } from "./names";
 import { parseFilter } from "./parse";
 import {
+  isStyleKeyword,
   readColour,
   readFontSize,
   readMinimapIcon,
   readPlayEffect,
+  STYLE_KEYWORDS,
+  type StyleKeyword,
 } from "./style";
 import type { FilterFile } from "./syntax";
 import { writeFilter } from "./write";
@@ -29,28 +32,30 @@ function read(name: string): Buffer {
  * value, and nothing else. A line that isn't read, or is read as another value, doesn't come
  * back as its tail.
  */
-const STYLE_WRITTEN_BACK: Record<string, (tail: string) => string | undefined> =
-  {
-    SetFontSize: (tail) => {
-      const size = readFontSize(tail);
-      return size === undefined ? undefined : ` ${size}`;
-    },
-    SetTextColor: colourWrittenBack,
-    SetBorderColor: colourWrittenBack,
-    SetBackgroundColor: colourWrittenBack,
-    PlayEffect: (tail) => {
-      const beam = readPlayEffect(tail);
-      if (beam === undefined) return undefined;
-      if (beam === "off") return " None";
-      return ` ${beam.colour}${beam.temporary ? " Temp" : ""}`;
-    },
-    MinimapIcon: (tail) => {
-      const icon = readMinimapIcon(tail);
-      if (icon === undefined) return undefined;
-      if (icon === "off") return " -1";
-      return ` ${icon.size} ${icon.colour} ${icon.shape}`;
-    },
-  };
+const STYLE_WRITTEN_BACK: Record<
+  StyleKeyword,
+  (tail: string) => string | undefined
+> = {
+  SetFontSize: (tail) => {
+    const size = readFontSize(tail);
+    return size === undefined ? undefined : ` ${size}`;
+  },
+  SetTextColor: colourWrittenBack,
+  SetBorderColor: colourWrittenBack,
+  SetBackgroundColor: colourWrittenBack,
+  PlayEffect: (tail) => {
+    const beam = readPlayEffect(tail);
+    if (beam === undefined) return undefined;
+    if (beam === "off") return " None";
+    return ` ${beam.colour}${beam.temporary ? " Temp" : ""}`;
+  },
+  MinimapIcon: (tail) => {
+    const icon = readMinimapIcon(tail);
+    if (icon === undefined) return undefined;
+    if (icon === "off") return " -1";
+    return ` ${icon.size} ${icon.colour} ${icon.shape}`;
+  },
+};
 
 function colourWrittenBack(tail: string): string | undefined {
   const colour = readColour(tail);
@@ -123,6 +128,12 @@ describe.each(files)("%s", (name) => {
       (_, index) => file.entries[index - 1]?.kind === "block",
     );
     expect(afterBlocks.filter((entry) => entry.kind !== "empty")).toEqual([]);
+    // No block writes a style action twice: nothing has to choose between two sizes.
+    const twice = blocks.filter((block) => {
+      const styles = block.lines.filter((line) => isStyleKeyword(line.keyword));
+      return new Set(styles.map((line) => line.keyword)).size !== styles.length;
+    });
+    expect(twice).toEqual([]);
   });
 
   it("ends its lines with a line feed, with no carriage return anywhere", () => {
@@ -146,28 +157,47 @@ describe.each(files)("%s", (name) => {
       const { internal, type, tier, style } = readMarkers(block.tail);
       const written = [
         internal === undefined ? [] : `%${internal}`,
-        type === undefined ? [] : `$type->${type}`,
+        type === undefined ? [] : `$type->${type.join("->")}`,
         tier === undefined ? [] : `$tier->${tier}`,
         style === undefined ? [] : `!${style}`,
       ].flat();
       return written.join(" ") !== words.join(" ");
     });
     expect(misread).toEqual([]);
+
+    // And as many markers as signs: a marker glued behind a word or between quotes, which the
+    // words above don't show, is a sign that no marker accounts for.
+    const stray = blocks.filter((block) => {
+      const signs = block.tail.match(/[%$!]/g) ?? [];
+      const markers = Object.values(readMarkers(block.tail));
+      return (
+        signs.length !== markers.filter((marker) => marker !== undefined).length
+      );
+    });
+    expect(stray).toEqual([]);
+  });
+
+  it("gives each block its own category and tier", () => {
+    // The pair names a block: no two blocks of a file share it.
+    const pairs = blocks.map((block) => {
+      const { type, tier } = readMarkers(block.tail);
+      return `$type->${type?.join("->")} $tier->${tier}`;
+    });
+    expect(
+      pairs.filter((pair, index) => pairs.indexOf(pair) !== index),
+    ).toEqual([]);
   });
 
   it("reads every style action, each value as written", () => {
-    const actions = rules.filter((rule) => rule.keyword in STYLE_WRITTEN_BACK);
     // Counted on the text, without the parser: the test must not pass on an empty list.
-    expect(actions).toHaveLength(
-      count(
-        text,
-        /^#?\t(SetFontSize|Set(Text|Border|Background)Color|PlayEffect|MinimapIcon)\b/,
-      ),
+    expect(rules.filter((rule) => isStyleKeyword(rule.keyword))).toHaveLength(
+      count(text, new RegExp(`^#?\\t(${STYLE_KEYWORDS.join("|")})\\b`)),
     );
     expect(
-      actions.filter(
-        (action) =>
-          STYLE_WRITTEN_BACK[action.keyword](action.tail) !== action.tail,
+      rules.filter(
+        (rule) =>
+          isStyleKeyword(rule.keyword) &&
+          STYLE_WRITTEN_BACK[rule.keyword](rule.tail) !== rule.tail,
       ),
     ).toEqual([]);
   });

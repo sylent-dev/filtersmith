@@ -42,6 +42,15 @@ describe("readValues", () => {
     ]);
   });
 
+  it("cuts at spaces, tabs and carriage returns alone", () => {
+    // An operator glued to its value is one value here, where the game reads two: the base
+    // writes `HasExplicitMod >=1 "Hellion's"`.
+    expect(valuesOf(' >=1 "Hellion\'s"')).toEqual([">=1", '"Hellion\'s"']);
+    // Another white space (a no-break space, a form feed) is a letter of the value.
+    expect(valuesOf(" 45\u00a0")).toEqual(["45\u00a0"]);
+    expect(valuesOf(" 1\f2")).toEqual(["1\f2"]);
+  });
+
   it("has no value when nothing follows the keyword", () => {
     expect(valuesOf("")).toEqual([]);
     expect(valuesOf("  \t")).toEqual([]);

@@ -5,9 +5,26 @@
 // The values allowed are those of the official reference
 // (https://www.pathofexile.com/item-filter/about, read on 2026-12-19), in its exact case. A line
 // that doesn't follow it gives nothing (`undefined`) rather than a guess: a size out of range, a
-// colour of two numbers, a value too many. The test of the base reads every style action of the
+// colour of two numbers, a value too many, a number written another way (`045`, `4e1`). The test of the base reads every style action of the
 // 7 files: a value NeverSink starts using shows there, and is added to the right list.
+import type { ActionKeyword } from "./syntax";
 import { readValues, type Value } from "./values";
+
+/** The actions that draw an item, which the theme may replace; the others are its sounds. */
+export const STYLE_KEYWORDS = [
+  "SetFontSize",
+  "SetTextColor",
+  "SetBorderColor",
+  "SetBackgroundColor",
+  "PlayEffect",
+  "MinimapIcon",
+] as const satisfies readonly ActionKeyword[];
+
+export type StyleKeyword = (typeof STYLE_KEYWORDS)[number];
+
+export function isStyleKeyword(keyword: string): keyword is StyleKeyword {
+  return (STYLE_KEYWORDS as readonly string[]).includes(keyword);
+}
 
 /** The font sizes of the reference: 1 to 45. */
 export const MIN_FONT_SIZE = 1;
@@ -74,13 +91,13 @@ export interface Icon {
   readonly shape: IconShape;
 }
 
-/** A whole number written with digits alone, within a range. */
+/** A whole number within a range, written with digits alone and no zero in front: `45`. */
 function readInteger(
   value: Value,
   min: number,
   max: number,
 ): number | undefined {
-  if (value.quoted || !/^\d+$/.test(value.text)) return undefined;
+  if (value.quoted || !/^(?:0|[1-9]\d*)$/.test(value.text)) return undefined;
   const number = Number(value.text);
   return number >= min && number <= max ? number : undefined;
 }
