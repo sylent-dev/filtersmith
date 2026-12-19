@@ -30,6 +30,8 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 - A profile shareable by link: the `Profile` encoded in the URL, so that a player sends their settings or finds them again after a patch. Depends on: the `Profile` serialisable to JSON (step 6a); the length of the URL. Noted on 2026-12-18 (brief).
 - Content pages: guides, a gallery of the themes, notes of the updates of the base after each patch; the structure drawn in Excalidraw first (process.md, Structure). Depends on: the V1 online. Noted on 2026-12-18 (brief).
 
+- Download the 7 severities at once (an archive, or one click per file), each with the player's profile and theme, so that the player moves to a stricter level from the game's list as they progress, without coming back to the site; NeverSink ships its filter the same way. Costs the 7 base files loaded at the download (about 290 KB each before compression), never on the first load. Depends on: the island (step 10c) and open question 6. Noted on 2026-12-19 (step 5).
+
 ## Large works
 
 <!-- Works of several cycles, or that change the structure. -->
