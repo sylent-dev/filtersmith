@@ -34,7 +34,7 @@ const throughJson = (value: unknown): unknown =>
 
 describe("the answers of the questionnaire", () => {
   // The lists of specs.md (The questionnaire), written a second time.
-  it("are the 8 classes", () => {
+  it("are the 10 classes", () => {
     expect(CLASSES).toEqual([
       "warrior",
       "ranger",
@@ -44,6 +44,8 @@ describe("the answers of the questionnaire", () => {
       "monk",
       "huntress",
       "druid",
+      "shadow",
+      "duelist",
     ]);
   });
 
