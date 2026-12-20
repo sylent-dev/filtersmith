@@ -48,6 +48,10 @@ async function main(): Promise<void> {
     const { THEMES } = (await vite.ssrLoadModule(
       "/src/lib/themes/themes.ts",
     )) as typeof import("../src/lib/themes/themes.ts");
+    // The suggested answers: the files of the test in the game are NeverSink's with a theme.
+    const { DEFAULT_PROFILE } = (await vite.ssrLoadModule(
+      "/src/lib/profile/profile.ts",
+    )) as typeof import("../src/lib/profile/profile.ts");
 
     const date = new Date();
     const names = await baseFiles();
@@ -59,10 +63,13 @@ async function main(): Promise<void> {
       for (const theme of THEMES) {
         const target = `filtersmith-${theme.id}-${name}`;
         try {
-          files.push({
-            name: target,
-            text: generateFilter({ base, theme, date }),
+          const { text } = generateFilter({
+            base,
+            theme,
+            profile: DEFAULT_PROFILE,
+            date,
           });
+          files.push({ name: target, text });
         } catch (error) {
           throw new Error(`${target}: ${messageOf(error)}`, { cause: error });
         }

@@ -1,0 +1,35 @@
+// The names a rule of the profile writes, checked against the base (specs.md, Generation
+// pipeline: every `Class` / `BaseType` of Filtersmith's rules exists in the base).
+//
+// The game refuses a whole filter for one name it doesn't know, and NeverSink's names change
+// with the patches. The tests check every name of the rules against the 7 files before a
+// deployment; when a filter is generated, a name the file doesn't hold is left out of its rule
+// and reported, so that the page says which rule is incomplete next to the download (decided by
+// the owner on 2026-12-20, open question 18). Leaving a name out never hides more: a rule that
+// hides loses an item class to hide, a rule that shows or highlights loses one to draw.
+import type { FileNames } from "../parser/names";
+
+/** A name a rule asked for and the base doesn't hold: the rule was written without it. */
+export interface LeftOut {
+  readonly keyword: "Class" | "BaseType";
+  readonly name: string;
+}
+
+/** The names of a rule sorted by the base: those it holds, in their order, and the others. */
+export interface CheckedNames {
+  readonly known: readonly string[];
+  readonly leftOut: readonly LeftOut[];
+}
+
+/** The item classes of a rule that the file names exactly, and those it doesn't. */
+export function checkClasses(
+  classes: readonly string[],
+  names: FileNames,
+): CheckedNames {
+  return {
+    known: classes.filter((name) => names.classes.has(name)),
+    leftOut: classes
+      .filter((name) => !names.classes.has(name))
+      .map((name) => ({ keyword: "Class", name })),
+  };
+}
