@@ -107,9 +107,9 @@ The answers are stored in a typed `Profile` object, serialisable to JSON (so tha
 | # | Question | Answers |
 |---|---|---|
 | 1 | **Where you play** | Campaign or maps (atlas) first, then the stage: « Acts 1–3 » or « Acts 4–6 » in the campaign; the waystone tier in the maps, in four ranges (« Tier 1–5 », « Tier 6–10 », « Tier 11–14 », « Tier 15+ »). One answer: one of the six stages of [the pack](#the-pack-of-filters). Suggested: « Acts 1–3 ». |
-| 2 | **Class** | One or more of the 8 classes (Warrior, Ranger, Witch, Sorceress, Mercenary, Monk, Huntress, Druid); the ascendancy isn’t asked (decided by the owner on 2026-12-19). The classes fill in the weapons and the defence (several classes: all of theirs), which the player then changes; they change nothing else in the filter. |
-| 3 | **Weapons you use** | One or more, main hand (crossbow, bow, spear, quarterstaff, one-hand mace, two-hand mace, one-hand sword, two-hand sword, dagger, sceptre, wand, staff, talisman, trap) and off hand (shield, buckler, quiver, focus); matched to the classes of the base at step 6b. |
-| 4 | **Defence of your armour** | One or more of the six families of armour bases: armour, evasion, energy shield, armour / evasion, armour / energy shield, evasion / energy shield. |
+| 2 | **Class** | One or more of the 10 classes (Warrior, Ranger, Witch, Sorceress, Mercenary, Monk, Huntress, Druid, and the two that came with the 1.0, Shadow and Duelist); the ascendancy isn’t asked (decided by the owner on 2026-12-19). The classes fill in the weapons and the defence (several classes: all of theirs, [What each class fills in](#what-each-class-fills-in)), which the player then changes; they change nothing else in the filter. |
+| 3 | **Weapons you use** | One or more, main hand (crossbow, bow, spear, quarterstaff, one-hand mace, two-hand mace, one-hand sword, two-hand sword, dagger, sceptre, wand, staff, talisman, trap) and off hand (shield, buckler, quiver, focus). Both hands are one answer: with one weapon ticked, every weapon left unticked counts as not used, the off hand included ([The rules of the build](#the-rules-of-the-build)). |
+| 4 | **Defence of your armour** | One or more of the six families of armour bases: armour, evasion, energy shield, armour / evasion, armour / energy shield, evasion / energy shield. It is about the four pieces of armour (body armour, boots, gloves, helmet), not about the shields, which are weapons of question 3. |
 | 5 | **Trade or SSF** (solo self-found) | One answer; suggested: trade. SSF only shows more, and never hides more ([Trade or SSF](#trade-or-ssf)). |
 | 6 | **Do you craft?** | Yes / no; suggested: yes. Its line says what is at stake: “Yes shows the bases worth crafting on (high item level, the best types). No hides them: fewer drops to sort.” In SSF, the question is turned off on « Yes », with the line “In SSF, you craft your own gear: the bases stay shown.” |
 | 7 | **Scrolls of Wisdom** | Show / discreet / hide; suggested: discreet. The answer holds everywhere, at every loot level ([Scrolls of Wisdom](#scrolls-of-wisdom)). |
@@ -121,6 +121,23 @@ The classes, the stages of question 1 and the weapons are tiles with an image, c
 **The level of the character isn’t asked** (decided by the owner on 2026-12-20, open question 6). NeverSink’s file already follows the progression by itself, through the level of the area (273 `AreaLevel` lines in each file, 112 to 235 of them in blocks turned on), so a rule tied to the player’s level would make the file go out of date as they progress; and where the player plays is enough to suggest the loot level. The class only fills in the weapons and the defence.
 
 **The suggested answers add no rule that hides an item** (decided by the owner on 2026-12-20): no class, no weapon and no defence, trade, craft on, the scrolls shown small, the slider on its suggestion. A visitor who downloads at once gets NeverSink’s choices with a theme, but for the Scrolls of Wisdom, shown small everywhere ([Scrolls of Wisdom](#scrolls-of-wisdom)); what the profile hides is always something the player asked for.
+
+### What each class fills in
+
+Confirmed by the owner, who plays, on 2026-12-20 (the Shadow and the Duelist came with the 1.0). A class fills in its weapons and the one family of armour bases of its attributes (strength: armour, dexterity: evasion, intelligence: energy shield); the player then ticks or unticks what they want, and the rules read the weapons and the defences, never the classes.
+
+| Class | Weapons | Defence |
+|---|---|---|
+| Warrior | one-hand mace, two-hand mace, shield | armour |
+| Ranger | bow, quiver | evasion |
+| Witch | sceptre, wand, staff, focus | energy shield |
+| Sorceress | wand, staff, focus | energy shield |
+| Mercenary | crossbow | armour / evasion |
+| Monk | quarterstaff | evasion / energy shield |
+| Huntress | spear, buckler | evasion |
+| Druid | staff, talisman | armour / energy shield |
+| Shadow | dagger, trap | evasion / energy shield |
+| Duelist | one-hand sword, two-hand sword | armour / evasion |
 
 ### Trade or SSF
 
@@ -225,7 +242,7 @@ Show # %H8 $type->currency $tier->a !currency_a
 
 Rules the generated file must respect. Official reference of the syntax: <https://www.pathofexile.com/item-filter/about> (the exact values allowed for `PlayEffect` and `MinimapIcon` are checked there before the theme uses them).
 
-- **Order is priority**: the **first** block that matches an item applies, **unless** it holds `Continue` (then the evaluation goes on). → The rules of the profile go **at the top** of the file.
+- **Order is priority**: the **first** block that matches an item applies, **unless** it holds `Continue` (then the evaluation goes on). → A rule of the profile goes **in front of the blocks of NeverSink it takes over from**, and after what he places before them ([The rules of the build](#the-rules-of-the-build)).
 - Conditions seen in the base: `Class`, `BaseType`, `Rarity`, `ItemLevel`, `AreaLevel`, `WaystoneTier`, `UnidentifiedItemTier`, `Quality`, `Sockets`, `StackSize`, `GemLevel`, `Corrupted`, `Mirrored`, `Identified`, `BaseArmour`, `BaseEvasion`, `BaseEnergyShield`, `Width`, `Height`, `HasExplicitMod`, `AnyEnchantment`…
 - Actions: `SetFontSize`, `SetTextColor`, `SetBorderColor`, `SetBackgroundColor` (R G B [A], 0–255), `PlayAlertSound`, `PlayEffect <Colour> [Temp]`, `MinimapIcon <size> <Colour> <Shape>`, `DisableDropSound`, `Continue`.
 - Item classes present in the base, used exactly as written: Amulets, Belts, Body Armours, Boots, Bows, Bucklers, Charms, Crest Shields, Crossbows, Daggers, Foci, Gloves, Helmets, One Hand Maces, One Hand Swords, Quarterstaves, Quivers, Rings, Sceptres, Spears, Staves, Talismans, Targes, Tower Shields, Traps, Two Hand Maces, Two Hand Swords, Wands, Jewels, Life Flasks, Mana Flasks, Skill Gems, Support Gems, Stackable Currency, Augment, Omen, Waystones… (46 in 1.0.1a; `Map Fragments` and `Tablet` are written only without `==`, as texts the game looks for in the names: [docs/technical-choices.md](docs/technical-choices.md#parser))
@@ -311,15 +328,70 @@ The `Hide` blocks are kept as they are, with NeverSink's colours: the strict fil
 - **The minimap icons** (`MinimapIcon`) stay as NeverSink writes them: they show where a drop is, and the game imposes their colours.
 - The preview of the site is indicative: the exact font and frame come from the game.
 
+## The rules of the build
+
+Decided by the owner on 2026-12-20 (open question 9). The weapons of question 3 and the families of question 4 do two things: the rares of the build are **highlighted**, and the gear the build doesn't use is **hidden**. With no weapon ticked, there is no rule on the weapons; with no family ticked, none on the armour: the suggested answers add neither.
+
+### Where the rules go
+
+**Filtersmith only adds blocks, each right in front of the blocks of NeverSink it takes over from**; none of his lines changes but the look the theme gives them, and the file without Filtersmith's blocks is the themed file. The rules don't go at the top of the file, as the brief planned: NeverSink orders his file from what has value to the ordinary gear (the exotic bases, the items with many sockets or a high quality, the bases to chance, the craft bases of level 79 and more, the high unidentified tiers, then the tiers of ordinary gear), so a block placed in front of the ordinary gear leaves everything he places before it out of its reach, with no list of exceptions to copy from him and to keep right after each patch. Every block Filtersmith adds says so in its header (`Show # Filtersmith: rare of the build (weapons)`).
+
+NeverSink has blocks of his own to hide the weapons by class and the armour by family, turned off in his 7 files (`$type->endgame->conditionalhiders`, 14 blocks). Filtersmith doesn't use them: measured on 1.0.1a with the one of the weapons turned on, they hide in the maps a normal craft base of level 82, which he shows at every severity, and a rare of unidentified tier 4 on one of his best bases, which he shows up to Uber Strict; the brief keeps what has value.
+
+### The gear in the words of the filter
+
+| Weapon of question 3 | Item classes of the base |
+|---|---|
+| crossbow, bow, spear, quarterstaff | `Crossbows`, `Bows`, `Spears`, `Quarterstaves` |
+| one-hand mace, two-hand mace, one-hand sword, two-hand sword | `One Hand Maces`, `Two Hand Maces`, `One Hand Swords`, `Two Hand Swords` |
+| dagger, sceptre, wand, staff, talisman, trap | `Daggers`, `Sceptres`, `Wands`, `Staves`, `Talismans`, `Traps` |
+| shield | `Tower Shields`, `Targes`, `Crest Shields`: the three kinds, whatever their family of defence |
+| buckler, quiver, focus | `Bucklers`, `Quivers`, `Foci` |
+
+These 20 item classes are the ones NeverSink has a block of the campaign for (`$type->leveling->rare->weapons`), and the pieces of armour are `Body Armours`, `Boots`, `Gloves` and `Helmets`, the four of his blocks by family: a test holds both, so a weapon class a patch adds fails it until the questionnaire has its weapon. A family is told by three conditions, written as NeverSink writes them in his own blocks:
+
+| Family | `BaseEnergyShield` | `BaseEvasion` | `BaseArmour` |
+|---|---|---|---|
+| armour | `0` | `0` | `> 0` |
+| evasion | `0` | `> 0` | `0` |
+| energy shield | `> 0` | `0` | `0` |
+| armour / evasion | `0` | `> 0` | `> 0` |
+| armour / energy shield | `> 0` | `0` | `> 0` |
+| evasion / energy shield | `> 0` | `> 0` | `0` |
+
+### The rares of the build highlighted
+
+In front of each block of NeverSink that **shows an ordinary rare piece of gear** and is turned on, Filtersmith adds copies of it narrowed to the build: one for the weapons (its item classes), then one for each family ticked (the four pieces of armour and the three conditions of the family), drawn in the row **Rare of the build** of the theme ([The rows](#the-rows)). These blocks are, in each of the 7 files of 1.0.1a, the 15 tiers of rares of the maps (`$type->rr`, by base type), the 5 blocks of the rares of a higher unidentified tier that NeverSink draws like them (`$type->ut->rare`, tiers 2 and 3 on the same base types, in the row Other rare and gear), and the 20 blocks by weapon class and the 6 by family of the campaign (`$type->leveling->rare->weapons`, `$type->leveling->rare->armours`), turned on or off with the severity: from 46 turned on in Soft and Regular to none in Uber Plus Strict. An ordinary rare is a block of these categories that the theme draws in the row Other rare and gear, and whose base types, when it names some, are all among those of the tiers of the maps: the tier of jewellery of the same category and style (`j2c`) is not one.
+
+- **A copy holds every condition of its block**, plus its own, and nothing stands between the two: an item the copy takes is one the block would have shown. **The highlight therefore follows the loot level**: it never shows a rare the level hides (SSF does, at step 6c), and never hides one. A rare of the build NeverSink turns off in a strict file stays off.
+- **A copy keeps the size, the sound, the beam and the minimap icon of its block**, so that the tiers of NeverSink still read through the size; only the three colours change, with the alpha he writes kept, as the theme keeps it.
+- A block that names item classes (`Class == …`) keeps those of the build in its copy, and gets no copy when it names none of them; a block that names none gets the condition. A block of the campaign that already names a family is copied for that family alone.
+- **What keeps NeverSink's look**: what he draws as a base to craft, a row that already stands out more than a rare of the build (an exotic base, an item with many sockets or a high quality, a rare of a high unidentified tier on a good base: 16 of the 28 blocks of `$type->ut->rare`), and the jewellery, which no question is about.
+- A block the rules can't narrow safely (a condition on the class that isn't one list of exact names, conditions on the defences of a base that aren't the three of a family) gets no copy; none exists in 1.0.1a, and the test of the rules fails on one before any deployment.
+- Measured on Regular: 43 blocks added for the gear a Ranger fills in (a file of 379 KB instead of 309 KB), 166 with every weapon and every family ticked (569 KB); 2 and 7 on Uber Strict.
+
+### The gear the build doesn't use, hidden
+
+Built at the second pull request of step 6b; decided by the owner on 2026-12-20.
+
+| Where | Hidden | Always shown |
+|---|---|---|
+| Campaign, from act 2 (areas of level 17 or more) | The normal and magic weapons of the item classes left unticked; the normal and magic pieces of armour of the families left unticked. | The rares, drawn as NeverSink draws them; the uniques; what he places before the ordinary gear: the items with sockets or quality, the jewellery, the magic boots up to the areas of level 32. |
+| Maps | The same normal and magic gear, and the ordinary rares of the item classes and of the families left unticked. | The uniques, the exotic bases, the items with sockets or quality, the rares of a high unidentified tier, the craft bases of level 82. |
+
+- **Nothing is hidden in act 1** (areas of level 16 or less, the limit NeverSink uses for his own rules of the first act): a beginner wears what drops, and a piece of another family may be an upgrade.
+- **In the campaign, a rare is never hidden**: one of another weapon is worth its shards, and the build may change. Measured on 1.0.1a: from Soft to Strict, NeverSink shows every normal, magic and rare weapon and piece of armour through the whole campaign, whatever its class; in the maps, he already hides the normal and magic gear of his lower tiers of bases from Regular, and the rares little by little from Semi-Strict (a rare of level 78 on a base of his fourth tier).
+- The hide blocks go in front of the ordinary gear, like the copies: what NeverSink places before it is out of their reach.
+
 ## Generation pipeline
 
 1. For each file of [the pack](#the-pack-of-filters), choose the base file of its loot level; the steps that follow are run for each one.
 2. **Parse** it into blocks, keeping the comments and the lines not understood as they are.
 3. **Apply the theme** chosen: change only the style actions (the colours, `SetFontSize`, `PlayEffect`) from the `!style` marker, as [What the theme writes](#what-the-theme-writes) says. **Never touch** the conditions, `Continue`, `Show`/`Hide`, nor the order.
-4. **Add the rules of the profile at the top**: highlight the weapons and the defence type of the build, hide the useless weapons and armours (without hiding what has value: uniques, high-level craft bases, etc.), the Scrolls of Wisdom, the bases to craft if the player crafts or plays SSF, etc.
+4. **Add the rules of the profile**, each in front of the blocks of NeverSink it takes over from ([The rules of the build](#the-rules-of-the-build)): highlight the weapons and the defence type of the build, hide the useless weapons and armours (without hiding what has value: uniques, high-level craft bases, etc.), the Scrolls of Wisdom, the bases to craft if the player crafts or plays SSF, etc.
 5. **Add a header** at the top, above NeverSink's own, which stays as he writes it (his credit, his links, his version and severity): Filtersmith and its version, the address of the site, the date, the theme, NeverSink's version and repository, the disclaimer, what Filtersmith changed, where to report a problem (to Filtersmith, not to NeverSink, whose file this no longer is), then **the whole text of NeverSink's `LICENSE`**: the MIT license asks that its copyright and permission notices go with every copy of a substantial part of the work, and a generated file is one, downloaded alone. The summary of the profile joins it at step 6c. The header is in English whatever the language of the site, like NeverSink's, and in plain ASCII (straight apostrophes), whatever the player opens the file with. The whole license, the line that sends the problems to Filtersmith and the header in English and in ASCII were confirmed by the owner on 2026-12-19.
-6. **Validate**: every `Class` / `BaseType` used in Filtersmith's rules exists in the base.
-7. **Read the file back**: the text is parsed again and must give the very tree it was written from (the header, the themed blocks, the rules of the profile); otherwise no file is given, and the page says the generation failed. A text that holds a character the game may read as the end of a line where the parser reads none (a carriage return alone, a line separator of Unicode) is refused the same way. A file the game would read otherwise than Filtersmith built it (a block more, a value glued to its keyword) is then never downloaded, as far as the parser reads like the game: the check doesn't prove what the game does of a line the parser doesn't understand, which nothing builds, nor that the value of a rule is one the game accepts, which is the work of what builds the rule ([docs/technical-choices.md](docs/technical-choices.md#generator)).
+6. **Validate**: every `Class` / `BaseType` used in Filtersmith's rules exists in the base file the filter is generated from, as an exact name. The tests check every name of the rules against the 7 files, so a name a patch renamed stops the deployment. When a filter is generated all the same from a base that doesn't hold a name, **the name is left out of its rule and the page says so next to the download** (decided by the owner on 2026-12-20, open question 18: refusing the download was too strict): the warning names what is incomplete (“The rule on Bows couldn’t be written: NeverSink’s base no longer names them.”), and the header of the file says it too, with the summary of the profile (step 6c). A rule left with no name isn't written. Leaving a name out never hides more: a rule that hides loses an item class to hide, a rule that highlights loses one to draw.
+7. **Read the file back**: the text is parsed again and must give the very tree it was written from (the header, the themed blocks, the rules of the profile); otherwise no file is given, and the page says the generation failed (a check apart from the names of step 6: a rule left incomplete is a warning, a file that doesn't read back is never given). A text that holds a character the game may read as the end of a line where the parser reads none (a carriage return alone, a line separator of Unicode) is refused the same way. A file the game would read otherwise than Filtersmith built it (a block more, a value glued to its keyword) is then never downloaded, as far as the parser reads like the game: the check doesn't prove what the game does of a line the parser doesn't understand, which nothing builds, nor that the value of a rule is one the game accepts, which is the work of what builds the rule ([docs/technical-choices.md](docs/technical-choices.md#generator)).
 8. **Download** the six files in one archive, `filtersmith-filters.zip`, or the one `.filter` of the stage where the player plays ([The pack of filters](#the-pack-of-filters)). If one file of the pack is refused at step 7, no archive is given.
 
 All the logic lives in `src/lib/`, in plain TypeScript with no Svelte dependency: the island only asks questions, shows the preview and starts the download.
@@ -332,7 +404,8 @@ With Vitest, on `src/lib/`:
 - **The theme only changes the style**: conditions, `Continue`, `Show`/`Hide` and order identical before and after, for each theme on each of the 7 severities; the themed file reads back from its text as the same tree.
 - **Every style has a row**: each `!style` of the `Show` blocks of the 7 files (and each `$type` of a block without one) is listed in the mapping of the themes.
 - **The generated file**: for each theme on each of the 7 severities, the file is NeverSink's line for line but the lines a theme may write (the size, the three colours, the beam), compared on the text without the parser; its header says what the pipeline lists and holds the whole `LICENSE`; a tree that doesn't read back from its text, or that holds a character the game may read as a line end, is refused.
-- **Valid names**: every `Class` / `BaseType` of Filtersmith's rules exists in the base.
+- **Valid names**: every `Class` / `BaseType` of Filtersmith's rules exists in the base, in each of the 7 files; a name the file doesn't hold is left out and reported.
+- **The rules only add blocks**: for each theme on each of the 7 severities and a few builds, the file without Filtersmith's blocks is the themed file, entry for entry, and on the text the generated file without them is the file of the suggested answers; each copy stands right before its block, with the conditions of that block, those of the build and the row of the theme, what a copy must hold being worked out from the text of its block.
 - A few typical profiles → snapshot of the generated file.
 
 ## Validation in the game
@@ -420,7 +493,7 @@ What the brief left open, to settle with the owner in the step that needs it (ro
 6. **The level and the class**: settled on 2026-12-20 ([The questionnaire](#the-questionnaire)).
 7. **Trade or SSF**: settled on 2026-12-20 ([Trade or SSF](#trade-or-ssf)).
 8. **Scrolls of Wisdom « discreet »**: settled on 2026-12-20 ([Scrolls of Wisdom](#scrolls-of-wisdom)).
-9. **What the profile rules hide**, and from which progression: hiding the other weapons during the campaign may hide a useful upgrade; the brief keeps what has value (uniques, high-level craft bases).
+9. **What the profile rules hide**, and from which progression: settled on 2026-12-20 ([The rules of the build](#the-rules-of-the-build)).
 10. **The budget of the page**: settled on 2026-12-18 ([Constraints](#constraints)).
 11. **The browsers supported**: settled on 2026-12-18 ([Constraints](#constraints)).
 12. **The language of the game client**: settled on 2026-12-18 ([Player install text](#player-install-text)).
@@ -429,7 +502,7 @@ What the brief left open, to settle with the owner in the step that needs it (ro
 15. **Analytics**: settled on 2026-12-18 ([Contact details and legal information](#contact-details-and-legal-information)).
 16. **The answers between visits**: settled on 2026-12-18 ([Main action](#main-action)).
 17. **The console**: out of the V1; when and how to support it (the filter sent to the player's pathofexile.com account through the OAuth of Grinding Gear Games), in the backlog.
-18. **When the validation of the names fails** (a `Class` or `BaseType` of a rule no longer in the base, after a patch): the tests catch it before a deployment; at generation, whether the rule is dropped silently or the download is refused with a message.
+18. **When the validation of the names fails**: settled on 2026-12-20: the name is left out and the page says so ([Generation pipeline](#generation-pipeline), step 6).
 19. **Supporting NeverSink too**: settled on 2026-12-18 ([Contact details and legal information](#contact-details-and-legal-information)).
 20. **The pack of filters**: settled on 2026-12-20 ([The pack of filters](#the-pack-of-filters)).
 21. **An item pasted by the player** (asked by the owner on 2026-12-20, for the V1): a field before the download where the player pastes the text of an item copied in the game, so that the item stands out in every file of the pack. To settle at step 6d: what « stand out » draws; several items and how to remove one; a unique, which a filter can't tell from the other items of its base; the text of a client in another language than English, whose names the filter doesn't take; what the page says of a rule that passes before NeverSink and the loot level; where the list is kept in the `Profile`.
