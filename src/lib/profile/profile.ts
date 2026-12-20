@@ -2,9 +2,8 @@
 // serialisable to JSON, which the site keeps in the browser between two visits and a link may
 // carry later.
 //
-// The suggested answers add no rule that hides an item: a visitor who downloads at once gets
-// NeverSink's choices with a theme, and what the profile hides is always something they asked
-// for.
+// The suggested answers add no rule that hides an item: what the profile hides is always
+// something the player asked for.
 import { DEFAULT_THEME, THEMES } from "../themes/themes";
 import { MAX_SHIFT } from "./severity";
 import { DEFAULT_STAGE, STAGES, type StageId } from "./stages";
@@ -66,6 +65,10 @@ export type Defence = (typeof DEFENCES)[number];
 export const ECONOMIES = ["trade", "ssf"] as const;
 export type Economy = (typeof ECONOMIES)[number];
 
+/** The answers of question 7: what the filter does of the Scrolls of Wisdom, everywhere. */
+export const SCROLLS = ["show", "discreet", "hide"] as const;
+export type Scrolls = (typeof SCROLLS)[number];
+
 export interface Profile {
   /** Question 1: where the player plays, one of the six stages of the pack. */
   readonly stage: StageId;
@@ -77,8 +80,13 @@ export interface Profile {
   readonly defences: readonly Defence[];
   /** Question 5. */
   readonly economy: Economy;
-  /** Question 6: whether the bases worth crafting on stay shown. */
+  /**
+   * Question 6, as the player answered it. In SSF the question is turned off and the bases
+   * stay shown whatever it holds: read `showsCraftBases`, not this answer.
+   */
   readonly craft: boolean;
+  /** Question 7. */
+  readonly scrolls: Scrolls;
   /**
    * Question 8: the notches the player moved the slider by, from the suggestion (0) towards
    * « Show less » when positive; a whole number within `MAX_SHIFT` on each side. It moves every
@@ -97,9 +105,18 @@ export const DEFAULT_PROFILE: Profile = {
   defences: [],
   economy: "trade",
   craft: true,
+  scrolls: "discreet",
   lootShift: 0,
   theme: DEFAULT_THEME.id,
 };
+
+/**
+ * Whether the bases worth crafting on stay shown: when the player crafts, and always in SSF,
+ * where everything they use comes from their own drops (specs.md, Trade or SSF).
+ */
+export function showsCraftBases(profile: Profile): boolean {
+  return profile.economy === "ssf" || profile.craft;
+}
 
 /**
  * A profile from a value read back from JSON, whatever it holds: each answer that is still one
@@ -117,6 +134,7 @@ export function readProfile(value: unknown): Profile {
     economy: oneOf(ECONOMIES, stored.economy) ?? DEFAULT_PROFILE.economy,
     craft:
       typeof stored.craft === "boolean" ? stored.craft : DEFAULT_PROFILE.craft,
+    scrolls: oneOf(SCROLLS, stored.scrolls) ?? DEFAULT_PROFILE.scrolls,
     // `+ 0`: JSON reads `-0`, which is no shift at all.
     lootShift: isShift(stored.lootShift)
       ? stored.lootShift + 0

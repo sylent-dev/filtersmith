@@ -110,9 +110,9 @@ The answers are stored in a typed `Profile` object, serialisable to JSON (so tha
 | 2 | **Class** | One or more of the 8 classes (Warrior, Ranger, Witch, Sorceress, Mercenary, Monk, Huntress, Druid); the ascendancy isn’t asked (decided by the owner on 2026-12-19). The classes fill in the weapons and the defence (several classes: all of theirs), which the player then changes; they change nothing else in the filter. |
 | 3 | **Weapons you use** | One or more, main hand (crossbow, bow, spear, quarterstaff, one-hand mace, two-hand mace, one-hand sword, two-hand sword, dagger, sceptre, wand, staff, talisman, trap) and off hand (shield, buckler, quiver, focus); matched to the classes of the base at step 6b. |
 | 4 | **Defence of your armour** | One or more of the six families of armour bases: armour, evasion, energy shield, armour / evasion, armour / energy shield, evasion / energy shield. |
-| 5 | **Trade or SSF** (solo self-found) | One answer: changes what is worth keeping. |
-| 6 | **Do you craft?** | Yes / no. Its line says what is at stake: “Yes shows the bases worth crafting on (high item level, the best types). No hides them: fewer drops to sort.” |
-| 7 | **Scrolls of Wisdom** | Show / discreet / hide. |
+| 5 | **Trade or SSF** (solo self-found) | One answer; suggested: trade. SSF only shows more, and never hides more ([Trade or SSF](#trade-or-ssf)). |
+| 6 | **Do you craft?** | Yes / no; suggested: yes. Its line says what is at stake: “Yes shows the bases worth crafting on (high item level, the best types). No hides them: fewer drops to sort.” In SSF, the question is turned off on « Yes », with the line “In SSF, you craft your own gear: the bases stay shown.” |
+| 7 | **Scrolls of Wisdom** | Show / discreet / hide; suggested: discreet. The answer holds everywhere, at every loot level ([Scrolls of Wisdom](#scrolls-of-wisdom)). |
 | 8 | **How much loot to show** | NeverSink’s 7 severities on a slider, from « Show more » (Soft) to « Show less » (Uber Plus Strict), suggested from where the player plays; a card under it gives the name of the level, what it hides and for whom, in two lines ([The loot levels](#the-loot-levels)), and says « suggested » or « changed by you ». |
 | 9 | **Theme** | Dark fantasy (default), ink and vellum or grimoire, seen on the live preview ([The themes](#the-themes)). |
 
@@ -120,7 +120,25 @@ The classes, the stages of question 1 and the weapons are tiles with an image, c
 
 **The level of the character isn’t asked** (decided by the owner on 2026-12-20, open question 6). NeverSink’s file already follows the progression by itself, through the level of the area (`AreaLevel`, 273 conditions in each file), so a rule tied to the player’s level would make the file go out of date as they progress; and where the player plays is enough to suggest the loot level. The class only fills in the weapons and the defence.
 
-What Trade or SSF keeps or hides, and what « discreet » means, are open questions (7 and 8).
+**The suggested answers add no rule that hides an item** (decided by the owner on 2026-12-20): no class, no weapon and no defence, trade, craft on, the scrolls shown small, the slider on its suggestion. A visitor who downloads at once gets NeverSink’s choices with a theme, and what the profile hides is always something the player asked for.
+
+### Trade or SSF
+
+Decided by the owner on 2026-12-20 (open question 7). NeverSink’s tiers follow the prices of the market: **trade changes nothing**. **SSF only shows more**, since everything the player uses comes from their own drops:
+
+- the four currency shards that Semi-Strict and the stricter levels hide (Alchemy, Artificer’s, Regal and Transmutation Shard) stay shown at every loot level;
+- the rare items of the build (the weapons of question 3, the families of armour of question 4) stay shown in the maps at every loot level; with no weapon and no defence chosen, this rule adds nothing;
+- the bases worth crafting on stay shown: a player who finds everything alone crafts their gear, so question 6 is turned off on « Yes ». The `Profile` keeps the answer the player gave to question 6, which comes back if they return to trade.
+
+The consequence, accepted: at a strict loot level, SSF shows more rares than trade. The exact blocks are written with the rules (step 6c).
+
+### Scrolls of Wisdom
+
+Decided by the owner on 2026-12-20 (open question 8): the player chooses, whatever the loot level; Filtersmith isn’t a copy of NeverSink’s filter with a theme, it adds what its owner wants of a filter. NeverSink shows the scrolls in the campaign (large in the areas of level 17 or less, then smaller) and, in the maps, only with Soft and Regular; from Very Strict, he hides them everywhere. The answer replaces this, in every area and at every loot level:
+
+- **Show**: the scrolls are shown as a common currency of the theme, at the size NeverSink gives them in the campaign after the first areas.
+- **Discreet** (suggested): shown, with a smaller label: the text of the same row at a small size of the font scale, with no border; no sound, no beam and no icon on the minimap, as in NeverSink’s file. The size is tuned in the game with the rules (step 6c).
+- **Hide**: hidden everywhere, the campaign included.
 
 ## The pack of filters
 
@@ -396,8 +414,8 @@ What the brief left open, to settle with the owner in the step that needs it (ro
 4. **The categories outside the theme table**: settled on 2026-12-19 ([From NeverSink's styles to the rows](#from-neversinks-styles-to-the-rows)).
 5. **The suggested severity**: settled on 2026-12-20 ([The pack of filters](#the-pack-of-filters)).
 6. **The level and the class**: settled on 2026-12-20 ([The questionnaire](#the-questionnaire)).
-7. **Trade or SSF**: what each answer keeps or hides exactly.
-8. **Scrolls of Wisdom « discreet »**: what it means in the filter (a smaller font, no sound, no icon…).
+7. **Trade or SSF**: settled on 2026-12-20 ([Trade or SSF](#trade-or-ssf)).
+8. **Scrolls of Wisdom « discreet »**: settled on 2026-12-20 ([Scrolls of Wisdom](#scrolls-of-wisdom)).
 9. **What the profile rules hide**, and from which progression: hiding the other weapons during the campaign may hide a useful upgrade; the brief keeps what has value (uniques, high-level craft bases).
 10. **The budget of the page**: settled on 2026-12-18 ([Constraints](#constraints)).
 11. **The browsers supported**: settled on 2026-12-18 ([Constraints](#constraints)).

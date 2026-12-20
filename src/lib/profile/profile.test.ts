@@ -9,6 +9,8 @@ import {
   OFF_HAND_WEAPONS,
   parseProfile,
   readProfile,
+  SCROLLS,
+  showsCraftBases,
   WEAPONS,
   type Profile,
 } from "./profile";
@@ -21,6 +23,7 @@ const FILLED: Profile = {
   defences: ["armour", "armour-energy-shield"],
   economy: "ssf",
   craft: false,
+  scrolls: "hide",
   lootShift: -2,
   theme: "grimoire",
 };
@@ -80,6 +83,10 @@ describe("the answers of the questionnaire", () => {
   it("are trade and SSF", () => {
     expect(ECONOMIES).toEqual(["trade", "ssf"]);
   });
+
+  it("are the three ways of the Scrolls of Wisdom", () => {
+    expect(SCROLLS).toEqual(["show", "discreet", "hide"]);
+  });
 });
 
 describe("the suggested answers", () => {
@@ -91,9 +98,15 @@ describe("the suggested answers", () => {
       defences: [],
       economy: "trade",
       craft: true,
+      scrolls: "discreet",
       lootShift: 0,
       theme: "dark-fantasy",
     });
+  });
+
+  it("hide nothing: the craft bases and the scrolls stay shown", () => {
+    expect(showsCraftBases(DEFAULT_PROFILE)).toBe(true);
+    expect(DEFAULT_PROFILE.scrolls).not.toBe("hide");
   });
 
   it("come back from JSON as they are", () => {
@@ -135,6 +148,7 @@ describe("readProfile", () => {
       defences: ["armour", null, {}],
       economy: ["SSF", "hardcore", true, null],
       craft: ["yes", 1, 0, null, "true"],
+      scrolls: ["Show", "auto", "always", false, null, ["hide"]],
       lootShift: [7, -7, 0.5, "1", null, [1], true, 1e21],
       theme: ["Grimoire", "aura", 3, null],
     };
@@ -156,7 +170,7 @@ describe("readProfile", () => {
       const rest = Object.fromEntries(
         Object.entries(FILLED).filter(([key]) => key !== field),
       );
-      expect(Object.keys(rest)).toHaveLength(7);
+      expect(Object.keys(rest)).toHaveLength(8);
       expect(readProfile(rest), field).toEqual({
         ...FILLED,
         [field]: DEFAULT_PROFILE[field],
@@ -201,10 +215,28 @@ describe("readProfile", () => {
     const read = readProfile({
       ...FILLED,
       level: 42,
-      scrolls: "always",
+      ascendancy: "titan",
     });
     expect(read).toEqual(FILLED);
     expect(Object.keys(read)).toEqual(Object.keys(DEFAULT_PROFILE));
+  });
+});
+
+describe("showsCraftBases", () => {
+  it("follows the answer of the player in trade", () => {
+    expect(showsCraftBases({ ...FILLED, economy: "trade", craft: true })).toBe(
+      true,
+    );
+    expect(showsCraftBases({ ...FILLED, economy: "trade", craft: false })).toBe(
+      false,
+    );
+  });
+
+  it("is always true in SSF, and leaves the answer of the player as it is", () => {
+    const ssf: Profile = { ...FILLED, economy: "ssf", craft: false };
+    expect(showsCraftBases(ssf)).toBe(true);
+    expect(showsCraftBases({ ...ssf, craft: true })).toBe(true);
+    expect(readProfile(JSON.parse(JSON.stringify(ssf))).craft).toBe(false);
   });
 });
 
