@@ -1,0 +1,207 @@
+// The answers of the player to the questionnaire (specs.md, The questionnaire): a plain object,
+// serialisable to JSON, which the site keeps in the browser between two visits and a link may
+// carry later.
+//
+// The suggested answers add no rule that hides an item: what the profile hides is always
+// something the player asked for.
+import { DEFAULT_THEME, THEMES } from "../themes/themes";
+import { MAX_SHIFT } from "./severity";
+import { DEFAULT_STAGE, STAGES, type StageId } from "./stages";
+
+/** The 8 classes of question 2. */
+export const CLASSES = [
+  "warrior",
+  "ranger",
+  "witch",
+  "sorceress",
+  "mercenary",
+  "monk",
+  "huntress",
+  "druid",
+] as const;
+export type CharacterClass = (typeof CLASSES)[number];
+
+/** The weapons of question 3 held in the main hand. */
+export const MAIN_HAND_WEAPONS = [
+  "crossbow",
+  "bow",
+  "spear",
+  "quarterstaff",
+  "one-hand-mace",
+  "two-hand-mace",
+  "one-hand-sword",
+  "two-hand-sword",
+  "dagger",
+  "sceptre",
+  "wand",
+  "staff",
+  "talisman",
+  "trap",
+] as const;
+
+/** The weapons of question 3 held in the off hand. */
+export const OFF_HAND_WEAPONS = [
+  "shield",
+  "buckler",
+  "quiver",
+  "focus",
+] as const;
+
+export const WEAPONS = [...MAIN_HAND_WEAPONS, ...OFF_HAND_WEAPONS] as const;
+export type Weapon = (typeof WEAPONS)[number];
+
+/** The six families of armour bases of question 4. */
+export const DEFENCES = [
+  "armour",
+  "evasion",
+  "energy-shield",
+  "armour-evasion",
+  "armour-energy-shield",
+  "evasion-energy-shield",
+] as const;
+export type Defence = (typeof DEFENCES)[number];
+
+/** The answers of question 5. */
+export const ECONOMIES = ["trade", "ssf"] as const;
+export type Economy = (typeof ECONOMIES)[number];
+
+/** The answers of question 7: what the filter does of the Scrolls of Wisdom, everywhere. */
+export const SCROLLS = ["show", "discreet", "hide"] as const;
+export type Scrolls = (typeof SCROLLS)[number];
+
+export interface Profile {
+  /** Question 1: where the player plays, one of the six stages of the pack. */
+  readonly stage: StageId;
+  /** Question 2, in the order of `CLASSES`, each one once. */
+  readonly classes: readonly CharacterClass[];
+  /** Question 3, in the order of `WEAPONS`, each one once. */
+  readonly weapons: readonly Weapon[];
+  /** Question 4, in the order of `DEFENCES`, each one once. */
+  readonly defences: readonly Defence[];
+  /** Question 5. */
+  readonly economy: Economy;
+  /**
+   * Question 6, as the player answered it. In SSF the question is turned off and the bases
+   * stay shown whatever it holds: read `showsCraftBases`, not this answer.
+   */
+  readonly craft: boolean;
+  /** Question 7. */
+  readonly scrolls: Scrolls;
+  /**
+   * Question 8: the notches the player moved the slider by, from the suggestion (0) towards
+   * « Show less » when positive; a whole number within `MAX_SHIFT` on each side. It moves every
+   * file of the pack (stages.ts), and stays when the player changes their stage.
+   */
+  readonly lootShift: number;
+  /**
+   * Question 9: the `id` of one of `THEMES`. A text, where the other answers are closed lists:
+   * a theme declares its `id` as a text (themes/theme.ts), and `readProfile` keeps a known one.
+   */
+  readonly theme: string;
+}
+
+/**
+ * The suggested answers: the profile of a visitor who hasn't answered yet. Frozen, with its
+ * lists: what holds a profile and changes it must not change the suggestions with it.
+ */
+export const DEFAULT_PROFILE: Profile = Object.freeze({
+  stage: DEFAULT_STAGE,
+  classes: Object.freeze([]),
+  weapons: Object.freeze([]),
+  defences: Object.freeze([]),
+  economy: "trade",
+  craft: true,
+  scrolls: "discreet",
+  lootShift: 0,
+  theme: DEFAULT_THEME.id,
+});
+
+/**
+ * Whether the bases worth crafting on stay shown: when the player crafts, and always in SSF,
+ * where everything they use comes from their own drops (specs.md, Trade or SSF).
+ */
+export function showsCraftBases(profile: Profile): boolean {
+  return profile.economy === "ssf" || profile.craft;
+}
+
+/**
+ * A profile from a value read back from JSON, whatever it holds: each answer that is still one
+ * of the questionnaire is kept, every other takes its suggestion, and what the questionnaire
+ * no longer asks is dropped (specs.md, Main action). It never throws: the value comes from the
+ * storage of a browser, which an older version of the site or anything else may have written.
+ * The profile and its lists are new ones, which the caller may change.
+ */
+export function readProfile(value: unknown): Profile {
+  const stored = isRecord(value) ? value : {};
+  return {
+    stage: oneOf(stageIds(), stored.stage) ?? DEFAULT_PROFILE.stage,
+    classes: someOf(CLASSES, stored.classes) ?? [...DEFAULT_PROFILE.classes],
+    weapons: someOf(WEAPONS, stored.weapons) ?? [...DEFAULT_PROFILE.weapons],
+    defences: someOf(DEFENCES, stored.defences) ?? [
+      ...DEFAULT_PROFILE.defences,
+    ],
+    economy: oneOf(ECONOMIES, stored.economy) ?? DEFAULT_PROFILE.economy,
+    craft:
+      typeof stored.craft === "boolean" ? stored.craft : DEFAULT_PROFILE.craft,
+    scrolls: oneOf(SCROLLS, stored.scrolls) ?? DEFAULT_PROFILE.scrolls,
+    // `+ 0`: JSON reads `-0`, which is no shift at all.
+    lootShift: isShift(stored.lootShift)
+      ? stored.lootShift + 0
+      : DEFAULT_PROFILE.lootShift,
+    theme: oneOf(themeIds(), stored.theme) ?? DEFAULT_PROFILE.theme,
+  };
+}
+
+/**
+ * A profile from the text the site stored, or from nothing (`null`: no visit yet). A text that
+ * isn't JSON gives the suggested answers.
+ */
+export function parseProfile(text: string | null): Profile {
+  if (text === null) return readProfile(undefined);
+  try {
+    return readProfile(JSON.parse(text));
+  } catch {
+    return readProfile(undefined);
+  }
+}
+
+function stageIds(): readonly StageId[] {
+  return STAGES.map((stage) => stage.id);
+}
+
+function themeIds(): readonly string[] {
+  return THEMES.map((theme) => theme.id);
+}
+
+/** What may hold answers: a list is one too, and holds none under their names. */
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null;
+}
+
+function isShift(value: unknown): value is number {
+  return (
+    typeof value === "number" &&
+    Number.isInteger(value) &&
+    Math.abs(value) <= MAX_SHIFT
+  );
+}
+
+/** `value` when it is one of the answers, nothing otherwise. */
+function oneOf<Answer extends string>(
+  answers: readonly Answer[],
+  value: unknown,
+): Answer | undefined {
+  return answers.find((answer) => answer === value);
+}
+
+/**
+ * The answers a stored list holds, each one once and in the order of the questionnaire; nothing
+ * when `value` isn't a list. A text that is no longer an answer is left out.
+ */
+function someOf<Answer extends string>(
+  answers: readonly Answer[],
+  value: unknown,
+): Answer[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  return answers.filter((answer) => value.includes(answer));
+}

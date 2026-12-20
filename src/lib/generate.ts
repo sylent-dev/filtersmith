@@ -5,8 +5,9 @@
 // The generator always starts from NeverSink's file, never from a generated one: a theme
 // applied twice doesn't write the same sizes (themes/apply.ts).
 //
-// Loading the base is the caller's work (the island loads the one file of the chosen severity,
-// the local command reads the seven from the disk): here, a text comes in and a text goes out.
+// Loading the base is the caller's work (the island loads the file of each loot level of the
+// pack, the local command reads the seven from the disk): here, a text comes in and a text goes
+// out, for one file of the pack at a time.
 import { headerOf } from "./header";
 import { parseFilter } from "./parser/parse";
 import { writeChecked } from "./parser/write";

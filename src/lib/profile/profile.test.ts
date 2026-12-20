@@ -1,0 +1,273 @@
+// The profile: its suggested answers, and a profile read back from what a browser stored.
+import { describe, expect, it } from "vitest";
+import {
+  CLASSES,
+  DEFAULT_PROFILE,
+  DEFENCES,
+  ECONOMIES,
+  MAIN_HAND_WEAPONS,
+  OFF_HAND_WEAPONS,
+  parseProfile,
+  readProfile,
+  SCROLLS,
+  showsCraftBases,
+  WEAPONS,
+  type Profile,
+} from "./profile";
+
+/** A profile where every answer differs from its suggestion. */
+const FILLED: Profile = {
+  stage: "maps-tier-6-to-10",
+  classes: ["warrior", "druid"],
+  weapons: ["two-hand-mace", "talisman", "shield"],
+  defences: ["armour", "armour-energy-shield"],
+  economy: "ssf",
+  craft: false,
+  scrolls: "hide",
+  lootShift: -2,
+  theme: "grimoire",
+};
+
+/** What JSON gives back of a value: the way a stored profile comes back. */
+const throughJson = (value: unknown): unknown =>
+  JSON.parse(JSON.stringify(value));
+
+describe("the answers of the questionnaire", () => {
+  // The lists of specs.md (The questionnaire), written a second time.
+  it("are the 8 classes", () => {
+    expect(CLASSES).toEqual([
+      "warrior",
+      "ranger",
+      "witch",
+      "sorceress",
+      "mercenary",
+      "monk",
+      "huntress",
+      "druid",
+    ]);
+  });
+
+  it("are the 14 weapons of the main hand, then the 4 of the off hand", () => {
+    expect(MAIN_HAND_WEAPONS).toEqual([
+      "crossbow",
+      "bow",
+      "spear",
+      "quarterstaff",
+      "one-hand-mace",
+      "two-hand-mace",
+      "one-hand-sword",
+      "two-hand-sword",
+      "dagger",
+      "sceptre",
+      "wand",
+      "staff",
+      "talisman",
+      "trap",
+    ]);
+    expect(OFF_HAND_WEAPONS).toEqual(["shield", "buckler", "quiver", "focus"]);
+    expect(WEAPONS).toEqual([...MAIN_HAND_WEAPONS, ...OFF_HAND_WEAPONS]);
+    expect(new Set(WEAPONS).size).toBe(18);
+  });
+
+  it("are the six families of armour bases", () => {
+    expect(DEFENCES).toEqual([
+      "armour",
+      "evasion",
+      "energy-shield",
+      "armour-evasion",
+      "armour-energy-shield",
+      "evasion-energy-shield",
+    ]);
+  });
+
+  it("are trade and SSF", () => {
+    expect(ECONOMIES).toEqual(["trade", "ssf"]);
+  });
+
+  it("are the three ways of the Scrolls of Wisdom", () => {
+    expect(SCROLLS).toEqual(["show", "discreet", "hide"]);
+  });
+});
+
+describe("the suggested answers", () => {
+  it("are those of a beginner who starts the campaign, with no build", () => {
+    expect(DEFAULT_PROFILE).toEqual({
+      stage: "acts-1-to-3",
+      classes: [],
+      weapons: [],
+      defences: [],
+      economy: "trade",
+      craft: true,
+      scrolls: "discreet",
+      lootShift: 0,
+      theme: "dark-fantasy",
+    });
+  });
+
+  it("hide nothing: the craft bases and the scrolls stay shown", () => {
+    expect(showsCraftBases(DEFAULT_PROFILE)).toBe(true);
+    expect(DEFAULT_PROFILE.scrolls).not.toBe("hide");
+  });
+
+  it("come back from JSON as they are", () => {
+    expect(throughJson(DEFAULT_PROFILE)).toEqual(DEFAULT_PROFILE);
+    expect(readProfile(throughJson(DEFAULT_PROFILE))).toEqual(DEFAULT_PROFILE);
+  });
+});
+
+describe("readProfile", () => {
+  it("gives back a profile that went through JSON", () => {
+    expect(readProfile(throughJson(FILLED))).toEqual(FILLED);
+    expect(parseProfile(JSON.stringify(FILLED))).toEqual(FILLED);
+  });
+
+  it("gives the suggested answers for a value that isn't a profile", () => {
+    for (const value of [
+      undefined,
+      null,
+      3,
+      "profile",
+      true,
+      [],
+      [FILLED],
+      {},
+    ]) {
+      expect(readProfile(value)).toEqual(DEFAULT_PROFILE);
+    }
+  });
+
+  it("gives a new profile with new lists, never the suggested answers themselves", () => {
+    const read = readProfile(undefined);
+    expect(read).not.toBe(DEFAULT_PROFILE);
+    expect(read.classes).not.toBe(DEFAULT_PROFILE.classes);
+    expect(read.weapons).not.toBe(DEFAULT_PROFILE.weapons);
+    expect(read.defences).not.toBe(DEFAULT_PROFILE.defences);
+    // What holds the profile may change it.
+    (read.classes as string[]).push("warrior");
+    expect(readProfile(undefined).classes).toEqual([]);
+  });
+
+  it("can't change the suggested answers", () => {
+    expect(Object.isFrozen(DEFAULT_PROFILE)).toBe(true);
+    expect(Object.isFrozen(DEFAULT_PROFILE.classes)).toBe(true);
+    expect(Object.isFrozen(DEFAULT_PROFILE.weapons)).toBe(true);
+    expect(Object.isFrozen(DEFAULT_PROFILE.defences)).toBe(true);
+  });
+
+  it("keeps the answers it knows next to one it doesn't", () => {
+    const wrong: Record<keyof Profile, unknown[]> = {
+      stage: ["act-1", "ACTS-1-TO-3", 1, null, ["acts-4-to-6"]],
+      classes: ["warrior", { warrior: true }, null, 2],
+      weapons: ["bow", null, 0],
+      defences: ["armour", null, {}],
+      economy: ["SSF", "hardcore", true, null],
+      craft: ["yes", 1, 0, null, "true"],
+      scrolls: ["Show", "auto", "always", false, null, ["hide"]],
+      lootShift: [7, -7, 0.5, "1", null, [1], true, 1e21],
+      theme: ["Grimoire", "aura", 3, null],
+    };
+    for (const [field, values] of Object.entries(wrong)) {
+      for (const value of values) {
+        expect(
+          readProfile({ ...FILLED, [field]: value }),
+          `${field}: ${JSON.stringify(value)}`,
+        ).toEqual({
+          ...FILLED,
+          [field]: DEFAULT_PROFILE[field as keyof Profile],
+        });
+      }
+    }
+  });
+
+  it("takes the suggestion of an answer that is missing", () => {
+    for (const field of Object.keys(FILLED) as (keyof Profile)[]) {
+      const rest = Object.fromEntries(
+        Object.entries(FILLED).filter(([key]) => key !== field),
+      );
+      expect(Object.keys(rest)).toHaveLength(8);
+      expect(readProfile(rest), field).toEqual({
+        ...FILLED,
+        [field]: DEFAULT_PROFILE[field],
+      });
+    }
+  });
+
+  it("keeps the known answers of a list, each one once, in the order of the questionnaire", () => {
+    const read = readProfile({
+      ...FILLED,
+      classes: ["druid", "necromancer", "warrior", "druid", 4, null],
+      weapons: ["focus", "bow", "focus", "whip", "crossbow"],
+      defences: ["evasion-energy-shield", "armour", "ward", "armour"],
+    });
+    expect(read.classes).toEqual(["warrior", "druid"]);
+    expect(read.weapons).toEqual(["crossbow", "bow", "focus"]);
+    expect(read.defences).toEqual(["armour", "evasion-energy-shield"]);
+  });
+
+  it("keeps an empty list: no class, no weapon and no defence is an answer", () => {
+    const read = readProfile({
+      ...FILLED,
+      classes: [],
+      weapons: [],
+      defences: [],
+    });
+    expect(read).toEqual({ ...FILLED, classes: [], weapons: [], defences: [] });
+  });
+
+  it("keeps every whole shift the slider can give, and no other", () => {
+    for (const shift of [-6, -1, 0, 1, 6]) {
+      expect(readProfile({ ...FILLED, lootShift: shift }).lootShift).toBe(
+        shift,
+      );
+    }
+    expect(
+      Object.is(readProfile(JSON.parse('{"lootShift":-0}')).lootShift, 0),
+    ).toBe(true);
+  });
+
+  it("drops what the questionnaire doesn't ask", () => {
+    const read = readProfile({
+      ...FILLED,
+      level: 42,
+      ascendancy: "titan",
+    });
+    expect(read).toEqual(FILLED);
+    expect(Object.keys(read)).toEqual(Object.keys(DEFAULT_PROFILE));
+  });
+});
+
+describe("showsCraftBases", () => {
+  it("follows the answer of the player in trade", () => {
+    expect(showsCraftBases({ ...FILLED, economy: "trade", craft: true })).toBe(
+      true,
+    );
+    expect(showsCraftBases({ ...FILLED, economy: "trade", craft: false })).toBe(
+      false,
+    );
+  });
+
+  it("is always true in SSF, and leaves the answer of the player as it is", () => {
+    const ssf: Profile = { ...FILLED, economy: "ssf", craft: false };
+    expect(showsCraftBases(ssf)).toBe(true);
+    expect(showsCraftBases({ ...ssf, craft: true })).toBe(true);
+    expect(readProfile(JSON.parse(JSON.stringify(ssf))).craft).toBe(false);
+  });
+});
+
+describe("parseProfile", () => {
+  it("gives the suggested answers when nothing is stored", () => {
+    expect(parseProfile(null)).toEqual(DEFAULT_PROFILE);
+  });
+
+  it("gives the suggested answers for a text that isn't JSON", () => {
+    for (const text of ["", "{", "undefined", "{stage: 1}", "\u0000"]) {
+      expect(parseProfile(text), JSON.stringify(text)).toEqual(DEFAULT_PROFILE);
+    }
+  });
+
+  it("reads a text of JSON that isn't a profile as the suggested answers", () => {
+    for (const text of ["null", "42", '"acts-1-to-3"', "[]"]) {
+      expect(parseProfile(text)).toEqual(DEFAULT_PROFILE);
+    }
+  });
+});
