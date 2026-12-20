@@ -3,6 +3,10 @@
 //
 // A loot level is never tied to the level of the character: NeverSink's file follows the level
 // of the area by itself, so a stage only says which of his seven files a filter starts from.
+//
+// Two words, one a layer: a « severity » names a file of NeverSink (`Severity`, `baseFileOf`,
+// `PackFile.severity`); a « loot level » is what the player sets with the slider, the severity
+// of the file of a stage (`suggestedLootLevel`, `lootLevelOf`, `Profile.lootShift`).
 import { notchesBetween, shiftSeverity, type Severity } from "./severity";
 
 /** The first choice of question 1. */
@@ -48,7 +52,7 @@ function stageOf(id: StageId): Stage {
 }
 
 /** The loot level suggested for a stage. */
-export function suggestedSeverity(id: StageId): Severity {
+export function suggestedLootLevel(id: StageId): Severity {
   return stageOf(id).suggested;
 }
 
@@ -60,9 +64,36 @@ export function lootLevelOf(id: StageId, shift: number): Severity {
   return shiftSeverity(stageOf(id).suggested, shift);
 }
 
-/** The shift a player asks for when they set the slider to `severity` at a stage. */
-export function shiftTo(id: StageId, severity: Severity): number {
-  return notchesBetween(stageOf(id).suggested, severity);
+/**
+ * The shift a player asks for when they set the slider to `level` at a stage. From a level an
+ * end of the scale held (`sliderOf`), it is the shift of the level they now see: what the end
+ * held back is forgotten.
+ */
+export function shiftTo(id: StageId, level: Severity): number {
+  return notchesBetween(stageOf(id).suggested, level);
+}
+
+/** What the slider of question 8 shows at a stage (specs.md, Home page, its states). */
+export interface Slider {
+  /** The loot level the slider stands on: the one of the file of the stage. */
+  readonly level: Severity;
+  /**
+   * Whether the card says « changed by you », with the link back to the suggestion: for any
+   * shift, even one an end of the scale holds at the suggestion of the stage, since the other
+   * files of the pack are moved.
+   */
+  readonly changed: boolean;
+  /** Whether an end of the scale holds the level: the shift asks for more than it can show. */
+  readonly stopped: boolean;
+}
+
+export function sliderOf(id: StageId, shift: number): Slider {
+  const level = lootLevelOf(id, shift);
+  return {
+    level,
+    changed: shift !== 0,
+    stopped: shiftTo(id, level) !== shift,
+  };
 }
 
 /**

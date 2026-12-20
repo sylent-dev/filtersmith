@@ -93,22 +93,28 @@ export interface Profile {
    * file of the pack (stages.ts), and stays when the player changes their stage.
    */
   readonly lootShift: number;
-  /** Question 9: the `id` of one of `THEMES`. */
+  /**
+   * Question 9: the `id` of one of `THEMES`. A text, where the other answers are closed lists:
+   * a theme declares its `id` as a text (themes/theme.ts), and `readProfile` keeps a known one.
+   */
   readonly theme: string;
 }
 
-/** The suggested answers: the profile of a visitor who hasn't answered yet. */
-export const DEFAULT_PROFILE: Profile = {
+/**
+ * The suggested answers: the profile of a visitor who hasn't answered yet. Frozen, with its
+ * lists: what holds a profile and changes it must not change the suggestions with it.
+ */
+export const DEFAULT_PROFILE: Profile = Object.freeze({
   stage: DEFAULT_STAGE,
-  classes: [],
-  weapons: [],
-  defences: [],
+  classes: Object.freeze([]),
+  weapons: Object.freeze([]),
+  defences: Object.freeze([]),
   economy: "trade",
   craft: true,
   scrolls: "discreet",
   lootShift: 0,
   theme: DEFAULT_THEME.id,
-};
+});
 
 /**
  * Whether the bases worth crafting on stay shown: when the player crafts, and always in SSF,
@@ -123,14 +129,17 @@ export function showsCraftBases(profile: Profile): boolean {
  * of the questionnaire is kept, every other takes its suggestion, and what the questionnaire
  * no longer asks is dropped (specs.md, Main action). It never throws: the value comes from the
  * storage of a browser, which an older version of the site or anything else may have written.
+ * The profile and its lists are new ones, which the caller may change.
  */
 export function readProfile(value: unknown): Profile {
   const stored = isRecord(value) ? value : {};
   return {
     stage: oneOf(stageIds(), stored.stage) ?? DEFAULT_PROFILE.stage,
-    classes: someOf(CLASSES, stored.classes) ?? DEFAULT_PROFILE.classes,
-    weapons: someOf(WEAPONS, stored.weapons) ?? DEFAULT_PROFILE.weapons,
-    defences: someOf(DEFENCES, stored.defences) ?? DEFAULT_PROFILE.defences,
+    classes: someOf(CLASSES, stored.classes) ?? [...DEFAULT_PROFILE.classes],
+    weapons: someOf(WEAPONS, stored.weapons) ?? [...DEFAULT_PROFILE.weapons],
+    defences: someOf(DEFENCES, stored.defences) ?? [
+      ...DEFAULT_PROFILE.defences,
+    ],
     economy: oneOf(ECONOMIES, stored.economy) ?? DEFAULT_PROFILE.economy,
     craft:
       typeof stored.craft === "boolean" ? stored.craft : DEFAULT_PROFILE.craft,

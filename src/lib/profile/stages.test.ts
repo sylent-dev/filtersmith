@@ -9,8 +9,9 @@ import {
   PACK_ARCHIVE,
   packOf,
   shiftTo,
+  sliderOf,
   STAGES,
-  suggestedSeverity,
+  suggestedLootLevel,
   type StageId,
 } from "./stages";
 
@@ -55,7 +56,7 @@ describe("the stages", () => {
   });
 
   it("each suggest a stricter loot level than the stage before", () => {
-    const ranks = IDS.map((id) => rank(suggestedSeverity(id)));
+    const ranks = IDS.map((id) => rank(suggestedLootLevel(id)));
     expect(ranks).toEqual([0, 1, 2, 3, 4, 5]);
   });
 
@@ -97,7 +98,7 @@ describe("the file names", () => {
 describe("the slider", () => {
   it("gives each stage its suggestion when it isn't moved", () => {
     for (const id of IDS) {
-      expect(lootLevelOf(id, 0)).toBe(suggestedSeverity(id));
+      expect(lootLevelOf(id, 0)).toBe(suggestedLootLevel(id));
     }
   });
 
@@ -121,6 +122,91 @@ describe("the slider", () => {
     expect(shiftTo("acts-1-to-3", "soft")).toBe(0);
     expect(shiftTo("maps-tier-1-to-5", "strict")).toBe(1);
     expect(shiftTo("maps-tier-1-to-5", "soft")).toBe(-2);
+  });
+});
+
+describe("the card of the slider", () => {
+  it("says « suggested » only when the slider wasn't moved", () => {
+    for (const id of IDS) {
+      for (const shift of SHIFTS) {
+        expect(sliderOf(id, shift).changed).toBe(shift !== 0);
+      }
+    }
+  });
+
+  it("stands on the loot level of the file of the stage", () => {
+    for (const id of IDS) {
+      for (const shift of SHIFTS) {
+        expect(sliderOf(id, shift).level).toBe(lootLevelOf(id, shift));
+      }
+    }
+  });
+
+  it("says « changed by you » at the suggestion of a stage an end of the scale holds", () => {
+    // A player who softened their filter in the maps, back at the first acts: the slider
+    // stands on Soft, the suggestion, and the other files are still moved.
+    expect(sliderOf("acts-1-to-3", -3)).toEqual({
+      level: "soft",
+      changed: true,
+      stopped: true,
+    });
+    expect(packOf(-3).map((file) => file.severity)).toEqual([
+      "soft",
+      "soft",
+      "soft",
+      "soft",
+      "regular",
+      "semi-strict",
+    ]);
+  });
+
+  it("is stopped when the shift asks for more than the scale holds, and only then", () => {
+    const stopped = IDS.flatMap((id) =>
+      SHIFTS.filter((shift) => sliderOf(id, shift).stopped).map(
+        (shift) => `${id} ${shift}`,
+      ),
+    );
+    // A stage of rank r (0 to 5) shows a shift from -r to 6 - r: 7 of the 13, so 6 are stopped.
+    expect(stopped).toHaveLength(36);
+    IDS.forEach((id, index) => {
+      for (const shift of SHIFTS) {
+        expect(sliderOf(id, shift).stopped, `${id} ${shift}`).toBe(
+          shift < -index || shift > 6 - index,
+        );
+      }
+    });
+    expect(sliderOf("acts-1-to-3", 6).stopped).toBe(false);
+    expect(sliderOf("maps-tier-15-up", 1).stopped).toBe(false);
+    expect(sliderOf("maps-tier-15-up", 2)).toEqual({
+      level: "uber-plus-strict",
+      changed: true,
+      stopped: true,
+    });
+  });
+
+  it("forgets what an end held back when the player moves it from there", () => {
+    // At the first acts with three notches towards « Show more », one notch towards « Show
+    // less » is Regular: one notch over the suggestion, for every file.
+    expect(sliderOf("acts-1-to-3", -3).level).toBe("soft");
+    expect(shiftTo("acts-1-to-3", "regular")).toBe(1);
+    expect(packOf(1).map((file) => file.severity)[3]).toBe("very-strict");
+  });
+});
+
+describe("a value forced past the types", () => {
+  const forced = "acts-7-to-9" as StageId;
+
+  it("is refused rather than read as the first stage", () => {
+    expect(() => fileNameOf(forced)).toThrow(RangeError);
+    expect(() => suggestedLootLevel(forced)).toThrow(RangeError);
+    expect(() => lootLevelOf(forced, 0)).toThrow(RangeError);
+    expect(() => shiftTo(forced, "soft")).toThrow(RangeError);
+    expect(() => sliderOf(forced, 0)).toThrow(RangeError);
+  });
+
+  it("is refused when the shift isn't a whole number", () => {
+    expect(() => packOf(0.5)).toThrow(RangeError);
+    expect(() => lootLevelOf("acts-1-to-3", Number.NaN)).toThrow(RangeError);
   });
 });
 

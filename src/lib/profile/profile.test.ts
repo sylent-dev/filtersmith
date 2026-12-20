@@ -136,8 +136,22 @@ describe("readProfile", () => {
     }
   });
 
-  it("gives a new object, never the suggested answers themselves", () => {
-    expect(readProfile(undefined)).not.toBe(DEFAULT_PROFILE);
+  it("gives a new profile with new lists, never the suggested answers themselves", () => {
+    const read = readProfile(undefined);
+    expect(read).not.toBe(DEFAULT_PROFILE);
+    expect(read.classes).not.toBe(DEFAULT_PROFILE.classes);
+    expect(read.weapons).not.toBe(DEFAULT_PROFILE.weapons);
+    expect(read.defences).not.toBe(DEFAULT_PROFILE.defences);
+    // What holds the profile may change it.
+    (read.classes as string[]).push("warrior");
+    expect(readProfile(undefined).classes).toEqual([]);
+  });
+
+  it("can't change the suggested answers", () => {
+    expect(Object.isFrozen(DEFAULT_PROFILE)).toBe(true);
+    expect(Object.isFrozen(DEFAULT_PROFILE.classes)).toBe(true);
+    expect(Object.isFrozen(DEFAULT_PROFILE.weapons)).toBe(true);
+    expect(Object.isFrozen(DEFAULT_PROFILE.defences)).toBe(true);
   });
 
   it("keeps the answers it knows next to one it doesn't", () => {

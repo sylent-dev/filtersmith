@@ -73,6 +73,18 @@ describe("shiftSeverity", () => {
   });
 });
 
+describe("a text that isn't a severity", () => {
+  // The type refuses it: only a value forced past it gets to these functions.
+  const forced = "extra-strict" as Severity;
+
+  it("is refused rather than read as the softest severity or written in a file name", () => {
+    expect(() => baseFileOf(forced)).toThrow(RangeError);
+    expect(() => shiftSeverity(forced, 0)).toThrow(RangeError);
+    expect(() => notchesBetween(forced, "soft")).toThrow(RangeError);
+    expect(() => notchesBetween("soft", forced)).toThrow(RangeError);
+  });
+});
+
 describe("notchesBetween", () => {
   it("counts the notches from a severity to another", () => {
     expect(notchesBetween("soft", "soft")).toBe(0);
