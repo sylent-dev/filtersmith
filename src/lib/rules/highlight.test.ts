@@ -4,15 +4,18 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import version from "../base/version.json";
+import { readMarkers } from "../parser/markers";
+import { readNames } from "../parser/names";
 import { parseFilter } from "../parser/parse";
 import type { Block, Entry } from "../parser/syntax";
 import { writeChecked, writeFilter } from "../parser/write";
 import { DEFENCES, WEAPONS, type Defence } from "../profile/profile";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
+import { lookOf } from "../themes/rows";
 import type { RowColours } from "../themes/theme";
 import { THEMES } from "../themes/themes";
-import { ARMOUR_CLASSES, weaponClassesOf } from "./gear";
+import { ARMOUR_CLASSES, WEAPON_CLASSES, weaponClassesOf } from "./gear";
 import {
   highlightBuild,
   isOwnBlock,
@@ -516,6 +519,32 @@ const RARE_GEAR = new RegExp(`^Show .*(${CATEGORY})`);
 const RARE_GEAR_OFF = new RegExp(`^#Show .*(${CATEGORY})`);
 const RARE_GEAR_HIDDEN = new RegExp(`^#?Hide .*(${CATEGORY})`);
 
+/**
+ * Every category (`$type`) of the base whose blocks can show a rare weapon or piece of armour in
+ * the row of the gear: the four the rules copy, then those left without a copy, each with its
+ * reason (specs.md, The rares of the build highlighted). A category NeverSink adds fails the
+ * test of the base until it is sorted here.
+ */
+const COPIED = [
+  "leveling->rare->armours",
+  "leveling->rare->weapons",
+  "rr",
+  "ut->rare",
+];
+const NOT_COPIED = [
+  // The catch-all of the campaign: out of reach of a weapon or a piece of armour while the
+  // blocks by class and by family are on; in Uber Strict, it shows every rare of act 1.
+  "leveling->rare->remaining",
+  // Soft alone: a rare of a level under 65 in an area of level 65 or more.
+  "lowstrictnessshowlayer",
+  // The rares with quality or sockets, shown for what they salvage into where a strict file
+  // turned their tier off.
+  "rare->salvagable",
+  // Jewellery, which names its base types and no class.
+  "rr->jewellery",
+  "rr->jewelleryeg",
+];
+
 /** The rules of a block as texts, sorted into what narrows it, its other conditions, its actions. */
 function partsOf(block: Block) {
   const rules = writeFilter({
@@ -617,6 +646,37 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     ).toHaveLength(6);
     expect(baseLines.filter((line) => RARE_GEAR_HIDDEN.test(line))).toEqual([]);
     expect(text).not.toContain("Filtersmith");
+  });
+
+  it("shows a rare piece of gear in the row of the gear from the categories known, and no other", () => {
+    // The row is the theme's (`lookOf`, which has its own tests); the rest is read here: a
+    // block turned on that goes no further (`Continue`), takes a rare, and a weapon or a piece
+    // of armour when it names classes.
+    const gearClasses = new Set([
+      ...Object.values(WEAPON_CLASSES).flat(),
+      ...ARMOUR_CLASSES,
+    ]);
+    const found = new Set<string>();
+    for (const entry of base.entries) {
+      if (entry.kind !== "block" || entry.disabled) continue;
+      if (entry.keyword !== "Show") continue;
+      const tails = (keyword: string) =>
+        entry.lines
+          .filter((line) => line.keyword === keyword)
+          .map((line) => line.tail);
+      const markers = readMarkers(entry.tail);
+      if (lookOf(markers) !== "gear" || tails("Continue").length > 0) continue;
+      if (!tails("Rarity").every((tail) => /\bRare\b/.test(tail))) continue;
+      const takesGear = tails("Class").every((tail) =>
+        (readNames(tail)?.names ?? []).some((named) => gearClasses.has(named)),
+      );
+      if (takesGear) found.add(markers.type?.join("->") ?? entry.tail);
+    }
+    const known = [...COPIED, ...NOT_COPIED];
+    expect([...found].filter((type) => !known.includes(type))).toEqual([]);
+    // The softest file turns every one of them on: the list holds no category of the past.
+    if (name === "0-soft.filter")
+      expect([...found].sort()).toEqual(known.sort());
   });
 
   it("has no such block the rules can't narrow", () => {

@@ -19,6 +19,10 @@ import type { Theme } from "./themes/theme";
 export interface GenerateOptions {
   /** The text of NeverSink's file of the chosen severity (src/lib/base/). */
   readonly base: string;
+  /**
+   * The theme the file is drawn in. It decides alone: `profile.theme`, its name among the
+   * answers, isn't read here, and the caller gives the two in agreement.
+   */
   readonly theme: Theme;
   /** The answers of the player, whose rules are added to the file. */
   readonly profile: Profile;

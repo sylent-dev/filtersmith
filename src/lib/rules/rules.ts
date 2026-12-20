@@ -16,7 +16,10 @@ import { checkClasses, type LeftOut } from "./names";
 /** A filter with the rules of a profile, and the names its rules had to leave out. */
 export interface RuledFilter {
   readonly file: FilterFile;
-  /** Empty for a base the rules were tested on: a name of a rule the file doesn't hold. */
+  /**
+   * Empty for a base the rules were tested on: a name of a rule that no block turned on of
+   * the file names exactly.
+   */
   readonly leftOut: readonly LeftOut[];
 }
 
@@ -29,7 +32,14 @@ export function applyRules(
   profile: Profile,
   theme: Theme,
 ): RuledFilter {
-  const names = listNames(file);
+  // Only a line the game reads proves that it accepts a name: a block turned off is a comment
+  // to it, where a name the game dropped could stay without NeverSink's file failing to load.
+  const names = listNames({
+    ...file,
+    entries: file.entries.filter(
+      (entry) => entry.kind !== "block" || !entry.disabled,
+    ),
+  });
   // In the order of the questionnaire, each family once, whatever built the profile.
   const defences = DEFENCES.filter((defence) =>
     profile.defences.includes(defence),

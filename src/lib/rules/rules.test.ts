@@ -106,6 +106,61 @@ describe("applyRules", () => {
     ]);
   });
 
+  it("keeps a class the file doesn't name out of a block that names none", () => {
+    // The copy of a block that names its classes keeps those the two share, so a name the file
+    // doesn't hold can't reach it; the copy of a block that names none gets the whole list of
+    // the build, and only the check keeps the name out of it.
+    const tiers = [
+      "Show # $type->rr $tier->t1_top !gear_highlightedsize",
+      "\tRarity Rare",
+      '\tBaseType == "Gemini Bow"',
+      "",
+      "Show # $type->rr $tier->t5 !gear_weakrare1",
+      '\tClass == "Bows" "Boots"',
+      "",
+    ];
+    const { lines, leftOut } = rule(tiers, {
+      weapons: ["bow", "spear"],
+      defences: ["evasion"],
+    });
+    expect(leftOut.map(({ name }) => name)).toEqual([
+      "Spears",
+      "Body Armours",
+      "Gloves",
+      "Helmets",
+    ]);
+    // The two copies of the tier that names no class: the weapons, then the family.
+    const copies = lines.slice(0, lines.indexOf(tiers[0]));
+    expect(copies.filter((line) => line.startsWith("\tClass"))).toEqual([
+      '\tClass == "Bows"',
+      '\tClass == "Boots"',
+    ]);
+  });
+
+  it("doesn't take a class for known when only a block turned off names it", () => {
+    // The game never read that block: the name may be one it dropped.
+    const tiers = [
+      "Show # $type->rr $tier->t1_top !gear_highlightedsize",
+      "\tRarity Rare",
+      '\tBaseType == "Gemini Bow"',
+      "",
+      "#Show # $type->rr $tier->t5 !gear_weakrare1",
+      '#\tClass == "Bows" "Spears"',
+      "",
+      "Show # $type->rr $tier->t5_other !gear_weakrare1",
+      '\tClass == "Bows"',
+      "",
+    ];
+    const { lines, leftOut } = rule(tiers, { weapons: ["bow", "spear"] });
+    expect(leftOut).toEqual([{ keyword: "Class", name: "Spears" }]);
+    expect(lines.filter((line) => line.includes("Spears"))).toEqual([tiers[5]]);
+    expect(lines.slice(0, 3)).toEqual([
+      "Show # Filtersmith: rare of the build (weapons)",
+      "\tRarity Rare",
+      '\tClass == "Bows"',
+    ]);
+  });
+
   it("writes no rule when the file names none of its classes", () => {
     const { lines, leftOut } = rule(BLOCK, { weapons: ["spear"] });
     expect(leftOut).toEqual([{ keyword: "Class", name: "Spears" }]);

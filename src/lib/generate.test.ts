@@ -196,14 +196,28 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
   });
 
   it("reports the names of a rule the base doesn't hold, and writes the rule without them", () => {
+    // A tier that names no class comes first: its copy gets the whole list of the build, where
+    // a name the base doesn't hold would be written if the rules didn't leave it out.
+    const tier = [
+      "Show # $type->rr $tier->t1_top !gear_highlightedsize",
+      "\tRarity Rare",
+      '\tBaseType == "Gemini Bow"',
+      "",
+    ].join("\n");
     const { text, leftOut } = generateFilter({
-      base,
+      base: `${tier}\n${base}`,
       theme: darkFantasy,
       profile: { ...profile, weapons: ["bow", "quiver"] },
       date,
     });
     expect(leftOut).toEqual([{ keyword: "Class", name: "Quivers" }]);
-    expect(text).toContain('\tClass == "Bows"\n');
+    expect(
+      text.split("\n").filter((line) => line.startsWith("\tClass")),
+    ).toEqual([
+      '\tClass == "Bows"',
+      '\tClass == "Bows"',
+      '\tClass == "Body Armours" "Boots" "Bows" "Gloves" "Helmets" "Wands"',
+    ]);
     expect(text).not.toContain("Quivers");
   });
 });
@@ -317,6 +331,29 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         expect(own > 0).toBe(rareGear > 0);
         expect(kept).toEqual(lines);
         expect(built.text === text).toBe(rareGear === 0);
+      });
+
+      it("draws Filtersmith's blocks in the rare of the build of this theme", () => {
+        // `BUILD` names dark fantasy as its theme: the theme the generator is given decides.
+        const rgb = (hex: string) =>
+          [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(" ");
+        const row = theme.rows.buildRare;
+        const expected = [
+          `\tSetBackgroundColor ${rgb(row.background)}`,
+          `\tSetBorderColor ${rgb(row.border)}`,
+          `\tSetTextColor ${rgb(row.text)}`,
+        ];
+        const blocks = built.text.split("\nShow # Filtersmith: ").slice(1);
+        expect(blocks.length > 0).toBe(rareGear > 0);
+        for (const block of blocks) {
+          // The three colours of the block, without the alpha NeverSink wrote.
+          const colours = block
+            .slice(0, block.indexOf("\n\n"))
+            .split("\n")
+            .filter((rule) => /^\tSet(Text|Border|Background)Color /.test(rule))
+            .map((rule) => rule.split(" ").slice(0, 4).join(" "));
+          expect(colours.sort()).toEqual(expected);
+        }
       });
 
       it("writes Filtersmith's name on its own blocks only", () => {

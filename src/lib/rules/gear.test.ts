@@ -215,10 +215,11 @@ describe.each(Object.keys(version.files))("the gear in %s", (name) => {
     return found;
   }
 
-  it("names every item class of the tables exactly", () => {
+  it("names every item class of the tables exactly, in a block turned on", () => {
+    // A block turned off is a comment to the game: only a line it reads proves the name.
     const exact = new Set(
       lines
-        .filter((line) => /^#?\tClass == /.test(line))
+        .filter((line) => /^\tClass == /.test(line))
         .flatMap((line) =>
           [...line.matchAll(/"([^"]*)"/g)].map((match) => match[1]),
         ),

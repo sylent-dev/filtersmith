@@ -33,6 +33,12 @@ import { defenceConditions, defenceOf } from "./gear";
  * rare when the theme draws it in the row of the gear: the others (a high unidentified tier on a
  * good base, in the row of the bases to craft) keep NeverSink's look, like everything he places
  * before them, which is worth more than a rare of the build.
+ *
+ * Two other categories show a rare of the build in the row of the gear where a strict file
+ * turned its tier off, and get no copy (specs.md, The rares of the build highlighted): the rares
+ * with quality or sockets (`rare->salvagable`), shown for what they salvage into, and the
+ * catch-all of the campaign (`leveling->rare->remaining`), which only the rares of act 1 of Uber
+ * Strict reach. The test of the base holds the list of the categories closed.
  */
 export const RARE_GEAR_TYPES: readonly (readonly string[])[] = [
   ["rr"],
