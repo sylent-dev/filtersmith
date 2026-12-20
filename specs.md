@@ -14,7 +14,7 @@ Scope of the V1:
 
 1. The questionnaire (on-boarding).
 2. Three themes (dark fantasy by default, ink and vellum, grimoire), with a live preview.
-3. The generation and the download of the filters: a pack of filters, one for each stage of the progression, built with the player's answers ([Open questions](#open-questions), 20).
+3. The generation and the download of the filters: a pack of filters, one for each stage of the progression, built with the player's answers ([The pack of filters](#the-pack-of-filters)).
 
 Later, in [backlog.md](backlog.md): more themes, a profile shareable by link, the console, content pages (guides, gallery of themes, patch notes). The French version comes in cycle 2 ([Content](#content)).
 
@@ -61,10 +61,10 @@ The layout of each page is agreed on the wireframes, then the mock-up is the ref
 The layout was agreed on the wireframes ([docs/wireframes/home.excalidraw](docs/wireframes/home.excalidraw), layout A, approved by the owner on 2026-12-19, with the layouts set aside, B « preview first » and C « quick start », at the bottom of the file). Its blocks, in order:
 
 1. **The header**: the logo and the name; on a computer, « for Path of Exile 2 · PC » on the right.
-2. **The promise** in one sentence (“Forge your PoE2 loot filter in a minute.”) and one line on what the tool does (“Answer ten questions, download a filter built on NeverSink’s. Nothing leaves your browser.”). At phone width, the note that the filter is installed on a PC follows it ([Main action](#main-action)).
-3. **The questionnaire** ([The questionnaire](#the-questionnaire)), in three groups with a title each: « Your character » (questions 1 to 5), « Your loot » (6 to 9), « The look » (10).
+2. **The promise** in one sentence (“Forge your PoE2 loot filter in a minute.”) and one line on what the tool does (“Answer nine questions, download your filters built on NeverSink’s. Nothing leaves your browser.”). At phone width, the note that the filter is installed on a PC follows it ([Main action](#main-action)).
+3. **The questionnaire** ([The questionnaire](#the-questionnaire)), in three groups with a title each: « Your character » (questions 1 to 4), « Your loot » (5 to 8), « The look » (9).
 4. **The live preview**: a set of example drops shown with the theme, the loot level and the profile, updated at each answer; the drops the chosen level hides are drawn dashed and marked « hidden ». It is indicative: the exact font and frame come from the game.
-5. **The download** of the `.filter`: the button, the file name and its size under it, then « Forget my answers ».
+5. **The download** ([The pack of filters](#the-pack-of-filters)): the button « Download your filters », under it the name of the archive, « 6 filters » and its size, then the link “Only the filter for where I play now” with the name of that file, then « Forget my answers ».
 6. **The install instructions** ([Player install text](#player-install-text)) and the reminder to download the file again after a patch; next to them, once the legal notice allows it, the Ko-fi link and the line supporting NeverSink ([Contact details and legal information](#contact-details-and-legal-information)).
 7. The credit to NeverSink’s filter and its MIT licence (“Built on NeverSink’s loot filter for PoE2 (MIT licence): what it shows and hides is NeverSink’s work; Filtersmith adds your profile and a theme.”), then **the footer**: the legal notice, « Report a problem » (the issues of the repository), NeverSink’s filter, and the statement that Filtersmith is not official.
 
@@ -73,22 +73,22 @@ The layout was agreed on the wireframes ([docs/wireframes/home.excalidraw](docs/
 **Its states** (drawn on the wireframes):
 
 - **Welcome back**: a visitor whose answers are saved finds them, with a line above the questions (“Welcome back: your answers are restored from this device.”) and « Forget my answers ».
-- **Loot level changed by hand**: the card of question 9 says « changed by you », with a link back to the suggestion; the preview and the file name follow.
-- **Building the file**: the button is turned off and says “Building your filter…”.
-- **Downloaded**: “✓ Downloaded: <file name>”, then a link that stands out, “Now install it: 3 steps, just below ↓”; the button becomes « Download again ».
-- **The base file didn’t load**: a message (“The filter couldn’t be built: NeverSink’s base file didn’t load. Check your connection, then try again.”), « Try again » and « Report a problem »; the button stays off.
+- **Loot level changed by hand**: the card of question 8 says « changed by you », with a link back to the suggestion; the preview follows, and every file of the pack moves by as many notches ([The pack of filters](#the-pack-of-filters)).
+- **Building the files**: the button is turned off and says “Building your filters…”.
+- **Downloaded**: “✓ Downloaded: <file name>”, then a link that stands out, “Now install them: 4 steps, just below ↓”; the button becomes « Download again ».
+- **A base file didn’t load**: a message (“The filters couldn’t be built: NeverSink’s base files didn’t load. Check your connection, then try again.”), « Try again » and « Report a problem »; the button stays off.
 - **JavaScript off or failed**: in place of the questions, the preview and the download, a message that the filter is built in the browser, with JavaScript, and a link to NeverSink’s filter as it is, on GitHub; the install instructions and the rest of the page stay.
 
 Acceptance criteria:
 
-- A visitor who answers the questions with the suggested values downloads a `.filter` in under a minute, at desktop width.
-- The severity is suggested from the level and the progression, and can be changed; the preview and the file follow the change.
+- A visitor who answers the questions with the suggested values downloads their filters in under a minute, at desktop width.
+- The severity is suggested from where the player plays, and can be changed; the preview and the files follow the change.
 - Every answer changes the preview at once, without reloading the page; on a computer, the preview and the download stay in view while the questions scroll.
 - A drop that the chosen loot level hides is marked as hidden on the preview.
-- The downloaded file loads in the game without an error, for each of the 7 severities (checked by hand in the game: [Validation in the game](#validation-in-the-game)).
+- Every downloaded file loads in the game without an error, for each of the 7 severities (checked by hand in the game: [Validation in the game](#validation-in-the-game)).
 - The header of the downloaded file names Filtersmith and its version, NeverSink's version, the credit and the whole MIT license, the disclaimer ([Contact details and legal information](#contact-details-and-legal-information)), the date and the summary of the profile ([Generation pipeline](#generation-pipeline)).
 - The questionnaire is usable with the keyboard only, every field has a visible label, and the focus is visible.
-- No answer is sent to a server: the site works with the network cut once the page and the base file are loaded (the visit counter then counts nothing, without an error).
+- No answer is sent to a server: the site works with the network cut once the page and the base files are loaded (the visit counter then counts nothing, without an error).
 - A visitor who comes back finds their answers; « Forget my answers » brings back the suggested answers.
 - At phone width, the page is readable and usable and a note says that the filter is installed on a PC ([Main action](#main-action)).
 
@@ -106,31 +106,60 @@ The answers are stored in a typed `Profile` object, serialisable to JSON (so tha
 
 | # | Question | Answers |
 |---|---|---|
-| 1 | **Level of your character** | A number (whether it stays a question: open question 6). |
-| 2 | **Where you play** | Campaign or maps (atlas) first, then the act (Act 1 to Act 6) or the waystone tier (in ranges, e.g. Tier 1–5, 6–10, 11–14, 15+, settled with open question 5). One answer. |
-| 3 | **Class** | One or more of the 8 classes (Warrior, Ranger, Witch, Sorceress, Mercenary, Monk, Huntress, Druid); the ascendancy isn’t asked (decided by the owner on 2026-12-19). The classes fill in the weapons and the defence (several classes: all of theirs), which the player then changes. |
-| 4 | **Weapons you use** | One or more, main hand (crossbow, bow, spear, quarterstaff, one-hand mace, two-hand mace, one-hand sword, two-hand sword, dagger, sceptre, wand, staff, talisman, trap) and off hand (shield, buckler, quiver, focus); matched to the classes of the base at step 6b. |
-| 5 | **Defence of your armour** | One or more of the six families of armour bases: armour, evasion, energy shield, armour / evasion, armour / energy shield, evasion / energy shield. |
-| 6 | **Trade or SSF** (solo self-found) | One answer: changes what is worth keeping. |
-| 7 | **Do you craft?** | Yes / no. Its line says what is at stake: “Yes shows the bases worth crafting on (high item level, the best types). No hides them: fewer drops to sort.” |
-| 8 | **Scrolls of Wisdom** | Show / discreet / hide. |
-| 9 | **How much loot to show** | NeverSink’s 7 severities on a slider, from « Show more » (Soft) to « Show less » (Uber Plus Strict), suggested from the level and where the player plays; a card under it gives the name of the level, what it hides and for whom, in two lines (written at step 6a from NeverSink’s descriptions), and says « suggested » or « changed by you ». |
-| 10 | **Theme** | Dark fantasy (default), ink and vellum or grimoire, seen on the live preview ([The themes](#the-themes)). |
+| 1 | **Where you play** | Campaign or maps (atlas) first, then the stage: « Acts 1–3 » or « Acts 4–6 » in the campaign; the waystone tier in the maps, in four ranges (« Tier 1–5 », « Tier 6–10 », « Tier 11–14 », « Tier 15+ »). One answer: one of the six stages of [the pack](#the-pack-of-filters). Suggested: « Acts 1–3 ». |
+| 2 | **Class** | One or more of the 8 classes (Warrior, Ranger, Witch, Sorceress, Mercenary, Monk, Huntress, Druid); the ascendancy isn’t asked (decided by the owner on 2026-12-19). The classes fill in the weapons and the defence (several classes: all of theirs), which the player then changes; they change nothing else in the filter. |
+| 3 | **Weapons you use** | One or more, main hand (crossbow, bow, spear, quarterstaff, one-hand mace, two-hand mace, one-hand sword, two-hand sword, dagger, sceptre, wand, staff, talisman, trap) and off hand (shield, buckler, quiver, focus); matched to the classes of the base at step 6b. |
+| 4 | **Defence of your armour** | One or more of the six families of armour bases: armour, evasion, energy shield, armour / evasion, armour / energy shield, evasion / energy shield. |
+| 5 | **Trade or SSF** (solo self-found) | One answer: changes what is worth keeping. |
+| 6 | **Do you craft?** | Yes / no. Its line says what is at stake: “Yes shows the bases worth crafting on (high item level, the best types). No hides them: fewer drops to sort.” |
+| 7 | **Scrolls of Wisdom** | Show / discreet / hide. |
+| 8 | **How much loot to show** | NeverSink’s 7 severities on a slider, from « Show more » (Soft) to « Show less » (Uber Plus Strict), suggested from where the player plays; a card under it gives the name of the level, what it hides and for whom, in two lines ([The loot levels](#the-loot-levels)), and says « suggested » or « changed by you ». |
+| 9 | **Theme** | Dark fantasy (default), ink and vellum or grimoire, seen on the live preview ([The themes](#the-themes)). |
 
-The classes, the acts, the waystone tiers and the weapons are tiles with an image, chosen in the mock-up (step 7); the other answers are buttons. The questions with several answers (3, 4, 5) are check boxes, the others take one answer (radio buttons, the slider for question 9), each usable with the keyboard. Every answer has a suggestion, so that a visitor can download at once.
+The classes, the stages of question 1 and the weapons are tiles with an image, chosen in the mock-up (step 7); the other answers are buttons. The questions with several answers (2, 3, 4) are check boxes, the others take one answer (radio buttons, the slider for question 8), each usable with the keyboard. Every answer has a suggestion, so that a visitor can download at once.
 
-Severity suggested by default:
+**The level of the character isn’t asked** (decided by the owner on 2026-12-20, open question 6). NeverSink’s file already follows the progression by itself, through the level of the area (`AreaLevel`, 273 conditions in each file), so a rule tied to the player’s level would make the file go out of date as they progress; and where the player plays is enough to suggest the loot level. The class only fills in the weapons and the defence.
 
-- Campaign and the first maps → **Semi-Strict** (recommended by NeverSink to beginners).
-- Advanced maps → **Strict** or **Very Strict**.
+What Trade or SSF keeps or hides, and what « discreet » means, are open questions (7 and 8).
 
-The exact thresholds, what the level and the class change, and what « discreet » means are open questions (5 to 8).
+## The pack of filters
+
+Decided by the owner on 2026-12-19 and 2026-12-20 (open questions 5 and 20). The download gives **six filters, one for each stage of the progression**, each with the player’s profile and theme and with a loot level of its own, so that a beginner moves to the next file from the list of the game as they progress, without coming back to the site. The stages are the answers of question 1.
+
+| # | Stage | Suggested loot level | File |
+|---|---|---|---|
+| 1 | Campaign, acts 1 to 3 | Soft | `filtersmith-1-acts-1-to-3.filter` |
+| 2 | Campaign, acts 4 to 6 | Regular | `filtersmith-2-acts-4-to-6.filter` |
+| 3 | Maps, waystones of tier 1 to 5 | Semi-Strict | `filtersmith-3-maps-tier-1-to-5.filter` |
+| 4 | Maps, waystones of tier 6 to 10 | Strict | `filtersmith-4-maps-tier-6-to-10.filter` |
+| 5 | Maps, waystones of tier 11 to 14 | Very Strict | `filtersmith-5-maps-tier-11-to-14.filter` |
+| 6 | Maps, waystones of tier 15 and up | Uber Strict | `filtersmith-6-maps-tier-15-up.filter` |
+
+- **Why these levels.** NeverSink recommends Semi-Strict to beginners and says that Very Strict or above should not be used while levelling (his README). Compared block by block in 1.0.1a, each notch of this table changes something where its stage plays: from Soft to Regular, the outdated flasks (from an area of level 15) and the last layer that shows every remaining normal or magic item of the campaign; from Regular to Semi-Strict, in the campaign only four currency shards (Alchemy, Artificer’s, Regal and Transmutation Shard), and everything else in the areas of level 65 or more, the maps; Strict then Very Strict turn off what NeverSink shows only in the first maps (areas of level 65 to 70, then 65 to 75). Uber Plus Strict is never suggested: the player reaches it by hand. Set aside: Regular then Semi-Strict in the campaign and Strict from the first maps, whose two campaign files would differ by four shards, and which sends a beginner to Strict on their first map.
+- **The slider of question 8 moves the whole pack.** It shows the loot level of the file of the stage where the player plays. Moving it shifts **every file by the same number of notches**, within Soft and Uber Plus Strict: one notch towards « Show less » gives Regular, Semi-Strict, Strict, Very Strict, Uber Strict, Uber Plus Strict. The `Profile` keeps the shift, not a level: a player who changes their stage keeps their taste for more or less loot. A change kept to the file of the current stage would leave it equal to its neighbour. At the ends, the files stopped by Soft or by Uber Plus Strict share a loot level (a shift of one notch towards « Show more »: Soft for both files of the campaign): the pack keeps its six files under the same names, so that the player always finds the file of their stage.
+- **Always the whole pack**, in one archive, `filtersmith-filters.zip`: six downloads in a row make the browser ask for a permission. A second link, “Only the filter for where I play now”, gives the one `.filter` of the stage of question 1, under the name it has in the pack, so that a file downloaded again replaces the former one.
+- **The names** are in small letters with hyphens (decided by the owner on 2026-12-20): no character a system or an archive may treat differently, and no two names that differ by their capitals alone, which Linux tells apart; the ranges are written with `to`, since `1-acts-1-3` reads as a row of numbers. The number in front keeps the stages in order in the list of the game, to check there with the pack (step 10d): how the list sorts and shows them.
+- **The base files**: the pack needs NeverSink’s file of each of its loot levels, six of the seven at most, loaded when the player downloads, never with the page ([Constraints](#constraints)).
+
+## The loot levels
+
+The card under the slider of question 8 names the level and says, in two lines, what it hides and for whom. The facts come from NeverSink’s README and from the comparison of his 7 files block by block (1.0.1a); the wording is refined in the mock-up, and lives with the texts of the site.
+
+| Level | What it hides | For whom |
+|---|---|---|
+| Soft | Almost nothing: the outdated flasks and the plain gear still show. | Your first acts, when any drop can be an upgrade. |
+| Regular | The flasks you have outgrown and the gear no rule singles out. | The rest of the campaign. |
+| Semi-Strict | The smallest currency shards; in maps, Scrolls of Wisdom and the lowest tiers of rare gear. | Your first maps: NeverSink’s pick for beginners. |
+| Strict | More normal and magic gear, plain charms, more low-tier rares. | Maps from tier 6. |
+| Very Strict | Small piles of gold, common runes and most gear under the top tiers. | Maps from tier 11. Not for the campaign. |
+| Uber Strict | Most rare gear, the levelling gear, low waystones and the least valuable uniques. | Maps from tier 15. |
+| Uber Plus Strict | Nearly all gear, most gems, low currency and more uniques. | Fast farming at the very top; never suggested. |
 
 ## The NeverSink base
 
 - Repository: <https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2>. **MIT license**: the files may be embedded and modified, publicly too, **provided the license notice is kept**: its `LICENSE` in the repository, the credit in the README, on the site, and in the header of every generated `.filter`.
 - Version examined: **1.0.1a** (2026-12-17). The game came out in 1.0 on 2026-12-11.
-- Patch **1.0.0c** renamed three currencies (Crimson Copper/Leather/Silver → Sanguar Resin/Thread/Oil) and broke filters; NeverSink fixed it in 1.0.1 at once. **The item names change with the patches: the base must be easy to update.** A script downloads the 7 files and the `LICENSE` into the project, versioned, with the NeverSink version written next to them; the site loads **only** the file of the chosen severity.
+- Patch **1.0.0c** renamed three currencies (Crimson Copper/Leather/Silver → Sanguar Resin/Thread/Oil) and broke filters; NeverSink fixed it in 1.0.1 at once. **The item names change with the patches: the base must be easy to update.** A script downloads the 7 files and the `LICENSE` into the project, versioned, with the NeverSink version written next to them; the site loads **only** the files of the loot levels of the pack, when the player downloads ([The pack of filters](#the-pack-of-filters)).
 
 ### The 7 severities, 7 files (about 290 KB each)
 
@@ -186,7 +215,7 @@ What the game does **not** allow: changing the font, the shape of the frame, rou
 
 ## The themes
 
-Validated by the owner on 2026-12-19: **three themes**, which the player chooses near the end of the questionnaire (question 10): **dark fantasy** (the default), **ink and vellum** and **grimoire**. They were chosen among thirteen on the page of the themes, [docs/mockups/theme.html](docs/mockups/theme.html), which keeps the ten set aside, every style of the base and the choices below. Principle: rarity reads mostly through **size** and **contrast**, and the common drops blend into the scenery.
+Validated by the owner on 2026-12-19: **three themes**, which the player chooses at the end of the questionnaire (question 9): **dark fantasy** (the default), **ink and vellum** and **grimoire**. They were chosen among thirteen on the page of the themes, [docs/mockups/theme.html](docs/mockups/theme.html), which keeps the ten set aside, every style of the base and the choices below. Principle: rarity reads mostly through **size** and **contrast**, and the common drops blend into the scenery.
 
 Each theme lives in **one file** of `src/lib/themes/` (`dark-fantasy.ts`, `ink-and-vellum.ts`, `grimoire.ts`), read **both** by the preview and by the generator. The three themes share everything but their colours: the rows, the mapping of the styles, the font sizes, the beams.
 
@@ -264,14 +293,14 @@ The `Hide` blocks are kept as they are, with NeverSink's colours: the strict fil
 
 ## Generation pipeline
 
-1. Choose the base file of the chosen severity.
+1. For each file of [the pack](#the-pack-of-filters), choose the base file of its loot level; the steps that follow are run for each one.
 2. **Parse** it into blocks, keeping the comments and the lines not understood as they are.
 3. **Apply the theme** chosen: change only the style actions (the colours, `SetFontSize`, `PlayEffect`) from the `!style` marker, as [What the theme writes](#what-the-theme-writes) says. **Never touch** the conditions, `Continue`, `Show`/`Hide`, nor the order.
 4. **Add the rules of the profile at the top**: highlight the weapons and the defence type of the build, hide the useless weapons and armours (without hiding what has value: uniques, high-level craft bases, etc.), the Scrolls of Wisdom, the bases to craft if craft is yes, etc.
 5. **Add a header** at the top, above NeverSink's own, which stays as he writes it (his credit, his links, his version and severity): Filtersmith and its version, the address of the site, the date, the theme, NeverSink's version and repository, the disclaimer, what Filtersmith changed, where to report a problem (to Filtersmith, not to NeverSink, whose file this no longer is), then **the whole text of NeverSink's `LICENSE`**: the MIT license asks that its copyright and permission notices go with every copy of a substantial part of the work, and a generated file is one, downloaded alone. The summary of the profile joins it at step 6c. The header is in English whatever the language of the site, like NeverSink's, and in plain ASCII (straight apostrophes), whatever the player opens the file with. The whole license, the line that sends the problems to Filtersmith and the header in English and in ASCII were confirmed by the owner on 2026-12-19.
 6. **Validate**: every `Class` / `BaseType` used in Filtersmith's rules exists in the base.
 7. **Read the file back**: the text is parsed again and must give the very tree it was written from (the header, the themed blocks, the rules of the profile); otherwise no file is given, and the page says the generation failed. A text that holds a character the game may read as the end of a line where the parser reads none (a carriage return alone, a line separator of Unicode) is refused the same way. A file the game would read otherwise than Filtersmith built it (a block more, a value glued to its keyword) is then never downloaded, as far as the parser reads like the game: the check doesn't prove what the game does of a line the parser doesn't understand, which nothing builds, nor that the value of a rule is one the game accepts, which is the work of what builds the rule ([docs/technical-choices.md](docs/technical-choices.md#generator)).
-8. **Download** the `.filter`, under a simple file name (e.g. `Filtersmith.filter`).
+8. **Download** the six files in one archive, `filtersmith-filters.zip`, or the one `.filter` of the stage where the player plays ([The pack of filters](#the-pack-of-filters)). If one file of the pack is refused at step 7, no archive is given.
 
 All the logic lives in `src/lib/`, in plain TypeScript with no Svelte dependency: the island only asks questions, shows the preview and starts the download.
 
@@ -294,17 +323,20 @@ The filter can't be tested in the game automatically. **Generating a first `.fil
 
 To show on the site, in English (content of `src/content/`):
 
-> **Install your filter (PC)**
+> **Install your filters (PC)**
 >
-> 1. In the game, open **Options > Game > Item Filter** and click the folder button.
-> 2. Drop the `.filter` file into that folder (usually `%userprofile%\Documents\My Games\Path of Exile 2`).
-> 3. Press the reload button, then pick the filter in the list.
+> 1. Unzip `filtersmith-filters.zip`: it holds six `.filter` files, one for each stage of the game.
+> 2. In the game, open **Options > Game > Item Filter** and click the folder button.
+> 3. Drop the six files into that folder (usually `%userprofile%\Documents\My Games\Path of Exile 2`).
+> 4. Press the reload button, then pick the filter of where you play in the list (`filtersmith-1-acts-1-to-3` to start).
+>
+> As you progress, pick the next one in the same list: no need to come back here.
 >
 > Client in another language? The menus have other names; the folder is the same.
 >
-> A local filter doesn’t update by itself: come back and download it again after a patch. Your answers are kept on this device.
+> Local filters don’t update by themselves: come back and download them again after a patch. Your answers are kept on this device.
 
-**The language of the game client** (decided by the owner on 2026-12-18, open question 12): the text names the menus in English, gives the path of the folder, which doesn't depend on the language, and says in one line that the menus have other names in a client in another language. The exact words above were written on the wireframes (step 5); the French page of cycle 2 may name the menus of the French client. To check in the game at step 4e: that the filter reads the English names of the items whatever the language of the client.
+**The language of the game client** (decided by the owner on 2026-12-18, open question 12): the text names the menus in English, gives the path of the folder, which doesn't depend on the language, and says in one line that the menus have other names in a client in another language. The exact words above were written on the wireframes (step 5), then changed for the pack (step 6a); the French page of cycle 2 may name the menus of the French client. To check in the game at step 4e: that the filter reads the English names of the items whatever the language of the client.
 
 ## URLs and redirects
 
@@ -351,7 +383,7 @@ Decided by the owner on 2026-12-18 (open question 14): « as on exile-market.syl
 - Every page has a title, a meta description, its language (`lang="en-GB"`, `lang="fr"` for the French pages), and is usable at phone width.
 - Accessibility: semantic HTML, contrast WCAG AA, keyboard access, reduced motion respected. The colours of the theme are those of the game, shown on the preview as they will look in the game: the WCAG AA contrast applies to the interface of the site, not to the example drops.
 - The repository is **public** (decided by the owner on 2026-12-18).
-- **Budget of the page** (decided by the owner on 2026-12-18, open question 10): under 300 KB transferred on the first load (HTML, styles, scripts, fonts, images; the visit counter included); the base file of the chosen severity (about 290 KB, much less compressed) loaded only when it is needed, never the 7; Lighthouse 90 or more on a phone in its four categories (performance, accessibility, best practices, SEO), checked at the launch. A heavy effect of the mock-up (a 3D scene) is loaded apart, after the page, or set aside.
+- **Budget of the page** (decided by the owner on 2026-12-18, open question 10): under 300 KB transferred on the first load (HTML, styles, scripts, fonts, images; the visit counter included); the base files of the pack (six of the seven at most, about 290 KB each and 30 KB compressed) loaded only when the player downloads, never with the page; Lighthouse 90 or more on a phone in its four categories (performance, accessibility, best practices, SEO), checked at the launch. A heavy effect of the mock-up (a 3D scene) is loaded apart, after the page, or set aside.
 - **Browsers supported** (decided by the owner on 2026-12-18, open question 11): the last two versions of Chrome, Edge, Firefox and Safari on a computer, where the filter is generated and installed; Safari on iOS and Chrome on Android on a phone ([Main action](#main-action), the phone visitor).
 
 ## Open questions
@@ -362,8 +394,8 @@ What the brief left open, to settle with the owner in the step that needs it (ro
 2. **The font size scale**: settled on 2026-12-19 ([What the theme writes](#what-the-theme-writes)).
 3. **`PlayEffect` and `MinimapIcon`**: settled on 2026-12-19 ([What the theme writes](#what-the-theme-writes)).
 4. **The categories outside the theme table**: settled on 2026-12-19 ([From NeverSink's styles to the rows](#from-neversinks-styles-to-the-rows)).
-5. **The suggested severity**: the exact thresholds (which act or waystone tier switches from Semi-Strict to Strict, then to Very Strict), and the ranges of the waystone tiers of question 2.
-6. **The level and the class**: what each changes in the filter beyond the suggested severity and the weapons and defence filled in. Whether the level stays a question at all: NeverSink’s file already follows the progression by itself, through the level of the area (`AreaLevel`, 273 conditions in the Semi-Strict file), so a rule tied to the player’s level or act would make the file go out of date as they progress, and need downloading again; the level and the act may then serve only to suggest the loot level (raised by the owner on 2026-12-19).
+5. **The suggested severity**: settled on 2026-12-20 ([The pack of filters](#the-pack-of-filters)).
+6. **The level and the class**: settled on 2026-12-20 ([The questionnaire](#the-questionnaire)).
 7. **Trade or SSF**: what each answer keeps or hides exactly.
 8. **Scrolls of Wisdom « discreet »**: what it means in the filter (a smaller font, no sound, no icon…).
 9. **What the profile rules hide**, and from which progression: hiding the other weapons during the campaign may hide a useful upgrade; the brief keeps what has value (uniques, high-level craft bases).
@@ -377,4 +409,4 @@ What the brief left open, to settle with the owner in the step that needs it (ro
 17. **The console**: out of the V1; when and how to support it (the filter sent to the player's pathofexile.com account through the OAuth of Grinding Gear Games), in the backlog.
 18. **When the validation of the names fails** (a `Class` or `BaseType` of a rule no longer in the base, after a patch): the tests catch it before a deployment; at generation, whether the rule is dropped silently or the download is refused with a message.
 19. **Supporting NeverSink too**: settled on 2026-12-18 ([Contact details and legal information](#contact-details-and-legal-information)).
-20. **The pack of filters** (decided by the owner on 2026-12-19: in the V1, step 10d): the download gives one filter for each stage of the progression, each with the loot level suggested for that stage and the player's profile and theme, named so that the game's list shows them in order, so that a beginner moves to the next file from the game as they progress. To settle at step 6a, with the thresholds of question 5: the stages, each with a loot level of its own, so that no two files differ only by their name (NeverSink's file follows the level of the area by itself); for the campaign, **one file every three acts: Acts 1–3 and Acts 4–6** (decided by the owner on 2026-12-19: the beginners get the benefit of the doubt, with two loot levels rather than three, and the last act is quick); for the maps, a few stages by waystone tier (the owner's lead: early, mid, late and very late endgame), their ranges to settle; whether question 2 then offers the stages rather than the six acts; whether the player picks them or always gets the whole pack, the naming of the files, one archive (`.zip`) or several files, and what the install text and the download block say.
+20. **The pack of filters**: settled on 2026-12-20 ([The pack of filters](#the-pack-of-filters)).

@@ -1,4 +1,4 @@
-// The themes the player chooses from, at question 10 of the questionnaire (specs.md, The
+// The themes the player chooses from, at question 9 of the questionnaire (specs.md, The
 // themes). Their names and descriptions are texts of the site (src/i18n/), not of the logic.
 import { darkFantasy } from "./dark-fantasy";
 import { grimoire } from "./grimoire";
