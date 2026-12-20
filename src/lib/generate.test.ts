@@ -1,7 +1,7 @@
 // The generator: on short texts, what a generated file is made of; then on NeverSink's base, each
 // theme on each of the 7 severities, the 21 files the local command writes (specs.md, Generation
-// pipeline). What the file must keep of NeverSink's is checked on its text, line by line,
-// without the parser: the last check before the game reads it.
+// pipeline), then the same with the rules of a build. What the file must keep of NeverSink's is
+// checked on its text, line by line, without the parser: the last check before the game reads it.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import version from "./base/version.json";
@@ -10,11 +10,22 @@ import { headerOf } from "./header";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
+import { DEFAULT_PROFILE, type Profile } from "./profile/profile";
 import { applyTheme } from "./themes/apply";
 import { darkFantasy } from "./themes/dark-fantasy";
 import { THEMES } from "./themes/themes";
 
 const date = new Date(2026, 11, 19);
+
+/** The suggested answers: no rule of the profile on the build. */
+const profile = DEFAULT_PROFILE;
+
+/** A build: two weapons of one hand each, one of two classes of the base, and two families. */
+const BUILD: Profile = {
+  ...DEFAULT_PROFILE,
+  weapons: ["bow", "shield", "quiver"],
+  defences: ["evasion", "armour-evasion"],
+};
 
 /** The number of lines of the header, its empty line included. */
 const HEADER_LINES = headerOf({ theme: darkFantasy, date }).length;
@@ -41,7 +52,13 @@ describe("generateFilter", () => {
   ].join("\n");
 
   it("writes the header, then NeverSink's file with the look of the theme", () => {
-    const text = generateFilter({ base, theme: darkFantasy, date });
+    const { text, leftOut } = generateFilter({
+      base,
+      theme: darkFantasy,
+      profile,
+      date,
+    });
+    expect(leftOut).toEqual([]);
     const header = headerOf({ theme: darkFantasy, date }).map(
       (line) => line.text,
     );
@@ -65,24 +82,28 @@ describe("generateFilter", () => {
   });
 
   it("writes the header with the line ends of the base", () => {
-    const text = generateFilter({
+    const { text } = generateFilter({
       base: base.replaceAll("\n", "\r\n"),
       theme: darkFantasy,
+      profile,
       date,
     });
     expect(text).toBe(
-      generateFilter({ base, theme: darkFantasy, date }).replaceAll(
-        "\n",
-        "\r\n",
-      ),
+      generateFilter({
+        base,
+        theme: darkFantasy,
+        profile,
+        date,
+      }).text.replaceAll("\n", "\r\n"),
     );
     expect(text.replaceAll("\r\n", "")).not.toMatch(/[\r\n]/);
   });
 
   it("keeps a base that doesn't end with a line end as it is", () => {
-    const text = generateFilter({
+    const { text } = generateFilter({
       base: base.trimEnd(),
       theme: darkFantasy,
+      profile,
       date,
     });
     expect(text.endsWith("\n\tSetFontSize 18")).toBe(true);
@@ -92,8 +113,9 @@ describe("generateFilter", () => {
     const [, , , , generated, theme] = generateFilter({
       base,
       theme: THEMES[2],
+      profile,
       date: new Date(2027, 1, 3),
-    }).split("\n");
+    }).text.split("\n");
     expect(generated).toBe("# GENERATED: 2027-02-03");
     expect(theme).toBe("# THEME:     grimoire");
   });
@@ -103,12 +125,100 @@ describe("generateFilter", () => {
       generateFilter({
         base,
         theme: { ...darkFantasy, id: "dark\nShow" },
+        profile,
         date,
       }),
     ).toThrow(RangeError);
     expect(() =>
-      generateFilter({ base, theme: darkFantasy, date: new Date(NaN) }),
+      generateFilter({
+        base,
+        theme: darkFantasy,
+        profile,
+        date: new Date(NaN),
+      }),
     ).toThrow(RangeError);
+  });
+});
+
+describe("generateFilter, with the weapons and the defences of a build", () => {
+  const base = [
+    "Show # $type->rr $tier->t5_a1 !gear_weakrare2",
+    "\tItemLevel >= 75",
+    "\tRarity Rare",
+    '\tClass == "Body Armours" "Boots" "Bows" "Gloves" "Helmets" "Wands"',
+    "\tSetFontSize 32",
+    "\tSetBackgroundColor 80 80 80 190",
+    "",
+  ].join("\n");
+
+  it("adds the rares of the build in front of NeverSink's block, in their row", () => {
+    const { text, leftOut } = generateFilter({
+      base,
+      theme: darkFantasy,
+      profile: { ...profile, weapons: ["bow"], defences: ["evasion"] },
+      date,
+    });
+    expect(leftOut).toEqual([]);
+    expect(text.split("\n").slice(HEADER_LINES)).toEqual([
+      // The rare of the build of dark fantasy (specs.md, The rows): #d6c78f on #24211a, #857a4e.
+      "Show # Filtersmith: rare of the build (weapons)",
+      "\tItemLevel >= 75",
+      "\tRarity Rare",
+      '\tClass == "Bows"',
+      "\tSetFontSize 30",
+      "\tSetTextColor 214 199 143",
+      "\tSetBorderColor 133 122 78",
+      "\tSetBackgroundColor 36 33 26 190",
+      "",
+      "Show # Filtersmith: rare of the build (evasion)",
+      "\tBaseEnergyShield 0",
+      "\tBaseEvasion > 0",
+      "\tBaseArmour 0",
+      "\tItemLevel >= 75",
+      "\tRarity Rare",
+      '\tClass == "Body Armours" "Boots" "Gloves" "Helmets"',
+      "\tSetFontSize 30",
+      "\tSetTextColor 214 199 143",
+      "\tSetBorderColor 133 122 78",
+      "\tSetBackgroundColor 36 33 26 190",
+      "",
+      // NeverSink's block, with the look of the theme: the other rares (#d2bd6a on #1a1815).
+      "Show # $type->rr $tier->t5_a1 !gear_weakrare2",
+      "\tItemLevel >= 75",
+      "\tRarity Rare",
+      '\tClass == "Body Armours" "Boots" "Bows" "Gloves" "Helmets" "Wands"',
+      "\tSetFontSize 30",
+      "\tSetTextColor 210 189 106",
+      "\tSetBorderColor 61 57 44",
+      "\tSetBackgroundColor 26 24 21 190",
+      "",
+    ]);
+  });
+
+  it("reports the names of a rule the base doesn't hold, and writes the rule without them", () => {
+    // A tier that names no class comes first: its copy gets the whole list of the build, where
+    // a name the base doesn't hold would be written if the rules didn't leave it out.
+    const tier = [
+      "Show # $type->rr $tier->t1_top !gear_highlightedsize",
+      "\tRarity Rare",
+      '\tBaseType == "Gemini Bow"',
+      "",
+    ].join("\n");
+    const { text, leftOut } = generateFilter({
+      base: `${tier}\n${base}`,
+      theme: darkFantasy,
+      profile: { ...profile, weapons: ["bow", "quiver"] },
+      date,
+    });
+    expect(leftOut).toEqual([{ keyword: "Class", name: "Quivers" }]);
+    expect(
+      text.split("\n").filter((line) => line.startsWith("\tClass")),
+    ).toEqual([
+      '\tClass == "Bows"',
+      '\tClass == "Bows"',
+      '\tClass == "Body Armours" "Boots" "Bows" "Gloves" "Helmets" "Wands"',
+    ]);
+    expect(text).not.toContain("Quivers");
   });
 });
 
@@ -137,6 +247,7 @@ describe("generateFilter, given a tree that doesn't read back", () => {
       broken.generateFilter({
         base: "# NeverSink's header\n",
         theme: darkFantasy,
+        profile,
         date,
       }),
     ).toThrow(
@@ -151,7 +262,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
   const baseLines = base.split("\n");
 
   describe.each(THEMES)("with the theme $id", (theme) => {
-    const text = generateFilter({ base, theme, date });
+    const { text } = generateFilter({ base, theme, profile, date });
     const lines = text.split("\n");
     const header = lines.slice(0, HEADER_LINES);
     const body = lines.slice(HEADER_LINES);
@@ -186,6 +297,78 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         writeFilter(applyTheme(parseFilter(base), theme)),
       );
       expect(body.join("\n")).not.toBe(base);
+    });
+
+    describe("and the rules of a build", () => {
+      const built = generateFilter({ base, theme, profile: BUILD, date });
+      // The blocks of NeverSink that show an ordinary rare piece of gear, turned on, counted on
+      // the text: none in his strictest file, where the build has nothing to highlight.
+      const rareGear = baseLines.filter((line) =>
+        /^Show .*(\$type->(rr|leveling->rare->(weapons|armours)) \$tier->|\$type->ut->rare \$tier->gear\w+ !gear_highlightedsize$)/.test(
+          line,
+        ),
+      ).length;
+
+      it("leaves no name out", () => {
+        expect(built.leftOut).toEqual([]);
+      });
+
+      it("is the file of the suggested answers once Filtersmith's blocks are taken out", () => {
+        // On the text, without the parser nor the rules: a block of Filtersmith is its header,
+        // its rules and the empty line after it; what is left is every line of the file without
+        // a build, in its order.
+        const kept: string[] = [];
+        let own = 0;
+        let inOwn = false;
+        for (const line of built.text.split("\n")) {
+          if (line.startsWith("Show # Filtersmith: ")) {
+            inOwn = true;
+            own += 1;
+          } else if (inOwn && line === "") inOwn = false;
+          else if (!inOwn) kept.push(line);
+          else expect(line.startsWith("\t")).toBe(true);
+        }
+        expect(own > 0).toBe(rareGear > 0);
+        expect(kept).toEqual(lines);
+        expect(built.text === text).toBe(rareGear === 0);
+      });
+
+      it("draws Filtersmith's blocks in the rare of the build of this theme", () => {
+        // `BUILD` names dark fantasy as its theme: the theme the generator is given decides.
+        const rgb = (hex: string) =>
+          [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(" ");
+        const row = theme.rows.buildRare;
+        const expected = [
+          `\tSetBackgroundColor ${rgb(row.background)}`,
+          `\tSetBorderColor ${rgb(row.border)}`,
+          `\tSetTextColor ${rgb(row.text)}`,
+        ];
+        const blocks = built.text.split("\nShow # Filtersmith: ").slice(1);
+        expect(blocks.length > 0).toBe(rareGear > 0);
+        for (const block of blocks) {
+          // The three colours of the block, without the alpha NeverSink wrote.
+          const colours = block
+            .slice(0, block.indexOf("\n\n"))
+            .split("\n")
+            .filter((rule) => /^\tSet(Text|Border|Background)Color /.test(rule))
+            .map((rule) => rule.split(" ").slice(0, 4).join(" "));
+          expect(colours.sort()).toEqual(expected);
+        }
+      });
+
+      it("writes Filtersmith's name on its own blocks only", () => {
+        const named = built.text
+          .split("\n")
+          .slice(HEADER_LINES)
+          .filter((line) => line.includes("Filtersmith"));
+        expect(named.length > 0).toBe(rareGear > 0);
+        expect(rareGear > 0).toBe(name !== "6-uber-plus-strict.filter");
+        for (const line of named)
+          expect(line).toMatch(
+            /^Show # Filtersmith: rare of the build \((weapons|evasion|armour-evasion)\)$/,
+          );
+        expect(base).not.toContain("Filtersmith");
+      });
     });
 
     it("has the line ends of the base, and its names outside ASCII", () => {

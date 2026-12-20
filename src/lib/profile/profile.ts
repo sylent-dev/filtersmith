@@ -8,7 +8,7 @@ import { DEFAULT_THEME, THEMES } from "../themes/themes";
 import { MAX_SHIFT } from "./severity";
 import { DEFAULT_STAGE, STAGES, type StageId } from "./stages";
 
-/** The 8 classes of question 2. */
+/** The 10 classes of question 2: the 8 of the early access, then the 2 that came with the 1.0. */
 export const CLASSES = [
   "warrior",
   "ranger",
@@ -18,6 +18,8 @@ export const CLASSES = [
   "monk",
   "huntress",
   "druid",
+  "shadow",
+  "duelist",
 ] as const;
 export type CharacterClass = (typeof CLASSES)[number];
 

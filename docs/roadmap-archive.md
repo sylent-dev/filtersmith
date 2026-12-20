@@ -2,6 +2,17 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 6a. Profile and severity
+
+Pull request [#12](https://github.com/sylent-dev/filtersmith/pull/12), merged on 2026-12-20 (model: Fable 5.2; specifications, wireframe, build; 3 pull requests expected for step 6, then 4 with the item pasted by the player).
+
+- `specs.md`: open questions 5 to 8 and 20 settled: nine questions, where the character plays (six stages, from « Acts 1–3 » to « Tier 15+ ») in place of its level; the pack of filters (one file per stage, each with its suggested loot level, from Soft to Uber Strict, named in small letters with hyphens, downloaded whole in `filtersmith-filters.zip`, with a link for the one filter of the stage played); the slider, which moves the whole pack by the same notches and stops at both ends of NeverSink's scale; SSF, which only shows more and holds the craft question on « Yes »; the Scrolls of Wisdom (Show, Discreet, Hide at every loot level); the suggested answers, which add no rule that hides an item; the cards of the loot levels, with the facts of the base measured on what an item sees.
+- `src/lib/profile/`: `severity.ts` (the seven severities, their base file, a move stopped at both ends), `stages.ts` (the six stages, their suggested loot level, the slider with `sliderOf`, the file names and `packOf`), `profile.ts` (the `Profile`, its frozen suggestions, `readProfile` and `parseProfile`, which read a stored profile answer by answer and never throw); 57 tests, the tables of the specifications written a second time in them.
+- [docs/wireframes/home.excalidraw](wireframes/home.excalidraw): a row for the six stages, the loot level, the download of the pack and its states, approved by the owner.
+- `docs/technical-choices.md` (Profile), `docs/external-services.md` (NeverSink's README on the severities), `docs/lessons.md`.
+- Code review on Fable 5.2: ten recommendations, applied or written into the step that takes them (6c, 11); it measured, item by item, that the two files of the campaign differ by the flasks alone.
+- Decided by the owner: the item pasted by the player is necessary for the V1, planned as sub-steps 6d (the logic) and 10e (the field), open question 21.
+
 ## 5. Wireframes
 
 Pull request [#11](https://github.com/sylent-dev/filtersmith/pull/11), merged on 2026-12-19 (model: Opus 5.5; wireframes; 1 pull request expected).

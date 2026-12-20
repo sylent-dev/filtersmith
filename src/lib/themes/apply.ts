@@ -29,6 +29,7 @@ import {
   themedBeam,
   themedFontSize,
   type Hex,
+  type RowColours,
   type Theme,
 } from "./theme";
 
@@ -77,14 +78,40 @@ function themeBlock(block: Block, theme: Theme): Block {
   // would stay on the item under a block of the gear that writes none, on a background it
   // wasn't chosen for.
   if (!block.lines.some((line) => line.kind === "continue"))
-    for (const keyword of COLOUR_KEYWORDS) {
-      const colour = colours[keyword];
-      if (colour === undefined) continue;
-      if (lines.some((line) => line.keyword === keyword)) continue;
-      const added = buildRule(keyword, colourValues(colourOf(colour)));
-      lines.splice(placeOf(keyword, lines), 0, added);
-    }
+    addMissing(lines, colours);
   return { ...block, lines };
+}
+
+/**
+ * The lines of a block drawn in the three colours of a row: each colour it writes replaced, each
+ * one it doesn't write added, and every other line kept as it is. For the blocks the rules of
+ * the profile add (rules/highlight.ts), which are never decorators.
+ */
+export function withRowColours(
+  lines: readonly RuleLine[],
+  row: RowColours,
+): RuleLine[] {
+  const colours: BlockColours = {
+    SetTextColor: row.text,
+    SetBorderColor: row.border,
+    SetBackgroundColor: row.background,
+  };
+  const drawn = lines.flatMap((line) =>
+    isColourKeyword(line.keyword) ? colourLine(line, colours) : [line],
+  );
+  addMissing(drawn, colours);
+  return drawn;
+}
+
+/** Adds to the lines each colour they don't write, at the place NeverSink would write it. */
+function addMissing(lines: RuleLine[], colours: BlockColours): void {
+  for (const keyword of COLOUR_KEYWORDS) {
+    const colour = colours[keyword];
+    if (colour === undefined) continue;
+    if (lines.some((line) => line.keyword === keyword)) continue;
+    const added = buildRule(keyword, colourValues(colourOf(colour)));
+    lines.splice(placeOf(keyword, lines), 0, added);
+  }
 }
 
 /**
@@ -124,17 +151,21 @@ function themeLine(line: RuleLine, colours: BlockColours): RuleLine[] {
     if (themed.temporary === beam.temporary) return [line];
     return [withValues(line, playEffectValues(themed))];
   }
-  if (isColourKeyword(line.keyword)) {
-    const written = readColour(line.tail);
-    if (written === undefined) return [line];
-    const colour = colours[line.keyword];
-    // No colour for this action: the block must leave it to the game.
-    if (colour === undefined) return [];
-    // The alpha NeverSink writes is kept: a label he makes see-through stays so.
-    const themed = { ...colourOf(colour), alpha: written.alpha };
-    return [withValues(line, colourValues(themed))];
-  }
+  if (isColourKeyword(line.keyword)) return colourLine(line, colours);
   return [line];
+}
+
+/** A colour line with the colour its block gets: itself when its value isn't read, or no line. */
+function colourLine(line: RuleLine, colours: BlockColours): RuleLine[] {
+  if (!isColourKeyword(line.keyword)) return [line];
+  const written = readColour(line.tail);
+  if (written === undefined) return [line];
+  const colour = colours[line.keyword];
+  // No colour for this action: the block must leave it to the game.
+  if (colour === undefined) return [];
+  // The alpha NeverSink writes is kept: a label he makes see-through stays so.
+  const themed = { ...colourOf(colour), alpha: written.alpha };
+  return [withValues(line, colourValues(themed))];
 }
 
 /**
