@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 5. Wireframes
+
+Pull request [#11](https://github.com/sylent-dev/filtersmith/pull/11), merged on 2026-12-19 (model: Opus 5.5; wireframes; 1 pull request expected).
+
+- [docs/wireframes/home.excalidraw](wireframes/home.excalidraw): three layouts of the home page drawn side by side, then layout A (the questions on the left; the preview and the download kept on screen on the right) at phone and desktop width, with its states (welcome back, loot level changed by hand, building, downloaded, base file not loaded, JavaScript off, maps chosen) and the legal notice; layouts B « preview first » and C « quick start » set aside at the bottom of the file.
+- `specs.md`: the agreed layout and states of the home page, the ten questions and their answers (where you play in two steps, six acts; several classes, weapons and defences; the traps; the six families of armour bases; « How much loot to show » with what each level hides, shown on the preview), the exact install text; open questions 5 and 6 completed (the ranges of the waystone tiers; whether the level stays a question, since NeverSink's file follows `AreaLevel` by itself).
+- Decided by the owner: the pack of filters in the V1 (one filter for each stage of the progression, open question 20 settled at step 6a, built at the new step 10d); the images of the tiles of the questionnaire chosen in the mock-up (step 7).
+
 ## 4d. Guide of the test in the game
 
 Pull request [#10](https://github.com/sylent-dev/filtersmith/pull/10), merged on 2026-12-19 (model: Opus 5.5; specifications; 4 pull requests expected for step 4).
