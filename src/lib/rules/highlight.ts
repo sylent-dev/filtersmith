@@ -22,20 +22,30 @@ import type {
 import type { Value } from "../parser/values";
 import type { Defence } from "../profile/profile";
 import { withRowColours } from "../themes/apply";
+import { lookOf, type Row } from "../themes/rows";
 import type { RowColours } from "../themes/theme";
 import { defenceConditions, defenceOf } from "./gear";
 
 /**
- * The categories (`$type`) of the blocks that show an ordinary rare piece of gear: by tiers of
- * base types in the maps, by weapon class and by family of armour in the campaign. What
- * NeverSink puts before them (the exotic bases, the items with sockets or quality, the high
- * unidentified tiers) keeps his look: it is worth more than a rare of the build.
+ * The categories (`$type`) of the blocks that show a rare piece of gear: in the maps, by tiers
+ * of base types, then the same tiers for the rares of a higher unidentified tier; in the
+ * campaign, by weapon class and by family of armour. A block of these categories is an ordinary
+ * rare when the theme draws it in the row of the gear: the others (a high unidentified tier on a
+ * good base, in the row of the bases to craft) keep NeverSink's look, like everything he places
+ * before them, which is worth more than a rare of the build.
  */
 export const RARE_GEAR_TYPES: readonly (readonly string[])[] = [
   ["rr"],
+  ["ut", "rare"],
   ["leveling", "rare", "weapons"],
   ["leveling", "rare", "armours"],
 ];
+
+/** The category whose blocks list the base types of the gear, tier by tier. */
+const GEAR_TIERS_TYPE: readonly string[] = ["rr"];
+
+/** The row of the other rares and of the gear: what an ordinary rare is drawn in. */
+const GEAR_ROW: Row = "gear";
 
 /** What starts the header of every block Filtersmith adds: `Show # Filtersmith: …`. */
 export const OWN_BLOCK = " # Filtersmith: ";
@@ -69,26 +79,70 @@ export function highlightBuild(
   gear: BuildGear,
   row: RowColours,
 ): FilterFile {
+  const bases = gearBasesOf(file);
   const entries = file.entries.flatMap((entry): Entry[] =>
-    isRareGear(entry)
+    isRareGear(entry, bases)
       ? [...copiesOf(entry, gear, row).flatMap((copy) => [copy, EMPTY]), entry]
       : [entry],
   );
   return entries.length === file.entries.length ? file : { ...file, entries };
 }
 
-/** A block of NeverSink, turned on, that shows an ordinary rare piece of gear and stops it. */
-function isRareGear(entry: Entry): entry is Block {
+/** Whether a `$type` is this category, whole: `rr`, not `rr->jewellery`. */
+function isType(
+  type: readonly string[] | undefined,
+  path: readonly string[],
+): boolean {
+  return (
+    path.length === type?.length &&
+    path.every((name, index) => name === type[index])
+  );
+}
+
+/**
+ * The base types of the gear: those the tiers of rares of the maps name, in blocks turned on or
+ * off. The jewellery has tiers of its own, in another category.
+ */
+function gearBasesOf(file: FilterFile): ReadonlySet<string> {
+  const bases = new Set<string>();
+  for (const entry of file.entries) {
+    if (entry.kind !== "block" || isOwnBlock(entry)) continue;
+    if (!isType(readMarkers(entry.tail).type, GEAR_TIERS_TYPE)) continue;
+    for (const line of entry.lines) {
+      if (line.keyword !== "BaseType") continue;
+      const read = readNames(line.tail);
+      if (read?.operator === "==")
+        for (const name of read.names) bases.add(name);
+    }
+  }
+  return bases;
+}
+
+/**
+ * A block of NeverSink, turned on, that shows an ordinary rare piece of gear and stops it: one
+ * of the categories of the rare gear, drawn in the row of the gear, whose base types, when it
+ * names some, are all gear (a tier of jewellery of the same category is not).
+ */
+function isRareGear(
+  entry: Entry,
+  gearBases: ReadonlySet<string>,
+): entry is Block {
   if (entry.kind !== "block" || entry.keyword !== "Show" || entry.disabled)
     return false;
   if (isOwnBlock(entry)) return false;
   if (entry.lines.some((line) => line.kind === "continue")) return false;
-  const { type } = readMarkers(entry.tail);
-  return RARE_GEAR_TYPES.some(
-    (path) =>
-      path.length === type?.length &&
-      path.every((name, index) => name === type[index]),
-  );
+  const markers = readMarkers(entry.tail);
+  if (!RARE_GEAR_TYPES.some((path) => isType(markers.type, path))) return false;
+  if (lookOf(markers) !== GEAR_ROW) return false;
+  return entry.lines
+    .filter((line) => line.keyword === "BaseType")
+    .every((line) => {
+      const read = readNames(line.tail);
+      return (
+        read?.operator === "==" &&
+        read.names.every((name) => gearBases.has(name))
+      );
+    });
 }
 
 /** The copies of a block narrowed to the build: the weapons first, then each family. */

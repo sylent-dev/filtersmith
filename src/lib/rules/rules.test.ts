@@ -114,7 +114,7 @@ describe("applyRules", () => {
 
   it("checks the pieces of armour only when a family is chosen", () => {
     const wands = [
-      "Show # $type->rr $tier->t5",
+      "Show # $type->rr $tier->t5 !gear_weakrare1",
       '\tClass == "Wands" "Boots"',
       "",
     ];

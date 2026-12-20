@@ -79,7 +79,7 @@ describe("highlightBuild, the weapons", () => {
   it("keeps the order in which the block names its classes", () => {
     const [, , classes] = highlight(
       [
-        "Show # $type->rr $tier->t5",
+        "Show # $type->rr $tier->t5 !gear_weakrare1",
         "\tRarity Rare",
         '\tClass == "Quivers" "Wands" "Bows"',
       ],
@@ -118,7 +118,7 @@ describe("highlightBuild, the weapons", () => {
     expect(
       highlight(
         [
-          "Show # $type->rr $tier->any",
+          "Show # $type->rr $tier->any !gear_weakrare1",
           "\tRarity Rare",
           "\tItemLevel >= 65",
           "\tSetFontSize 36",
@@ -133,7 +133,10 @@ describe("highlightBuild, the weapons", () => {
       "\tSetFontSize 36",
     ]);
     expect(
-      highlight(["Show # $type->rr $tier->any"], BOWS).slice(0, 2),
+      highlight(["Show # $type->rr $tier->any !gear_weakrare1"], BOWS).slice(
+        0,
+        2,
+      ),
     ).toEqual([
       "Show # Filtersmith: rare of the build (weapons)",
       '\tClass == "Bows" "Quivers"',
@@ -201,7 +204,7 @@ describe("highlightBuild, the families of armour", () => {
   it("copies a block per family, in the order of the questionnaire, after the weapons", () => {
     const lines = highlight(
       [
-        "Show # $type->rr $tier->t5",
+        "Show # $type->rr $tier->t5 !gear_weakrare1",
         "\tRarity Rare",
         '\tClass == "Boots" "Bows" "Gloves"',
       ],
@@ -225,7 +228,7 @@ describe("highlightBuild, the families of armour", () => {
         "\tBaseEvasion > 0",
         "\tBaseArmour 0",
         '\tClass == "Boots" "Gloves"',
-        "Show # $type->rr $tier->t5",
+        "Show # $type->rr $tier->t5 !gear_weakrare1",
         '\tClass == "Boots" "Bows" "Gloves"',
       ],
     );
@@ -265,8 +268,74 @@ describe("highlightBuild, the families of armour", () => {
   });
 
   it("copies nothing for a family when no piece of armour is known", () => {
-    const block = ["Show # $type->rr $tier->t5", "\tRarity Rare"];
+    const block = [
+      "Show # $type->rr $tier->t5 !gear_weakrare1",
+      "\tRarity Rare",
+    ];
     expect(highlight(block, { ...EVASION, armourClasses: [] })).toEqual(block);
+  });
+});
+
+describe("highlightBuild, the rares of a higher unidentified tier", () => {
+  const tiers = [
+    "Show # $type->rr $tier->t1_top !gear_highlightedsize",
+    "\tRarity Rare",
+    '\tBaseType == "Gemini Bow" "Vile Robe"',
+    "",
+    "#Show # $type->rr $tier->t4_a1 !gear_weakrare2",
+    "#\tRarity Rare",
+    '#\tBaseType == "Heavy Bow"',
+    "",
+  ];
+  const copy = "Show # Filtersmith: rare of the build (weapons)";
+
+  it("copies a block drawn like an ordinary rare, on base types of the gear", () => {
+    const block = [
+      "Show # %D4 $type->ut->rare $tier->gear2a !gear_highlightedsize",
+      "\tUnidentifiedItemTier >= 2",
+      "\tRarity Rare",
+      '\tBaseType == "Gemini Bow" "Heavy Bow"',
+      "\tAreaLevel >= 65",
+    ];
+    const lines = highlight([...block, "", ...tiers], BOWS);
+    expect(lines.slice(0, 6)).toEqual([
+      copy,
+      "\tUnidentifiedItemTier >= 2",
+      "\tRarity Rare",
+      '\tClass == "Bows" "Quivers"',
+      '\tBaseType == "Gemini Bow" "Heavy Bow"',
+      "\tAreaLevel >= 65",
+    ]);
+    // One copy for this block, one for the tier turned on.
+    expect(lines.filter((line) => line === copy)).toHaveLength(2);
+  });
+
+  it.each([
+    [
+      "drawn as a base to craft",
+      "Show # $type->ut->rare $tier->gear5a !exotics_btier",
+      '== "Gemini Bow"',
+    ],
+    [
+      "of jewellery",
+      "Show # $type->ut->rare $tier->j2c !gear_highlightedsize",
+      '== "Gemini Bow" "Gold Ring"',
+    ],
+    [
+      "of bases no tier of the gear names",
+      "Show # $type->ut->rare $tier->gear2a !gear_highlightedsize",
+      '== "Crude Bow"',
+    ],
+    [
+      "whose base types are not exact names",
+      "Show # $type->ut->rare $tier->gear2a !gear_highlightedsize",
+      '"Gemini Bow"',
+    ],
+  ])("leaves alone a block %s", (_, header, bases) => {
+    const block = [header, "\tRarity Rare", `\tBaseType ${bases}`];
+    const lines = highlight([...block, "", ...tiers], BOWS);
+    expect(lines.slice(0, 3)).toEqual(block);
+    expect(lines.filter((line) => line === copy)).toHaveLength(1);
   });
 });
 
@@ -279,50 +348,91 @@ describe("highlightBuild, the blocks it leaves alone", () => {
   const gear: BuildGear = { ...EVASION, weaponClasses: ["Bows"] };
 
   it.each([
-    ["a block that hides", ["Hide # $type->rr $tier->t5", ...rules]],
+    [
+      "a block that hides",
+      ["Hide # $type->rr $tier->t5 !gear_weakrare1", ...rules],
+    ],
+    [
+      "a block drawn in another row",
+      ["Show # $type->rr $tier->t5 !exotics_btier", ...rules],
+    ],
+    ["a block with no style", ["Show # $type->rr $tier->t5", ...rules]],
+    [
+      "a block that keeps NeverSink's look",
+      ["Show # $type->rr $tier->t5 !utility_minimize", ...rules],
+    ],
+    [
+      "a block whose base types are not exact names",
+      [
+        "Show # $type->rr $tier->t5 !gear_weakrare1",
+        ...rules,
+        '\tBaseType "Bow"',
+      ],
+    ],
     [
       "a block turned off",
-      ["#Show # $type->rr $tier->t5", ...rules.map((rule) => `#${rule}`)],
+      [
+        "#Show # $type->rr $tier->t5 !gear_weakrare1",
+        ...rules.map((rule) => `#${rule}`),
+      ],
     ],
-    ["a decorator", ["Show # $type->rr $tier->t5", ...rules, "\tContinue"]],
-    ["the jewellery", ["Show # $type->rr->jewellery $tier->t1", ...rules]],
+    [
+      "a decorator",
+      ["Show # $type->rr $tier->t5 !gear_weakrare1", ...rules, "\tContinue"],
+    ],
+    [
+      "the jewellery",
+      ["Show # $type->rr->jewellery $tier->t1 !gear_jewellery1", ...rules],
+    ],
     [
       "the other rares of the campaign",
-      ["Show # $type->leveling->rare->remaining $tier->any", ...rules],
+      [
+        "Show # $type->leveling->rare->remaining $tier->any !gear_weakrare1",
+        ...rules,
+      ],
     ],
     [
       "the weapons of the campaign that are not rare",
-      ["Show # $type->leveling->normalmagic->weapons $tier->bows", ...rules],
+      [
+        "Show # $type->leveling->normalmagic->weapons $tier->bows !gear_unstyled",
+        ...rules,
+      ],
     ],
     [
       "a category that only starts like one of the rares",
-      ["Show # $type->rrr $tier->t5", ...rules],
+      ["Show # $type->rrr $tier->t5 !gear_weakrare1", ...rules],
     ],
-    ["a block with no category", ["Show", ...rules]],
+    ["a block with no category", ["Show # !gear_weakrare1", ...rules]],
     [
       "a block Filtersmith added",
-      [`Show${OWN_BLOCK}$type->rr $tier->t5`, ...rules],
+      [`Show${OWN_BLOCK}$type->rr $tier->t5 !gear_weakrare1`, ...rules],
     ],
     [
       "a block with no class of the build",
-      ["Show # $type->rr $tier->t5", '\tClass == "Wands" "Rings"'],
+      [
+        "Show # $type->rr $tier->t5 !gear_weakrare1",
+        '\tClass == "Wands" "Rings"',
+      ],
     ],
     [
       "a block whose classes are not exact names",
-      ["Show # $type->rr $tier->t5", '\tClass "Bows" "Boots"'],
+      ["Show # $type->rr $tier->t5 !gear_weakrare1", '\tClass "Bows" "Boots"'],
     ],
     [
       "a block that excludes classes",
-      ["Show # $type->rr $tier->t5", '\tClass != "Bows" "Boots"'],
+      [
+        "Show # $type->rr $tier->t5 !gear_weakrare1",
+        '\tClass != "Bows" "Boots"',
+      ],
     ],
     [
       "a block whose class line isn't read",
-      ["Show # $type->rr $tier->t5", '\tClass == "Bows'],
+      ["Show # $type->rr $tier->t5 !gear_weakrare1", '\tClass == "Bows'],
     ],
     [
       "a block with two conditions on the class",
       [
-        "Show # $type->rr $tier->t5",
+        "Show # $type->rr $tier->t5 !gear_weakrare1",
         '\tClass == "Bows" "Boots"',
         '\tClass == "Bows" "Boots"',
       ],
@@ -334,7 +444,7 @@ describe("highlightBuild, the blocks it leaves alone", () => {
   it("a block whose family isn't read gets its weapons, not its armour", () => {
     const lines = highlight(
       [
-        "Show # $type->rr $tier->t5",
+        "Show # $type->rr $tier->t5 !gear_weakrare1",
         "\tBaseArmour > 20",
         '\tClass == "Bows" "Boots"',
       ],
@@ -342,13 +452,13 @@ describe("highlightBuild, the blocks it leaves alone", () => {
     );
     expect(lines.filter((line) => line.startsWith("Show"))).toEqual([
       "Show # Filtersmith: rare of the build (weapons)",
-      "Show # $type->rr $tier->t5",
+      "Show # $type->rr $tier->t5 !gear_weakrare1",
     ]);
   });
 
   it("returns the file it was given when it adds nothing", () => {
     const file = parseFilter(
-      ["Show # $type->rr $tier->t5", ...rules, ""].join("\n"),
+      ["Show # $type->rr $tier->t5 !gear_weakrare1", ...rules, ""].join("\n"),
     );
     expect(highlightBuild(file, NO_GEAR, ROW)).toBe(file);
     expect(
@@ -360,7 +470,11 @@ describe("highlightBuild, the blocks it leaves alone", () => {
   });
 
   it("leaves the file it was given as it was", () => {
-    const text = ["Show # $type->rr $tier->t5", ...rules, ""].join("\n");
+    const text = [
+      "Show # $type->rr $tier->t5 !gear_weakrare1",
+      ...rules,
+      "",
+    ].join("\n");
     const file = parseFilter(text);
     const highlighted = highlightBuild(file, gear, ROW);
     expect(highlighted).not.toBe(file);
@@ -378,7 +492,7 @@ describe("isOwnBlock", () => {
     const [own, , neversink, , comment] = highlightBuild(
       parseFilter(
         [
-          "Show # $type->rr $tier->t5",
+          "Show # $type->rr $tier->t5 !gear_weakrare1",
           "\tRarity Rare",
           "",
           "# Filtersmith: a note",
@@ -394,10 +508,13 @@ describe("isOwnBlock", () => {
 });
 
 // What the base shows of an ordinary rare piece of gear, read on the text of each file.
-const RARE_GEAR =
-  /^Show .*\$type->(rr|leveling->rare->(weapons|armours)) \$tier->/;
-const RARE_GEAR_OFF =
-  /^#Show .*\$type->(rr|leveling->rare->(weapons|armours)) \$tier->/;
+// The categories of the ordinary rares, and the five tiers of gear of a higher unidentified tier
+// that NeverSink draws like them (not `j2c`, the one tier of jewellery with that style).
+const CATEGORY =
+  "\\$type->(rr|leveling->rare->(weapons|armours)) \\$tier->|\\$type->ut->rare \\$tier->gear[23][abc] !gear_highlightedsize$";
+const RARE_GEAR = new RegExp(`^Show .*(${CATEGORY})`);
+const RARE_GEAR_OFF = new RegExp(`^#Show .*(${CATEGORY})`);
+const RARE_GEAR_HIDDEN = new RegExp(`^#?Hide .*(${CATEGORY})`);
 
 /** The rules of a block as texts, sorted into what narrows it, its other conditions, its actions. */
 function partsOf(block: Block) {
@@ -488,17 +605,17 @@ describe.each(Object.keys(version.files))("%s", (name) => {
   const shown = baseLines.filter((line) => RARE_GEAR.test(line)).length;
 
   it("has the blocks of the ordinary rares the rules look for, turned on or off", () => {
-    // 15 tiers of the maps, 20 weapon classes and 6 families of the campaign: a category
-    // NeverSink renames leaves the count short, and the build without its highlight.
+    // 15 tiers of the maps and 5 of a higher unidentified tier, 20 weapon classes and 6
+    // families of the campaign: a category NeverSink renames leaves the count short, and the
+    // build without its highlight.
     const off = baseLines.filter((line) => RARE_GEAR_OFF.test(line)).length;
-    expect(shown + off).toBe(41);
+    expect(shown + off).toBe(46);
     expect(
       baseLines.filter((line) =>
-        /^#?Hide .*\$type->(rr|leveling->rare->(weapons|armours)) \$tier->/.test(
-          line,
-        ),
+        / \$type->ut->rare \$tier->\S+ !gear_highlightedsize$/.test(line),
       ),
-    ).toEqual([]);
+    ).toHaveLength(6);
+    expect(baseLines.filter((line) => RARE_GEAR_HIDDEN.test(line))).toEqual([]);
     expect(text).not.toContain("Filtersmith");
   });
 
@@ -550,9 +667,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
           const source = sourceOf(entries, index);
           expect(source.keyword).toBe("Show");
           expect(source.disabled).toBe(false);
-          expect(source.tail).toMatch(
-            / \$type->(rr|leveling->rare->(weapons|armours)) \$tier->/,
-          );
+          expect(`Show${source.tail}`).toMatch(RARE_GEAR);
         });
       });
 

@@ -290,7 +290,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       // The blocks of NeverSink that show an ordinary rare piece of gear, turned on, counted on
       // the text: none in his strictest file, where the build has nothing to highlight.
       const rareGear = baseLines.filter((line) =>
-        /^Show .*\$type->(rr|leveling->rare->(weapons|armours)) \$tier->/.test(
+        /^Show .*(\$type->(rr|leveling->rare->(weapons|armours)) \$tier->|\$type->ut->rare \$tier->gear\w+ !gear_highlightedsize$)/.test(
           line,
         ),
       ).length;
