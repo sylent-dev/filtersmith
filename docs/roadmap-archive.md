@@ -2,6 +2,17 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 6b-1. The rares of the build highlighted
+
+Pull request [#13](https://github.com/sylent-dev/filtersmith/pull/13), merged on 2026-12-20 (model: Fable 5.2; specifications, build; 4 pull requests expected for step 6, then 5 with the split of 6b).
+
+- `specs.md`: open questions 9 and 18 settled: the rules of the build (the rares highlighted, the gear the build doesn't use hidden at step 6b-2), where the rules go (blocks added in front of the blocks of NeverSink they take over from, never at the top of the file), the gear in the words of the filter, the ten classes with what each fills in, and a name the base doesn't hold left out and reported next to the download instead of a refused download.
+- `src/lib/profile/classes.ts`: the Shadow and the Duelist, which came with the 1.0, and what each class fills in.
+- `src/lib/rules/`: `gear.ts` (the item classes of each weapon, the four pieces of armour, the conditions of a family), `names.ts` (the names checked against the blocks turned on of the base), `highlight.ts` (in front of each block of NeverSink that shows an ordinary rare, a copy narrowed to the build, in the row « Rare of the build » of the theme, with every condition of its block: the highlight follows the loot level) and `rules.ts` (`applyRules`); every block added is marked `Show # Filtersmith: …`, and the file without them is the themed file.
+- The generator takes the profile and returns `{ text, leftOut }`; the local command writes the files of the suggested answers, unchanged byte for byte.
+- `docs/technical-choices.md` (Rules), `docs/lessons.md`; 1,615 tests; 35 broken versions of the code run against the tests before the review and 50 by the review, with the tests they showed missing.
+- Decided by the owner: step 6b split in two pull requests; the item pasted by the player necessary for the V1 (sub-steps 6d and 10e, open question 21); the Shadow fills in evasion / energy shield with the dagger and the trap, the Duelist armour / evasion with both swords.
+
 ## 6a. Profile and severity
 
 Pull request [#12](https://github.com/sylent-dev/filtersmith/pull/12), merged on 2026-12-20 (model: Fable 5.2; specifications, wireframe, build; 3 pull requests expected for step 6, then 4 with the item pasted by the player).
