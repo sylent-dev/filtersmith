@@ -6,7 +6,7 @@ What Filtersmith says and does, from the owner's brief of 2026-12-18 and the dec
 
 > “Forge your PoE2 loot filter in a minute.”
 
-A static website that generates a personalised **loot filter for Path of Exile 2** from a short questionnaire, with **muted visual themes** close to the mood of the game (« dark fantasy » by default) instead of the bright default colours. The player answers a few questions, sees a live preview, then downloads their `.filter` file.
+A static website that generates a personalised **loot filter for Path of Exile 2** from a short questionnaire, with **muted visual themes** close to the mood of the game (« dark fantasy » by default) instead of the bright default colours. The player answers a few questions, sees a live preview, then downloads their filters: one `.filter` file for each stage of the game.
 
 The filter is not written from scratch: it is built on top of **NeverSink's filter for PoE2** (MIT license), the reference filter of the game, which Filtersmith themes and adjusts to the player's profile.
 
@@ -23,8 +23,8 @@ Later, in [backlog.md](backlog.md): more themes, a profile shareable by link, th
 Decided by the owner on 2026-12-18 (open question 1), checked some weeks after the launch (process.md, Launch):
 
 1. The generated filter loads in the game without an error for the 7 severities, after each update of NeverSink's base (checked by hand, [Validation in the game](#validation-in-the-game)).
-2. A first-time visitor downloads a filter in under a minute, at desktop width, with the suggested answers.
-3. The filter is downloaded every week, and some visits come from the players' forums or Reddit: read in the visit counter ([Contact details and legal information](#contact-details-and-legal-information)), the downloads as the event `filter-downloaded`, the origin as the referrer.
+2. A first-time visitor downloads their filters in under a minute, at desktop width, with the suggested answers.
+3. The filters are downloaded every week, and some visits come from the players' forums or Reddit: read in the visit counter ([Contact details and legal information](#contact-details-and-legal-information)), the downloads as the event `filter-downloaded`, the origin as the referrer.
 
 ## Audiences
 
@@ -40,11 +40,11 @@ Decided by the owner on 2026-12-18 (open question 1), checked some weeks after t
 
 ## Main action
 
-Answer the questionnaire, look at the preview, **download the `.filter`**, then install it in the game following the instructions shown on the site ([Player install text](#player-install-text)). The answers are never sent: the file is generated in the browser.
+Answer the questionnaire, look at the preview, **download the filters** (the pack, or the one `.filter` of the stage where the player plays: [The pack of filters](#the-pack-of-filters)), then install them in the game following the instructions shown on the site ([Player install text](#player-install-text)). The answers are never sent: the files are generated in the browser.
 
-A local filter file **does not update by itself**: the site says it must be generated again after some patches.
+Local filter files **do not update by themselves**: the site says they must be generated again after some patches.
 
-**The answers are kept between visits** (decided by the owner on 2026-12-18, open question 16): the `Profile` is saved in the browser (`localStorage`, on this device only, never sent), so that a player who comes back after a patch finds their answers and downloads their filter again at once. A « Forget my answers » button clears them and brings back the suggested answers. A saved profile that no longer matches the questionnaire (a question added or changed) is read as far as it can be, and the rest takes the suggested answers.
+**The answers are kept between visits** (decided by the owner on 2026-12-18, open question 16): the `Profile` is saved in the browser (`localStorage`, on this device only, never sent), so that a player who comes back after a patch finds their answers and downloads their filters again at once. A « Forget my answers » button clears them and brings back the suggested answers. A saved profile that no longer matches the questionnaire (a question added or changed) is read as far as it can be, and the rest takes the suggested answers.
 
 **The phone visitor** (decided by the owner on 2026-12-18, open question 13): the page stays fully usable at phone width, the download included, but a short note says that the filter is installed on a PC and invites the visitor to open the page on their computer. Since the answers stay on the device, they must be given again there; the profile shareable by link (backlog) would carry them.
 
@@ -73,9 +73,9 @@ The layout was agreed on the wireframes ([docs/wireframes/home.excalidraw](docs/
 **Its states** (drawn on the wireframes):
 
 - **Welcome back**: a visitor whose answers are saved finds them, with a line above the questions (“Welcome back: your answers are restored from this device.”) and « Forget my answers ».
-- **Loot level changed by hand**: the card of question 8 says « changed by you », with a link back to the suggestion; the preview follows, and every file of the pack moves by as many notches ([The pack of filters](#the-pack-of-filters)).
+- **Loot level changed by hand**: the card of question 8 says « changed by you », with a link back to the suggestion, which clears the shift; the preview follows, and every file of the pack moves by as many notches ([The pack of filters](#the-pack-of-filters)). The card says so for any shift, even when an end of the scale holds the slider at the suggestion of the stage (a player who softened their filter in the maps, back at « Acts 1–3 »: the slider stands on Soft, and the other files are still moved).
 - **Building the files**: the button is turned off and says “Building your filters…”.
-- **Downloaded**: “✓ Downloaded: <file name>”, then a link that stands out, “Now install them: 4 steps, just below ↓”; the button becomes « Download again ».
+- **Downloaded**: “✓ Downloaded: <file name>”, then a link that stands out, “Now install them: 4 steps, just below ↓”; the button becomes « Download again ». After the link of one filter alone, the name is the one of that file, and the link says “Now install it: steps 2 to 4, just below ↓”.
 - **A base file didn’t load**: a message (“The filters couldn’t be built: NeverSink’s base files didn’t load. Check your connection, then try again.”), « Try again » and « Report a problem »; the button stays off.
 - **JavaScript off or failed**: in place of the questions, the preview and the download, a message that the filter is built in the browser, with JavaScript, and a link to NeverSink’s filter as it is, on GitHub; the install instructions and the rest of the page stay.
 
@@ -118,9 +118,9 @@ The answers are stored in a typed `Profile` object, serialisable to JSON (so tha
 
 The classes, the stages of question 1 and the weapons are tiles with an image, chosen in the mock-up (step 7); the other answers are buttons. The questions with several answers (2, 3, 4) are check boxes, the others take one answer (radio buttons, the slider for question 8), each usable with the keyboard. Every answer has a suggestion, so that a visitor can download at once.
 
-**The level of the character isn’t asked** (decided by the owner on 2026-12-20, open question 6). NeverSink’s file already follows the progression by itself, through the level of the area (`AreaLevel`, 273 conditions in each file), so a rule tied to the player’s level would make the file go out of date as they progress; and where the player plays is enough to suggest the loot level. The class only fills in the weapons and the defence.
+**The level of the character isn’t asked** (decided by the owner on 2026-12-20, open question 6). NeverSink’s file already follows the progression by itself, through the level of the area (273 `AreaLevel` lines in each file, 112 to 235 of them in blocks turned on), so a rule tied to the player’s level would make the file go out of date as they progress; and where the player plays is enough to suggest the loot level. The class only fills in the weapons and the defence.
 
-**The suggested answers add no rule that hides an item** (decided by the owner on 2026-12-20): no class, no weapon and no defence, trade, craft on, the scrolls shown small, the slider on its suggestion. A visitor who downloads at once gets NeverSink’s choices with a theme, and what the profile hides is always something the player asked for.
+**The suggested answers add no rule that hides an item** (decided by the owner on 2026-12-20): no class, no weapon and no defence, trade, craft on, the scrolls shown small, the slider on its suggestion. A visitor who downloads at once gets NeverSink’s choices with a theme, but for the Scrolls of Wisdom, shown small everywhere ([Scrolls of Wisdom](#scrolls-of-wisdom)); what the profile hides is always something the player asked for.
 
 ### Trade or SSF
 
@@ -153,8 +153,8 @@ Decided by the owner on 2026-12-19 and 2026-12-20 (open questions 5 and 20). The
 | 5 | Maps, waystones of tier 11 to 14 | Very Strict | `filtersmith-5-maps-tier-11-to-14.filter` |
 | 6 | Maps, waystones of tier 15 and up | Uber Strict | `filtersmith-6-maps-tier-15-up.filter` |
 
-- **Why these levels.** NeverSink recommends Semi-Strict to beginners and says that Very Strict or above should not be used while levelling (his README). Compared block by block in 1.0.1a, each notch of this table changes something where its stage plays: from Soft to Regular, the outdated flasks (from an area of level 15) and the last layer that shows every remaining normal or magic item of the campaign; from Regular to Semi-Strict, in the campaign only four currency shards (Alchemy, Artificer’s, Regal and Transmutation Shard), and everything else in the areas of level 65 or more, the maps; Strict then Very Strict turn off what NeverSink shows only in the first maps (areas of level 65 to 70, then 65 to 75). Uber Plus Strict is never suggested: the player reaches it by hand. Set aside: Regular then Semi-Strict in the campaign and Strict from the first maps, whose two campaign files would differ by four shards, and which sends a beginner to Strict on their first map.
-- **The slider of question 8 moves the whole pack.** It shows the loot level of the file of the stage where the player plays. Moving it shifts **every file by the same number of notches**, within Soft and Uber Plus Strict: one notch towards « Show less » gives Regular, Semi-Strict, Strict, Very Strict, Uber Strict, Uber Plus Strict. The `Profile` keeps the shift, not a level: a player who changes their stage keeps their taste for more or less loot. A change kept to the file of the current stage would leave it equal to its neighbour. At the ends, the files stopped by Soft or by Uber Plus Strict share a loot level (a shift of one notch towards « Show more »: Soft for both files of the campaign): the pack keeps its six files under the same names, so that the player always finds the file of their stage.
+- **Why these levels.** NeverSink recommends Semi-Strict to beginners and says that Very Strict or above should not be used while levelling (his README). Compared block by block in 1.0.1a, each notch of this table changes something where its stage plays, little in the campaign: from Soft to Regular, in the campaign, the life and mana flasks only, those outgrown (Lesser and Medium from an area of level 15, then in steps up to 62) and those no flask rule shows; all the gear stays shown in both files, and Regular hides the gear no rule singles out in the maps only; from Regular to Semi-Strict, in the campaign only four currency shards (Alchemy, Artificer’s, Regal and Transmutation Shard), and everything else in the maps (by the level of the area, or of the item); Strict then Very Strict turn off what NeverSink shows only in the first maps (areas of level 65 to 70, then 65 to 75). Uber Plus Strict is never suggested: the player reaches it by hand. The two files of the campaign therefore differ by the flasks alone: every flask in the first acts, the outgrown ones hidden from the fourth; kept by the owner on 2026-12-20, once the review of step 6a had measured it. Set aside: Regular then Semi-Strict in the campaign and Strict from the first maps, whose two campaign files would differ by four shards, and which sends a beginner to Strict on their first map; and one file for the whole campaign, since the owner wants a file every three acts.
+- **The slider of question 8 moves the whole pack.** It shows the loot level of the file of the stage where the player plays. Moving it shifts **every file by the same number of notches**, within Soft and Uber Plus Strict: one notch towards « Show less » gives Regular, Semi-Strict, Strict, Very Strict, Uber Strict, Uber Plus Strict. The `Profile` keeps the shift, not a level: a player who changes their stage keeps their taste for more or less loot. A change kept to the file of the current stage would leave it equal to its neighbour. At the ends, the files stopped by Soft or by Uber Plus Strict share a loot level (a shift of one notch towards « Show more »: Soft for both files of the campaign): the pack keeps its six files under the same names, so that the player always finds the file of their stage. From a level an end holds, moving the slider sets the shift of the level it now shows, and what the end held back is forgotten: at « Acts 1–3 » with three notches towards « Show more » (Soft, Soft, Soft, Soft, Regular, Semi-Strict), one notch towards « Show less » is Regular, one notch over the suggestion for every file.
 - **Always the whole pack**, in one archive, `filtersmith-filters.zip`: six downloads in a row make the browser ask for a permission. A second link, “Only the filter for where I play now”, gives the one `.filter` of the stage of question 1, under the name it has in the pack, so that a file downloaded again replaces the former one.
 - **The names** are in small letters with hyphens (decided by the owner on 2026-12-20): no character a system or an archive may treat differently, and no two names that differ by their capitals alone, which Linux tells apart; the ranges are written with `to`, since `1-acts-1-3` reads as a row of numbers. The number in front keeps the stages in order in the list of the game, to check there with the pack (step 10d): how the list sorts and shows them.
 - **The base files**: the pack needs NeverSink’s file of each of its loot levels, six of the seven at most, loaded when the player downloads, never with the page ([Constraints](#constraints)).
@@ -165,13 +165,15 @@ The card under the slider of question 8 names the level and says, in two lines, 
 
 | Level | What it hides | For whom |
 |---|---|---|
-| Soft | Almost nothing: the outdated flasks and the plain gear still show. | Your first acts, when any drop can be an upgrade. |
-| Regular | The flasks you have outgrown and the gear no rule singles out. | The rest of the campaign. |
-| Semi-Strict | The smallest currency shards; in maps, Scrolls of Wisdom and the lowest tiers of rare gear. | Your first maps: NeverSink’s pick for beginners. |
+| Soft | Almost nothing: every flask still shows. | Your first acts, when any drop can be an upgrade. |
+| Regular | The flasks you have outgrown; in maps, the gear no rule singles out. | The rest of the campaign. |
+| Semi-Strict | The smallest currency shards; in maps, the lowest tiers of rare gear. | Your first maps: NeverSink’s pick for beginners. |
 | Strict | More normal and magic gear, plain charms, more low-tier rares. | Maps from tier 6. |
-| Very Strict | Small piles of gold, common runes and most gear under the top tiers. | Maps from tier 11. Not for the campaign. |
-| Uber Strict | Most rare gear, the levelling gear, low waystones and the least valuable uniques. | Maps from tier 15. |
+| Very Strict | Small piles of gold, common runes and most gear under the top tiers; in maps, Orbs of Transmutation and of Augmentation. | Maps from tier 11. Not for the campaign. |
+| Uber Strict | Most rare gear, the levelling gear, waystones under tier 14 and the least valuable uniques. | Maps from tier 15. |
 | Uber Plus Strict | Nearly all gear, most gems, low currency and more uniques. | Fast farming at the very top; never suggested. |
+
+A card says what NeverSink’s level hides, and never names what an answer of the player decides: the Scrolls of Wisdom (question 7) are in no card, though his levels treat them differently. Where an answer keeps shown what the card names (the shards and the rares of the build in SSF), the wording that depends on the profile is settled with the rules (step 6c).
 
 ## The NeverSink base
 
@@ -314,7 +316,7 @@ The `Hide` blocks are kept as they are, with NeverSink's colours: the strict fil
 1. For each file of [the pack](#the-pack-of-filters), choose the base file of its loot level; the steps that follow are run for each one.
 2. **Parse** it into blocks, keeping the comments and the lines not understood as they are.
 3. **Apply the theme** chosen: change only the style actions (the colours, `SetFontSize`, `PlayEffect`) from the `!style` marker, as [What the theme writes](#what-the-theme-writes) says. **Never touch** the conditions, `Continue`, `Show`/`Hide`, nor the order.
-4. **Add the rules of the profile at the top**: highlight the weapons and the defence type of the build, hide the useless weapons and armours (without hiding what has value: uniques, high-level craft bases, etc.), the Scrolls of Wisdom, the bases to craft if craft is yes, etc.
+4. **Add the rules of the profile at the top**: highlight the weapons and the defence type of the build, hide the useless weapons and armours (without hiding what has value: uniques, high-level craft bases, etc.), the Scrolls of Wisdom, the bases to craft if the player crafts or plays SSF, etc.
 5. **Add a header** at the top, above NeverSink's own, which stays as he writes it (his credit, his links, his version and severity): Filtersmith and its version, the address of the site, the date, the theme, NeverSink's version and repository, the disclaimer, what Filtersmith changed, where to report a problem (to Filtersmith, not to NeverSink, whose file this no longer is), then **the whole text of NeverSink's `LICENSE`**: the MIT license asks that its copyright and permission notices go with every copy of a substantial part of the work, and a generated file is one, downloaded alone. The summary of the profile joins it at step 6c. The header is in English whatever the language of the site, like NeverSink's, and in plain ASCII (straight apostrophes), whatever the player opens the file with. The whole license, the line that sends the problems to Filtersmith and the header in English and in ASCII were confirmed by the owner on 2026-12-19.
 6. **Validate**: every `Class` / `BaseType` used in Filtersmith's rules exists in the base.
 7. **Read the file back**: the text is parsed again and must give the very tree it was written from (the header, the themed blocks, the rules of the profile); otherwise no file is given, and the page says the generation failed. A text that holds a character the game may read as the end of a line where the parser reads none (a carriage return alone, a line separator of Unicode) is refused the same way. A file the game would read otherwise than Filtersmith built it (a block more, a value glued to its keyword) is then never downloaded, as far as the parser reads like the game: the check doesn't prove what the game does of a line the parser doesn't understand, which nothing builds, nor that the value of a rule is one the game accepts, which is the work of what builds the rule ([docs/technical-choices.md](docs/technical-choices.md#generator)).
@@ -349,6 +351,8 @@ To show on the site, in English (content of `src/content/`):
 > 4. Press the reload button, then pick the filter of where you play in the list (`filtersmith-1-acts-1-to-3` to start).
 >
 > As you progress, pick the next one in the same list: no need to come back here.
+>
+> One filter only? Start at step 2.
 >
 > Client in another language? The menus have other names; the folder is the same.
 >
@@ -391,7 +395,7 @@ Decided by the owner on 2026-12-18 (open question 14): « as on exile-market.syl
 - **Credits**: NeverSink's filter for PoE2, its copyright and MIT license, linked; the fonts of the site and their licenses (chosen in the mock-up).
 - **Disclaimer**, in the footer of every page and in the header of every generated `.filter`: « Filtersmith isn’t affiliated with or endorsed by Grinding Gear Games or NeverSink in any way. Path of Exile is a trademark of Grinding Gear Games. » In the file, the apostrophe is a straight one: its header is plain ASCII ([Generation pipeline](#generation-pipeline)).
 - No account and no form. The answers of the questionnaire stay in the browser (`localStorage`), never sent.
-- **Visit counter** (decided by the owner on 2026-12-18, open question 15): **GoatCounter**, a counter without cookies, which keeps only anonymous statistics (the pages seen, the referrer, the browser, the system, the country, the language, the width of the screen; no IP address and no identifier) and one event, `filter-downloaded`, counted when the file is downloaded. It measures the success criteria. Audience measurement of this kind is exempt from a consent banner in France under the conditions of the CNIL (anonymous statistics for the publisher only, no tracking across sites): no banner, but the legal notice says what is measured, by whom, and links to GoatCounter's privacy page. Its terms, limits and risks are in [docs/external-services.md](docs/external-services.md#goatcounter-visit-counter). If the counter is blocked or down, the site works the same.
+- **Visit counter** (decided by the owner on 2026-12-18, open question 15): **GoatCounter**, a counter without cookies, which keeps only anonymous statistics (the pages seen, the referrer, the browser, the system, the country, the language, the width of the screen; no IP address and no identifier) and one event, `filter-downloaded`, counted at each download, of the pack or of one filter alone. It measures the success criteria. Audience measurement of this kind is exempt from a consent banner in France under the conditions of the CNIL (anonymous statistics for the publisher only, no tracking across sites): no banner, but the legal notice says what is measured, by whom, and links to GoatCounter's privacy page. Its terms, limits and risks are in [docs/external-services.md](docs/external-services.md#goatcounter-visit-counter). If the counter is blocked or down, the site works the same.
 - **The logs of the host**: GitHub Pages logs the IP address of each visitor for security purposes; the legal notice says it, with a link to GitHub's privacy statement.
 - NeverSink's license and credit, and the trademark notice of Grinding Gear Games, are shown on the site.
 
