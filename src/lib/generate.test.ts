@@ -151,15 +151,55 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
     "",
   ].join("\n");
 
-  it("adds the rares of the build in front of NeverSink's block, in their row", () => {
+  it("adds the gear to hide and the rares of the build in front of NeverSink's block", () => {
     const { text, leftOut } = generateFilter({
       base,
       theme: darkFantasy,
       profile: { ...profile, weapons: ["bow"], defences: ["evasion"] },
       date,
     });
-    expect(leftOut).toEqual([]);
+    // The short text names 6 of the 24 item classes of the gear: the 18 others can't be hidden.
+    expect(leftOut).toHaveLength(18);
     expect(text.split("\n").slice(HEADER_LINES)).toEqual([
+      // The gear the build doesn't use, hidden in the maps: the one other weapon the text
+      // names, then the five other families, with the look of NeverSink's own layers that hide.
+      "Hide # Filtersmith: gear the build doesn't use (weapons)",
+      "\tSockets 0",
+      "\tQuality 0",
+      "\tAlwaysShow False",
+      "\tUnidentifiedItemTier <= 1",
+      "\tRarity Rare",
+      '\tClass == "Wands"',
+      "\tAreaLevel >= 65",
+      "\tSetFontSize 18",
+      "\tSetBorderColor 0 0 0 0",
+      "\tSetBackgroundColor 20 20 0 0",
+      "\tDisableDropSound True",
+      "",
+      ...[
+        ["armour", "0", "0", "> 0"],
+        ["energy-shield", "> 0", "0", "0"],
+        ["armour-evasion", "0", "> 0", "> 0"],
+        ["armour-energy-shield", "> 0", "0", "> 0"],
+        ["evasion-energy-shield", "> 0", "> 0", "0"],
+      ].flatMap(([family, energyShield, evasion, armour]) => [
+        `Hide # Filtersmith: gear the build doesn't use (${family})`,
+        "\tSockets 0",
+        "\tQuality 0",
+        "\tAlwaysShow False",
+        "\tUnidentifiedItemTier <= 1",
+        `\tBaseEnergyShield ${energyShield}`,
+        `\tBaseEvasion ${evasion}`,
+        `\tBaseArmour ${armour}`,
+        "\tRarity Rare",
+        '\tClass == "Body Armours" "Boots" "Gloves" "Helmets"',
+        "\tAreaLevel >= 65",
+        "\tSetFontSize 18",
+        "\tSetBorderColor 0 0 0 0",
+        "\tSetBackgroundColor 20 20 0 0",
+        "\tDisableDropSound True",
+        "",
+      ]),
       // The rare of the build of dark fantasy (specs.md, The rows): #d6c78f on #24211a, #857a4e.
       "Show # Filtersmith: rare of the build (weapons)",
       "\tItemLevel >= 75",
@@ -210,10 +250,16 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
       profile: { ...profile, weapons: ["bow", "quiver"] },
       date,
     });
-    expect(leftOut).toEqual([{ keyword: "Class", name: "Quivers" }]);
+    // The weapon of the build the base doesn't name, then the 17 weapons to hide it doesn't
+    // name either: of the 18 the build leaves, it names the wands alone.
+    expect(leftOut[0]).toEqual({ keyword: "Class", name: "Quivers" });
+    expect(leftOut).toHaveLength(1 + 17);
+    expect(leftOut.map(({ name }) => name)).not.toContain("Wands");
     expect(
       text.split("\n").filter((line) => line.startsWith("\tClass")),
     ).toEqual([
+      // The weapons to hide, then the copies of the two tiers and NeverSink's own block.
+      '\tClass == "Wands"',
       '\tClass == "Bows"',
       '\tClass == "Bows"',
       '\tClass == "Body Armours" "Boots" "Bows" "Gloves" "Helmets" "Wands"',
@@ -318,19 +364,21 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         // its rules and the empty line after it; what is left is every line of the file without
         // a build, in its order.
         const kept: string[] = [];
-        let own = 0;
+        const own = { Show: 0, Hide: 0 };
         let inOwn = false;
         for (const line of built.text.split("\n")) {
-          if (line.startsWith("Show # Filtersmith: ")) {
+          const header = /^(Show|Hide) # Filtersmith: /.exec(line);
+          if (header) {
             inOwn = true;
-            own += 1;
+            own[header[1] as "Show" | "Hide"] += 1;
           } else if (inOwn && line === "") inOwn = false;
           else if (!inOwn) kept.push(line);
           else expect(line.startsWith("\t")).toBe(true);
         }
-        expect(own > 0).toBe(rareGear > 0);
+        expect(own.Show > 0).toBe(rareGear > 0);
+        // The weapons and the four families the build leaves, in each of the three places.
+        expect(own.Hide).toBe(3 * 5);
         expect(kept).toEqual(lines);
-        expect(built.text === text).toBe(rareGear === 0);
       });
 
       it("draws Filtersmith's blocks in the rare of the build of this theme", () => {
@@ -361,11 +409,13 @@ describe.each(Object.keys(version.files))("%s", (name) => {
           .split("\n")
           .slice(HEADER_LINES)
           .filter((line) => line.includes("Filtersmith"));
-        expect(named.length > 0).toBe(rareGear > 0);
+        expect(named.some((line) => line.startsWith("Show"))).toBe(
+          rareGear > 0,
+        );
         expect(rareGear > 0).toBe(name !== "6-uber-plus-strict.filter");
         for (const line of named)
           expect(line).toMatch(
-            /^Show # Filtersmith: rare of the build \((weapons|evasion|armour-evasion)\)$/,
+            /^(Show # Filtersmith: rare of the build \((weapons|evasion|armour-evasion)\)|Hide # Filtersmith: gear the build doesn't use \((weapons|armour|energy-shield|armour-energy-shield|evasion-energy-shield)\))$/,
           );
         expect(base).not.toContain("Filtersmith");
       });

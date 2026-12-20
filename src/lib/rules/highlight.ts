@@ -95,7 +95,7 @@ export function highlightBuild(
 }
 
 /** Whether a `$type` is this category, whole: `rr`, not `rr->jewellery`. */
-function isType(
+export function isType(
   type: readonly string[] | undefined,
   path: readonly string[],
 ): boolean {

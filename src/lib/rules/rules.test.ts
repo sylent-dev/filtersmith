@@ -13,6 +13,7 @@ import {
 } from "../profile/profile";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
+import { ARMOUR_CLASSES, weaponClassesOf } from "./gear";
 import { isOwnBlock } from "./highlight";
 import { applyRules } from "./rules";
 
@@ -23,14 +24,47 @@ const BLOCK = [
   "",
 ];
 
-/** The lines of the filter a text gives with the rules of a profile, and what they left out. */
-function rule(lines: readonly string[], answers: Partial<Profile>) {
+/** Every item class of the gear, in the order of the questionnaire. */
+const GEAR_CLASSES = [...weaponClassesOf(WEAPONS), ...ARMOUR_CLASSES];
+
+/**
+ * A last block that names the classes of the gear, as NeverSink's last layer does, but those a
+ * test takes away: a rule then leaves these out, and no other.
+ */
+function layer(missing: readonly string[]): string[] {
+  const named = GEAR_CLASSES.filter((name) => !missing.includes(name));
+  return [
+    "Hide # $type->hidelayer $tier->final",
+    `\tClass == ${named.map((name) => `"${name}"`).join(" ")}`,
+    "",
+  ];
+}
+
+/**
+ * What the rules of a profile give on a text followed by the last layer: its lines without the
+ * layer and without Filtersmith's blocks that hide, these blocks apart, and what was left out.
+ */
+function rule(
+  lines: readonly string[],
+  answers: Partial<Profile>,
+  missing: readonly string[] = [],
+) {
+  const last = layer(missing);
   const { file, leftOut } = applyRules(
-    parseFilter(lines.join("\n")),
+    parseFilter([...lines, ...last].join("\n")),
     { ...DEFAULT_PROFILE, ...answers },
     darkFantasy,
   );
-  return { lines: writeFilter(file).split("\n"), leftOut };
+  const written = writeFilter(file).split("\n").slice(0, -last.length);
+  const kept: string[] = [];
+  const hidden: string[] = [];
+  let hiding = false;
+  for (const line of written) {
+    if (line.startsWith("Hide # Filtersmith: ")) hiding = true;
+    (hiding ? hidden : kept).push(line);
+    if (line === "") hiding = false;
+  }
+  return { lines: kept, hidden, leftOut };
 }
 
 describe("applyRules", () => {
@@ -89,9 +123,11 @@ describe("applyRules", () => {
   });
 
   it("leaves out and reports a class the file doesn't name, and writes the rest of the rule", () => {
-    const { lines, leftOut } = rule(BLOCK, {
-      weapons: ["bow", "spear", "shield"],
-    });
+    const { lines, leftOut } = rule(
+      BLOCK,
+      { weapons: ["bow", "spear", "shield"] },
+      ["Spears", "Tower Shields", "Targes", "Crest Shields"],
+    );
     expect(leftOut).toEqual([
       { keyword: "Class", name: "Spears" },
       { keyword: "Class", name: "Tower Shields" },
@@ -119,10 +155,11 @@ describe("applyRules", () => {
       '\tClass == "Bows" "Boots"',
       "",
     ];
-    const { lines, leftOut } = rule(tiers, {
-      weapons: ["bow", "spear"],
-      defences: ["evasion"],
-    });
+    const { lines, leftOut } = rule(
+      tiers,
+      { weapons: ["bow", "spear"], defences: ["evasion"] },
+      ["Spears", "Body Armours", "Gloves", "Helmets"],
+    );
     expect(leftOut.map(({ name }) => name)).toEqual([
       "Spears",
       "Body Armours",
@@ -151,9 +188,14 @@ describe("applyRules", () => {
       '\tClass == "Bows"',
       "",
     ];
-    const { lines, leftOut } = rule(tiers, { weapons: ["bow", "spear"] });
+    const { lines, hidden, leftOut } = rule(
+      tiers,
+      { weapons: ["bow", "spear"] },
+      ["Spears"],
+    );
     expect(leftOut).toEqual([{ keyword: "Class", name: "Spears" }]);
     expect(lines.filter((line) => line.includes("Spears"))).toEqual([tiers[5]]);
+    expect(hidden.filter((line) => line.includes("Spears"))).toEqual([]);
     expect(lines.slice(0, 3)).toEqual([
       "Show # Filtersmith: rare of the build (weapons)",
       "\tRarity Rare",
@@ -161,8 +203,8 @@ describe("applyRules", () => {
     ]);
   });
 
-  it("writes no rule when the file names none of its classes", () => {
-    const { lines, leftOut } = rule(BLOCK, { weapons: ["spear"] });
+  it("writes no copy when the file names none of the classes of the build", () => {
+    const { lines, leftOut } = rule(BLOCK, { weapons: ["spear"] }, ["Spears"]);
     expect(leftOut).toEqual([{ keyword: "Class", name: "Spears" }]);
     expect(lines).toEqual(BLOCK);
   });
@@ -173,14 +215,105 @@ describe("applyRules", () => {
       '\tClass == "Wands" "Boots"',
       "",
     ];
-    expect(rule(wands, { weapons: ["wand"] }).leftOut).toEqual([]);
-    const { lines, leftOut } = rule(wands, { defences: ["evasion"] });
+    const missing = ["Body Armours", "Gloves", "Helmets"];
+    expect(rule(wands, { weapons: ["wand"] }, missing).leftOut).toEqual([]);
+    const { lines, leftOut } = rule(wands, { defences: ["evasion"] }, missing);
     expect(leftOut).toEqual([
       { keyword: "Class", name: "Body Armours" },
       { keyword: "Class", name: "Gloves" },
       { keyword: "Class", name: "Helmets" },
     ]);
     expect(lines).toContain('\tClass == "Boots"');
+  });
+
+  it("hides the weapons left unticked, in the order of the questionnaire, and no piece of armour", () => {
+    const { hidden, leftOut } = rule(BLOCK, { weapons: ["bow", "shield"] });
+    expect(leftOut).toEqual([]);
+    expect(
+      hidden.filter((line) => /^(Hide|\tClass|\tBase)/.test(line)),
+    ).toEqual([
+      "Hide # Filtersmith: gear the build doesn't use (weapons)",
+      '\tClass == "Crossbows" "Spears" "Quarterstaves" "One Hand Maces" "Two Hand Maces" "One Hand Swords" "Two Hand Swords" "Daggers" "Sceptres" "Wands" "Staves" "Talismans" "Traps" "Bucklers" "Quivers" "Foci"',
+    ]);
+  });
+
+  it("hides the families left unticked, and no weapon when none is ticked", () => {
+    const { hidden, leftOut } = rule(BLOCK, {
+      defences: ["armour", "evasion", "armour-evasion", "energy-shield"],
+    });
+    expect(leftOut).toEqual([]);
+    expect(
+      hidden.filter((line) => /^(Hide|\tClass|\tBase)/.test(line)),
+    ).toEqual([
+      "Hide # Filtersmith: gear the build doesn't use (armour-energy-shield)",
+      "\tBaseEnergyShield > 0",
+      "\tBaseEvasion 0",
+      "\tBaseArmour > 0",
+      '\tClass == "Body Armours" "Boots" "Gloves" "Helmets"',
+      "Hide # Filtersmith: gear the build doesn't use (evasion-energy-shield)",
+      "\tBaseEnergyShield > 0",
+      "\tBaseEvasion > 0",
+      "\tBaseArmour 0",
+      '\tClass == "Body Armours" "Boots" "Gloves" "Helmets"',
+    ]);
+  });
+
+  it("hides nothing of what every answer ticks", () => {
+    expect(rule(BLOCK, { weapons: WEAPONS }).hidden).toEqual([]);
+    expect(rule(BLOCK, { defences: DEFENCES }).hidden).toEqual([]);
+    const { hidden } = rule(BLOCK, { weapons: WEAPONS, defences: ["armour"] });
+    expect(hidden.filter((line) => line.startsWith("Hide"))).toHaveLength(5);
+    expect(hidden.join("\n")).not.toContain("(weapons)");
+  });
+
+  it("writes the blocks that hide before the copies, which stay right before their block", () => {
+    const { file } = applyRules(
+      parseFilter([...BLOCK, ...layer([])].join("\n")),
+      { ...DEFAULT_PROFILE, weapons: ["bow"], defences: ["evasion"] },
+      darkFantasy,
+    );
+    const headers = file.entries.flatMap((entry) =>
+      entry.kind === "block" ? [`${entry.keyword}${entry.tail}`] : [],
+    );
+    expect(headers).toEqual([
+      "Hide # Filtersmith: gear the build doesn't use (weapons)",
+      "Hide # Filtersmith: gear the build doesn't use (armour)",
+      "Hide # Filtersmith: gear the build doesn't use (energy-shield)",
+      "Hide # Filtersmith: gear the build doesn't use (armour-evasion)",
+      "Hide # Filtersmith: gear the build doesn't use (armour-energy-shield)",
+      "Hide # Filtersmith: gear the build doesn't use (evasion-energy-shield)",
+      "Show # Filtersmith: rare of the build (weapons)",
+      "Show # Filtersmith: rare of the build (evasion)",
+      BLOCK[0],
+      "Hide # $type->hidelayer $tier->final",
+    ]);
+  });
+
+  it("leaves out and reports a class to hide that the file doesn't name: it stays shown", () => {
+    // A tier that names no class: the last layer alone says which ones the file holds.
+    const tier = [
+      "Show # $type->rr $tier->t1_top !gear_highlightedsize",
+      "\tRarity Rare",
+      '\tBaseType == "Gemini Bow"',
+      "",
+    ];
+    const { hidden, leftOut } = rule(
+      tier,
+      { weapons: ["bow"], defences: ["evasion"] },
+      ["Wands", "Traps", "Gloves"],
+    );
+    // The weapons of the build, those it leaves, then the pieces of armour.
+    expect(leftOut).toEqual([
+      { keyword: "Class", name: "Wands" },
+      { keyword: "Class", name: "Traps" },
+      { keyword: "Class", name: "Gloves" },
+    ]);
+    const classes = hidden.filter((line) => line.startsWith("\tClass"));
+    expect(classes).toHaveLength(6);
+    expect(classes[0]).toContain('"Crossbows"');
+    expect(classes[1]).toBe('\tClass == "Body Armours" "Boots" "Helmets"');
+    for (const name of ["Wands", "Traps", "Gloves", "Bows"])
+      expect(hidden.join("\n")).not.toContain(`"${name}"`);
   });
 
   it("leaves the file it was given as it was", () => {
