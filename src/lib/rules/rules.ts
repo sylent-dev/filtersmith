@@ -41,21 +41,23 @@ export function applyRules(
       (entry) => entry.kind !== "block" || !entry.disabled,
     ),
   });
-  // In the order of the questionnaire, each family once, whatever built the profile.
+  // In the order of the questionnaire, each answer once, whatever built the profile. An answer
+  // the questionnaire doesn't have is no answer: alone, it ticks nothing, and hides nothing.
+  const ticked = WEAPONS.filter((weapon) => profile.weapons.includes(weapon));
   const defences = DEFENCES.filter((defence) =>
     profile.defences.includes(defence),
   );
   // With no weapon ticked, there is no rule on the weapons; with no family, none on the armour.
+  const unticked =
+    ticked.length > 0
+      ? WEAPONS.filter((weapon) => !ticked.includes(weapon))
+      : [];
   const unusedDefences =
     defences.length > 0
       ? DEFENCES.filter((defence) => !defences.includes(defence))
       : [];
-  const unusedWeapons =
-    profile.weapons.length > 0
-      ? WEAPONS.filter((weapon) => !profile.weapons.includes(weapon))
-      : [];
-  const weapons = checkClasses(weaponClassesOf(profile.weapons), names);
-  const unused = checkClasses(weaponClassesOf(unusedWeapons), names);
+  const weapons = checkClasses(weaponClassesOf(ticked), names);
+  const unused = checkClasses(weaponClassesOf(unticked), names);
   const armour = checkClasses(defences.length > 0 ? ARMOUR_CLASSES : [], names);
   // The blocks that hide first: a copy of a rare of the build then stands right before its
   // block, with nothing in between.

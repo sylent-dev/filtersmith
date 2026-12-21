@@ -9,7 +9,9 @@ import {
   DEFAULT_PROFILE,
   DEFENCES,
   WEAPONS,
+  type Defence,
   type Profile,
+  type Weapon,
 } from "../profile/profile";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
@@ -264,6 +266,29 @@ describe("applyRules", () => {
     const { hidden } = rule(BLOCK, { weapons: WEAPONS, defences: ["armour"] });
     expect(hidden.filter((line) => line.startsWith("Hide"))).toHaveLength(5);
     expect(hidden.join("\n")).not.toContain("(weapons)");
+  });
+
+  it("takes an answer the questionnaire doesn't have for no answer: alone, it hides nothing", () => {
+    // A profile that didn't go through `readProfile`, or a weapon a later version renamed:
+    // every weapon would be left unticked, the one the player holds among them.
+    const file = parseFilter([...BLOCK, ...layer([])].join("\n"));
+    const unknown: Profile = {
+      ...DEFAULT_PROFILE,
+      weapons: ["sword" as Weapon],
+      defences: ["ward" as Defence],
+    };
+    expect(applyRules(file, unknown, darkFantasy)).toEqual({
+      file,
+      leftOut: [],
+    });
+    expect(applyRules(file, unknown, darkFantasy).file).toBe(file);
+    // Next to answers the questionnaire has, it changes nothing.
+    expect(
+      rule(BLOCK, {
+        weapons: ["sword" as Weapon, "bow"],
+        defences: ["evasion", "ward" as Defence],
+      }),
+    ).toEqual(rule(BLOCK, { weapons: ["bow"], defences: ["evasion"] }));
   });
 
   it("writes the blocks that hide before the copies, which stay right before their block", () => {
