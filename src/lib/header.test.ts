@@ -200,8 +200,8 @@ describe("headerOf", () => {
     it("wraps a long answer under its first word, and names what the rules left out", () => {
       expect(answers(EVERYTHING)).toEqual([
         "# Weapons:           crossbow, bow, spear, quarterstaff, one-hand mace, two-hand mace,",
-        "#                    one-hand sword, two-hand sword, dagger, sceptre, wand, staff, talisman, trap,",
-        "#                    shield, buckler, quiver, focus",
+        "#                    one-hand sword, two-hand sword, dagger, sceptre, wand, staff, talisman,",
+        "#                    trap, shield, buckler, quiver, focus",
         "# Defence:           armour, evasion, energy shield, armour / evasion, armour / energy shield,",
         "#                    evasion / energy shield",
         "# Scrolls of Wisdom: discreet",
@@ -214,6 +214,12 @@ describe("headerOf", () => {
         '# - Class "Bows"',
         '# - BaseType "Scroll of Wisdom"',
       ]);
+      // No wider than the longest line written by hand, the first of the disclaimer.
+      const widest = Math.max(
+        ...answers(EVERYTHING).map((line) => line.length),
+      );
+      expect(`# ${DISCLAIMER[0]}`).toHaveLength(95);
+      expect(widest).toBeLessThanOrEqual(95);
     });
 
     it("says what each answer about the scrolls does", () => {

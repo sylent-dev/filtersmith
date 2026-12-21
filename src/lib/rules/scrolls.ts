@@ -16,7 +16,7 @@ import type { Block, Entry, FilterFile, RuleLine } from "../parser/syntax";
 import { SCROLLS, type Scrolls } from "../profile/profile";
 import { withRowColours } from "../themes/apply";
 import { colourOf, themedFontSize, type RowColours } from "../themes/theme";
-import { HIDDEN_LOOK } from "./look";
+import { HIDDEN_LOOK, NO_BORDER } from "./look";
 import { checkBaseTypes, checkClasses, type LeftOut } from "./names";
 import { isOwnBlock, ownTail } from "./own";
 
@@ -38,9 +38,6 @@ export const NEVERSINK_SCROLL_SIZE = 35;
  * (`!utility_unremarkabledrop`). To tune in the game (roadmap.md, the second test).
  */
 export const DISCREET_SCROLL_SIZE = 26;
-
-/** No border: the line of NeverSink's layers that hide, which the game reads in his 7 files. */
-const NO_BORDER = buildRule("SetBorderColor", ["0", "0", "0", "0"].map(bare));
 
 /**
  * Whether a block names the scroll by its base type: exactly, or by a part of its name, which
@@ -93,8 +90,8 @@ export interface ScrollsRule {
  * `names` are the names the game reads in the file (rules.ts). A file that doesn't name the
  * scroll gets no block, and the name is reported: his blocks then decide, and nothing more is
  * hidden. The item class is a second condition, as he writes it: left out when the file doesn't
- * name it, the block takes the same items. An answer the questionnaire doesn't have is no
- * answer: no block.
+ * name it, the block takes the same items, so nothing is reported: a rule that is whole gives
+ * no warning. An answer the questionnaire doesn't have is no answer: no block.
  */
 export function showScrolls(
   file: FilterFile,
@@ -105,7 +102,7 @@ export function showScrolls(
   if (!SCROLLS.includes(answer)) return { file, leftOut: [] };
   const classes = checkClasses([SCROLL_CLASS], names);
   const baseTypes = checkBaseTypes([SCROLL], names);
-  const leftOut = [...classes.leftOut, ...baseTypes.leftOut];
+  const { leftOut } = baseTypes;
   const first = file.entries.findIndex(
     (entry) =>
       entry.kind === "block" && !isOwnBlock(entry) && namesScroll(entry),

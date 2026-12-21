@@ -16,13 +16,21 @@
 // class a base type belongs to, and the tests sweep the two freely, which covers every real item
 // and more.
 //
-// Two readings are guesses, which the reference doesn't settle and only the game can:
+// Three readings are guesses, which the reference doesn't settle and only the game can:
 // - The unidentified tier of an identified item is whatever the test gives it (1 in the sample
 //   items); the game may say 0, or read no tier at all. A block that hides rares asks for a tier
 //   of 1 at most: either way, the game hides no more than what is read here.
 // - `IsVaalUnique` and `HasVaalUniqueMod` never hold, though a unique piece of gear can be one:
 //   the sample uniques aren't, and no block of Filtersmith takes a unique.
-// What reads a filter for a player (backlog.md: the live preview) must settle the two first.
+// - What the game says of a stack of currency for the conditions of a piece of gear isn't in the
+//   reference: the sample scrolls are of the rarity Normal, with no quality, not corrupted, of
+//   the item level of their area, one cell wide and high. On 1.0.1a nothing hangs on it but
+//   four blocks turned on in front of Filtersmith's block of the scrolls, which could take a
+//   scroll by their names: they ask for a quality of 21, a second corruption (twice) or a rare,
+//   the last one a decorator with `Continue` (rules/scrolls.test.ts holds the list closed). A
+//   currency has no quality and isn't corrupted in the game; whether the game gives it a
+//   rarity other than Normal is the guess.
+// What reads a filter for a player (backlog.md: the live preview) must settle the three first.
 import { readNames } from "../parser/names";
 import { readRarities, type Rarity } from "../parser/rarity";
 import type {
@@ -33,7 +41,7 @@ import type {
 } from "../parser/syntax";
 import { readValues } from "../parser/values";
 
-/** A piece of gear on the ground. */
+/** An item on the ground: a piece of gear, or a stack of currency when it has a `stackSize`. */
 export interface Item {
   readonly class: string;
   readonly baseType: string;

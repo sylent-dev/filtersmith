@@ -13,10 +13,16 @@ import { headerOf, type HeaderOptions } from "./header";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
-import { DEFAULT_PROFILE, SCROLLS, type Profile } from "./profile/profile";
+import {
+  DEFAULT_PROFILE,
+  SCROLLS,
+  type Profile,
+  type Scrolls,
+} from "./profile/profile";
 import type { OwnRules } from "./rules/own";
 import { applyTheme } from "./themes/apply";
 import { darkFantasy } from "./themes/dark-fantasy";
+import type { Hex, Theme } from "./themes/theme";
 import { THEMES } from "./themes/themes";
 
 const date = new Date(2026, 11, 19);
@@ -83,6 +89,41 @@ function withoutOwn(lines: readonly string[]): {
     else expect(line.startsWith("\t")).toBe(true);
   }
   return { kept, own };
+}
+
+/** `#ab9a78` → `171 154 120`: a colour of a theme as a filter line writes it. */
+const rgb = (hex: Hex): string =>
+  [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(" ");
+
+/**
+ * The block of the scrolls of an answer, in the common currency of a theme, with the empty line
+ * after it (specs.md, Scrolls of Wisdom), written here without the rule.
+ */
+function scrollsBlock(scrolls: Scrolls, theme: Theme): string[] {
+  const { text, background, border } = theme.rows.commonCurrency;
+  const names = [
+    '\tClass == "Stackable Currency"',
+    '\tBaseType == "Scroll of Wisdom"',
+  ];
+  if (scrolls === "hide")
+    return [
+      "Hide # Filtersmith: Scrolls of Wisdom (hide)",
+      ...names,
+      "\tSetFontSize 18",
+      "\tSetBorderColor 0 0 0 0",
+      "\tSetBackgroundColor 20 20 0 0",
+      "\tDisableDropSound True",
+      "",
+    ];
+  return [
+    `Show # Filtersmith: Scrolls of Wisdom (${scrolls})`,
+    ...names,
+    `\tSetFontSize ${scrolls === "show" ? 32 : 26}`,
+    `\tSetTextColor ${rgb(text)}`,
+    `\tSetBorderColor ${scrolls === "show" ? rgb(border) : "0 0 0 0"}`,
+    `\tSetBackgroundColor ${rgb(background)}`,
+    "",
+  ];
 }
 
 /**
@@ -258,12 +299,9 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
       date,
     });
     // The short text names 6 of the 24 item classes of the gear: the 18 others can't be hidden.
-    // It doesn't name the scroll, nor its item class.
-    expect(leftOut).toHaveLength(18 + 2);
-    expect(leftOut.slice(18)).toEqual([
-      { keyword: "Class", name: "Stackable Currency" },
-      { keyword: "BaseType", name: "Scroll of Wisdom" },
-    ]);
+    // It doesn't name the scroll either.
+    expect(leftOut).toHaveLength(18 + 1);
+    expect(leftOut.slice(18)).toEqual(NO_SCROLL);
     // The header says that the file holds blocks that aren't NeverSink's, and what they do.
     const build = { ...profile, weapons: ["bow"], defences: ["evasion"] };
     const { header, body } = split(text);
@@ -365,10 +403,9 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
       date,
     });
     // The weapon of the build the base doesn't name, then the 17 weapons to hide it doesn't
-    // name either: of the 18 the build leaves, it names the wands alone; then the scroll and
-    // its item class.
+    // name either: of the 18 the build leaves, it names the wands alone; then the scroll.
     expect(leftOut[0]).toEqual({ keyword: "Class", name: "Quivers" });
-    expect(leftOut).toHaveLength(1 + 17 + 2);
+    expect(leftOut).toHaveLength(1 + 17 + 1);
     expect(leftOut.map(({ name }) => name)).not.toContain("Wands");
     expect(
       text.split("\n").filter((line) => line.startsWith("\tClass")),
@@ -407,16 +444,9 @@ describe("generateFilter, given a tree that doesn't read back", () => {
       }),
     }));
     const broken = await import("./generate");
-    // The header of a text that names neither the scroll nor its item class, then its one
-    // comment and the one the broken theme adds.
-    const last =
-      headerLines({
-        rules: NO_RULE,
-        leftOut: [
-          { keyword: "Class", name: "Stackable Currency" },
-          { keyword: "BaseType", name: "Scroll of Wisdom" },
-        ],
-      }).length + 2;
+    // The header of a text that doesn't name the scroll, then its one comment and the one the
+    // broken theme adds.
+    const last = headerLines({ rules: NO_RULE, leftOut: NO_SCROLL }).length + 2;
     expect(() =>
       broken.generateFilter({
         base: "# NeverSink's header\n",
@@ -482,12 +512,16 @@ describe.each(Object.keys(version.files))("%s", (name) => {
           rules: { ...NO_RULE, scrolls },
         }),
       );
-      expect(withoutOwn(file.body)).toEqual({
-        kept: themed,
-        own: [
-          `${scrolls === "hide" ? "Hide" : "Show"} # Filtersmith: Scrolls of Wisdom (${scrolls})`,
-        ],
-      });
+      const block = scrollsBlock(scrolls, theme);
+      expect(withoutOwn(file.body)).toEqual({ kept: themed, own: [block[0]] });
+      // The block line by line, in the row of this theme, right before NeverSink's first block
+      // of the scrolls, turned on or off.
+      const at = file.body.indexOf(block[0]);
+      expect(file.body.slice(at, at + block.length)).toEqual(block);
+      expect(file.body[at + block.length]).toMatch(
+        /^#?Show # %D3 \$type->currency->leveling \$tier->wisdomstart$/,
+      );
+      expect(file.body).toHaveLength(themed.length + block.length);
     });
 
     it("is NeverSink's file, line for line, but the lines a theme may write and the block of the scrolls", () => {
@@ -557,8 +591,6 @@ describe.each(Object.keys(version.files))("%s", (name) => {
 
       it("draws Filtersmith's blocks in the rare of the build of this theme", () => {
         // `BUILD` names dark fantasy as its theme: the theme the generator is given decides.
-        const rgb = (hex: string) =>
-          [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(" ");
         const row = theme.rows.buildRare;
         const expected = [
           `\tSetBackgroundColor ${rgb(row.background)}`,

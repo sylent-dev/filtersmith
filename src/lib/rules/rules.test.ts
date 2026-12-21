@@ -115,10 +115,7 @@ describe("applyRules", () => {
     const file = parseFilter(BLOCK.join("\n"));
     expect(applyRules(file, DEFAULT_PROFILE, darkFantasy)).toEqual({
       file,
-      leftOut: [
-        { keyword: "Class", name: "Stackable Currency" },
-        { keyword: "BaseType", name: "Scroll of Wisdom" },
-      ],
+      leftOut: [{ keyword: "BaseType", name: "Scroll of Wisdom" }],
     });
     expect(applyRules(file, DEFAULT_PROFILE, darkFantasy).file).toBe(file);
   });

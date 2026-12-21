@@ -148,7 +148,7 @@ async function main(): Promise<void> {
     );
     if (build) {
       const list = (answers: readonly string[]) => answers.join(", ") || "none";
-      console.log(`With the rules of a build:`);
+      console.log(`With the profile given:`);
       console.log(`  weapons: ${list(build.weapons)}`);
       console.log(`  families of armour: ${list(build.defences)}`);
       console.log(

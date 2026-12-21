@@ -1,6 +1,6 @@
 # The generated filter, in Path of Exile 2 on PC: the tests (step 4d)
 
-The generator writes NeverSink's filter with the look of a Filtersmith theme: 3 themes on 7 severities, 21 files. The unit tests prove that each file is NeverSink's but for the style lines; only the game says whether it loads, and only the eye says whether a theme reads well on the ground. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
+The generator writes NeverSink's filter with the look of a Filtersmith theme: 3 themes on 7 severities, 21 files. The unit tests prove that each file is NeverSink's but for the style lines and one block of Filtersmith's, the Scrolls of Wisdom shown small at every loot level (the suggested answer); only the game says whether it loads, and only the eye says whether a theme reads well on the ground. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
 
 About 40 minutes, one map included. It needs a character that runs maps (an area of level 65 or more).
 
@@ -27,7 +27,7 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
    ✅ None shows an error, in the chat or in a window, and each stays picked in the list. For an error: the name of the file and the whole message (it names the line).
 
 3. **The rows, one theme after the other**: pick `filtersmith-dark-fantasy-1-regular`, open a map, and drop the kit on the ground next to the entrance. 📷 Then, without moving, pick `filtersmith-ink-and-vellum-1-regular` 📷, then `filtersmith-grimoire-1-regular` 📷.
-   ✅ In each theme, every label is readable at a glance, text on its background, and looks like its row on the page of the themes. The sizes follow the value: the Divine Orb the largest, the Chaos Orb or the Exalted Orb below it, the Orb of Alchemy below again, the Scroll of Wisdom the smallest of the four. No label is too large for the screen nor too small to read.
+   ✅ In each theme, every label is readable at a glance, text on its background, and looks like its row on the page of the themes. The sizes follow the value: the Divine Orb the largest, the Chaos Orb or the Exalted Orb below it, the Orb of Alchemy below again, the Scroll of Wisdom the smallest of the four. The scroll is Filtersmith's own « discreet »: the text of the common currency, smaller (size 26) and with no border, where the page of the themes draws NeverSink's block; say whether it still reads. No label is too large for the screen nor too small to read.
 
 4. **The beams**: with `filtersmith-dark-fantasy-1-regular`, pick up the Divine Orb and the Chaos Orb (or the Exalted Orb), drop them again, and watch for ten seconds.
    ✅ The beam of the Divine Orb is red and stays; the beam of the other one (yellow for a Chaos Orb, white for an Exalted Orb) flashes when the item lands, then goes out.
@@ -39,7 +39,7 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
    ✅ Its name is in the game's white (normal) or blue (magic) on a dark background with a thin dark border, as readable as the other gear. Never a dark text on that dark background, nor a white text on a light one.
 
 7. **The hidden items and the highlight key**: in the map, pick `filtersmith-dark-fantasy-6-uber-plus-strict` and drop the Orb of Alchemy and the Scroll of Wisdom. Then hold the highlight key (Alt unless you changed it). 📷 with the key held. Hold it again where a pack died, with `filtersmith-dark-fantasy-1-regular`. 📷
-   ✅ Without the key, neither the orb nor the scroll has a label. With the key, say what the game draws of each one: nothing; NeverSink's own colours (the orb in black on orange, the scroll in grey with no background); or something else. With Regular, the white and blue gear that the filter hides shows with the key as tiny names with no background: say whether they can be told from the drops the filter shows.
+   ✅ Without the key, the orb has no label, and the scroll keeps its small one: NeverSink hides the scrolls at this level, and Filtersmith shows them small at every loot level. With the key, say what the game draws of the orb: nothing; NeverSink's own colours (black on orange); or something else. With Regular, the white and blue gear that the filter hides shows with the key as tiny names with no background: say whether they can be told from the drops the filter shows.
 
 8. **The language of the client**: no action.
    ✅ Say the language of your client. If it isn't English, tests 3 to 5 passed there: the items got the rows above, though the game shows them under other names.

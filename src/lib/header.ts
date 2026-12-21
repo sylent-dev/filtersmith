@@ -135,8 +135,11 @@ function changedBy({ highlight, hide, scrolls }: OwnRules): string[] {
 /** The width of the name of an answer, its colon and the space after it. */
 const ANSWER_COLUMN = "Scrolls of Wisdom: ".length;
 
-/** The longest line of an answer, under the width of the lines wrapped by hand. */
-const ANSWER_WIDTH = 96;
+/**
+ * The longest line of an answer, without its `# `: no wider than the longest line written by
+ * hand, the first of the disclaimer, 95 characters with it.
+ */
+const ANSWER_WIDTH = 93;
 
 /**
  * An answer: its name, then what was picked, each on the same column; a long list goes on the

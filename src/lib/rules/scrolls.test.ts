@@ -142,7 +142,9 @@ describe("showScrolls", () => {
 
   it("writes no sound, no beam and no icon, and takes the scroll whatever the area", () => {
     for (const answer of SCROLLS) {
-      const block = scrolls(NEVERSINK, answer).lines.slice(4, 11);
+      const { lines } = scrolls(NEVERSINK, answer);
+      // The whole block, down to the empty line that ends it.
+      const block = lines.slice(4, lines.indexOf("", 4));
       const keywords = block.slice(1).map((line) => line.trim().split(" ")[0]);
       expect(keywords, answer).toEqual(
         answer === "hide"
@@ -173,14 +175,12 @@ describe("showScrolls", () => {
     expect(DISCREET_SCROLL_SIZE).toBeGreaterThan(18);
   });
 
-  it("leaves the item class out, and reports it, when the file doesn't name it", () => {
+  it("leaves the item class out when the file doesn't name it, and reports nothing: the rule is whole", () => {
     const lines = NEVERSINK.map((line) =>
       line.replaceAll('"Stackable Currency"', '"Currency"'),
     );
     const ruled = scrolls(lines, "hide");
-    expect(ruled.leftOut).toEqual([
-      { keyword: "Class", name: "Stackable Currency" },
-    ]);
+    expect(ruled.leftOut).toEqual([]);
     // The block takes the same items: the base type alone tells the scroll.
     expect(ruled.lines.slice(4, 7)).toEqual([
       "Hide # Filtersmith: Scrolls of Wisdom (hide)",
@@ -202,10 +202,10 @@ describe("showScrolls", () => {
       for (const answer of SCROLLS) {
         const ruled = scrolls(lines, answer);
         expect(ruled.same, answer).toBe(true);
-        expect(ruled.leftOut, answer).toContainEqual({
-          keyword: "BaseType",
-          name: "Scroll of Wisdom",
-        });
+        // One cause, one name: the item class isn't reported with it.
+        expect(ruled.leftOut, answer).toEqual([
+          { keyword: "BaseType", name: "Scroll of Wisdom" },
+        ]);
       }
     },
   );
@@ -230,20 +230,40 @@ describe("showScrolls", () => {
     expect(ruled[7]).toBe("Show # Filtersmith: Scrolls of Wisdom (show)");
   });
 
-  it("goes in front of a block that names the scroll by a part of its name", () => {
-    // The game looks for such a part in the names: this block takes the scroll too.
+  it.each([
+    ["at its start", '\tBaseType "Scroll"'],
+    ["after `=`", '\tBaseType = "Scroll"'],
+    ["at its end", '\tBaseType "of Wisdom"'],
+    ["among other parts", '\tBaseType "Shard" "Wisdom"'],
+  ])(
+    "goes in front of a block that names the scroll by a part of its name, %s",
+    (_, condition) => {
+      // The game looks for such a part in the names: this block takes the scroll too.
+      const lines = [
+        "Show # $type->currency $tier->other",
+        '\tBaseType "Shard" "Wisdom of" "Scrolls"',
+        "",
+        "Show # $type->currency $tier->scrolls",
+        condition,
+        "",
+        ...NEVERSINK,
+      ];
+      const ruled = scrolls(lines, "show").lines;
+      // Not in front of the first block, whose parts aren't in the name of the scroll.
+      expect(ruled.slice(0, 3)).toEqual(lines.slice(0, 3));
+      expect(ruled[3]).toBe("Show # Filtersmith: Scrolls of Wisdom (show)");
+      expect(ruled.slice(11)).toEqual(lines.slice(3));
+    },
+  );
+
+  it("doesn't take a block that names everything but the scroll for one that names it", () => {
     const lines = [
-      "Show # $type->currency $tier->scrolls",
-      '\tBaseType "Scroll"',
-      "",
-      "Show # $type->currency $tier->other",
-      '\tBaseType "Shard" "Wisdom of"',
+      "Show # $type->currency $tier->rest",
+      '\tBaseType != "Scroll of Wisdom"',
       "",
       ...NEVERSINK,
     ];
-    const ruled = scrolls(lines, "show").lines;
-    expect(ruled[0]).toBe("Show # Filtersmith: Scrolls of Wisdom (show)");
-    expect(ruled.slice(8)).toEqual(lines);
+    expect(scrolls(lines, "show").lines.slice(0, 7)).toEqual(lines.slice(0, 7));
   });
 
   it("leaves the file it was given as it was", () => {
@@ -508,6 +528,8 @@ describe.each(Object.keys(version.files))("the scrolls on %s", (name) => {
     const before = blocks
       .slice(0, blocks.findIndex(isOwnBlock))
       .filter((block) => !block.disabled && mayNameScroll(block));
+    // A currency has no quality and isn't corrupted in the game; that it isn't a rare is the
+    // guess of the evaluator (testing/evaluator.ts, the third one).
     const NOT_A_SCROLL = [
       "Quality >= 21",
       "TwiceCorrupted True",
