@@ -1,7 +1,7 @@
 // The header Filtersmith writes at the top of every generated file, above NeverSink's own, which
 // stays as he writes it: what the file is, the theme, NeverSink's version, the disclaimer, where
-// to report a problem, and NeverSink's license (specs.md, Generation pipeline; Contact details
-// and legal information).
+// to report a problem, the answers of the player with what they change, and NeverSink's license
+// (specs.md, Generation pipeline; Contact details and legal information).
 //
 // The MIT license asks that its copyright notice and its permission notice go with every copy of
 // a substantial part of the work, and a generated file is one, downloaded alone: the header holds
@@ -18,7 +18,17 @@ import license from "./base/LICENSE?raw";
 import neversink from "./base/version.json";
 import { EMPTY_LINE } from "./parser/build";
 import type { CommentLine, EmptyLine } from "./parser/syntax";
-import type { OwnBlocks } from "./rules/own";
+import {
+  DEFENCES,
+  SCROLLS,
+  WEAPONS,
+  type Defence,
+  type Profile,
+  type Scrolls,
+  type Weapon,
+} from "./profile/profile";
+import type { LeftOut } from "./rules/names";
+import type { OwnRules } from "./rules/own";
 import type { Theme } from "./themes/theme";
 
 /** The rulers of NeverSink's header, so that the two headers read as one. */
@@ -39,8 +49,12 @@ export interface HeaderOptions {
   readonly theme: Theme;
   /** The day the file is generated, in the time of the player. */
   readonly date: Date;
-  /** What the blocks the rules of the profile added do; neither, with the suggested answers. */
-  readonly rules: OwnBlocks;
+  /** The answers of the player: those a rule reads are listed. */
+  readonly profile: Profile;
+  /** What the blocks the rules of the profile added do, read from the file (rules/own.ts). */
+  readonly rules: OwnRules;
+  /** The names the rules had to leave out, since the base doesn't hold them. */
+  readonly leftOut: readonly LeftOut[];
 }
 
 /** The start of what Filtersmith changed, whatever the rules: the theme. */
@@ -50,33 +64,145 @@ const THEME_ONLY: readonly string[] = [
 ];
 
 /**
- * What Filtersmith changed, wrapped by hand like NeverSink's header. Without a rule, what the
- * filter shows and hides is NeverSink's work; a file with rules says which blocks aren't his, so
- * that nobody takes what they highlight or hide for his choice.
+ * What Filtersmith changed, wrapped by hand like NeverSink's header. Without a block of its own,
+ * what the filter shows and hides is NeverSink's work; a file with some says which blocks aren't
+ * his, so that nobody takes what they show or hide for his choice, and the answers that follow
+ * say what they do.
  */
-function changesOf({ show, hide }: OwnBlocks): readonly string[] {
-  const MARKED = `NeverSink's work, but for the blocks marked "# Filtersmith:", which`;
-  if (show && hide)
+function changesOf(rules: OwnRules): readonly string[] {
+  if (changedBy(rules).length === 0)
     return [
       ...THEME_ONLY,
-      `${MARKED} highlight the rares of`,
-      "your build and hide the gear it doesn't use. NeverSink's own header follows this one.",
-    ];
-  if (show)
-    return [
-      ...THEME_ONLY,
-      `${MARKED} highlight the rares of`,
-      "your build. NeverSink's own header follows this one.",
-    ];
-  if (hide)
-    return [
-      ...THEME_ONLY,
-      `${MARKED} hide the gear your`,
-      "build doesn't use. NeverSink's own header follows this one.",
+      "NeverSink's work. NeverSink's own header follows this one.",
     ];
   return [
     ...THEME_ONLY,
-    "NeverSink's work. NeverSink's own header follows this one.",
+    `NeverSink's work, but for the blocks marked "# Filtersmith:", which follow your answers`,
+    "below. NeverSink's own header follows this one.",
+  ];
+}
+
+/** The answers in the words of the header: plain English, whatever the language of the site. */
+const WEAPON_NAMES: Readonly<Record<Weapon, string>> = {
+  crossbow: "crossbow",
+  bow: "bow",
+  spear: "spear",
+  quarterstaff: "quarterstaff",
+  "one-hand-mace": "one-hand mace",
+  "two-hand-mace": "two-hand mace",
+  "one-hand-sword": "one-hand sword",
+  "two-hand-sword": "two-hand sword",
+  dagger: "dagger",
+  sceptre: "sceptre",
+  wand: "wand",
+  staff: "staff",
+  talisman: "talisman",
+  trap: "trap",
+  shield: "shield",
+  buckler: "buckler",
+  quiver: "quiver",
+  focus: "focus",
+};
+
+const DEFENCE_NAMES: Readonly<Record<Defence, string>> = {
+  armour: "armour",
+  evasion: "evasion",
+  "energy-shield": "energy shield",
+  "armour-evasion": "armour / evasion",
+  "armour-energy-shield": "armour / energy shield",
+  "evasion-energy-shield": "evasion / energy shield",
+};
+
+/** What each answer about the scrolls does, as the header says it. */
+const SCROLLS_CHANGE: Readonly<Record<Scrolls, string>> = {
+  show: "the Scrolls of Wisdom are shown, everywhere",
+  discreet: "the Scrolls of Wisdom are shown small, everywhere",
+  hide: "the Scrolls of Wisdom are hidden, everywhere",
+};
+
+/** What the blocks of Filtersmith do in the file, one rule a line, in the order of the answers. */
+function changedBy({ highlight, hide, scrolls }: OwnRules): string[] {
+  const changes: string[] = [];
+  if (highlight) changes.push("the rares of your build are highlighted");
+  if (hide)
+    changes.push(
+      "the gear your build doesn't use is hidden from act 2 (rares in maps only)",
+    );
+  if (scrolls !== undefined) changes.push(SCROLLS_CHANGE[scrolls]);
+  return changes;
+}
+
+/** The width of the name of an answer, its colon and the space after it. */
+const ANSWER_COLUMN = "Scrolls of Wisdom: ".length;
+
+/** The longest line of an answer, under the width of the lines wrapped by hand. */
+const ANSWER_WIDTH = 96;
+
+/**
+ * An answer: its name, then what was picked, each on the same column; a long list goes on the
+ * next lines. With nothing picked, the line says so.
+ */
+function answer(name: string, picked: readonly string[]): string[] {
+  const start = `${name}:`.padEnd(ANSWER_COLUMN);
+  if (picked.length === 0) return [`${start}none picked`];
+  const lines: string[] = [];
+  let line = "";
+  picked.forEach((word, index) => {
+    const piece = index < picked.length - 1 ? `${word},` : word;
+    if (line === "") line = piece;
+    else if (ANSWER_COLUMN + line.length + 1 + piece.length > ANSWER_WIDTH) {
+      lines.push(line);
+      line = piece;
+    } else line = `${line} ${piece}`;
+  });
+  return [...lines, line].map(
+    (text, index) => (index === 0 ? start : " ".repeat(ANSWER_COLUMN)) + text,
+  );
+}
+
+/**
+ * The answers a rule reads, in the order of the questionnaire, then what they change in this
+ * file and the names a rule was written without. An answer the questionnaire doesn't have isn't
+ * one, as for the rules (rules/rules.ts).
+ */
+function answersOf(
+  profile: Profile,
+  rules: OwnRules,
+  leftOut: readonly LeftOut[],
+): readonly string[] {
+  const weapons = WEAPONS.filter((weapon) => profile.weapons.includes(weapon));
+  const defences = DEFENCES.filter((defence) =>
+    profile.defences.includes(defence),
+  );
+  const scrolls = SCROLLS.filter((one) => one === profile.scrolls);
+  const changes = changedBy(rules);
+  return [
+    ...answer(
+      "Weapons",
+      weapons.map((weapon) => WEAPON_NAMES[weapon]),
+    ),
+    ...answer(
+      "Defence",
+      defences.map((defence) => DEFENCE_NAMES[defence]),
+    ),
+    ...answer("Scrolls of Wisdom", scrolls),
+    "",
+    ...(changes.length > 0
+      ? [
+          "What they change:",
+          ...changes.map(
+            (change, index) =>
+              `- ${change}${index < changes.length - 1 ? ";" : "."}`,
+          ),
+        ]
+      : ["They change nothing in this file."]),
+    ...(leftOut.length > 0
+      ? [
+          "",
+          "Left out of these rules, since NeverSink's base no longer names them:",
+          ...leftOut.map(({ keyword, name }) => `- ${keyword} "${name}"`),
+        ]
+      : []),
   ];
 }
 
@@ -88,7 +214,9 @@ function changesOf({ show, hide }: OwnBlocks): readonly string[] {
 export function headerOf({
   theme,
   date,
+  profile,
   rules,
+  leftOut,
 }: HeaderOptions): readonly (CommentLine | EmptyLine)[] {
   const lines = [
     TITLE_RULER,
@@ -114,6 +242,12 @@ export function headerOf({
       "It isn't NeverSink's own file: report a problem with it to Filtersmith, not to NeverSink.",
     ),
     comment(`REPORT A PROBLEM: ${bugs.url}`),
+    comment(""),
+    SECTION_RULER,
+    comment("YOUR ANSWERS"),
+    SECTION_RULER,
+    comment(""),
+    ...answersOf(profile, rules, leftOut).map(comment),
     comment(""),
     SECTION_RULER,
     comment("CREDIT AND LICENCE"),

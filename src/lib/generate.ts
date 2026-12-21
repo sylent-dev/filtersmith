@@ -12,7 +12,7 @@ import { parseFilter } from "./parser/parse";
 import { writeChecked } from "./parser/write";
 import type { Profile } from "./profile/profile";
 import type { LeftOut } from "./rules/names";
-import { ownBlocksOf } from "./rules/own";
+import { ownRulesOf } from "./rules/own";
 import { applyRules } from "./rules/rules";
 import { applyTheme } from "./themes/apply";
 import type { Theme } from "./themes/theme";
@@ -57,7 +57,7 @@ export function generateFilter({
   const text = writeChecked({
     ...file,
     entries: [
-      ...headerOf({ theme, date, rules: ownBlocksOf(file) }),
+      ...headerOf({ theme, date, profile, rules: ownRulesOf(file), leftOut }),
       ...file.entries,
     ],
   });

@@ -11,6 +11,7 @@ import {
   WEAPONS,
   type Defence,
   type Profile,
+  type Scrolls,
   type Weapon,
 } from "../profile/profile";
 import { applyTheme } from "../themes/apply";
@@ -29,13 +30,23 @@ const BLOCK = [
 /** Every item class of the gear, in the order of the questionnaire. */
 const GEAR_CLASSES = [...weaponClassesOf(WEAPONS), ...ARMOUR_CLASSES];
 
+/** NeverSink's block of the scrolls: the rule of the scrolls goes in front of it. */
+const SCROLL_BLOCK = [
+  "Show # $type->currency->leveling $tier->wisdom !currency_supply4",
+  '\tClass == "Stackable Currency"',
+  '\tBaseType == "Scroll of Wisdom"',
+  "",
+];
+
 /**
- * A last block that names the classes of the gear, as NeverSink's last layer does, but those a
- * test takes away: a rule then leaves these out, and no other.
+ * The last blocks of a file: the one of the scrolls, then one that names the classes of the
+ * gear, as NeverSink's last layer does, but those a test takes away: a rule then leaves these
+ * out, and no other.
  */
 function layer(missing: readonly string[]): string[] {
   const named = GEAR_CLASSES.filter((name) => !missing.includes(name));
   return [
+    ...SCROLL_BLOCK,
     "Hide # $type->hidelayer $tier->final",
     `\tClass == ${named.map((name) => `"${name}"`).join(" ")}`,
     "",
@@ -43,8 +54,9 @@ function layer(missing: readonly string[]): string[] {
 }
 
 /**
- * What the rules of a profile give on a text followed by the last layer: its lines without the
- * layer and without Filtersmith's blocks that hide, these blocks apart, and what was left out.
+ * What the rules of a profile give on a text followed by the last blocks: its lines without
+ * them and without Filtersmith's blocks that hide the gear or take the scrolls, these blocks
+ * apart, and what was left out.
  */
 function rule(
   lines: readonly string[],
@@ -57,24 +69,56 @@ function rule(
     { ...DEFAULT_PROFILE, ...answers },
     darkFantasy,
   );
-  const written = writeFilter(file).split("\n").slice(0, -last.length);
   const kept: string[] = [];
   const hidden: string[] = [];
-  let hiding = false;
-  for (const line of written) {
-    if (line.startsWith("Hide # Filtersmith: ")) hiding = true;
-    (hiding ? hidden : kept).push(line);
-    if (line === "") hiding = false;
+  const scrolls: string[] = [];
+  let into = kept;
+  for (const line of writeFilter(file).split("\n")) {
+    if (line.includes(" # Filtersmith: Scrolls of Wisdom (")) into = scrolls;
+    else if (line.startsWith("Hide # Filtersmith: ")) into = hidden;
+    into.push(line);
+    if (line === "") into = kept;
   }
-  return { lines: kept, hidden, leftOut };
+  return { lines: kept.slice(0, -last.length), hidden, scrolls, leftOut };
 }
 
 describe("applyRules", () => {
-  it("adds no rule for the suggested answers, and returns the file it was given", () => {
+  it("adds one rule for the suggested answers: the scrolls shown small", () => {
+    const { lines, hidden, scrolls, leftOut } = rule(BLOCK, {});
+    expect(lines).toEqual(BLOCK);
+    expect(hidden).toEqual([]);
+    expect(leftOut).toEqual([]);
+    expect(scrolls).toEqual([
+      "Show # Filtersmith: Scrolls of Wisdom (discreet)",
+      '\tClass == "Stackable Currency"',
+      '\tBaseType == "Scroll of Wisdom"',
+      "\tSetFontSize 26",
+      // The text and the background of the common currency of dark fantasy (specs.md, The rows).
+      "\tSetTextColor 171 154 120",
+      "\tSetBorderColor 0 0 0 0",
+      "\tSetBackgroundColor 28 24 20",
+      "",
+    ]);
+  });
+
+  it("writes the scrolls as the profile asks for them", () => {
+    const headerOf = (scrolls: Scrolls) => rule(BLOCK, { scrolls }).scrolls[0];
+    expect(headerOf("show")).toBe(
+      "Show # Filtersmith: Scrolls of Wisdom (show)",
+    );
+    expect(headerOf("hide")).toBe(
+      "Hide # Filtersmith: Scrolls of Wisdom (hide)",
+    );
+  });
+
+  it("returns the file it was given, and reports the scroll, when the file doesn't name it", () => {
     const file = parseFilter(BLOCK.join("\n"));
     expect(applyRules(file, DEFAULT_PROFILE, darkFantasy)).toEqual({
       file,
-      leftOut: [],
+      leftOut: [
+        { keyword: "Class", name: "Stackable Currency" },
+        { keyword: "BaseType", name: "Scroll of Wisdom" },
+      ],
     });
     expect(applyRules(file, DEFAULT_PROFILE, darkFantasy).file).toBe(file);
   });
@@ -276,6 +320,7 @@ describe("applyRules", () => {
       ...DEFAULT_PROFILE,
       weapons: ["sword" as Weapon],
       defences: ["ward" as Defence],
+      scrolls: "burn" as Scrolls,
     };
     expect(applyRules(file, unknown, darkFantasy)).toEqual({
       file,
@@ -310,6 +355,9 @@ describe("applyRules", () => {
       "Show # Filtersmith: rare of the build (weapons)",
       "Show # Filtersmith: rare of the build (evasion)",
       BLOCK[0],
+      // The scrolls have a place of their own, in front of NeverSink's block.
+      "Show # Filtersmith: Scrolls of Wisdom (discreet)",
+      SCROLL_BLOCK[0],
       "Hide # $type->hidelayer $tier->final",
     ]);
   });
@@ -350,6 +398,13 @@ describe("applyRules", () => {
     );
     expect(ruled).not.toBe(file);
     expect(writeFilter(file)).toBe(BLOCK.join("\n"));
+    // The same for the scrolls, the one rule of the suggested answers.
+    const text = [...BLOCK, ...layer([])].join("\n");
+    const named = parseFilter(text);
+    expect(applyRules(named, DEFAULT_PROFILE, darkFantasy).file).not.toBe(
+      named,
+    );
+    expect(writeFilter(named)).toBe(text);
   });
 });
 
@@ -371,9 +426,27 @@ describe.each(Object.keys(version.files))("applyRules on %s", (name) => {
     }
   });
 
-  it("adds no block for the suggested answers", () => {
-    const { file } = applyRules(themed, DEFAULT_PROFILE, darkFantasy);
-    expect(file).toBe(themed);
-    expect(file.entries.some(isOwnBlock)).toBe(false);
+  it("adds one block for the suggested answers, the scrolls, and none without an answer", () => {
+    const { file, leftOut } = applyRules(themed, DEFAULT_PROFILE, darkFantasy);
+    expect(leftOut).toEqual([]);
+    const own = file.entries.filter(isOwnBlock);
+    expect(own).toHaveLength(1);
+    expect(own[0]).toMatchObject({
+      keyword: "Show",
+      tail: " # Filtersmith: Scrolls of Wisdom (discreet)",
+    });
+    // The file without the block and the empty line after it is the themed file, entry for
+    // entry.
+    const at = file.entries.indexOf(own[0]);
+    expect(file.entries[at + 1]).toEqual({ kind: "empty", text: "" });
+    const rest = file.entries.filter(
+      (_, index) => index !== at && index !== at + 1,
+    );
+    expect(rest).toHaveLength(themed.entries.length);
+    expect(rest.every((entry, index) => entry === themed.entries[index])).toBe(
+      true,
+    );
+    const none = { ...DEFAULT_PROFILE, scrolls: "burn" as Scrolls };
+    expect(applyRules(themed, none, darkFantasy).file).toBe(themed);
   });
 });

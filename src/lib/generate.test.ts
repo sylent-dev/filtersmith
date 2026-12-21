@@ -2,22 +2,26 @@
 // theme on each of the 7 severities, the 21 files the local command writes (specs.md, Generation
 // pipeline), then the same with the rules of a build. What the file must keep of NeverSink's is
 // checked on its text, line by line, without the parser: the last check before the game reads it.
+//
+// The file of the suggested answers holds one block of Filtersmith's, the Scrolls of Wisdom
+// shown small: it is taken out on the text before the file is compared with NeverSink's.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import version from "./base/version.json";
 import { generateFilter } from "./generate";
-import { headerOf } from "./header";
+import { headerOf, type HeaderOptions } from "./header";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
-import { DEFAULT_PROFILE, type Profile } from "./profile/profile";
+import { DEFAULT_PROFILE, SCROLLS, type Profile } from "./profile/profile";
+import type { OwnRules } from "./rules/own";
 import { applyTheme } from "./themes/apply";
 import { darkFantasy } from "./themes/dark-fantasy";
 import { THEMES } from "./themes/themes";
 
 const date = new Date(2026, 11, 19);
 
-/** The suggested answers: no rule of the profile on the build. */
+/** The suggested answers: no rule on the build, and the scrolls shown small. */
 const profile = DEFAULT_PROFILE;
 
 /** A build: two weapons of one hand each, one of two classes of the base, and two families. */
@@ -27,18 +31,59 @@ const BUILD: Profile = {
   defences: ["evasion", "armour-evasion"],
 };
 
-/** The file of the suggested answers: no block of Filtersmith's. */
-const NO_RULE = { show: false, hide: false };
+/** A file with no block of Filtersmith's: a base that doesn't name the scroll. */
+const NO_RULE: OwnRules = { highlight: false, hide: false, scrolls: undefined };
 
-/** The number of lines of the header, its empty line included. */
-const HEADER_LINES = headerOf({
-  theme: darkFantasy,
-  date,
-  rules: NO_RULE,
-}).length;
+/** The file of the suggested answers on NeverSink's base: the scrolls shown small. */
+const SUGGESTED: OwnRules = { ...NO_RULE, scrolls: "discreet" };
 
-/** The same with the rules of a build: one line more, which says what its blocks do. */
-const BUILD_HEADER_LINES = HEADER_LINES + 1;
+/** What a short text that doesn't name the scroll leaves out of its rule. */
+const NO_SCROLL = [{ keyword: "BaseType", name: "Scroll of Wisdom" }] as const;
+
+/** The lines of the header of a file, its empty line included. */
+function headerLines(
+  options: Partial<HeaderOptions> & Pick<HeaderOptions, "rules">,
+): string[] {
+  return headerOf({
+    theme: darkFantasy,
+    date,
+    profile,
+    leftOut: [],
+    ...options,
+  }).map((line) => line.text);
+}
+
+/**
+ * The lines of a generated file: its header, which ends with its one empty line, then the file.
+ */
+function split(text: string): { header: string[]; body: string[] } {
+  const lines = text.split("\n");
+  const end = lines.indexOf("") + 1;
+  return { header: lines.slice(0, end), body: lines.slice(end) };
+}
+
+/**
+ * The lines of a file without Filtersmith's blocks, and the headers of these blocks: on the
+ * text, without the parser nor the rules. A block of Filtersmith is its header, its rules and
+ * the empty line after it.
+ */
+function withoutOwn(lines: readonly string[]): {
+  kept: string[];
+  own: string[];
+} {
+  const kept: string[] = [];
+  const own: string[] = [];
+  let inOwn = false;
+  for (const line of lines) {
+    if (/^(Show|Hide) # Filtersmith: /.test(line)) {
+      inOwn = true;
+      own.push(line);
+    } else if (inOwn && line === "") inOwn = false;
+    else if (!inOwn) kept.push(line);
+    else expect(line.startsWith("\t")).toBe(true);
+  }
+  return { kept, own };
+}
 
 /**
  * A line a theme may write, in a block turned on or off: the size, the three colours and the
@@ -68,12 +113,13 @@ describe("generateFilter", () => {
       profile,
       date,
     });
-    expect(leftOut).toEqual([]);
-    const header = headerOf({
-      theme: darkFantasy,
-      date,
-      rules: NO_RULE,
-    }).map((line) => line.text);
+    // The text doesn't name the scroll: its rule isn't written, and the header says so.
+    expect(leftOut).toEqual(NO_SCROLL);
+    const header = headerLines({ rules: NO_RULE, leftOut: NO_SCROLL });
+    expect(header.join("\n")).toContain(
+      "# They change nothing in this file.\n#\n# Left out of these rules, since NeverSink's base no longer names them:\n" +
+        '# - BaseType "Scroll of Wisdom"',
+    );
     expect(text.split("\n")).toEqual([
       ...header,
       "# NeverSink's header",
@@ -89,6 +135,47 @@ describe("generateFilter", () => {
       "",
       "Hide # $type->rest $tier->any",
       "\tSetFontSize 18",
+      "",
+    ]);
+  });
+
+  it("adds the scrolls of the suggested answers, and says so in the header", () => {
+    const scroll = [
+      "Show # $type->currency->leveling $tier->wisdom !currency_supply4",
+      '\tClass == "Stackable Currency"',
+      '\tBaseType == "Scroll of Wisdom"',
+      "\tAreaLevel <= 64",
+      "\tSetFontSize 35",
+      "\tSetTextColor 170 158 130",
+      "",
+    ];
+    const { text, leftOut } = generateFilter({
+      base: scroll.join("\n"),
+      theme: darkFantasy,
+      profile,
+      date,
+    });
+    expect(leftOut).toEqual([]);
+    const { header, body } = split(text);
+    expect(header).toEqual(headerLines({ rules: SUGGESTED }));
+    expect(header).toContain(
+      "# - the Scrolls of Wisdom are shown small, everywhere.",
+    );
+    expect(body).toEqual([
+      "Show # Filtersmith: Scrolls of Wisdom (discreet)",
+      '\tClass == "Stackable Currency"',
+      '\tBaseType == "Scroll of Wisdom"',
+      "\tSetFontSize 26",
+      "\tSetTextColor 171 154 120",
+      "\tSetBorderColor 0 0 0 0",
+      "\tSetBackgroundColor 28 24 20",
+      "",
+      // NeverSink's block, with the look of the theme: the common currency of dark fantasy.
+      ...scroll.slice(0, 4),
+      "\tSetFontSize 32",
+      "\tSetTextColor 171 154 120",
+      "\tSetBorderColor 74 64 48",
+      "\tSetBackgroundColor 28 24 20",
       "",
     ]);
   });
@@ -171,16 +258,23 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
       date,
     });
     // The short text names 6 of the 24 item classes of the gear: the 18 others can't be hidden.
-    expect(leftOut).toHaveLength(18);
+    // It doesn't name the scroll, nor its item class.
+    expect(leftOut).toHaveLength(18 + 2);
+    expect(leftOut.slice(18)).toEqual([
+      { keyword: "Class", name: "Stackable Currency" },
+      { keyword: "BaseType", name: "Scroll of Wisdom" },
+    ]);
     // The header says that the file holds blocks that aren't NeverSink's, and what they do.
-    expect(text.split("\n").slice(0, BUILD_HEADER_LINES)).toEqual(
-      headerOf({
-        theme: darkFantasy,
-        date,
-        rules: { show: true, hide: true },
-      }).map((line) => line.text),
+    const build = { ...profile, weapons: ["bow"], defences: ["evasion"] };
+    const { header, body } = split(text);
+    expect(header).toEqual(
+      headerLines({
+        profile: build as Profile,
+        rules: { highlight: true, hide: true, scrolls: undefined },
+        leftOut,
+      }),
     );
-    expect(text.split("\n").slice(BUILD_HEADER_LINES)).toEqual([
+    expect(body).toEqual([
       // The gear the build doesn't use, hidden in the maps: the one other weapon the text
       // names, then the five other families, with the look of NeverSink's own layers that hide.
       "Hide # Filtersmith: gear the build doesn't use (weapons)",
@@ -271,9 +365,10 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
       date,
     });
     // The weapon of the build the base doesn't name, then the 17 weapons to hide it doesn't
-    // name either: of the 18 the build leaves, it names the wands alone.
+    // name either: of the 18 the build leaves, it names the wands alone; then the scroll and
+    // its item class.
     expect(leftOut[0]).toEqual({ keyword: "Class", name: "Quivers" });
-    expect(leftOut).toHaveLength(1 + 17);
+    expect(leftOut).toHaveLength(1 + 17 + 2);
     expect(leftOut.map(({ name }) => name)).not.toContain("Wands");
     expect(
       text.split("\n").filter((line) => line.startsWith("\tClass")),
@@ -284,7 +379,10 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
       '\tClass == "Bows"',
       '\tClass == "Body Armours" "Boots" "Bows" "Gloves" "Helmets" "Wands"',
     ]);
-    expect(text).not.toContain("Quivers");
+    // The name is written nowhere in the rules, and the header says it was left out.
+    const { header, body } = split(text);
+    expect(body.join("\n")).not.toContain("Quivers");
+    expect(header).toContain('# - Class "Quivers"');
   });
 });
 
@@ -309,6 +407,16 @@ describe("generateFilter, given a tree that doesn't read back", () => {
       }),
     }));
     const broken = await import("./generate");
+    // The header of a text that names neither the scroll nor its item class, then its one
+    // comment and the one the broken theme adds.
+    const last =
+      headerLines({
+        rules: NO_RULE,
+        leftOut: [
+          { keyword: "Class", name: "Stackable Currency" },
+          { keyword: "BaseType", name: "Scroll of Wisdom" },
+        ],
+      }).length + 2;
     expect(() =>
       broken.generateFilter({
         base: "# NeverSink's header\n",
@@ -317,7 +425,7 @@ describe("generateFilter, given a tree that doesn't read back", () => {
         date,
       }),
     ).toThrow(
-      `This filter doesn't read back as it was built (entry ${HEADER_LINES + 2} of ${HEADER_LINES + 2}, "#Show everything"): the file isn't given.`,
+      `This filter doesn't read back as it was built (entry ${last} of ${last}, "#Show everything"): the file isn't given.`,
     );
   });
 });
@@ -328,15 +436,14 @@ describe.each(Object.keys(version.files))("%s", (name) => {
   const baseLines = base.split("\n");
 
   describe.each(THEMES)("with the theme $id", (theme) => {
-    const { text } = generateFilter({ base, theme, profile, date });
-    const lines = text.split("\n");
-    const header = lines.slice(0, HEADER_LINES);
-    const body = lines.slice(HEADER_LINES);
+    const { text, leftOut } = generateFilter({ base, theme, profile, date });
+    const { header, body } = split(text);
+    // The file without its one block of Filtersmith's, the scrolls of the suggested answers.
+    const { kept: themed, own } = withoutOwn(body);
 
     it("starts with the header of this theme, then NeverSink's own header", () => {
-      expect(header).toEqual(
-        headerOf({ theme, date, rules: NO_RULE }).map((line) => line.text),
-      );
+      expect(leftOut).toEqual([]);
+      expect(header).toEqual(headerLines({ theme, rules: SUGGESTED }));
       // NeverSink's header: the lines of the base before its first block.
       const first = baseLines.findIndex((line) =>
         /^#?(Show|Hide)\b/.test(line),
@@ -347,22 +454,58 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       expect(header[6]).toContain(`version ${version.version}`);
     });
 
-    it("is NeverSink's file, line for line, but the lines a theme may write", () => {
+    it("holds one block of Filtersmith's with the suggested answers: the scrolls shown small", () => {
+      expect(own).toEqual(["Show # Filtersmith: Scrolls of Wisdom (discreet)"]);
+      // 7 lines and the empty one after them, right before NeverSink's first block of the
+      // scrolls, turned on or off.
+      expect(body).toHaveLength(themed.length + 8);
+      const at = body.indexOf(own[0]);
+      expect(body[at + 7]).toBe("");
+      expect(body[at + 8]).toMatch(
+        /^#?Show # %D3 \$type->currency->leveling \$tier->wisdomstart$/,
+      );
+    });
+
+    it.each(SCROLLS)("writes the scrolls as asked: %s", (scrolls) => {
+      const asked = generateFilter({
+        base,
+        theme,
+        profile: { ...profile, scrolls },
+        date,
+      });
+      const file = split(asked.text);
+      expect(asked.leftOut).toEqual([]);
+      expect(file.header).toEqual(
+        headerLines({
+          theme,
+          profile: { ...profile, scrolls },
+          rules: { ...NO_RULE, scrolls },
+        }),
+      );
+      expect(withoutOwn(file.body)).toEqual({
+        kept: themed,
+        own: [
+          `${scrolls === "hide" ? "Hide" : "Show"} # Filtersmith: Scrolls of Wisdom (${scrolls})`,
+        ],
+      });
+    });
+
+    it("is NeverSink's file, line for line, but the lines a theme may write and the block of the scrolls", () => {
       // On the text, without the parser nor the theme: every condition, `Continue`, sound,
       // minimap icon, `Show`/`Hide`, comment and empty line of the base, in its order, and
       // nothing more.
-      const kept = body.filter((line) => !STYLE_LINE.test(line));
+      const kept = themed.filter((line) => !STYLE_LINE.test(line));
       const expected = baseLines.filter((line) => !STYLE_LINE.test(line));
       expect(kept.length).toBeGreaterThan(3500);
       expect(kept.length).toBeLessThan(baseLines.length);
       expect(kept).toEqual(expected);
     });
 
-    it("is the base with the theme applied, and nothing else after the header", () => {
-      expect(body.join("\n")).toBe(
+    it("is the base with the theme applied, and nothing else after the header but the scrolls", () => {
+      expect(themed.join("\n")).toBe(
         writeFilter(applyTheme(parseFilter(base), theme)),
       );
-      expect(body.join("\n")).not.toBe(base);
+      expect(themed.join("\n")).not.toBe(base);
     });
 
     describe("and the rules of a build", () => {
@@ -381,35 +524,35 @@ describe.each(Object.keys(version.files))("%s", (name) => {
 
       it("says in its header what Filtersmith's blocks do", () => {
         // The strictest file shows no ordinary rare: its blocks only hide.
-        expect(built.text.split("\n").slice(0, BUILD_HEADER_LINES)).toEqual(
-          headerOf({
+        expect(split(built.text).header).toEqual(
+          headerLines({
             theme,
-            date,
-            rules: { show: rareGear > 0, hide: true },
-          }).map((line) => line.text),
+            profile: BUILD,
+            rules: { highlight: rareGear > 0, hide: true, scrolls: "discreet" },
+          }),
         );
       });
 
       it("is the file of the suggested answers once Filtersmith's blocks are taken out", () => {
-        // On the text, without the parser nor the rules: a block of Filtersmith is its header,
-        // its rules and the empty line after it; what is left is every line of the file without
-        // a build, in its order, after the header.
-        const kept: string[] = [];
-        const own = { Show: 0, Hide: 0 };
-        let inOwn = false;
-        for (const line of built.text.split("\n").slice(BUILD_HEADER_LINES)) {
-          const header = /^(Show|Hide) # Filtersmith: /.exec(line);
-          if (header) {
-            inOwn = true;
-            own[header[1] as "Show" | "Hide"] += 1;
-          } else if (inOwn && line === "") inOwn = false;
-          else if (!inOwn) kept.push(line);
-          else expect(line.startsWith("\t")).toBe(true);
-        }
-        expect(own.Show > 0).toBe(rareGear > 0);
+        // On the text, without the parser nor the rules: what is left is every line of the file
+        // without a build, in its order, after the header.
+        const { kept, own: blocks } = withoutOwn(split(built.text).body);
+        const count = (start: string) =>
+          blocks.filter((line) => line.startsWith(start)).length;
+        expect(count("Show # Filtersmith: rare of the build (") > 0).toBe(
+          rareGear > 0,
+        );
         // The weapons and the four families the build leaves, in each of the three places.
-        expect(own.Hide).toBe(3 * 5);
-        expect(kept).toEqual(body);
+        expect(count("Hide # Filtersmith: gear the build doesn't use (")).toBe(
+          3 * 5,
+        );
+        expect(count("Show # Filtersmith: Scrolls of Wisdom (discreet)")).toBe(
+          1,
+        );
+        expect(blocks).toHaveLength(
+          count("Show # Filtersmith: rare of the build (") + 3 * 5 + 1,
+        );
+        expect(kept).toEqual(themed);
       });
 
       it("draws Filtersmith's blocks in the rare of the build of this theme", () => {
@@ -422,7 +565,9 @@ describe.each(Object.keys(version.files))("%s", (name) => {
           `\tSetBorderColor ${rgb(row.border)}`,
           `\tSetTextColor ${rgb(row.text)}`,
         ];
-        const blocks = built.text.split("\nShow # Filtersmith: ").slice(1);
+        const blocks = built.text
+          .split("\nShow # Filtersmith: rare of the build (")
+          .slice(1);
         expect(blocks.length > 0).toBe(rareGear > 0);
         for (const block of blocks) {
           // The three colours of the block, without the alpha NeverSink wrote.
@@ -436,17 +581,16 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       });
 
       it("writes Filtersmith's name on its own blocks only", () => {
-        const named = built.text
-          .split("\n")
-          .slice(BUILD_HEADER_LINES)
-          .filter((line) => line.includes("Filtersmith"));
-        expect(named.some((line) => line.startsWith("Show"))).toBe(
+        const named = split(built.text).body.filter((line) =>
+          line.includes("Filtersmith"),
+        );
+        expect(named.some((line) => line.includes("rare of the build"))).toBe(
           rareGear > 0,
         );
         expect(rareGear > 0).toBe(name !== "6-uber-plus-strict.filter");
         for (const line of named)
           expect(line).toMatch(
-            /^(Show # Filtersmith: rare of the build \((weapons|evasion|armour-evasion)\)|Hide # Filtersmith: gear the build doesn't use \((weapons|armour|energy-shield|armour-energy-shield|evasion-energy-shield)\))$/,
+            /^(Show # Filtersmith: rare of the build \((weapons|evasion|armour-evasion)\)|Hide # Filtersmith: gear the build doesn't use \((weapons|armour|energy-shield|armour-energy-shield|evasion-energy-shield)\)|Show # Filtersmith: Scrolls of Wisdom \(discreet\))$/,
           );
         expect(base).not.toContain("Filtersmith");
       });

@@ -8,8 +8,9 @@
 // the actions of the blocks it went through stay unless a later one writes the same.
 //
 // It is strict, since a test built on a condition read wrong would hold nothing: a condition it
-// doesn't know, or a value in a shape it doesn't read, throws. The item is a piece of gear: the
-// conditions on what isn't one (a stack, a gem, a waystone) never hold.
+// doesn't know, or a value in a shape it doesn't read, throws. The item is a piece of gear, or a
+// stack of currency when it has a `stackSize`: the conditions on what is neither (a gem, a
+// waystone) never hold, nor the one on a stack for a piece of gear.
 //
 // The item class and the base type of an item are two answers apart: the base doesn't say which
 // class a base type belongs to, and the tests sweep the two freely, which covers every real item
@@ -59,6 +60,11 @@ export interface Item {
   readonly alwaysShow: boolean;
   /** The names of the explicit modifiers of an identified item. */
   readonly explicitMods: readonly string[];
+  /**
+   * How many of the item its stack holds, for what stacks (a currency); a piece of gear has
+   * none, and a condition on it never holds.
+   */
+  readonly stackSize?: number;
 }
 
 /** What the filter does of an item. */
@@ -159,10 +165,18 @@ function explicitModTest(line: ConditionLine): Test {
 }
 
 /**
- * A condition that never holds here: on what a piece of gear isn't (a stack, a gem, a waystone),
- * or on a unique of the Vaal, which no sample item is (the second guess of the header).
+ * A condition that never holds here: on what a sample item isn't (a gem, a waystone), or on a
+ * unique of the Vaal, which no sample item is (the second guess of the header).
  */
 const NEVER: Test = () => false;
+
+/** `StackSize >= 10`: holds for a stack of that size, never for a piece of gear. */
+function stackSizeTest(line: ConditionLine): Test {
+  const { holds, rest } = readComparison(line);
+  if (rest.length > 0)
+    throw new RangeError(`Not read: ${line.keyword}${line.tail}`);
+  return (item) => item.stackSize !== undefined && holds(item.stackSize);
+}
 
 /** The conditions of the base (parser/base.test.ts lists them), each with how it is read. */
 const TESTS: Partial<Record<ConditionKeyword, (line: ConditionLine) => Test>> =
@@ -188,7 +202,7 @@ const TESTS: Partial<Record<ConditionKeyword, (line: ConditionLine) => Test>> =
     Quality: (line) => numberTest(line, (item) => item.quality),
     Rarity: rarityTest,
     Sockets: (line) => numberTest(line, (item) => item.sockets),
-    StackSize: () => NEVER,
+    StackSize: stackSizeTest,
     TwiceCorrupted: (line) => booleanTest(line, (item) => item.twiceCorrupted),
     UnidentifiedItemTier: (line) =>
       numberTest(line, (item) => item.unidentifiedTier),

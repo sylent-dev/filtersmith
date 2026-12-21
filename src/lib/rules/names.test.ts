@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 import { listNames } from "../parser/names";
 import { parseFilter } from "../parser/parse";
-import { checkClasses } from "./names";
+import { checkBaseTypes, checkClasses } from "./names";
 
 const names = listNames(
   parseFilter(
@@ -54,5 +54,21 @@ describe("checkClasses", () => {
 
   it("has nothing to say of a rule with no name", () => {
     expect(checkClasses([], names)).toEqual({ known: [], leftOut: [] });
+  });
+});
+
+describe("checkBaseTypes", () => {
+  it("keeps the base types the file names exactly, and reports the others as base types", () => {
+    expect(checkBaseTypes(["Wands", "Scroll of Wisdom"], names)).toEqual({
+      known: ["Wands"],
+      leftOut: [{ keyword: "BaseType", name: "Scroll of Wisdom" }],
+    });
+  });
+
+  it("doesn't take a class for a base type", () => {
+    expect(checkBaseTypes(["Bows"], names)).toEqual({
+      known: [],
+      leftOut: [{ keyword: "BaseType", name: "Bows" }],
+    });
   });
 });
