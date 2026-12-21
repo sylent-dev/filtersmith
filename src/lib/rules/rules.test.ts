@@ -14,7 +14,7 @@ import {
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { ARMOUR_CLASSES, weaponClassesOf } from "./gear";
-import { isOwnBlock } from "./highlight";
+import { isOwnBlock } from "./own";
 import { applyRules } from "./rules";
 
 const BLOCK = [

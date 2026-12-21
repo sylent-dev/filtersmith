@@ -19,25 +19,20 @@ import {
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
-import { ARMOUR_CLASSES, WEAPON_CLASSES } from "./gear";
-import {
-  FIRST_AREA_HIDDEN,
-  FIRST_AREA_OF_MAPS,
-  hideUnused,
-  type UnusedGear,
-} from "./hide";
-import { isOwnBlock } from "./highlight";
+import { ARMOUR_CLASSES, WEAPON_CLASSES, type Gear } from "./gear";
+import { FIRST_AREA_HIDDEN, FIRST_AREA_OF_MAPS, hideUnused } from "./hide";
+import { isOwnBlock } from "./own";
 import { applyRules } from "./rules";
 
-const NO_GEAR: UnusedGear = {
+const NO_GEAR: Gear = {
   weaponClasses: [],
   armourClasses: [],
   defences: [],
 };
-const WANDS: UnusedGear = { ...NO_GEAR, weaponClasses: ["Wands", "Staves"] };
+const WANDS: Gear = { ...NO_GEAR, weaponClasses: ["Wands", "Staves"] };
 
 /** The lines of the filter a text gives with the gear a build leaves hidden. */
-function hide(lines: readonly string[], gear: UnusedGear): string[] {
+function hide(lines: readonly string[], gear: Gear): string[] {
   return writeFilter(hideUnused(parseFilter(lines.join("\n")), gear)).split(
     "\n",
   );

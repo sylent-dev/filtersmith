@@ -1,7 +1,7 @@
 // The markers of a block header: the shapes NeverSink writes, on headers copied from the base,
 // and what isn't a marker.
 import { describe, expect, it } from "vitest";
-import { readMarkers } from "./markers";
+import { isType, readMarkers } from "./markers";
 import { parseFilter } from "./parse";
 
 const NONE = {
@@ -183,5 +183,21 @@ describe("readMarkers", () => {
     expect(
       readMarkers(" # %H8 %D2 $type->gold $type->gold $tier->a !one !two"),
     ).toEqual({ ...NONE, tier: "a" });
+  });
+});
+
+describe("isType", () => {
+  it("holds for the whole category alone", () => {
+    const type = (tail: string) => readMarkers(tail).type;
+    expect(isType(type(" # $type->rr $tier->t1_top"), ["rr"])).toBe(true);
+    expect(isType(type(" # $type->rr->jewellery $tier->t1"), ["rr"])).toBe(
+      false,
+    );
+    expect(isType(type(" # $type->rr $tier->t1"), ["rr", "jewellery"])).toBe(
+      false,
+    );
+    expect(isType(type(" # $type->rrr $tier->t1"), ["rr"])).toBe(false);
+    expect(isType(type(" # no marker"), ["rr"])).toBe(false);
+    expect(isType(type(" # no marker"), [])).toBe(false);
   });
 });

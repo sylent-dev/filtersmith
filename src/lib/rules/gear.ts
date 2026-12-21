@@ -4,7 +4,7 @@
 //
 // The names are those of NeverSink's base, written exactly: names.ts checks them against the
 // file a filter is generated from, and the test of the rules against the 7 files.
-import { buildRule } from "../parser/build";
+import { bare, buildRule } from "../parser/build";
 import type { ConditionLine, RuleLine } from "../parser/syntax";
 import { readValues, type Value } from "../parser/values";
 import {
@@ -47,6 +47,19 @@ export const ARMOUR_CLASSES: readonly string[] = [
   "Helmets",
 ];
 
+/**
+ * A part of the gear, in the names of the file the rules are written on (names.ts): the gear of
+ * a build for the rule that highlights, the gear it leaves for the rule that hides.
+ */
+export interface Gear {
+  /** The item classes of the weapons; none: no rule on the weapons. */
+  readonly weaponClasses: readonly string[];
+  /** The item classes of the pieces of armour. */
+  readonly armourClasses: readonly string[];
+  /** The families of armour bases; none: no rule on the armour. */
+  readonly defences: readonly Defence[];
+}
+
 /** The item classes of the weapons, in the order of the questionnaire, each one once. */
 export function weaponClassesOf(weapons: readonly Weapon[]): string[] {
   return WEAPONS.filter((weapon) => weapons.includes(weapon)).flatMap(
@@ -74,8 +87,6 @@ const BASES_OF: Readonly<Record<Defence, readonly BaseKeyword[]>> = {
   "armour-energy-shield": ["BaseArmour", "BaseEnergyShield"],
   "evasion-energy-shield": ["BaseEvasion", "BaseEnergyShield"],
 };
-
-const bare = (text: string): Value => ({ text, quoted: false });
 
 /** `BaseArmour > 0`: the base has this defence. */
 const SOME: readonly Value[] = [bare(">"), bare("0")];

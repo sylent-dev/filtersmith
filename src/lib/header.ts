@@ -16,6 +16,7 @@
 import { bugs, homepage, version } from "../../package.json";
 import license from "./base/LICENSE?raw";
 import neversink from "./base/version.json";
+import { EMPTY_LINE } from "./parser/build";
 import type { CommentLine, EmptyLine } from "./parser/syntax";
 import type { Theme } from "./themes/theme";
 
@@ -92,7 +93,7 @@ export function headerOf({
   ];
   return [
     ...lines.map((text): CommentLine => ({ kind: "comment", text })),
-    { kind: "empty", text: "" },
+    EMPTY_LINE,
   ];
 }
 

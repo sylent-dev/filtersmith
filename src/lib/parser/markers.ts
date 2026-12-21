@@ -48,3 +48,14 @@ export function readMarkers(tail: string): Markers {
     style: read(STYLE),
   };
 }
+
+/** Whether a `$type` is this category, whole: `rr`, not `rr->jewellery`. */
+export function isType(
+  type: readonly string[] | undefined,
+  path: readonly string[],
+): boolean {
+  return (
+    path.length === type?.length &&
+    path.every((name, index) => name === type[index])
+  );
+}

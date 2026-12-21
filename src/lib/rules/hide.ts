@@ -11,19 +11,11 @@
 // for the rares, an unidentified tier of 2 or more.
 //
 // Nothing of NeverSink's changes: his blocks stay where they are, line for line.
-import { buildRule } from "../parser/build";
-import { readMarkers } from "../parser/markers";
-import type {
-  Block,
-  EmptyLine,
-  Entry,
-  FilterFile,
-  RuleLine,
-} from "../parser/syntax";
-import type { Value } from "../parser/values";
-import type { Defence } from "../profile/profile";
-import { defenceConditions } from "./gear";
-import { isType, OWN_BLOCK } from "./highlight";
+import { bare, buildRule, EMPTY_LINE, quoted } from "../parser/build";
+import { isType, readMarkers } from "../parser/markers";
+import type { Block, Entry, FilterFile, RuleLine } from "../parser/syntax";
+import { defenceConditions, type Gear } from "./gear";
+import { OWN_BLOCK } from "./own";
 
 /**
  * The first area where the gear the build doesn't use is hidden: act 2. NeverSink's own rules of
@@ -33,16 +25,6 @@ export const FIRST_AREA_HIDDEN = 17;
 
 /** The first area of the maps: NeverSink's rules of the campaign stop at the level 64. */
 export const FIRST_AREA_OF_MAPS = 65;
-
-/** The gear a build leaves, in the names of the file the rules are written on (names.ts). */
-export interface UnusedGear {
-  /** The item classes of the weapons left unticked; none: no rule on the weapons. */
-  readonly weaponClasses: readonly string[];
-  /** The item classes of the pieces of armour. */
-  readonly armourClasses: readonly string[];
-  /** The families left unticked; none: no rule on the armour. */
-  readonly defences: readonly Defence[];
-}
 
 /** One of the three places where Filtersmith hides. */
 interface Place {
@@ -54,8 +36,6 @@ interface Place {
   readonly after: readonly RuleLine[];
 }
 
-const bare = (text: string): Value => ({ text, quoted: false });
-const quoted = (text: string): Value => ({ text, quoted: true });
 const rule = (
   keyword: Parameters<typeof buildRule>[0],
   ...values: string[]
@@ -132,8 +112,6 @@ const HIDDEN_LOOK: readonly RuleLine[] = [
   rule("DisableDropSound", "True"),
 ];
 
-const EMPTY: EmptyLine = { kind: "empty", text: "" };
-
 /** A block that hides, its conditions in the order NeverSink writes them in his own. */
 function hideBlock(
   label: string,
@@ -158,7 +136,7 @@ function hideBlock(
 }
 
 /** The blocks of a place: the weapons first, then each family, as the copies of the rares. */
-function blocksOf(place: Place, gear: UnusedGear): Block[] {
+function blocksOf(place: Place, gear: Gear): Block[] {
   const blocks: Block[] = [];
   if (gear.weaponClasses.length > 0)
     blocks.push(hideBlock("weapons", place, [], gear.weaponClasses));
@@ -176,18 +154,22 @@ function blocksOf(place: Place, gear: UnusedGear): Block[] {
 }
 
 /**
- * The same filter with the gear the build doesn't use hidden. The file it is given is left as
- * it was; with no weapon and no family left, it is returned as it is. A place the file doesn't
+ * The same filter with the gear the build doesn't use hidden: `gear` is the gear the build
+ * leaves, the weapons and the families left unticked. The file it is given is left as it was;
+ * with no weapon and no family left, it is returned as it is. A place the file doesn't
  * hold gets no block: nothing more is hidden there.
  */
-export function hideUnused(file: FilterFile, gear: UnusedGear): FilterFile {
+export function hideUnused(file: FilterFile, gear: Gear): FilterFile {
   const pending = new Set(PLACES);
   const entries = file.entries.flatMap((entry): Entry[] => {
     if (entry.kind !== "block") return [entry];
     const place = [...pending].find(({ isFirst }) => isFirst(entry));
     if (!place) return [entry];
     pending.delete(place);
-    return [...blocksOf(place, gear).flatMap((block) => [block, EMPTY]), entry];
+    return [
+      ...blocksOf(place, gear).flatMap((block) => [block, EMPTY_LINE]),
+      entry,
+    ];
   });
   return entries.length === file.entries.length ? file : { ...file, entries };
 }
