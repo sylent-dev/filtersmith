@@ -15,13 +15,14 @@ import { darkFantasy } from "../themes/dark-fantasy";
 import { lookOf } from "../themes/rows";
 import type { RowColours } from "../themes/theme";
 import { THEMES } from "../themes/themes";
-import { ARMOUR_CLASSES, WEAPON_CLASSES, weaponClassesOf } from "./gear";
 import {
-  highlightBuild,
-  isOwnBlock,
-  OWN_BLOCK,
-  type BuildGear,
-} from "./highlight";
+  ARMOUR_CLASSES,
+  WEAPON_CLASSES,
+  weaponClassesOf,
+  type Gear,
+} from "./gear";
+import { highlightBuild } from "./highlight";
+import { isOwnBlock, OWN_BLOCK } from "./own";
 
 /** The rare of the build of dark fantasy (specs.md, The rows): #d6c78f on #24211a, #857a4e. */
 const ROW: RowColours = darkFantasy.rows.buildRare;
@@ -29,20 +30,20 @@ const TEXT = "\tSetTextColor 214 199 143";
 const BORDER = "\tSetBorderColor 133 122 78";
 const BACKGROUND = "\tSetBackgroundColor 36 33 26";
 
-const NO_GEAR: BuildGear = {
+const NO_GEAR: Gear = {
   weaponClasses: [],
   armourClasses: [],
   defences: [],
 };
-const BOWS: BuildGear = { ...NO_GEAR, weaponClasses: ["Bows", "Quivers"] };
-const EVASION: BuildGear = {
+const BOWS: Gear = { ...NO_GEAR, weaponClasses: ["Bows", "Quivers"] };
+const EVASION: Gear = {
   ...NO_GEAR,
   armourClasses: ARMOUR_CLASSES,
   defences: ["evasion"],
 };
 
 /** The lines of the filter a text gives once the build is highlighted. */
-function highlight(lines: readonly string[], gear: BuildGear): string[] {
+function highlight(lines: readonly string[], gear: Gear): string[] {
   const file = highlightBuild(parseFilter(lines.join("\n")), gear, ROW);
   return writeChecked(file).split("\n");
 }
@@ -348,7 +349,7 @@ describe("highlightBuild, the blocks it leaves alone", () => {
     '\tClass == "Bows" "Boots"',
     "\tSetFontSize 36",
   ];
-  const gear: BuildGear = { ...EVASION, weaponClasses: ["Bows"] };
+  const gear: Gear = { ...EVASION, weaponClasses: ["Bows"] };
 
   it.each([
     [
@@ -490,26 +491,6 @@ describe("highlightBuild, the blocks it leaves alone", () => {
   });
 });
 
-describe("isOwnBlock", () => {
-  it("tells a block Filtersmith added from one of NeverSink's", () => {
-    const [own, , neversink, , comment] = highlightBuild(
-      parseFilter(
-        [
-          "Show # $type->rr $tier->t5 !gear_weakrare1",
-          "\tRarity Rare",
-          "",
-          "# Filtersmith: a note",
-        ].join("\n"),
-      ),
-      BOWS,
-      ROW,
-    ).entries;
-    expect(isOwnBlock(own)).toBe(true);
-    expect(isOwnBlock(neversink)).toBe(false);
-    expect(isOwnBlock(comment)).toBe(false);
-  });
-});
-
 // What the base shows of an ordinary rare piece of gear, read on the text of each file.
 // The categories of the ordinary rares, and the five tiers of gear of a higher unidentified tier
 // that NeverSink draws like them (not `j2c`, the one tier of jewellery with that style).
@@ -604,7 +585,7 @@ const FAMILY_RULES: Readonly<Record<Defence, readonly string[]>> = {
 };
 
 /** The builds the base is highlighted for: one weapon, a usual build, and every answer. */
-const BUILDS: readonly { name: string; gear: BuildGear }[] = [
+const BUILDS: readonly { name: string; gear: Gear }[] = [
   { name: "a bow alone", gear: { ...NO_GEAR, weaponClasses: ["Bows"] } },
   {
     name: "a shield, a mace and two families",
@@ -824,7 +805,7 @@ function sourceOf(entries: readonly Entry[], index: number): Block {
 }
 
 /** The headers of the copies a block of the base must get, worked out from its text. */
-function expectedLabels(block: Block, gear: BuildGear): string[] {
+function expectedLabels(block: Block, gear: Gear): string[] {
   const { classes, bases } = partsOf(block);
   const reaches = (names: readonly string[]) =>
     names.length > 0 &&

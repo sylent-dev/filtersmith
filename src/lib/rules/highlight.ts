@@ -9,22 +9,23 @@
 //
 // Nothing of NeverSink's changes: his blocks stay where they are, line for line, and the file
 // without Filtersmith's blocks is the themed file.
-import { buildRule, withValues } from "../parser/build";
-import { readMarkers } from "../parser/markers";
+import {
+  bare,
+  buildRule,
+  EMPTY_LINE,
+  quoted,
+  withValues,
+} from "../parser/build";
+import { isType, readMarkers } from "../parser/markers";
 import { readNames } from "../parser/names";
-import type {
-  Block,
-  EmptyLine,
-  Entry,
-  FilterFile,
-  RuleLine,
-} from "../parser/syntax";
+import type { Block, Entry, FilterFile, RuleLine } from "../parser/syntax";
 import type { Value } from "../parser/values";
 import type { Defence } from "../profile/profile";
 import { withRowColours } from "../themes/apply";
 import { lookOf, type Row } from "../themes/rows";
 import type { RowColours } from "../themes/theme";
-import { defenceConditions, defenceOf } from "./gear";
+import { defenceConditions, defenceOf, type Gear } from "./gear";
+import { isOwnBlock, OWN_BLOCK } from "./own";
 
 /**
  * The categories (`$type`) of the blocks that show a rare piece of gear: in the maps, by tiers
@@ -53,56 +54,28 @@ const GEAR_TIERS_TYPE: readonly string[] = ["rr"];
 /** The row of the other rares and of the gear: what an ordinary rare is drawn in. */
 const GEAR_ROW: Row = "gear";
 
-/** What starts the header of every block Filtersmith adds: `Show # Filtersmith: …`. */
-export const OWN_BLOCK = " # Filtersmith: ";
-
-/** Whether an entry is a block Filtersmith added, not one of NeverSink's. */
-export function isOwnBlock(entry: Entry): boolean {
-  return entry.kind === "block" && entry.tail.startsWith(OWN_BLOCK);
-}
-
-/** The gear of a build, in the names of the file the rules are written on (names.ts). */
-export interface BuildGear {
-  /** The item classes of the weapons of question 3; none: no rule on the weapons. */
-  readonly weaponClasses: readonly string[];
-  /** The item classes of the pieces of armour. */
-  readonly armourClasses: readonly string[];
-  /** The families of question 4; none: no rule on the armour. */
-  readonly defences: readonly Defence[];
-}
-
-const EMPTY: EmptyLine = { kind: "empty", text: "" };
-
-const quoted = (text: string): Value => ({ text, quoted: true });
-const EXACT: Value = { text: "==", quoted: false };
+const EXACT: Value = bare("==");
 
 /**
- * The same filter with the rares of the build highlighted. The file it is given, already
- * themed, is left as it was; with no weapon and no defence, it is returned as it is.
+ * The same filter with the rares of the build highlighted: `gear` is the gear of the build, the
+ * weapons of question 3 and the families of question 4. The file it is given, already themed, is
+ * left as it was; with no weapon and no defence, it is returned as it is.
  */
 export function highlightBuild(
   file: FilterFile,
-  gear: BuildGear,
+  gear: Gear,
   row: RowColours,
 ): FilterFile {
   const bases = gearBasesOf(file);
   const entries = file.entries.flatMap((entry): Entry[] =>
     isRareGear(entry, bases)
-      ? [...copiesOf(entry, gear, row).flatMap((copy) => [copy, EMPTY]), entry]
+      ? [
+          ...copiesOf(entry, gear, row).flatMap((copy) => [copy, EMPTY_LINE]),
+          entry,
+        ]
       : [entry],
   );
   return entries.length === file.entries.length ? file : { ...file, entries };
-}
-
-/** Whether a `$type` is this category, whole: `rr`, not `rr->jewellery`. */
-function isType(
-  type: readonly string[] | undefined,
-  path: readonly string[],
-): boolean {
-  return (
-    path.length === type?.length &&
-    path.every((name, index) => name === type[index])
-  );
 }
 
 /**
@@ -152,7 +125,7 @@ function isRareGear(
 }
 
 /** The copies of a block narrowed to the build: the weapons first, then each family. */
-function copiesOf(block: Block, gear: BuildGear, row: RowColours): Block[] {
+function copiesOf(block: Block, gear: Gear, row: RowColours): Block[] {
   const copies: Block[] = [];
   const weapons = withClasses(block.lines, gear.weaponClasses);
   if (weapons) copies.push(copyOf(block, "weapons", weapons, row));

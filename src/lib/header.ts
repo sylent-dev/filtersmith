@@ -16,7 +16,9 @@
 import { bugs, homepage, version } from "../../package.json";
 import license from "./base/LICENSE?raw";
 import neversink from "./base/version.json";
+import { EMPTY_LINE } from "./parser/build";
 import type { CommentLine, EmptyLine } from "./parser/syntax";
+import type { OwnBlocks } from "./rules/own";
 import type { Theme } from "./themes/theme";
 
 /** The rulers of NeverSink's header, so that the two headers read as one. */
@@ -37,6 +39,45 @@ export interface HeaderOptions {
   readonly theme: Theme;
   /** The day the file is generated, in the time of the player. */
   readonly date: Date;
+  /** What the blocks the rules of the profile added do; neither, with the suggested answers. */
+  readonly rules: OwnBlocks;
+}
+
+/** The start of what Filtersmith changed, whatever the rules: the theme. */
+const THEME_ONLY: readonly string[] = [
+  "This file is NeverSink's filter with the look of a Filtersmith theme: the colours and the",
+  "font sizes of the labels, and the beams of the drops. What the filter shows and hides is",
+];
+
+/**
+ * What Filtersmith changed, wrapped by hand like NeverSink's header. Without a rule, what the
+ * filter shows and hides is NeverSink's work; a file with rules says which blocks aren't his, so
+ * that nobody takes what they highlight or hide for his choice.
+ */
+function changesOf({ show, hide }: OwnBlocks): readonly string[] {
+  const MARKED = `NeverSink's work, but for the blocks marked "# Filtersmith:", which`;
+  if (show && hide)
+    return [
+      ...THEME_ONLY,
+      `${MARKED} highlight the rares of`,
+      "your build and hide the gear it doesn't use. NeverSink's own header follows this one.",
+    ];
+  if (show)
+    return [
+      ...THEME_ONLY,
+      `${MARKED} highlight the rares of`,
+      "your build. NeverSink's own header follows this one.",
+    ];
+  if (hide)
+    return [
+      ...THEME_ONLY,
+      `${MARKED} hide the gear your`,
+      "build doesn't use. NeverSink's own header follows this one.",
+    ];
+  return [
+    ...THEME_ONLY,
+    "NeverSink's work. NeverSink's own header follows this one.",
+  ];
 }
 
 /**
@@ -47,6 +88,7 @@ export interface HeaderOptions {
 export function headerOf({
   theme,
   date,
+  rules,
 }: HeaderOptions): readonly (CommentLine | EmptyLine)[] {
   const lines = [
     TITLE_RULER,
@@ -66,13 +108,7 @@ export function headerOf({
     comment("WHAT FILTERSMITH CHANGED"),
     SECTION_RULER,
     comment(""),
-    comment(
-      "This file is NeverSink's filter with the look of a Filtersmith theme: the colours and the",
-    ),
-    comment(
-      "font sizes of the labels, and the beams of the drops. What the filter shows and hides is",
-    ),
-    comment("NeverSink's work. NeverSink's own header follows this one."),
+    ...changesOf(rules).map(comment),
     comment(""),
     comment(
       "It isn't NeverSink's own file: report a problem with it to Filtersmith, not to NeverSink.",
@@ -92,7 +128,7 @@ export function headerOf({
   ];
   return [
     ...lines.map((text): CommentLine => ({ kind: "comment", text })),
-    { kind: "empty", text: "" },
+    EMPTY_LINE,
   ];
 }
 

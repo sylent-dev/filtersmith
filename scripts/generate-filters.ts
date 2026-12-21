@@ -3,6 +3,12 @@
 // Generator):
 //
 //   npm run generate:filters
+//   npm run generate:filters -- '{"weapons":["bow","quiver"],"defences":["evasion"]}'
+//
+// With no argument, the files are those of the suggested answers: NeverSink's with a theme.
+// The argument is a profile in JSON (src/lib/profile/profile.ts), whose rules are added to the
+// 21 files; an answer left out takes its suggestion, and one the questionnaire doesn't have
+// stops the run. Its theme isn't read: each file is written in its own.
 //
 // The files are named `filtersmith-<theme>-<severity>.filter`, so that the list of the game
 // sorts them by theme, then by severity. The files of that name already in the folder are
@@ -31,6 +37,44 @@ async function baseFiles(): Promise<string[]> {
   return Object.keys(version.files);
 }
 
+type Profile = import("../src/lib/profile/profile.ts").Profile;
+
+/**
+ * The profile the command is given, or nothing without an argument. `readProfile` never throws
+ * and leaves out what it doesn't know, for the storage of a browser; here, an answer left out
+ * would write files without a rule the owner asked for, so it stops the run.
+ */
+function profileOf(
+  argument: string | undefined,
+  readProfile: (value: unknown) => Profile,
+): Profile | undefined {
+  if (argument === undefined) return undefined;
+  let given: unknown;
+  try {
+    given = JSON.parse(argument);
+  } catch (error) {
+    throw new Error(`The profile isn't JSON: ${messageOf(error)}`, {
+      cause: error,
+    });
+  }
+  if (typeof given !== "object" || given === null || Array.isArray(given))
+    throw new Error("The profile isn't an object of answers");
+  const profile = readProfile(given);
+  const read = profile as unknown as Record<string, unknown>;
+  for (const [question, answer] of Object.entries(given)) {
+    const kept = read[question];
+    const same = Array.isArray(answer)
+      ? Array.isArray(kept) &&
+        answer.every((one: unknown) => kept.includes(one))
+      : kept === answer;
+    if (!same)
+      throw new Error(
+        `Not an answer of the questionnaire: ${JSON.stringify({ [question]: answer })}`,
+      );
+  }
+  return profile;
+}
+
 async function main(): Promise<void> {
   // Vite only reads and runs the modules asked for: no page, no file watched, no port opened.
   const vite = await createServer({
@@ -48,28 +92,43 @@ async function main(): Promise<void> {
     const { THEMES } = (await vite.ssrLoadModule(
       "/src/lib/themes/themes.ts",
     )) as typeof import("../src/lib/themes/themes.ts");
-    // The suggested answers: the files of the test in the game are NeverSink's with a theme.
-    const { DEFAULT_PROFILE } = (await vite.ssrLoadModule(
+    const { DEFAULT_PROFILE, readProfile } = (await vite.ssrLoadModule(
       "/src/lib/profile/profile.ts",
     )) as typeof import("../src/lib/profile/profile.ts");
+    const { parseFilter } = (await vite.ssrLoadModule(
+      "/src/lib/parser/parse.ts",
+    )) as typeof import("../src/lib/parser/parse.ts");
+    const { countPlaces, PLACE_COUNT } = (await vite.ssrLoadModule(
+      "/src/lib/rules/hide.ts",
+    )) as typeof import("../src/lib/rules/hide.ts");
+    // Without an argument, the suggested answers: the files are NeverSink's with a theme.
+    const build = profileOf(process.argv[2], readProfile);
+    const profile = build ?? DEFAULT_PROFILE;
 
     const date = new Date();
     const names = await baseFiles();
     // Every file is generated before any is written: a file the generator refuses stops the run
     // and leaves the folder as it was.
     const files: { name: string; text: string }[] = [];
+    // The names the rules had to leave out, with the files that don't hold them.
+    const leftOut = new Map<string, string[]>();
+    // The files of the base that don't hold every place of the rule that hides: nothing in a
+    // generated file says that a place is missing (src/lib/rules/hide.ts).
+    const placesMissing: string[] = [];
     for (const name of names) {
       const base = await readFile(new URL(name, BASE_DIRECTORY), "utf8");
+      const places = countPlaces(parseFilter(base));
+      if (places !== PLACE_COUNT)
+        placesMissing.push(`${name} (${places} of ${PLACE_COUNT})`);
       for (const theme of THEMES) {
         const target = `filtersmith-${theme.id}-${name}`;
         try {
-          const { text } = generateFilter({
-            base,
-            theme,
-            profile: DEFAULT_PROFILE,
-            date,
-          });
-          files.push({ name: target, text });
+          const generated = generateFilter({ base, theme, profile, date });
+          files.push({ name: target, text: generated.text });
+          for (const { keyword, name: missing } of generated.leftOut) {
+            const key = `${keyword} "${missing}"`;
+            leftOut.set(key, [...(leftOut.get(key) ?? []), target]);
+          }
         } catch (error) {
           throw new Error(`${target}: ${messageOf(error)}`, { cause: error });
         }
@@ -86,6 +145,25 @@ async function main(): Promise<void> {
     console.log(
       `${files.length} filters written to ${fileURLToPath(TARGET_DIRECTORY)}`,
     );
+    if (build) {
+      const list = (answers: readonly string[]) => answers.join(", ") || "none";
+      console.log(`With the rules of a build:`);
+      console.log(`  weapons: ${list(build.weapons)}`);
+      console.log(`  families of armour: ${list(build.defences)}`);
+      console.log(
+        leftOut.size === 0
+          ? "  no name left out of a rule"
+          : "  names left out of a rule, which NeverSink's base doesn't hold:",
+      );
+      for (const [name, targets] of leftOut)
+        console.log(`    ${name} (${targets.length} files)`);
+      console.log(
+        placesMissing.length === 0
+          ? `  the ${PLACE_COUNT} places of the rule that hides found in each file of the base`
+          : "  places of the rule that hides not found, where nothing more is hidden:",
+      );
+      for (const missing of placesMissing) console.log(`    ${missing}`);
+    } else console.log("With the suggested answers: no rule of a build.");
   } finally {
     await vite.close();
   }
