@@ -25,7 +25,7 @@ import { withRowColours } from "../themes/apply";
 import { lookOf, type Row } from "../themes/rows";
 import type { RowColours } from "../themes/theme";
 import { defenceConditions, defenceOf, type Gear } from "./gear";
-import { isOwnBlock, OWN_BLOCK } from "./own";
+import { isOwnBlock, ownTail } from "./own";
 
 /**
  * The categories (`$type`) of the blocks that show a rare piece of gear: in the maps, by tiers
@@ -146,7 +146,7 @@ function copyOf(
     kind: "block",
     keyword: block.keyword,
     disabled: false,
-    tail: `${OWN_BLOCK}rare of the build (${label})`,
+    tail: ownTail("highlight", label),
     lines: withRowColours(lines, row),
   };
 }

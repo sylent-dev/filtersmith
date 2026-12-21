@@ -5,10 +5,11 @@
 //   npm run generate:filters
 //   npm run generate:filters -- '{"weapons":["bow","quiver"],"defences":["evasion"]}'
 //
-// With no argument, the files are those of the suggested answers: NeverSink's with a theme.
-// The argument is a profile in JSON (src/lib/profile/profile.ts), whose rules are added to the
-// 21 files; an answer left out takes its suggestion, and one the questionnaire doesn't have
-// stops the run. Its theme isn't read: each file is written in its own.
+// With no argument, the files are those of the suggested answers: NeverSink's with a theme, but
+// for the Scrolls of Wisdom, shown small. The argument is a profile in JSON
+// (src/lib/profile/profile.ts), whose rules are added to the 21 files; an answer left out takes
+// its suggestion, and one the questionnaire doesn't have stops the run. Its theme isn't read:
+// each file is written in its own.
 //
 // The files are named `filtersmith-<theme>-<severity>.filter`, so that the list of the game
 // sorts them by theme, then by severity. The files of that name already in the folder are
@@ -101,7 +102,7 @@ async function main(): Promise<void> {
     const { countPlaces, PLACE_COUNT } = (await vite.ssrLoadModule(
       "/src/lib/rules/hide.ts",
     )) as typeof import("../src/lib/rules/hide.ts");
-    // Without an argument, the suggested answers: the files are NeverSink's with a theme.
+    // Without an argument, the suggested answers: no rule of a build, the scrolls shown small.
     const build = profileOf(process.argv[2], readProfile);
     const profile = build ?? DEFAULT_PROFILE;
 
@@ -147,16 +148,9 @@ async function main(): Promise<void> {
     );
     if (build) {
       const list = (answers: readonly string[]) => answers.join(", ") || "none";
-      console.log(`With the rules of a build:`);
+      console.log(`With the profile given:`);
       console.log(`  weapons: ${list(build.weapons)}`);
       console.log(`  families of armour: ${list(build.defences)}`);
-      console.log(
-        leftOut.size === 0
-          ? "  no name left out of a rule"
-          : "  names left out of a rule, which NeverSink's base doesn't hold:",
-      );
-      for (const [name, targets] of leftOut)
-        console.log(`    ${name} (${targets.length} files)`);
       console.log(
         placesMissing.length === 0
           ? `  the ${PLACE_COUNT} places of the rule that hides found in each file of the base`
@@ -164,6 +158,15 @@ async function main(): Promise<void> {
       );
       for (const missing of placesMissing) console.log(`    ${missing}`);
     } else console.log("With the suggested answers: no rule of a build.");
+    console.log(`  Scrolls of Wisdom: ${profile.scrolls}`);
+    // With or without a build: the rule of the scrolls is one of the suggested answers.
+    console.log(
+      leftOut.size === 0
+        ? "  no name left out of a rule"
+        : "  names left out of a rule, which NeverSink's base doesn't hold:",
+    );
+    for (const [name, targets] of leftOut)
+      console.log(`    ${name} (${targets.length} files)`);
   } finally {
     await vite.close();
   }

@@ -2,6 +2,20 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 6b-2. The gear the build doesn't use, hidden
+
+Pull request [#14](https://github.com/sylent-dev/filtersmith/pull/14), merged on 2026-12-21 (model: Fable 5.2; specifications, build; 5 pull requests expected for step 6 since the split of 6b).
+
+- `src/lib/rules/hide.ts`: the blocks that hide, `Hide # Filtersmith: gear the build doesn't use (…)`, in front of the first block of ordinary gear NeverSink has in three places (the normal and magic gear of the maps, the rares of the maps, the normal and magic gear of the campaign from the areas of level 17): one block for the weapons left unticked, then one for each family left unticked. Each holds `Sockets 0`, `Quality 0` and `AlwaysShow False`, and `UnidentifiedItemTier <= 1` for the rares: in the maps, NeverSink places the items with a socket or some quality and the always-shown items after the ordinary gear. 18 blocks and 6.5 KB for a build with one family on Regular.
+- `src/lib/testing/evaluator.ts`: an evaluator of what an item sees, kept for the tests, which reads a filter as the official reference describes it and refuses a condition it doesn't know. About 150,000 sample items go through each of the 7 files with and without the rules of three builds: an item is hidden only where one of 53 tiers of ordinary gear of NeverSink decided of it (a list closed tier by tier), nothing in act 1, no rare in the campaign, and the copies of step 6b-1 change the three colours alone.
+- The header of a generated file names the blocks that aren't NeverSink's and what they do (`ownBlocksOf` in `src/lib/rules/own.ts`); the file of the suggested answers stays byte for byte what it was.
+- The local command takes a build (`npm run generate:filters -- '<profile in JSON>'`), stops on an answer the questionnaire doesn't have, and prints the names a rule left out and a place a base no longer holds.
+- What the two rules share moved out of `highlight.ts` (`Gear`, `own.ts`, `isType`, the values of a written line).
+- `specs.md` (The gear the build doesn't use, hidden; the lines under questions 3 and 4; the credit of the page), the wireframe of the two lines, `docs/technical-choices.md` (Rules), `docs/lessons.md`; 1,854 tests.
+- Code review on Fable 5.2: nine recommendations, all approved by the owner and applied; 40 broken versions of the code run before the review, 26 by the review with a second evaluator and two tampered bases: what survived is now a test (a weapon the questionnaire doesn't have, a tier added to a known category).
+- Two lines of a block that hides are ones the game hasn't read in NeverSink's files (`AlwaysShow False`, `Sockets 0`): the second test in the game, at step 6c, loads them first.
+- Decided by the owner: `AlwaysShow False` kept; the two lines under questions 3 and 4 approved; the magic items of an unidentified tier of 2 or 3 on a low base of an unticked weapon stay hidden in the maps, as NeverSink hides them himself from Regular.
+
 ## 6b-1. The rares of the build highlighted
 
 Pull request [#13](https://github.com/sylent-dev/filtersmith/pull/13), merged on 2026-12-20 (model: Fable 5.2; specifications, build; 4 pull requests expected for step 6, then 5 with the split of 6b).

@@ -27,6 +27,7 @@ The colours the generated `.filter` draws in the game, apart from the colours of
 - **Three themes**, chosen by the player near the end of the questionnaire: **dark fantasy** (the default), **ink and vellum** and **grimoire**. Every colour (text, background, border) is written on every block that shows an item, for an even look, and the gear keeps its rarity in muted tones of each theme (« Rarity kept, borders everywhere », with the decorators' border marks given up; a decorator, a block with `Continue`, gets nothing added: step 4b).
 - **Font scale « contrasted »**: NeverSink's order of the tiers kept, the lower ones pulled down (42 → 40, 40 → 36, 38 → 34…), « not too large, what it takes to be readable ».
 - **Beams**: lasting for NeverSink's red only, `Temp` for the others; the minimap icons kept as NeverSink writes them.
+- **A discreet Scroll of Wisdom** (2026-12-21, step 6c-1): the text and the background of the common currency of the theme, at the size 26 (a scroll shown is 32), with no border, no sound, no beam and no icon. The size is Claude Code's choice, to tune with the owner at the second test in the game (step 6c-4).
 - The page keeps every option compared, set aside included, at the owner's request, in case they go back.
 
 ## Principles

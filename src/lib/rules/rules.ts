@@ -1,6 +1,6 @@
-// The rules of the profile, written on a themed filter (specs.md, Generation pipeline). Step 6b
-// of the roadmap brings those of the build: its rares highlighted, and the gear it doesn't use
-// hidden; the rules of the other answers follow.
+// The rules of the profile, written on a themed filter (specs.md, Generation pipeline): those of
+// the build (its rares highlighted, the gear it doesn't use hidden), then the Scrolls of Wisdom;
+// the rules of the other answers follow.
 //
 // Filtersmith only adds blocks, each in front of the blocks of NeverSink it takes over from:
 // what he places before them (what has value) stays out of their reach, and none of his lines
@@ -13,6 +13,7 @@ import { ARMOUR_CLASSES, weaponClassesOf } from "./gear";
 import { hideUnused } from "./hide";
 import { highlightBuild } from "./highlight";
 import { checkClasses, type LeftOut } from "./names";
+import { showScrolls } from "./scrolls";
 
 /** A filter with the rules of a profile, and the names its rules had to leave out. */
 export interface RuledFilter {
@@ -26,7 +27,8 @@ export interface RuledFilter {
 
 /**
  * The themed filter with the rules of the profile. The file it is given is left as it was. A
- * profile with no weapon and no defence (the suggested answers) adds no rule on the build.
+ * profile with no weapon and no defence (the suggested answers) adds no rule on the build: its
+ * one rule is the Scrolls of Wisdom, shown small.
  */
 export function applyRules(
   file: FilterFile,
@@ -71,8 +73,19 @@ export function applyRules(
     { weaponClasses: weapons.known, armourClasses: armour.known, defences },
     theme.rows.buildRare,
   );
+  const scrolls = showScrolls(
+    highlighted,
+    profile.scrolls,
+    theme.rows.commonCurrency,
+    names,
+  );
   return {
-    file: highlighted,
-    leftOut: [...weapons.leftOut, ...unused.leftOut, ...armour.leftOut],
+    file: scrolls.file,
+    leftOut: [
+      ...weapons.leftOut,
+      ...unused.leftOut,
+      ...armour.leftOut,
+      ...scrolls.leftOut,
+    ],
   };
 }

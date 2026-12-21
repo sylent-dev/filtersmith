@@ -19,7 +19,8 @@ import { bare, buildRule, EMPTY_LINE, quoted } from "../parser/build";
 import { isType, readMarkers } from "../parser/markers";
 import type { Block, Entry, FilterFile, RuleLine } from "../parser/syntax";
 import { defenceConditions, type Gear } from "./gear";
-import { OWN_BLOCK } from "./own";
+import { HIDDEN_LOOK } from "./look";
+import { ownTail } from "./own";
 
 /**
  * The first area where the gear the build doesn't use is hidden: act 2. NeverSink's own rules of
@@ -108,17 +109,6 @@ const PLACES: readonly Place[] = [
   },
 ];
 
-/**
- * What a hidden item looks like while the player holds the key that shows every item: the lines
- * of NeverSink's own layers that hide (`$type->hidelayer`), which the theme leaves as they are.
- */
-const HIDDEN_LOOK: readonly RuleLine[] = [
-  rule("SetFontSize", "18"),
-  rule("SetBorderColor", "0", "0", "0", "0"),
-  rule("SetBackgroundColor", "20", "20", "0", "0"),
-  rule("DisableDropSound", "True"),
-];
-
 /** A block that hides, its conditions in the order NeverSink writes them in his own. */
 function hideBlock(
   label: string,
@@ -130,7 +120,7 @@ function hideBlock(
     kind: "block",
     keyword: "Hide",
     disabled: false,
-    tail: `${OWN_BLOCK}gear the build doesn't use (${label})`,
+    tail: ownTail("hide", label),
     lines: [
       ...place.before,
       ...family,

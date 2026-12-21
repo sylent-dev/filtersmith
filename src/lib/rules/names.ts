@@ -21,15 +21,32 @@ export interface CheckedNames {
   readonly leftOut: readonly LeftOut[];
 }
 
+/** The names of a rule that the file names exactly, and those it doesn't. */
+function check(
+  keyword: LeftOut["keyword"],
+  wanted: readonly string[],
+  held: ReadonlySet<string>,
+): CheckedNames {
+  return {
+    known: wanted.filter((name) => held.has(name)),
+    leftOut: wanted
+      .filter((name) => !held.has(name))
+      .map((name) => ({ keyword, name })),
+  };
+}
+
 /** The item classes of a rule that the file names exactly, and those it doesn't. */
 export function checkClasses(
   classes: readonly string[],
   names: FileNames,
 ): CheckedNames {
-  return {
-    known: classes.filter((name) => names.classes.has(name)),
-    leftOut: classes
-      .filter((name) => !names.classes.has(name))
-      .map((name) => ({ keyword: "Class", name })),
-  };
+  return check("Class", classes, names.classes);
+}
+
+/** The base types of a rule that the file names exactly, and those it doesn't. */
+export function checkBaseTypes(
+  baseTypes: readonly string[],
+  names: FileNames,
+): CheckedNames {
+  return check("BaseType", baseTypes, names.baseTypes);
 }

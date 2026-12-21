@@ -1,7 +1,8 @@
 // The blocks Filtersmith adds, told from NeverSink's by their header.
 import { describe, expect, it } from "vitest";
 import { parseFilter } from "../parser/parse";
-import { isOwnBlock, OWN_BLOCK, ownBlocksOf } from "./own";
+import { SCROLLS } from "../profile/profile";
+import { isOwnBlock, OWN_BLOCK, ownRulesOf, ownTail } from "./own";
 
 describe("isOwnBlock", () => {
   it("tells a block Filtersmith added from one of NeverSink's", () => {
@@ -30,36 +31,76 @@ describe("isOwnBlock", () => {
   });
 });
 
-describe("ownBlocksOf", () => {
-  const SHOWN = [
-    `Show${OWN_BLOCK}rare of the build (weapons)`,
+describe("ownTail", () => {
+  it("names the rule after the mark, then which of its blocks it is", () => {
+    expect(ownTail("highlight", "weapons")).toBe(
+      " # Filtersmith: rare of the build (weapons)",
+    );
+    expect(ownTail("hide", "armour-evasion")).toBe(
+      " # Filtersmith: gear the build doesn't use (armour-evasion)",
+    );
+    expect(ownTail("scrolls", "discreet")).toBe(
+      " # Filtersmith: Scrolls of Wisdom (discreet)",
+    );
+  });
+});
+
+describe("ownRulesOf", () => {
+  const block = (keyword: string, tail: string) => [
+    `${keyword}${tail}`,
     "\tRarity Rare",
   ];
-  const HIDDEN = [
-    `Hide${OWN_BLOCK}gear the build doesn't use (weapons)`,
-    "\tRarity Rare",
-  ];
+  const HIGHLIGHT = block("Show", ownTail("highlight", "weapons"));
+  const HIDE = block("Hide", ownTail("hide", "evasion"));
   // What isn't a block Filtersmith added: NeverSink's own, turned on or off, and a comment.
   const NEVERSINK = [
     "Show # $type->rr $tier->t5 !gear_weakrare1",
     "",
     "Hide # $type->hidelayer $tier->final",
     "",
-    "#Hide # Filtersmith: a block turned off isn't written by a rule",
+    "#Hide # Filtersmith: gear the build doesn't use (weapons)",
+    "",
+    "#Show # Filtersmith: a block turned off isn't written by a rule",
     "",
     "# Hide # Filtersmith: a note",
   ];
   const read = (...blocks: readonly string[][]) =>
-    ownBlocksOf(
+    ownRulesOf(
       parseFilter(
         [...blocks, NEVERSINK].map((lines) => lines.join("\n")).join("\n\n"),
       ),
     );
+  const NONE = { highlight: false, hide: false, scrolls: undefined };
 
-  it("says whether Filtersmith's blocks show and hide", () => {
-    expect(read()).toEqual({ show: false, hide: false });
-    expect(read(SHOWN)).toEqual({ show: true, hide: false });
-    expect(read(HIDDEN)).toEqual({ show: false, hide: true });
-    expect(read(HIDDEN, SHOWN)).toEqual({ show: true, hide: true });
+  it("says which rules wrote blocks in the file", () => {
+    expect(read()).toEqual(NONE);
+    expect(read(HIGHLIGHT)).toEqual({ ...NONE, highlight: true });
+    expect(read(HIDE)).toEqual({ ...NONE, hide: true });
+    expect(read(HIDE, HIGHLIGHT)).toEqual({
+      ...NONE,
+      highlight: true,
+      hide: true,
+    });
+  });
+
+  it.each(SCROLLS)("reads the answer of the scrolls: %s", (answer) => {
+    const keyword = answer === "hide" ? "Hide" : "Show";
+    expect(read(block(keyword, ownTail("scrolls", answer)), HIDE)).toEqual({
+      highlight: false,
+      hide: true,
+      scrolls: answer,
+    });
+  });
+
+  it("refuses a block of Filtersmith's it can't name", () => {
+    // The header would leave to NeverSink what such a block shows or hides.
+    for (const tail of [
+      `${OWN_BLOCK}a rule of later`,
+      `${OWN_BLOCK}rare of the build`,
+      `${OWN_BLOCK}rare of the build (weapons`,
+      `${OWN_BLOCK}Scrolls of Wisdom (burn)`,
+      `${OWN_BLOCK}scrolls of wisdom (hide)`,
+    ])
+      expect(() => read(block("Show", tail)), tail).toThrow(RangeError);
   });
 });

@@ -1,35 +1,81 @@
 // The blocks Filtersmith adds to NeverSink's file, told from his by their header (specs.md, Where
-// the rules go): every rule marks its blocks the same way.
+// the rules go): every rule marks its blocks the same way, and names itself after the mark, so
+// that the header of the file can say what its own blocks do (header.ts).
+import { SCROLLS, type Scrolls } from "../profile/profile";
 import type { Entry, FilterFile } from "../parser/syntax";
 
 /** What starts the header of every block Filtersmith adds: `Show # Filtersmith: …`. */
 export const OWN_BLOCK = " # Filtersmith: ";
+
+/** The rules that add blocks, each with the words its blocks carry after the mark. */
+const RULE_NAMES = {
+  highlight: "rare of the build",
+  hide: "gear the build doesn't use",
+  scrolls: "Scrolls of Wisdom",
+} as const;
+
+/** A rule of the profile that adds blocks. */
+export type OwnRule = keyof typeof RULE_NAMES;
+
+/**
+ * The header of a block of a rule, after its keyword: ` # Filtersmith: rare of the build
+ * (weapons)`. The detail says which block of the rule it is: the gear it takes, an answer.
+ */
+export function ownTail(rule: OwnRule, detail: string): string {
+  return `${OWN_BLOCK}${RULE_NAMES[rule]} (${detail})`;
+}
 
 /** Whether an entry is a block Filtersmith added, not one of NeverSink's. */
 export function isOwnBlock(entry: Entry): boolean {
   return entry.kind === "block" && entry.tail.startsWith(OWN_BLOCK);
 }
 
+/** The rule and the detail of a block Filtersmith added, read back from its header. */
+function readOwnTail(
+  tail: string,
+): { readonly rule: OwnRule; readonly detail: string } | undefined {
+  for (const rule of Object.keys(RULE_NAMES) as OwnRule[]) {
+    const start = `${OWN_BLOCK}${RULE_NAMES[rule]} (`;
+    if (tail.startsWith(start) && tail.endsWith(")"))
+      return { rule, detail: tail.slice(start.length, -1) };
+  }
+  return undefined;
+}
+
 /** What Filtersmith's blocks do in a file: the header of the file says it (header.ts). */
-export interface OwnBlocks {
-  /** Some of them show an item: the rares of the build, highlighted. */
-  readonly show: boolean;
-  /** Some of them hide an item: the gear the build doesn't use. */
+export interface OwnRules {
+  /** The rares of the build are highlighted. */
+  readonly highlight: boolean;
+  /** The gear the build doesn't use is hidden. */
   readonly hide: boolean;
+  /** What the file does of the Scrolls of Wisdom; nothing when it leaves them to NeverSink. */
+  readonly scrolls: Scrolls | undefined;
 }
 
 /**
- * What Filtersmith's blocks do in a file; neither, for the file of the suggested answers. A
- * block turned off does nothing: no rule writes one.
+ * What Filtersmith's blocks do in a file, read from the blocks themselves: the header then
+ * never names a rule the file doesn't hold, whatever the profile asked for. A block turned off
+ * does nothing: no rule writes one.
+ *
+ * It throws on a block of Filtersmith's it can't name: the header would leave to NeverSink
+ * what this block shows or hides.
  */
-export function ownBlocksOf(file: FilterFile): OwnBlocks {
-  const has = (keyword: "Show" | "Hide"): boolean =>
-    file.entries.some(
-      (entry) =>
-        isOwnBlock(entry) &&
-        entry.kind === "block" &&
-        !entry.disabled &&
-        entry.keyword === keyword,
-    );
-  return { show: has("Show"), hide: has("Hide") };
+export function ownRulesOf(file: FilterFile): OwnRules {
+  let highlight = false;
+  let hide = false;
+  let scrolls: Scrolls | undefined;
+  for (const entry of file.entries) {
+    if (entry.kind !== "block" || entry.disabled || !isOwnBlock(entry))
+      continue;
+    const read = readOwnTail(entry.tail);
+    const answer = SCROLLS.find((one) => one === read?.detail);
+    if (read?.rule === "highlight") highlight = true;
+    else if (read?.rule === "hide") hide = true;
+    else if (read?.rule === "scrolls" && answer !== undefined) scrolls = answer;
+    else
+      throw new RangeError(
+        `Not a block of a rule of Filtersmith: ${entry.keyword}${entry.tail}`,
+      );
+  }
+  return { highlight, hide, scrolls };
 }

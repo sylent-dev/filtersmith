@@ -8,20 +8,29 @@
 // the actions of the blocks it went through stay unless a later one writes the same.
 //
 // It is strict, since a test built on a condition read wrong would hold nothing: a condition it
-// doesn't know, or a value in a shape it doesn't read, throws. The item is a piece of gear: the
-// conditions on what isn't one (a stack, a gem, a waystone) never hold.
+// doesn't know, or a value in a shape it doesn't read, throws. The item is a piece of gear, or a
+// stack of currency when it has a `stackSize`: the conditions on what is neither (a gem, a
+// waystone) never hold, nor the one on a stack for a piece of gear.
 //
 // The item class and the base type of an item are two answers apart: the base doesn't say which
 // class a base type belongs to, and the tests sweep the two freely, which covers every real item
 // and more.
 //
-// Two readings are guesses, which the reference doesn't settle and only the game can:
+// Three readings are guesses, which the reference doesn't settle and only the game can:
 // - The unidentified tier of an identified item is whatever the test gives it (1 in the sample
 //   items); the game may say 0, or read no tier at all. A block that hides rares asks for a tier
 //   of 1 at most: either way, the game hides no more than what is read here.
 // - `IsVaalUnique` and `HasVaalUniqueMod` never hold, though a unique piece of gear can be one:
 //   the sample uniques aren't, and no block of Filtersmith takes a unique.
-// What reads a filter for a player (backlog.md: the live preview) must settle the two first.
+// - What the game says of a stack of currency for the conditions of a piece of gear isn't in the
+//   reference: the sample scrolls are of the rarity Normal, with no quality, not corrupted, of
+//   the item level of their area, one cell wide and high. On 1.0.1a nothing hangs on it but
+//   four blocks turned on in front of Filtersmith's block of the scrolls, which could take a
+//   scroll by their names: they ask for a quality of 21, a second corruption (twice) or a rare,
+//   the last one a decorator with `Continue` (rules/scrolls.test.ts holds the list closed). A
+//   currency has no quality and isn't corrupted in the game; whether the game gives it a
+//   rarity other than Normal is the guess.
+// What reads a filter for a player (backlog.md: the live preview) must settle the three first.
 import { readNames } from "../parser/names";
 import { readRarities, type Rarity } from "../parser/rarity";
 import type {
@@ -32,7 +41,7 @@ import type {
 } from "../parser/syntax";
 import { readValues } from "../parser/values";
 
-/** A piece of gear on the ground. */
+/** An item on the ground: a piece of gear, or a stack of currency when it has a `stackSize`. */
 export interface Item {
   readonly class: string;
   readonly baseType: string;
@@ -59,6 +68,11 @@ export interface Item {
   readonly alwaysShow: boolean;
   /** The names of the explicit modifiers of an identified item. */
   readonly explicitMods: readonly string[];
+  /**
+   * How many of the item its stack holds, for what stacks (a currency); a piece of gear has
+   * none, and a condition on it never holds.
+   */
+  readonly stackSize?: number;
 }
 
 /** What the filter does of an item. */
@@ -159,10 +173,18 @@ function explicitModTest(line: ConditionLine): Test {
 }
 
 /**
- * A condition that never holds here: on what a piece of gear isn't (a stack, a gem, a waystone),
- * or on a unique of the Vaal, which no sample item is (the second guess of the header).
+ * A condition that never holds here: on what a sample item isn't (a gem, a waystone), or on a
+ * unique of the Vaal, which no sample item is (the second guess of the header).
  */
 const NEVER: Test = () => false;
+
+/** `StackSize >= 10`: holds for a stack of that size, never for a piece of gear. */
+function stackSizeTest(line: ConditionLine): Test {
+  const { holds, rest } = readComparison(line);
+  if (rest.length > 0)
+    throw new RangeError(`Not read: ${line.keyword}${line.tail}`);
+  return (item) => item.stackSize !== undefined && holds(item.stackSize);
+}
 
 /** The conditions of the base (parser/base.test.ts lists them), each with how it is read. */
 const TESTS: Partial<Record<ConditionKeyword, (line: ConditionLine) => Test>> =
@@ -188,7 +210,7 @@ const TESTS: Partial<Record<ConditionKeyword, (line: ConditionLine) => Test>> =
     Quality: (line) => numberTest(line, (item) => item.quality),
     Rarity: rarityTest,
     Sockets: (line) => numberTest(line, (item) => item.sockets),
-    StackSize: () => NEVER,
+    StackSize: stackSizeTest,
     TwiceCorrupted: (line) => booleanTest(line, (item) => item.twiceCorrupted),
     UnidentifiedItemTier: (line) =>
       numberTest(line, (item) => item.unidentifiedTier),

@@ -3,11 +3,20 @@
 // the addresses and NeverSink's license are read from their files, without the code checked.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DISCLAIMER, headerOf } from "./header";
-import type { OwnBlocks } from "./rules/own";
+import { DISCLAIMER, headerOf, type HeaderOptions } from "./header";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
+import {
+  DEFAULT_PROFILE,
+  DEFENCES,
+  SCROLLS,
+  WEAPONS,
+  type Defence,
+  type Scrolls,
+  type Weapon,
+} from "./profile/profile";
+import type { OwnRules } from "./rules/own";
 import { darkFantasy } from "./themes/dark-fantasy";
 import type { Theme } from "./themes/theme";
 import { THEMES } from "./themes/themes";
@@ -27,24 +36,57 @@ const neversink = JSON.parse(read("./base/version.json")) as {
 };
 const license = read("./base/LICENSE");
 
-/** The file of the suggested answers: no block of Filtersmith's. */
-const NO_RULE: OwnBlocks = { show: false, hide: false };
+/** A file with no block of Filtersmith's: a base that doesn't name the scroll. */
+const NO_RULE: OwnRules = { highlight: false, hide: false, scrolls: undefined };
 
-/** What the blocks of Filtersmith do, in each file a profile can give. */
-const RULES: readonly OwnBlocks[] = [
-  NO_RULE,
-  { show: true, hide: false },
-  { show: false, hide: true },
-  { show: true, hide: true },
+/** The file of the suggested answers: its one rule is the scrolls, shown small. */
+const SUGGESTED: OwnRules = { ...NO_RULE, scrolls: "discreet" };
+
+type Answers = Pick<HeaderOptions, "profile" | "rules" | "leftOut">;
+
+const SUGGESTED_ANSWERS: Answers = {
+  profile: DEFAULT_PROFILE,
+  rules: SUGGESTED,
+  leftOut: [],
+};
+
+/** A build: two weapons and a family, the scrolls hidden, every rule written. */
+const BUILD: Answers = {
+  profile: {
+    ...DEFAULT_PROFILE,
+    weapons: ["bow", "quiver"],
+    defences: ["evasion"],
+    scrolls: "hide",
+  },
+  rules: { highlight: true, hide: true, scrolls: "hide" },
+  leftOut: [],
+};
+
+/** Every weapon and every family, and names left out: the longest header. */
+const EVERYTHING: Answers = {
+  profile: { ...DEFAULT_PROFILE, weapons: WEAPONS, defences: DEFENCES },
+  rules: { highlight: true, hide: false, scrolls: "discreet" },
+  leftOut: [
+    { keyword: "Class", name: "Bows" },
+    { keyword: "BaseType", name: "Scroll of Wisdom" },
+  ],
+};
+
+/** The answers of each kind of file a profile can give. */
+const CASES: readonly (readonly [string, Answers])[] = [
+  ["the suggested answers", SUGGESTED_ANSWERS],
+  ["no rule", { ...SUGGESTED_ANSWERS, rules: NO_RULE }],
+  ["a build", BUILD],
+  ["every answer", EVERYTHING],
 ];
 
 /** The lines of a header, as the file holds them. */
 function linesOf(
   theme: Theme = darkFantasy,
   date = new Date(2026, 11, 19),
-  rules = NO_RULE,
+  answers: Answers = SUGGESTED_ANSWERS,
 ) {
-  return headerOf({ theme, date, rules }).map((line) => line.text);
+  return headerOf({ theme, date, ...answers }).map((line) => line.text);
 }
 
 describe("headerOf", () => {
@@ -53,7 +95,7 @@ describe("headerOf", () => {
   it("says what the file is, before NeverSink's license", () => {
     const ruler = "#" + "=".repeat(111);
     const small = "#" + "-".repeat(36);
-    expect(lines.slice(0, 30)).toEqual([
+    const start = [
       ruler,
       `# Filtersmith ${filtersmith.version} - a loot filter for Path of Exile 2`,
       ruler,
@@ -72,10 +114,22 @@ describe("headerOf", () => {
       "#",
       "# This file is NeverSink's filter with the look of a Filtersmith theme: the colours and the",
       "# font sizes of the labels, and the beams of the drops. What the filter shows and hides is",
-      "# NeverSink's work. NeverSink's own header follows this one.",
+      `# NeverSink's work, but for the blocks marked "# Filtersmith:", which follow your answers`,
+      "# below. NeverSink's own header follows this one.",
       "#",
       "# It isn't NeverSink's own file: report a problem with it to Filtersmith, not to NeverSink.",
       `# REPORT A PROBLEM: ${filtersmith.bugs.url}`,
+      "#",
+      small,
+      "# YOUR ANSWERS",
+      small,
+      "#",
+      "# Weapons:           none picked",
+      "# Defence:           none picked",
+      "# Scrolls of Wisdom: discreet",
+      "#",
+      "# What they change:",
+      "# - the Scrolls of Wisdom are shown small, everywhere.",
       "#",
       small,
       "# CREDIT AND LICENCE",
@@ -84,40 +138,43 @@ describe("headerOf", () => {
       "# NeverSink's filter for Path of Exile 2 is used and changed under the MIT licence:",
       "#",
       "# MIT License",
-    ]);
+    ];
+    expect(lines.slice(0, start.length)).toEqual(start);
   });
 
   describe("with the rules of a profile", () => {
-    /** What Filtersmith changed: the lines between the title of the section and the report. */
-    const changes = (rules: OwnBlocks): string[] => {
-      const all = linesOf(darkFantasy, undefined, rules);
-      return all.slice(
-        all.indexOf("# WHAT FILTERSMITH CHANGED") + 3,
-        all.findIndex((line) => line.startsWith("# It isn't NeverSink's own")) -
-          1,
+    /** The lines of a section, between its title and the next section or the report. */
+    const section = (title: string, answers: Answers): string[] => {
+      const all = linesOf(darkFantasy, undefined, answers);
+      const from = all.indexOf(`# ${title}`) + 3;
+      const to = all.findIndex(
+        (line, index) =>
+          index > from &&
+          (line.startsWith("#---") ||
+            line.startsWith("# It isn't NeverSink's")),
       );
+      return all.slice(from, to - 1);
     };
+    const changes = (rules: OwnRules) =>
+      section("WHAT FILTERSMITH CHANGED", { ...SUGGESTED_ANSWERS, rules });
+    const answers = (given: Answers) => section("YOUR ANSWERS", given);
     const THEME = [
       "# This file is NeverSink's filter with the look of a Filtersmith theme: the colours and the",
       "# font sizes of the labels, and the beams of the drops. What the filter shows and hides is",
     ];
+    const ONE_RULE: readonly OwnRules[] = [
+      { ...NO_RULE, highlight: true },
+      { ...NO_RULE, hide: true },
+      ...SCROLLS.map((scrolls) => ({ ...NO_RULE, scrolls })),
+    ];
 
-    it("says which blocks aren't NeverSink's, and what they do", () => {
-      expect(changes({ show: true, hide: true })).toEqual([
-        ...THEME,
-        `# NeverSink's work, but for the blocks marked "# Filtersmith:", which highlight the rares of`,
-        "# your build and hide the gear it doesn't use. NeverSink's own header follows this one.",
-      ]);
-      expect(changes({ show: true, hide: false })).toEqual([
-        ...THEME,
-        `# NeverSink's work, but for the blocks marked "# Filtersmith:", which highlight the rares of`,
-        "# your build. NeverSink's own header follows this one.",
-      ]);
-      expect(changes({ show: false, hide: true })).toEqual([
-        ...THEME,
-        `# NeverSink's work, but for the blocks marked "# Filtersmith:", which hide the gear your`,
-        "# build doesn't use. NeverSink's own header follows this one.",
-      ]);
+    it("says which blocks aren't NeverSink's, whatever the rule that wrote them", () => {
+      for (const rules of [...ONE_RULE, BUILD.rules])
+        expect(changes(rules), JSON.stringify(rules)).toEqual([
+          ...THEME,
+          `# NeverSink's work, but for the blocks marked "# Filtersmith:", which follow your answers`,
+          "# below. NeverSink's own header follows this one.",
+        ]);
     });
 
     it("leaves what the filter shows and hides to NeverSink without one", () => {
@@ -127,12 +184,113 @@ describe("headerOf", () => {
       ]);
     });
 
+    it("lists the answers a rule reads, then what each rule changes", () => {
+      expect(answers(BUILD)).toEqual([
+        "# Weapons:           bow, quiver",
+        "# Defence:           evasion",
+        "# Scrolls of Wisdom: hide",
+        "#",
+        "# What they change:",
+        "# - the rares of your build are highlighted;",
+        "# - the gear your build doesn't use is hidden from act 2 (rares in maps only);",
+        "# - the Scrolls of Wisdom are hidden, everywhere.",
+      ]);
+    });
+
+    it("wraps a long answer under its first word, and names what the rules left out", () => {
+      expect(answers(EVERYTHING)).toEqual([
+        "# Weapons:           crossbow, bow, spear, quarterstaff, one-hand mace, two-hand mace,",
+        "#                    one-hand sword, two-hand sword, dagger, sceptre, wand, staff, talisman,",
+        "#                    trap, shield, buckler, quiver, focus",
+        "# Defence:           armour, evasion, energy shield, armour / evasion, armour / energy shield,",
+        "#                    evasion / energy shield",
+        "# Scrolls of Wisdom: discreet",
+        "#",
+        "# What they change:",
+        "# - the rares of your build are highlighted;",
+        "# - the Scrolls of Wisdom are shown small, everywhere.",
+        "#",
+        "# Left out of these rules, since NeverSink's base no longer names them:",
+        '# - Class "Bows"',
+        '# - BaseType "Scroll of Wisdom"',
+      ]);
+      // No wider than the longest line written by hand, the first of the disclaimer.
+      const widest = Math.max(
+        ...answers(EVERYTHING).map((line) => line.length),
+      );
+      expect(`# ${DISCLAIMER[0]}`).toHaveLength(95);
+      expect(widest).toBeLessThanOrEqual(95);
+    });
+
+    it("says what each answer about the scrolls does", () => {
+      const last = (scrolls: Scrolls) =>
+        answers({ ...SUGGESTED_ANSWERS, rules: { ...NO_RULE, scrolls } }).at(
+          -1,
+        );
+      expect(last("show")).toBe(
+        "# - the Scrolls of Wisdom are shown, everywhere.",
+      );
+      expect(last("discreet")).toBe(
+        "# - the Scrolls of Wisdom are shown small, everywhere.",
+      );
+      expect(last("hide")).toBe(
+        "# - the Scrolls of Wisdom are hidden, everywhere.",
+      );
+    });
+
+    it("names each rule alone, and ends the last one with a full stop", () => {
+      const changed = (rules: OwnRules) =>
+        answers({ ...BUILD, rules }).slice(4);
+      expect(changed({ ...NO_RULE, highlight: true })).toEqual([
+        "# What they change:",
+        "# - the rares of your build are highlighted.",
+      ]);
+      expect(changed({ ...NO_RULE, hide: true })).toEqual([
+        "# What they change:",
+        "# - the gear your build doesn't use is hidden from act 2 (rares in maps only).",
+      ]);
+    });
+
+    it("says what the file holds, not what the profile asked for", () => {
+      // The rules a base couldn't take wrote no block: the header names none of them.
+      expect(answers({ ...BUILD, rules: NO_RULE })).toEqual([
+        "# Weapons:           bow, quiver",
+        "# Defence:           evasion",
+        "# Scrolls of Wisdom: hide",
+        "#",
+        "# They change nothing in this file.",
+      ]);
+    });
+
+    it("lists each answer once, in the order of the questionnaire, and none it doesn't have", () => {
+      const profile = {
+        ...DEFAULT_PROFILE,
+        weapons: ["quiver", "sword" as Weapon, "bow", "quiver"] as Weapon[],
+        defences: ["ward" as Defence, "evasion", "armour"] as Defence[],
+        scrolls: "burn" as Scrolls,
+      };
+      expect(answers({ ...SUGGESTED_ANSWERS, profile }).slice(0, 3)).toEqual([
+        "# Weapons:           bow, quiver",
+        "# Defence:           armour, evasion",
+        "# Scrolls of Wisdom: none picked",
+      ]);
+    });
+
     it("changes nothing else of the header", () => {
       const plain = linesOf();
-      for (const rules of RULES.slice(1)) {
-        const lines = linesOf(darkFantasy, undefined, rules);
+      const credit = (lines: readonly string[]) =>
+        lines.slice(lines.indexOf("# CREDIT AND LICENCE") - 1);
+      for (const [, given] of CASES) {
+        const lines = linesOf(darkFantasy, undefined, given);
         expect(lines.slice(0, 18)).toEqual(plain.slice(0, 18));
-        expect(lines.slice(20)).toEqual(plain.slice(19));
+        expect(credit(lines)).toEqual(credit(plain));
+        const report = lines.indexOf("# YOUR ANSWERS") - 5;
+        expect(lines.slice(report, report + 4)).toEqual([
+          "#",
+          "# It isn't NeverSink's own file: report a problem with it to Filtersmith, not to NeverSink.",
+          `# REPORT A PROBLEM: ${filtersmith.bugs.url}`,
+          "#",
+        ]);
       }
     });
   });
@@ -157,7 +315,7 @@ describe("headerOf", () => {
     expect(text).toContain("Copyright (c) 2026 NeverSink");
     expect(text.at(-1)).toBe("SOFTWARE.");
     expect(text.length).toBeGreaterThan(15);
-    expect(lines.slice(29)).toEqual([
+    expect(lines.slice(lines.indexOf("# MIT License"))).toEqual([
       ...text.map((line) => (line === "" ? "#" : `# ${line}`)),
       "#",
       "",
@@ -213,12 +371,16 @@ describe("headerOf", () => {
 
   it.each(
     THEMES.flatMap((theme) =>
-      RULES.map((rules) => ({ id: theme.id, theme, rules })),
+      CASES.map(([name, answers]) => ({ id: theme.id, theme, name, answers })),
     ),
   )(
-    "is made of comments of one line of plain ASCII, with the theme $id and the rules $rules",
-    ({ theme, rules }) => {
-      const header = headerOf({ theme, date: new Date(2026, 11, 19), rules });
+    "is made of comments of one line of plain ASCII, with the theme $id and $name",
+    ({ theme, answers }) => {
+      const header = headerOf({
+        theme,
+        date: new Date(2026, 11, 19),
+        ...answers,
+      });
       expect(header.length).toBeGreaterThan(40);
       const comments = header.slice(0, -1);
       expect(header.at(-1)).toEqual({ kind: "empty", text: "" });
@@ -234,13 +396,13 @@ describe("headerOf", () => {
     },
   );
 
-  it.each(RULES)(
-    "reads back from its text as comments, none taken for a block or a title, with the rules %o",
-    (rules) => {
+  it.each(CASES)(
+    "reads back from its text as comments, none taken for a block or a title, with %s",
+    (_, answers) => {
       const header = headerOf({
         theme: darkFantasy,
         date: new Date(2026, 11, 19),
-        rules,
+        ...answers,
       });
       const file: FilterFile = {
         lineEnd: "\n",

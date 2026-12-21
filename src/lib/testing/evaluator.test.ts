@@ -122,6 +122,18 @@ describe("seeIn, the conditions", () => {
     expect(takes('HasExplicitMod >= 1 "Merciless"', item)).toBe(true);
   });
 
+  it("reads the size of a stack, for an item that has one", () => {
+    expect(takes("StackSize >= 10", { stackSize: 10 })).toBe(true);
+    expect(takes("StackSize >= 10", { stackSize: 9 })).toBe(false);
+    expect(takes("StackSize 1", { stackSize: 1 })).toBe(true);
+    expect(() => takes("StackSize >= 10 20", { stackSize: 10 })).toThrow(
+      RangeError,
+    );
+    expect(() => takes("StackSize many", { stackSize: 10 })).toThrow(
+      RangeError,
+    );
+  });
+
   it("never takes a piece of gear for a stack, a gem, a waystone or a vaal unique", () => {
     for (const condition of [
       "StackSize >= 1",
