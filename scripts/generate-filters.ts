@@ -95,6 +95,12 @@ async function main(): Promise<void> {
     const { DEFAULT_PROFILE, readProfile } = (await vite.ssrLoadModule(
       "/src/lib/profile/profile.ts",
     )) as typeof import("../src/lib/profile/profile.ts");
+    const { parseFilter } = (await vite.ssrLoadModule(
+      "/src/lib/parser/parse.ts",
+    )) as typeof import("../src/lib/parser/parse.ts");
+    const { countPlaces, PLACE_COUNT } = (await vite.ssrLoadModule(
+      "/src/lib/rules/hide.ts",
+    )) as typeof import("../src/lib/rules/hide.ts");
     // Without an argument, the suggested answers: the files are NeverSink's with a theme.
     const build = profileOf(process.argv[2], readProfile);
     const profile = build ?? DEFAULT_PROFILE;
@@ -106,8 +112,14 @@ async function main(): Promise<void> {
     const files: { name: string; text: string }[] = [];
     // The names the rules had to leave out, with the files that don't hold them.
     const leftOut = new Map<string, string[]>();
+    // The files of the base that don't hold every place of the rule that hides: nothing in a
+    // generated file says that a place is missing (src/lib/rules/hide.ts).
+    const placesMissing: string[] = [];
     for (const name of names) {
       const base = await readFile(new URL(name, BASE_DIRECTORY), "utf8");
+      const places = countPlaces(parseFilter(base));
+      if (places !== PLACE_COUNT)
+        placesMissing.push(`${name} (${places} of ${PLACE_COUNT})`);
       for (const theme of THEMES) {
         const target = `filtersmith-${theme.id}-${name}`;
         try {
@@ -145,6 +157,12 @@ async function main(): Promise<void> {
       );
       for (const [name, targets] of leftOut)
         console.log(`    ${name} (${targets.length} files)`);
+      console.log(
+        placesMissing.length === 0
+          ? `  the ${PLACE_COUNT} places of the rule that hides found in each file of the base`
+          : "  places of the rule that hides not found, where nothing more is hidden:",
+      );
+      for (const missing of placesMissing) console.log(`    ${missing}`);
     } else console.log("With the suggested answers: no rule of a build.");
   } finally {
     await vite.close();

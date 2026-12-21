@@ -19,8 +19,20 @@ import {
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
-import { ARMOUR_CLASSES, WEAPON_CLASSES, type Gear } from "./gear";
-import { FIRST_AREA_HIDDEN, FIRST_AREA_OF_MAPS, hideUnused } from "./hide";
+import { THEMES } from "../themes/themes";
+import {
+  ARMOUR_CLASSES,
+  WEAPON_CLASSES,
+  weaponClassesOf,
+  type Gear,
+} from "./gear";
+import {
+  countPlaces,
+  FIRST_AREA_HIDDEN,
+  FIRST_AREA_OF_MAPS,
+  hideUnused,
+  PLACE_COUNT,
+} from "./hide";
 import { isOwnBlock } from "./own";
 import { applyRules } from "./rules";
 
@@ -248,6 +260,37 @@ describe("hideUnused, the weapons and the families", () => {
   });
 });
 
+describe("countPlaces", () => {
+  const TIERS = "Show # $type->endgame->normalcraft->any $tier->t1";
+  const RARES = "#Show # $type->rr $tier->t1_top";
+  const CAMPAIGN = "Show # $type->leveling->normalmagic->weapons $tier->bows";
+  const count = (...headers: string[]) =>
+    countPlaces(parseFilter(headers.join("\n\n")));
+
+  it("counts the places a file holds, turned on or off, each once", () => {
+    expect(PLACE_COUNT).toBe(3);
+    expect(count(TIERS, RARES, CAMPAIGN)).toBe(3);
+    expect(count(TIERS, TIERS, RARES, RARES)).toBe(2);
+    expect(count(CAMPAIGN)).toBe(1);
+    // A category NeverSink renamed, a part of one, a comment: no place.
+    expect(
+      count(
+        "Show # $type->endgame->normalcraft->all $tier->t1",
+        "Show # $type->rr->jewellery $tier->t1",
+        "# $type->rr $tier->t1_top",
+      ),
+    ).toBe(0);
+  });
+
+  it("holds for the file the blocks are written on: a place missing gets no block", () => {
+    const hidden = hideUnused(
+      parseFilter([TIERS, CAMPAIGN].join("\n\n")),
+      WANDS,
+    );
+    expect(hidden.entries.filter(isOwnBlock)).toHaveLength(2);
+  });
+});
+
 // ---------------------------------------------------------------------------------------------
 // The 7 files: what sample items see.
 
@@ -310,7 +353,21 @@ const VARIANTS: readonly Partial<Item>[] = [
   { alwaysShow: true },
   { identified: true, explicitMods: ["Merciless", "Hellion's", "Runic"] },
   { dropLevel: 5, width: 1, height: 1 },
+  // Two things at once: NeverSink's blocks of the items with sockets or quality ask for an
+  // item that isn't corrupted, and those of the corrupted items for more than the mark.
+  { corrupted: true, twiceCorrupted: true },
+  { corrupted: true, enchanted: true },
+  { corrupted: true, quality: 25 },
+  { sockets: 1, unidentifiedTier: 2 },
 ];
+
+/**
+ * How many items a file is shown: 46 item classes (20 of weapons, the 4 pieces of armour of 6
+ * families, a shield with armour, the rings) × 63 places and bases (7 areas of the campaign on 2
+ * bases, 7 drops of the maps on 7) × 52 rarities and states (17 for each of 3 rarities, and the
+ * unique): 150,696.
+ */
+const SAMPLES = 46 * 63 * 52;
 
 /** The first name of a tier of the base that none of the tiers before it holds. */
 function firstOf(file: FilterFile, type: string, tier: string): string[] {
@@ -330,7 +387,7 @@ function firstOf(file: FilterFile, type: string, tier: string): string[] {
  * The items shown to a file: every weapon class and the pieces of armour of every family, on a
  * base of each tier of NeverSink (the item class and the base type are swept freely: more than
  * the real items), of each rarity, through the campaign and the maps, plain or with one thing
- * more. About 80,000 items.
+ * more: `SAMPLES` items a file.
  */
 function samplesOf(file: FilterFile): Sample[] {
   const exotic = firstOf(file, "exoticbases", "superexoticbases");
@@ -351,13 +408,15 @@ function samplesOf(file: FilterFile): Sample[] {
   // The area and the item level: the campaign around the limits of NeverSink's own rules (act
   // 1 ends at 16, the magic boots stay until 32), then the maps.
   const drops: (readonly [number, number, readonly string[]])[] = [
-    ...[2, 16, 17, 32, 33, 64].map(
+    ...[2, 16, 17, 24, 32, 33, 64].map(
       (area) => [area, area, campaignBases] as const,
     ),
     [64, 66, mapBases],
     [65, 65, mapBases],
+    [70, 72, mapBases],
     [70, 75, mapBases],
     [78, 79, mapBases],
+    [78, 81, mapBases],
     [78, 82, mapBases],
   ];
   const classes: [string, Pick<Sample, "weapon" | "defence">, Partial<Item>][] =
@@ -401,31 +460,93 @@ function samplesOf(file: FilterFile): Sample[] {
                 ...variant,
               },
             });
+  expect(samples).toHaveLength(SAMPLES);
   return samples;
 }
 
 /**
- * The categories (`$type`) of NeverSink's blocks that decide of the ordinary gear, the ones
- * Filtersmith's blocks that hide take over from: an item of the gear the build doesn't use that
- * one of them decides of is hidden, and any other item is left to NeverSink. A category an
- * update of the base places after the ordinary gear fails the test until it is sorted here.
+ * The blocks of NeverSink that decide of the ordinary gear, the ones Filtersmith's blocks that
+ * hide take over from, by category (`$type`) and by tier, in the order of his file: an item of
+ * the gear the build doesn't use that one of them decides of is hidden, and any other item is
+ * left to NeverSink. Measured on 1.0.1a. A tier an update of the base adds to one of these
+ * categories fails the test until it is read and sorted here: he decides tier by tier, and one
+ * he adds after the first of a place would be hidden with no other test failing.
  */
-const ORDINARY = [
-  // The tiers of normal and magic gear of the maps (not those that ask for an item level).
-  "endgame->normalcraft->any",
-  // The normal and magic gear of the campaign, by family and by weapon class, then the rest.
-  "leveling->normalmagic->armours",
-  "leveling->normalmagic->weapons",
-  "leveling->magic->remaining",
-  // The tiers of rares of the maps.
-  "rr",
+const ORDINARY: Readonly<Record<string, readonly string[]>> = {
+  // The tiers of normal and magic gear of the maps.
+  "endgame->normalcraft->any": ["t1", "t2onlevel", "t3onlevel"],
   // What Soft alone shows of the gear left, and what the six others hide of it.
-  "lowstrictnessshowlayer",
-  "hidelayer",
+  lowstrictnessshowlayer: [
+    "normalmagicendgameany",
+    "raresendgameany",
+    "anyfinal",
+  ],
+  hidelayer: ["normalmagicendgame", "raresendgame", "final"],
+  // The tiers of rares of the maps.
+  rr: [
+    ...["t1_top", "t1_other"],
+    ...["t2_top", "t2_a1", "t2_other"],
+    ...["t3_top", "t3_a1", "t3_a2", "t3_other"],
+    ...["t4_a1", "t4_a2", "t4_other"],
+    ...["t5_a1", "t5_a2", "t5_other"],
+  ],
+  // The normal and magic gear of the campaign, by family and by weapon class, then the rest.
+  "leveling->normalmagic->armours": ["ar", "ev", "es", "arev", "ares", "eves"],
+  "leveling->normalmagic->weapons": [
+    ...["wands", "foci", "shieldsar", "shieldsarev", "shieldsares"],
+    ...["sceptres", "staves", "bows", "quivers", "crossbows", "spears"],
+    ...["bucklers", "onehandmaces", "twohandmaces", "talismans"],
+    ...["quarterstaves", "onehandswords", "twohandswords", "daggers", "traps"],
+  ],
+  "leveling->magic->remaining": ["rest", "act2", "act1"],
+};
+
+/**
+ * The tiers of the same categories that aren't ordinary gear, in the order of his file: the
+ * craft bases of a high level, which ask for an item level and come before the first place, and
+ * the flasks his layers hide.
+ */
+const NOT_ORDINARY: Readonly<Record<string, readonly string[]>> = {
+  "endgame->normalcraft->any": [
+    "t1ideallevel",
+    "t2ideallevel",
+    "t3ideallevel",
+    "minionsceptresoptional",
+  ],
+  hidelayer: ["a", "b", "c", "d", "e"].map(
+    (letter) => `outdatedlevelflask${letter}`,
+  ),
+};
+
+/** The block of NeverSink each of the three places stands in front of, in the order of the file. */
+const FIRST_OF_PLACES = [
+  "endgame->normalcraft->any t1",
+  "rr t1_top",
+  "leveling->normalmagic->armours ar",
 ];
+
+/** The tiers the sweeps took an item from, through the 7 files and the builds. */
+const takenTiers = new Set<string>();
 
 const typeOf = (block: Block | undefined): string =>
   block ? (readMarkers(block.tail).type?.join("->") ?? block.tail) : "none";
+
+/** `rr t1_top`: the category and the tier of a block of NeverSink. */
+const tierOf = (block: Block | undefined): string =>
+  `${typeOf(block)} ${block ? readMarkers(block.tail).tier : undefined}`;
+
+/** Whether a block is one of the ordinary gear, read once a block: a sweep asks for each item. */
+const ordinary = new WeakMap<Block, boolean>();
+function isOrdinary(block: Block | undefined): boolean {
+  if (block === undefined) return false;
+  let known = ordinary.get(block);
+  if (known === undefined) {
+    const tier = readMarkers(block.tail).tier ?? "";
+    known = (ORDINARY[typeOf(block)] ?? []).includes(tier);
+    ordinary.set(block, known);
+  }
+  return known;
+}
 
 const COLOURS = ["SetTextColor", "SetBorderColor", "SetBackgroundColor"];
 
@@ -493,6 +614,8 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       /\$type->endgame->normalcraft->economy /,
       /\$type->endgame->normalcraft->extra /,
       /\$type->endgame->normalcraft->any \$tier->\w*ideallevel /,
+      /\$type->endgame->normalcraft->any \$tier->minionsceptresoptional /,
+      /\$type->ut->magic /,
       /\$type->ut->rare /,
     ]) {
       expect(first(before), String(before)).toBeGreaterThan(0);
@@ -511,41 +634,78 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     }
   });
 
-  it("writes in his own blocks the conditions and the look Filtersmith's blocks that hide borrow", () => {
-    const block = (header: RegExp): string[] => {
-      const at = baseLines.findIndex((line) => header.test(line));
-      expect(at, String(header)).toBeGreaterThan(0);
-      const end = baseLines.indexOf("", at);
-      return baseLines.slice(at + 1, end).map((line) => line.replace(/^#/, ""));
-    };
-    // His blocks that hide by weapon, turned off in the 7 files.
-    expect(
-      block(
-        /\$type->endgame->conditionalhiders->rare \$tier->hideweaponsbytype /,
-      ),
-    ).toEqual(
-      expect.arrayContaining([
-        "\tSockets 0",
-        "\tQuality 0",
-        "\tUnidentifiedItemTier <= 4",
-        "\tAreaLevel >= 65",
-      ]),
+  it("holds the three places", () => {
+    expect(countPlaces(themed)).toBe(PLACE_COUNT);
+  });
+
+  it("names, in the categories of the ordinary gear, the tiers the test lists and no other", () => {
+    const blocks = themed.entries.filter(
+      (entry): entry is Block => entry.kind === "block",
     );
-    // A range of areas, in two lines of the same keyword.
-    expect(block(/\$type->leveling->magic->remaining \$tier->rest /)).toEqual(
-      expect.arrayContaining(["\tAreaLevel >= 24", "\tAreaLevel <= 64"]),
-    );
-    // The look of what his layers hide.
-    for (const tier of ["normalmagicendgame", "raresendgame", "final"])
+    for (const [type, ordinary] of Object.entries(ORDINARY)) {
+      const others = NOT_ORDINARY[type] ?? [];
+      const written = blocks.filter((block) => typeOf(block) === type);
+      const tiers = written.map((block) => readMarkers(block.tail).tier ?? "");
       expect(
-        block(
-          new RegExp(`^Hide # \\$type->hidelayer \\$tier->${tier}$`),
-        ).filter((line) => /^\t(Set|Disable)/.test(line)),
-      ).toEqual(LOOK);
-    // The only item he says the game always shows comes after the ordinary gear of the maps.
-    expect(baseLines.filter((line) => /^#?\tAlwaysShow /.test(line))).toEqual([
+        tiers.filter((tier) => !others.includes(tier)),
+        type,
+      ).toEqual(ordinary);
+      expect(
+        tiers.filter((tier) => others.includes(tier)),
+        type,
+      ).toEqual(others);
+    }
+    expect(Object.keys(NOT_ORDINARY).filter((type) => !ORDINARY[type])).toEqual(
+      [],
+    );
+    // The craft bases of a high level are the tiers that ask for an item level, all of them
+    // before the first tier that asks for none: the first place.
+    const tiers = blocks.filter(
+      (block) => typeOf(block) === "endgame->normalcraft->any",
+    );
+    expect(
+      tiers.map((block) =>
+        block.lines.some((line) => line.keyword === "ItemLevel"),
+      ),
+    ).toEqual([true, true, true, true, false, false, false]);
+  });
+
+  it("gives what his layers hide the look of Filtersmith's blocks that hide, in every theme", () => {
+    // Read on the text of the base, then of the file each theme writes: a theme leaves the
+    // look of what is hidden as NeverSink writes it.
+    const texts = [
+      text,
+      ...THEMES.map((theme) =>
+        writeFilter(applyTheme(parseFilter(text), theme)),
+      ),
+    ];
+    for (const written of texts) {
+      const lines = written.split("\n");
+      for (const tier of ORDINARY.hidelayer) {
+        const at = lines.indexOf(`Hide # $type->hidelayer $tier->${tier}`);
+        expect(at, tier).toBeGreaterThan(0);
+        expect(
+          lines
+            .slice(at + 1, lines.indexOf("", at))
+            .filter((line) => /^\t(Set|Disable)/.test(line)),
+        ).toEqual(LOOK);
+      }
+    }
+  });
+
+  it("says once that the game always shows an item, after the ordinary gear of the maps", () => {
+    const always = baseLines.flatMap((line, index) =>
+      /^#?\tAlwaysShow /.test(line) ? [index] : [],
+    );
+    expect(always.map((index) => baseLines[index])).toEqual([
       "\tAlwaysShow True",
     ]);
+    const tiers = baseLines.findLastIndex((line) =>
+      /\$type->endgame->normalcraft->any /.test(line),
+    );
+    const rares = baseLines.findIndex((line) => /\$type->rr /.test(line));
+    expect(always[0]).toBeGreaterThan(tiers);
+    expect(always[0]).toBeLessThan(rares);
   });
 
   describe.each(BUILDS)("with $name", ({ answers }) => {
@@ -591,7 +751,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
 
     it("hides the gear the build doesn't use where NeverSink decides of ordinary gear, and nothing else", () => {
       const wrong: string[] = [];
-      const taken = new Set<string>();
+      const takenBlocks = new Set<Block>();
       samples.forEach((sample, index) => {
         const was = before[index];
         const now = after[index];
@@ -599,21 +759,33 @@ describe.each(Object.keys(version.files))("%s", (name) => {
           now.block !== undefined &&
           isOwnBlock(now.block) &&
           now.block.keyword === "Hide";
-        const expected =
-          mayHide(sample) &&
-          ORDINARY.includes(typeOf(was.block)) &&
-          !was.block?.lines.some(
-            (line) =>
-              line.keyword === "ItemLevel" && typeOf(was.block) === ORDINARY[0],
-          );
-        if (hidden) taken.add(typeOf(was.block));
+        const expected = mayHide(sample) && isOrdinary(was.block);
+        if (hidden && was.block) takenBlocks.add(was.block);
         if (hidden !== expected && wrong.length < 5)
           wrong.push(
-            `${hidden ? "hidden" : "not hidden"}, decided by ${typeOf(was.block)}: ${JSON.stringify(sample.item)}`,
+            `${hidden ? "hidden" : "not hidden"}, decided by ${tierOf(was.block)}: ${JSON.stringify(sample.item)}`,
           );
       });
       expect(wrong).toEqual([]);
-      expect([...taken].filter((type) => !ORDINARY.includes(type))).toEqual([]);
+      expect(takenBlocks.size).toBeGreaterThan(0);
+      for (const block of takenBlocks) takenTiers.add(tierOf(block));
+    });
+
+    it("writes its blocks in front of the first block of each place, and nowhere else", () => {
+      // The block of NeverSink that follows each group of blocks that hide, turned on or off;
+      // between the two, only the copies of the rares of the build.
+      const blocks = file.entries.filter(
+        (entry): entry is Block => entry.kind === "block",
+      );
+      const hides = (block: Block | undefined): boolean =>
+        block !== undefined && isOwnBlock(block) && block.keyword === "Hide";
+      const next: string[] = [];
+      blocks.forEach((block, index) => {
+        if (!hides(block) || hides(blocks[index - 1])) return;
+        const after = blocks.slice(index).find((later) => !isOwnBlock(later));
+        next.push(tierOf(after));
+      });
+      expect(next).toEqual(FIRST_OF_PLACES);
     });
 
     it("leaves every other item to the block of NeverSink it had, or to a copy of it", () => {
@@ -679,5 +851,121 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         hidden.filter(({ item }) => item.sockets > 0 || item.quality > 0),
       ).toEqual([]);
     });
+  });
+});
+
+describe("the lines of a block that hides, in NeverSink's 7 files", () => {
+  const files = Object.keys(version.files).map((name) =>
+    readFileSync(new URL(`../base/${name}`, import.meta.url), "utf8"),
+  );
+  const lines = files.flatMap((text) => text.split("\n"));
+  /** The rules the game reads in his files: those of the blocks turned on. */
+  const on = new Set(lines.filter((line) => line.startsWith("\t")));
+  /** The rules of his blocks turned off: comments to the game. */
+  const off = new Set(
+    lines.filter((line) => line.startsWith("#\t")).map((line) => line.slice(1)),
+  );
+  /** `AreaLevel >= 17` → `AreaLevel >= N`: a level changes nothing to what the game reads. */
+  const shapeOf = (line: string): string =>
+    line.replace(/^(\t(?:AreaLevel|UnidentifiedItemTier) [<>]=) \d+$/, "$1 N");
+  const shapes = new Set([...on].map(shapeOf));
+
+  /** Every rule a block that hides can hold, but the names of its item classes. */
+  const written = new Set(
+    hideUnused(parseFilter(files[0]), {
+      weaponClasses: weaponClassesOf(WEAPONS),
+      armourClasses: ARMOUR_CLASSES,
+      defences: DEFENCES,
+    })
+      .entries.filter(
+        (entry): entry is Block => entry.kind === "block" && isOwnBlock(entry),
+      )
+      .flatMap((block) => block.lines)
+      .filter((line) => line.keyword !== "Class")
+      .map((line) => `${line.indent}${line.keyword}${line.tail}`),
+  );
+
+  /**
+   * The two lines the game hasn't read in his files (specs.md, The gear the build doesn't use,
+   * hidden): only the test in the game validates them.
+   */
+  const NOT_READ = ["\tSockets 0", "\tAlwaysShow False"];
+
+  it("holds the conditions and the look the test expects", () => {
+    expect([...written].sort()).toEqual(
+      [
+        ...NOT_READ,
+        "\tQuality 0",
+        "\tUnidentifiedItemTier <= 1",
+        ...["BaseEnergyShield", "BaseEvasion", "BaseArmour"].flatMap(
+          (keyword) => [`\t${keyword} 0`, `\t${keyword} > 0`],
+        ),
+        "\tRarity Normal Magic",
+        "\tRarity Rare",
+        `\tAreaLevel >= ${FIRST_AREA_HIDDEN}`,
+        `\tAreaLevel <= ${FIRST_AREA_OF_MAPS - 1}`,
+        `\tAreaLevel >= ${FIRST_AREA_OF_MAPS}`,
+        ...LOOK,
+      ].sort(),
+    );
+  });
+
+  it("is read by the game in a block of his turned on, but two", () => {
+    const read = [...written].filter((line) => !NOT_READ.includes(line));
+    expect(read.filter((line) => !shapes.has(shapeOf(line)))).toEqual([]);
+    // A list of exact names of item classes, and a range of areas in two lines of one block.
+    expect([...on].some((line) => /^\tClass == "[^"]+" "/.test(line))).toBe(
+      true,
+    );
+    const ranges = parseFilter(files[0]).entries.filter(
+      (entry) =>
+        entry.kind === "block" &&
+        !entry.disabled &&
+        ["AreaLevel >=", "AreaLevel <="].every((start) =>
+          entry.lines.some((line) =>
+            `${line.keyword}${line.tail}`.startsWith(start),
+          ),
+        ),
+    );
+    expect(ranges.length).toBeGreaterThan(0);
+  });
+
+  it("holds two lines the game hasn't read in his files: `Sockets 0` and `AlwaysShow False`", () => {
+    // The day NeverSink turns one of them on, this fails: the documentation and the test in
+    // the game (roadmap.md, step 6c) then have one line less to validate.
+    expect(NOT_READ.filter((line) => on.has(line))).toEqual([]);
+    // `Sockets 0` is his own line, in his blocks that hide by weapon and by family, turned off
+    // in the 7 files; turned on, he compares the sockets otherwise.
+    expect(off.has("\tSockets 0")).toBe(true);
+    expect(
+      [...on].filter((line) => line.startsWith("\tSockets ")).sort(),
+    ).toEqual(["\tSockets > 0", "\tSockets >= 2", "\tSockets >= 3"]);
+    // He never writes `AlwaysShow False`: the official reference gives the two values.
+    expect(
+      [...on, ...off].filter((line) => line.startsWith("\tAlwaysShow ")),
+    ).toEqual(["\tAlwaysShow True"]);
+  });
+});
+
+describe("the sweeps of the 7 files", () => {
+  it("took items from every kind of ordinary block the sample items reach", ({
+    skip,
+  }) => {
+    // Run alone, no sweep has filled the list.
+    if (takenTiers.size === 0) skip();
+    // Measured on 1.0.1a. Not reached by a sample item, in any file: what Soft shows of the
+    // rares and of the gear left, after his tiers of rares and his layers, which take every
+    // sample first; the rest of the magic gear of the campaign, turned on only in the files where
+    // his blocks by family and by weapon class take it first; and act 1, where nothing is hidden.
+    const notReached = [
+      "lowstrictnessshowlayer raresendgameany",
+      "lowstrictnessshowlayer anyfinal",
+      "leveling->magic->remaining rest",
+      "leveling->magic->remaining act1",
+    ];
+    const reached = Object.entries(ORDINARY)
+      .flatMap(([type, tiers]) => tiers.map((tier) => `${type} ${tier}`))
+      .filter((tier) => !notReached.includes(tier));
+    expect([...takenTiers].sort()).toEqual(reached.sort());
   });
 });

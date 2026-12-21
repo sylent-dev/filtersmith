@@ -14,6 +14,14 @@
 // The item class and the base type of an item are two answers apart: the base doesn't say which
 // class a base type belongs to, and the tests sweep the two freely, which covers every real item
 // and more.
+//
+// Two readings are guesses, which the reference doesn't settle and only the game can:
+// - The unidentified tier of an identified item is whatever the test gives it (1 in the sample
+//   items); the game may say 0, or read no tier at all. A block that hides rares asks for a tier
+//   of 1 at most: either way, the game hides no more than what is read here.
+// - `IsVaalUnique` and `HasVaalUniqueMod` never hold, though a unique piece of gear can be one:
+//   the sample uniques aren't, and no block of Filtersmith takes a unique.
+// What reads a filter for a player (backlog.md: the live preview) must settle the two first.
 import { readNames } from "../parser/names";
 import { readRarities, type Rarity } from "../parser/rarity";
 import type {
@@ -150,7 +158,10 @@ function explicitModTest(line: ConditionLine): Test {
     holds(rest.filter((name) => item.explicitMods.includes(name)).length);
 }
 
-/** A condition on what a piece of gear isn't: it never holds. */
+/**
+ * A condition that never holds here: on what a piece of gear isn't (a stack, a gem, a waystone),
+ * or on a unique of the Vaal, which no sample item is (the second guess of the header).
+ */
 const NEVER: Test = () => false;
 
 /** The conditions of the base (parser/base.test.ts lists them), each with how it is read. */

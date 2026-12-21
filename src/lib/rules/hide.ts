@@ -6,9 +6,13 @@
 // bases of a high level, the rares of a high unidentified tier, the jewellery…) is out of their
 // reach, with no list of exceptions to keep after each patch.
 //
-// What he places after the ordinary gear and still shows is named in each block, so that the
-// block leaves it: an item with a socket or some quality, an item the game always shows, and,
-// for the rares, an unidentified tier of 2 or more.
+// What he still shows after the ordinary gear is named in each block, so that the block leaves
+// it: in the maps, an item with a socket or some quality, and an item the game always shows (his
+// one block about them stands between the two places of the maps); for the rares, an
+// unidentified tier of 2 or more. Every block holds the first three lines, also where his
+// placement already does the work (the items with a socket or some quality in the campaign, the
+// always-shown items in the two later places): a second guard there, which holds if he moves a
+// block.
 //
 // Nothing of NeverSink's changes: his blocks stay where they are, line for line.
 import { bare, buildRule, EMPTY_LINE, quoted } from "../parser/build";
@@ -42,10 +46,13 @@ const rule = (
 ): RuleLine => buildRule(keyword, values.map(bare));
 
 /**
- * What every block that hides leaves shown, as NeverSink writes it in his own blocks that hide
- * by weapon and by family (`$type->endgame->conditionalhiders`): an item with a socket or some
- * quality, which he shows after the ordinary gear in the maps. An item the game always shows
- * comes after it too, in his file.
+ * What every block that hides leaves shown: an item with a socket or some quality, in the lines
+ * of NeverSink's own blocks that hide by weapon and by family
+ * (`$type->endgame->conditionalhiders`), and an item the game always shows.
+ *
+ * Two of these lines are ones the game hasn't read in his files: he writes `Sockets 0` in blocks
+ * turned off only (turned on: `Sockets > 0`, `>= 2`, `>= 3`), and `AlwaysShow` with `True`
+ * alone. The test of the rule holds the two facts, and the test in the game validates the lines.
  */
 const KEPT: readonly RuleLine[] = [
   rule("Sockets", "0"),
@@ -152,6 +159,20 @@ function blocksOf(place: Place, gear: Gear): Block[] {
       );
   return blocks;
 }
+
+/**
+ * How many of the places of the rule a file holds: `PLACE_COUNT` on a base the rule was tested
+ * on. A place a later base no longer holds gets no block, and nothing says so in the file: the
+ * tests fail on it, and the local command prints it (scripts/generate-filters.ts).
+ */
+export function countPlaces(file: FilterFile): number {
+  return PLACES.filter(({ isFirst }) =>
+    file.entries.some((entry) => entry.kind === "block" && isFirst(entry)),
+  ).length;
+}
+
+/** The number of places of the rule. */
+export const PLACE_COUNT = PLACES.length;
 
 /**
  * The same filter with the gear the build doesn't use hidden: `gear` is the gear the build
