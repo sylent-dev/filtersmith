@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DISCLAIMER, headerOf } from "./header";
+import type { OwnBlocks } from "./rules/own";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
@@ -26,9 +27,24 @@ const neversink = JSON.parse(read("./base/version.json")) as {
 };
 const license = read("./base/LICENSE");
 
+/** The file of the suggested answers: no block of Filtersmith's. */
+const NO_RULE: OwnBlocks = { show: false, hide: false };
+
+/** What the blocks of Filtersmith do, in each file a profile can give. */
+const RULES: readonly OwnBlocks[] = [
+  NO_RULE,
+  { show: true, hide: false },
+  { show: false, hide: true },
+  { show: true, hide: true },
+];
+
 /** The lines of a header, as the file holds them. */
-function linesOf(theme: Theme = darkFantasy, date = new Date(2026, 11, 19)) {
-  return headerOf({ theme, date }).map((line) => line.text);
+function linesOf(
+  theme: Theme = darkFantasy,
+  date = new Date(2026, 11, 19),
+  rules = NO_RULE,
+) {
+  return headerOf({ theme, date, rules }).map((line) => line.text);
 }
 
 describe("headerOf", () => {
@@ -69,6 +85,56 @@ describe("headerOf", () => {
       "#",
       "# MIT License",
     ]);
+  });
+
+  describe("with the rules of a profile", () => {
+    /** What Filtersmith changed: the lines between the title of the section and the report. */
+    const changes = (rules: OwnBlocks): string[] => {
+      const all = linesOf(darkFantasy, undefined, rules);
+      return all.slice(
+        all.indexOf("# WHAT FILTERSMITH CHANGED") + 3,
+        all.findIndex((line) => line.startsWith("# It isn't NeverSink's own")) -
+          1,
+      );
+    };
+    const THEME = [
+      "# This file is NeverSink's filter with the look of a Filtersmith theme: the colours and the",
+      "# font sizes of the labels, and the beams of the drops. What the filter shows and hides is",
+    ];
+
+    it("says which blocks aren't NeverSink's, and what they do", () => {
+      expect(changes({ show: true, hide: true })).toEqual([
+        ...THEME,
+        `# NeverSink's work, but for the blocks marked "# Filtersmith:", which highlight the rares of`,
+        "# your build and hide the gear it doesn't use. NeverSink's own header follows this one.",
+      ]);
+      expect(changes({ show: true, hide: false })).toEqual([
+        ...THEME,
+        `# NeverSink's work, but for the blocks marked "# Filtersmith:", which highlight the rares of`,
+        "# your build. NeverSink's own header follows this one.",
+      ]);
+      expect(changes({ show: false, hide: true })).toEqual([
+        ...THEME,
+        `# NeverSink's work, but for the blocks marked "# Filtersmith:", which hide the gear your`,
+        "# build doesn't use. NeverSink's own header follows this one.",
+      ]);
+    });
+
+    it("leaves what the filter shows and hides to NeverSink without one", () => {
+      expect(changes(NO_RULE)).toEqual([
+        ...THEME,
+        "# NeverSink's work. NeverSink's own header follows this one.",
+      ]);
+    });
+
+    it("changes nothing else of the header", () => {
+      const plain = linesOf();
+      for (const rules of RULES.slice(1)) {
+        const lines = linesOf(darkFantasy, undefined, rules);
+        expect(lines.slice(0, 18)).toEqual(plain.slice(0, 18));
+        expect(lines.slice(20)).toEqual(plain.slice(19));
+      }
+    });
   });
 
   it("names what its files name", () => {
@@ -145,10 +211,14 @@ describe("headerOf", () => {
     );
   });
 
-  it.each(THEMES)(
-    "is made of comments of one line of plain ASCII, with the theme $id",
-    (theme) => {
-      const header = headerOf({ theme, date: new Date(2026, 11, 19) });
+  it.each(
+    THEMES.flatMap((theme) =>
+      RULES.map((rules) => ({ id: theme.id, theme, rules })),
+    ),
+  )(
+    "is made of comments of one line of plain ASCII, with the theme $id and the rules $rules",
+    ({ theme, rules }) => {
+      const header = headerOf({ theme, date: new Date(2026, 11, 19), rules });
       expect(header.length).toBeGreaterThan(40);
       const comments = header.slice(0, -1);
       expect(header.at(-1)).toEqual({ kind: "empty", text: "" });
@@ -164,18 +234,22 @@ describe("headerOf", () => {
     },
   );
 
-  it("reads back from its text as comments, none taken for a block or a title", () => {
-    const header = headerOf({
-      theme: darkFantasy,
-      date: new Date(2026, 11, 19),
-    });
-    const file: FilterFile = {
-      lineEnd: "\n",
-      endsWithLineEnd: true,
-      entries: header,
-    };
-    expect(parseFilter(writeFilter(file))).toEqual(file);
-  });
+  it.each(RULES)(
+    "reads back from its text as comments, none taken for a block or a title, with the rules %o",
+    (rules) => {
+      const header = headerOf({
+        theme: darkFantasy,
+        date: new Date(2026, 11, 19),
+        rules,
+      });
+      const file: FilterFile = {
+        lineEnd: "\n",
+        endsWithLineEnd: true,
+        entries: header,
+      };
+      expect(parseFilter(writeFilter(file))).toEqual(file);
+    },
+  );
 
   it.each([
     ["a line end", "dark\nShow"],

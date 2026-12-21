@@ -27,8 +27,18 @@ const BUILD: Profile = {
   defences: ["evasion", "armour-evasion"],
 };
 
+/** The file of the suggested answers: no block of Filtersmith's. */
+const NO_RULE = { show: false, hide: false };
+
 /** The number of lines of the header, its empty line included. */
-const HEADER_LINES = headerOf({ theme: darkFantasy, date }).length;
+const HEADER_LINES = headerOf({
+  theme: darkFantasy,
+  date,
+  rules: NO_RULE,
+}).length;
+
+/** The same with the rules of a build: one line more, which says what its blocks do. */
+const BUILD_HEADER_LINES = HEADER_LINES + 1;
 
 /**
  * A line a theme may write, in a block turned on or off: the size, the three colours and the
@@ -59,9 +69,11 @@ describe("generateFilter", () => {
       date,
     });
     expect(leftOut).toEqual([]);
-    const header = headerOf({ theme: darkFantasy, date }).map(
-      (line) => line.text,
-    );
+    const header = headerOf({
+      theme: darkFantasy,
+      date,
+      rules: NO_RULE,
+    }).map((line) => line.text);
     expect(text.split("\n")).toEqual([
       ...header,
       "# NeverSink's header",
@@ -160,7 +172,15 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
     });
     // The short text names 6 of the 24 item classes of the gear: the 18 others can't be hidden.
     expect(leftOut).toHaveLength(18);
-    expect(text.split("\n").slice(HEADER_LINES)).toEqual([
+    // The header says that the file holds blocks that aren't NeverSink's, and what they do.
+    expect(text.split("\n").slice(0, BUILD_HEADER_LINES)).toEqual(
+      headerOf({
+        theme: darkFantasy,
+        date,
+        rules: { show: true, hide: true },
+      }).map((line) => line.text),
+    );
+    expect(text.split("\n").slice(BUILD_HEADER_LINES)).toEqual([
       // The gear the build doesn't use, hidden in the maps: the one other weapon the text
       // names, then the five other families, with the look of NeverSink's own layers that hide.
       "Hide # Filtersmith: gear the build doesn't use (weapons)",
@@ -315,7 +335,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
 
     it("starts with the header of this theme, then NeverSink's own header", () => {
       expect(header).toEqual(
-        headerOf({ theme, date }).map((line) => line.text),
+        headerOf({ theme, date, rules: NO_RULE }).map((line) => line.text),
       );
       // NeverSink's header: the lines of the base before its first block.
       const first = baseLines.findIndex((line) =>
@@ -359,14 +379,25 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         expect(built.leftOut).toEqual([]);
       });
 
+      it("says in its header what Filtersmith's blocks do", () => {
+        // The strictest file shows no ordinary rare: its blocks only hide.
+        expect(built.text.split("\n").slice(0, BUILD_HEADER_LINES)).toEqual(
+          headerOf({
+            theme,
+            date,
+            rules: { show: rareGear > 0, hide: true },
+          }).map((line) => line.text),
+        );
+      });
+
       it("is the file of the suggested answers once Filtersmith's blocks are taken out", () => {
         // On the text, without the parser nor the rules: a block of Filtersmith is its header,
         // its rules and the empty line after it; what is left is every line of the file without
-        // a build, in its order.
+        // a build, in its order, after the header.
         const kept: string[] = [];
         const own = { Show: 0, Hide: 0 };
         let inOwn = false;
-        for (const line of built.text.split("\n")) {
+        for (const line of built.text.split("\n").slice(BUILD_HEADER_LINES)) {
           const header = /^(Show|Hide) # Filtersmith: /.exec(line);
           if (header) {
             inOwn = true;
@@ -378,7 +409,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         expect(own.Show > 0).toBe(rareGear > 0);
         // The weapons and the four families the build leaves, in each of the three places.
         expect(own.Hide).toBe(3 * 5);
-        expect(kept).toEqual(lines);
+        expect(kept).toEqual(body);
       });
 
       it("draws Filtersmith's blocks in the rare of the build of this theme", () => {
@@ -407,7 +438,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       it("writes Filtersmith's name on its own blocks only", () => {
         const named = built.text
           .split("\n")
-          .slice(HEADER_LINES)
+          .slice(BUILD_HEADER_LINES)
           .filter((line) => line.includes("Filtersmith"));
         expect(named.some((line) => line.startsWith("Show"))).toBe(
           rareGear > 0,
