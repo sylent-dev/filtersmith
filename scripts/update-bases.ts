@@ -9,10 +9,10 @@
 // It reads the items of each language there, and the base types of NeverSink's 7 files of
 // src/lib/base/: run it again after `npm run update:neversink`, since the skill gems the table
 // keeps are those NeverSink names, and his names the data don't have are added. It checks the
-// table against the prefixes and suffixes of the game, from the RePoE fork (about 40 MB, read and
-// never kept: src/lib/items/affixes.ts). Everything is downloaded and checked before anything is
-// written (src/lib/items/table.ts); run again on the same commit and the same base, it rewrites
-// nothing.
+// reading of the magic names against the prefixes and suffixes of the game, from the RePoE fork
+// (about 40 MB, read and never kept: src/lib/items/affixes.ts). Everything is downloaded and
+// checked before anything is written (src/lib/items/table.ts); run again on the same commit and
+// the same base, it rewrites nothing.
 
 import { mkdir, readFile } from "node:fs/promises";
 import { download, resolveCommit, writeIfChanged } from "./github.ts";
@@ -81,7 +81,7 @@ async function main(): Promise<void> {
     await readFile(new URL("version.json", BASE_DIRECTORY), "utf8"),
   ) as { version: string; files: Record<string, string> };
 
-  const { table, report, text, ambiguities } = await withVite(async (vite) => {
+  const { table, report, text, checked } = await withVite(async (vite) => {
     const { parseFilter } = (await vite.ssrLoadModule(
       "/src/lib/parser/parse.ts",
     )) as typeof import("../src/lib/parser/parse.ts");
@@ -91,10 +91,13 @@ async function main(): Promise<void> {
     const { buildBaseTable, writeBaseTable } = (await vite.ssrLoadModule(
       "/src/lib/items/table.ts",
     )) as typeof import("../src/lib/items/table.ts");
-    const { checkAffixes, readAffixes, readBaseTags } =
+    const { checkAffixes, readAffixes, readGameBases } =
       (await vite.ssrLoadModule(
         "/src/lib/items/affixes.ts",
       )) as typeof import("../src/lib/items/affixes.ts");
+    const { readBaseTable } = (await vite.ssrLoadModule(
+      "/src/lib/items/bases.ts",
+    )) as typeof import("../src/lib/items/bases.ts");
 
     const neverSinkNames = new Set<string>();
     for (const name of Object.keys(version.files)) {
@@ -114,15 +117,17 @@ async function main(): Promise<void> {
       neverSinkNames,
       neverSinkVersion: version.version,
     });
-    const ambiguities = checkAffixes({
+    // Read as the site reads it: the table written, the lookups of src/lib/items/bases.ts.
+    const checked = checkAffixes({
+      table: readBaseTable(built.table),
       magicBases: built.magicBases,
       affixes: {
-        en: readAffixes(modifiers.en, "English"),
-        fr: readAffixes(modifiers.fr, "French"),
+        en: readAffixes(modifiers.en, "en"),
+        fr: readAffixes(modifiers.fr, "fr"),
       },
-      tags: readBaseTags(baseItems),
+      gameBases: readGameBases(baseItems),
     });
-    return { ...built, ambiguities, text: writeBaseTable(built.table) };
+    return { ...built, checked, text: writeBaseTable(built.table) };
   });
 
   await mkdir(TARGET_DIRECTORY, { recursive: true });
@@ -161,12 +166,8 @@ async function main(): Promise<void> {
     ),
   );
   list("Bases of uniques not in the table", report.uniqueBasesMissing);
-  list(
-    "Names of a base that are another base with an affix, told apart",
-    ambiguities.map(
-      ({ language, longer, shorter, affix, toldApart }) =>
-        `${language}: ${longer} | ${shorter} + ${affix} (${toldApart})`,
-    ),
+  console.log(
+    `Names of magic items written with the affixes of the game ${gameVersion} and read back: ${checked.names.en} in English, ${checked.names.fr} in French, each read as its base.`,
   );
 }
 

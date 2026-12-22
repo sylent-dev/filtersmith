@@ -274,6 +274,39 @@ describe("baseInName", () => {
     ]);
   });
 
+  it("reads a prefix that writes another base with the start of the base", () => {
+    // Review of step 6d-2: the longest name anywhere read these as a currency and a helmet.
+    expect(englishIn("en", "Sanguine Iron Ring of the Fox")).toEqual([
+      "Iron Ring",
+    ]);
+    expect(englishIn("en", "Sanguine Iron Ring")).toEqual(["Iron Ring"]);
+    expect(englishIn("en", "Sanguine Iron Cuirass")).toEqual(["Iron Cuirass"]);
+    expect(englishIn("en", "Heavy Crown Mace of the Brute")).toEqual([
+      "Crown Mace",
+    ]);
+    expect(englishIn("en", "Heavy Crown Mace")).toEqual(["Crown Mace"]);
+    // Typed by hand: where the game writes it in lower case, before anywhere with the capitals.
+    expect(englishIn("en", "sanguine iron ring of the fox")).toEqual([
+      "Iron Ring",
+    ]);
+  });
+
+  it("reads the names whose suffix doesn't start with of", () => {
+    expect(englishIn("en", "Emerald Deepening")).toEqual(["Emerald"]);
+    expect(englishIn("en", "Time-Lost Diamond Sadistic")).toEqual([
+      "Time-Lost Diamond",
+    ]);
+    expect(englishIn("en", "Prospero's Coin - Reaper")).toEqual([
+      "Prospero's Coin",
+    ]);
+    expect(englishIn("en", "Mark of Silas")).toEqual(["Mark of Silas"]);
+    expect(englishIn("en", "emerald deepening")).toEqual(["Emerald"]);
+    // Anywhere, with the capitals first too.
+    expect(englishIn("fr", "Joyau Cotte de mailles Funeste")).toEqual([
+      "Chain Mail",
+    ]);
+  });
+
   it("takes the longer English name: the prefix it would hold never rolls on the shorter base", () => {
     for (const name of [
       "Prismatic Ring",
@@ -310,9 +343,21 @@ describe("baseInName, on a table of its own", () => {
     expect(found("en", "Ringing Ring")).toBe("Ring");
   });
 
-  it("takes the first in the name of two names of the same length", () => {
-    expect(found("en", "Gold Ring Iron Ring")).toBe("Gold Ring");
-    expect(found("en", "Iron Ring Gold Ring")).toBe("Iron Ring");
+  it("takes the English name that ends the name, or comes before of", () => {
+    expect(found("en", "Gold Ring Iron Ring")).toBe("Iron Ring");
+    expect(found("en", "Iron Ring Gold Ring of the Fox")).toBe("Gold Ring");
+  });
+
+  it("takes the French name that opens the name", () => {
+    expect(found("fr", "Bague de fer Bague en or")).toBe("Bague de fer");
+    expect(found("fr", "bague de fer bague en or")).toBe("Bague de fer");
+  });
+
+  it("looks anywhere when no name is in its place, the first of the same length", () => {
+    // A suffix of the jewels that doesn't start with `of`.
+    expect(found("en", "Gold Ring Iron Ring Deepening")).toBe("Gold Ring");
+    expect(found("en", "Iron Ring Gold Ring Deepening")).toBe("Iron Ring");
+    expect(found("fr", "Joyau Bague en or")).toBe("Bague en or");
   });
 
   it("takes a space alone as the end of a word, not a hyphen or an apostrophe", () => {

@@ -109,9 +109,11 @@ export const CATEGORIES: Readonly<Record<string, BaseKind>> = {
 
 /**
  * The categories whose items are never magic: written with the rarity `Currency`, they are read
- * by their whole name, never as a base inside a magic name. The others are checked against the
- * affixes of the game (src/lib/items/affixes.ts); a category put here wrongly would only leave
- * a name out of that check, so it holds the categories of what stacks alone.
+ * by their whole name, never as a base inside a magic name. The names a magic item of the other
+ * categories can have are written with the affixes of the game and read back
+ * (src/lib/items/affixes.ts), on the whole table, these included; a category put here wrongly
+ * would only leave its bases out of the names written, so it holds the categories of what stacks
+ * alone.
  */
 export const NEVER_MAGIC_CATEGORIES: readonly string[] = [
   "Currency",

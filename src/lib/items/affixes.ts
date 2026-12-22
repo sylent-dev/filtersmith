@@ -1,33 +1,64 @@
-// The check of the table of the bases against the prefixes and suffixes of the game (review of
-// step 6d-2): the base inside the name of a magic item is the longest name of the table the name
-// holds, written with its capitals first (bases.ts, `baseInName`). That reading is wrong only
-// when a base followed or preceded by an affix of the game writes the name of another base, the
-// same capitals included, and the affix can roll on the shorter base. `npm run update:bases`
-// reads the affixes of the RePoE fork (MIT; its data are read there, never redistributed) and
-// stops on such a name, so that a patch that brings one is seen before the table is written.
+// The check of the reading of a magic name against the prefixes and suffixes of the game
+// (review of step 6d-2, decided by the owner on 2026-12-22): `npm run update:bases` reads the
+// affixes and the bases of the game from the RePoE fork (MIT; read there, never redistributed),
+// writes every name a magic item of the table can have with one affix, and those with two where
+// the reading could differ, and reads each with `baseInName` itself, on the whole table. A name
+// read as another base stops the update, so that a patch that brings one is seen before the table
+// is written; and so do data of the fork that look degraded.
 
-import type { Language } from "./bases";
+import {
+  baseInName,
+  keyOf,
+  normalise,
+  type BaseTable,
+  type Language,
+} from "./bases";
 
 /** A modifier of the game, as far as the check reads it (`data/mods.json` of the RePoE fork). */
 export interface Modifier {
   readonly name: string;
   readonly generation_type: string;
+  readonly domain: string;
   readonly spawn_weights: readonly { tag: string; weight: number }[];
 }
 
-/** The modifiers of each prefix and suffix, by the name the game writes on an item. */
-export interface Affixes {
-  readonly prefix: ReadonlyMap<string, readonly Modifier[]>;
-  readonly suffix: ReadonlyMap<string, readonly Modifier[]>;
+/** A prefix or a suffix as the game writes it on an item, and its modifiers. */
+export interface Affix {
+  readonly form: string;
+  readonly mods: readonly Modifier[];
 }
+
+export interface Affixes {
+  readonly prefix: readonly Affix[];
+  readonly suffix: readonly Affix[];
+}
+
+/** A base of the game: its tags and its domains (`data/base_items.json` of the RePoE fork). */
+export interface GameBase {
+  readonly tags: ReadonlySet<string>;
+  readonly domains: ReadonlySet<string>;
+}
+
+/**
+ * What tells data of the fork cut short or degraded, measured at its commit 789d4e6 (the game
+ * 1.0.0.5.3, 2026-12-22): 2,181 forms of prefixes and suffixes in English, 3,644 in French (one
+ * for each gender and number), 334 French forms written as an English one, 4,355 of the 5,894
+ * prefixes and suffixes with a positive weight somewhere, no base without tags.
+ */
+export const MINIMUM_FORMS: Readonly<Record<Language, number>> = {
+  en: 1800,
+  fr: 3000,
+};
+export const MAXIMUM_FRENCH_FORMS_AS_ENGLISH = 500;
+export const MINIMUM_SHARE_WITH_WEIGHT = 0.5;
 
 /** `<if:MS>{Corsé}<elif:FS>{Corsée}<elif:MP>{Corsés}<elif:FP>{Corsées}`: the forms of each gender. */
 const FORM = /\{([^}]*)\}/g;
 
-/** The names an affix is written with: one, or one for each gender and number in French. */
+/** The names an affix is written with, normalised: one, or one for each gender and number. */
 export function formsOf(name: string): string[] {
-  if (!name.includes("<if:")) return [name];
-  const forms = [...name.matchAll(FORM)].map((match) => match[1]);
+  if (!name.includes("<if:")) return [normalise(name)];
+  const forms = [...name.matchAll(FORM)].map((match) => normalise(match[1]));
   if (forms.length === 0)
     throw new Error(
       `The name of the affix ${name} has no form the check reads.`,
@@ -41,6 +72,7 @@ function isModifier(value: unknown): value is Modifier {
   return (
     typeof mod.name === "string" &&
     typeof mod.generation_type === "string" &&
+    typeof mod.domain === "string" &&
     Array.isArray(mod.spawn_weights) &&
     mod.spawn_weights.every(
       (one: unknown) =>
@@ -52,74 +84,87 @@ function isModifier(value: unknown): value is Modifier {
   );
 }
 
-/** The fewest affixes a language may have: a file cut short stops the update. */
-export const MINIMUM_AFFIXES = 1000;
-
 /**
- * The prefixes and suffixes of `mods.json` in a language, every domain: what a magic item may
- * write around its base. Throws on a file that isn't what the check reads.
+ * The prefixes and suffixes of `mods.json` in a language, every domain, by the forms the game
+ * writes. Throws on a file that isn't what the check reads, or that looks cut short or degraded.
  */
-export function readAffixes(mods: unknown, language: string): Affixes {
+export function readAffixes(mods: unknown, language: Language): Affixes {
   if (typeof mods !== "object" || mods === null || Array.isArray(mods))
     throw new Error(`The ${language} modifiers aren't an object of modifiers.`);
-  const prefix = new Map<string, Modifier[]>();
-  const suffix = new Map<string, Modifier[]>();
+  const sides = {
+    prefix: new Map<string, Modifier[]>(),
+    suffix: new Map<string, Modifier[]>(),
+  };
+  let affixes = 0;
+  let withWeight = 0;
   for (const [id, mod] of Object.entries(mods)) {
     if (!isModifier(mod))
       throw new Error(
-        `The ${language} modifier ${id} has no name, generation type or spawn weights.`,
+        `The ${language} modifier ${id} has no name, generation type, domain or spawn weights.`,
       );
-    const map =
-      mod.generation_type === "prefix"
-        ? prefix
-        : mod.generation_type === "suffix"
-          ? suffix
-          : undefined;
-    if (!map || mod.name === "") continue;
+    if (mod.generation_type !== "prefix" && mod.generation_type !== "suffix")
+      continue;
+    affixes += 1;
+    if (mod.spawn_weights.some(({ weight }) => weight > 0)) withWeight += 1;
+    if (mod.name === "") continue;
+    const map = sides[mod.generation_type];
     for (const form of formsOf(mod.name)) {
+      if (form === "") continue;
       const list = map.get(form);
       if (list) list.push(mod);
       else map.set(form, [mod]);
     }
   }
-  if (prefix.size + suffix.size < MINIMUM_AFFIXES)
+  const forms = sides.prefix.size + sides.suffix.size;
+  if (forms < MINIMUM_FORMS[language])
     throw new Error(
-      `The ${language} modifiers have ${prefix.size + suffix.size} prefixes and suffixes, fewer than ${MINIMUM_AFFIXES}: the file is cut short.`,
+      `The ${language} modifiers have ${forms} forms of prefixes and suffixes, fewer than ${MINIMUM_FORMS[language]}: the file is cut short.`,
     );
-  return { prefix, suffix };
+  if (withWeight < affixes * MINIMUM_SHARE_WITH_WEIGHT)
+    throw new Error(
+      `Only ${withWeight} of the ${affixes} ${language} prefixes and suffixes have a positive weight: the spawn weights are lost.`,
+    );
+  const list = (map: Map<string, Modifier[]>) =>
+    [...map].map(([form, mods]) => ({ form, mods }));
+  return { prefix: list(sides.prefix), suffix: list(sides.suffix) };
 }
 
-/** The tags of each base, by its English name (`data/base_items.json` of the RePoE fork). */
-export function readBaseTags(baseItems: unknown): Map<string, Set<string>> {
+/** The bases of the game by their English name; throws on a base without its name or its tags. */
+export function readGameBases(baseItems: unknown): Map<string, GameBase> {
   if (
     typeof baseItems !== "object" ||
     baseItems === null ||
     Array.isArray(baseItems)
   )
     throw new Error("The base items aren't an object of bases.");
-  const tags = new Map<string, Set<string>>();
+  const bases = new Map<string, { tags: Set<string>; domains: Set<string> }>();
   for (const [id, base] of Object.entries(baseItems)) {
-    const { name, tags: own } = (base ?? {}) as Record<string, unknown>;
+    const { name, tags, domain } = (base ?? {}) as Record<string, unknown>;
     if (
       typeof name !== "string" ||
-      !Array.isArray(own) ||
-      !own.every((tag) => typeof tag === "string")
+      typeof domain !== "string" ||
+      !Array.isArray(tags) ||
+      tags.length === 0 ||
+      !tags.every((tag) => typeof tag === "string")
     )
-      throw new Error(`The base item ${id} has no name or tags.`);
-    // A name of several bases has the tags of them all: an affix rolls on it if on one of them.
-    const known = tags.get(name) ?? new Set<string>();
-    for (const tag of own) known.add(tag);
-    tags.set(name, known);
+      throw new Error(`The base item ${id} has no name, domain or tags.`);
+    // A name of several bases has the tags and domains of them all: an affix rolls on it if on
+    // one of them.
+    const known = bases.get(name) ?? { tags: new Set(), domains: new Set() };
+    for (const tag of tags as string[]) known.tags.add(tag);
+    known.domains.add(domain);
+    bases.set(name, known);
   }
-  return tags;
+  return bases;
 }
 
 /**
- * Whether the modifier can roll on a base of these tags: the first of its spawn weights whose tag
- * the base has decides, as the game reads them.
+ * Whether the modifier can roll on the base: of its domain, and the first of its spawn weights
+ * whose tag the base has above zero, as the game reads them.
  */
-export function rollsOn(mod: Modifier, tags: ReadonlySet<string>): boolean {
-  const first = mod.spawn_weights.find(({ tag }) => tags.has(tag));
+export function rollsOn(mod: Modifier, base: GameBase): boolean {
+  if (!base.domains.has(mod.domain)) return false;
+  const first = mod.spawn_weights.find(({ tag }) => base.tags.has(tag));
   return first !== undefined && first.weight > 0;
 }
 
@@ -129,143 +174,149 @@ export interface MagicBase {
   readonly name: string;
 }
 
-/**
- * A name of a base that is another base with an affix of the game: `Prismatic Ring`, `Ring` after
- * the prefix `Prismatic`. Told apart when the game writes the affix with other capitals
- * (`Cotte de mailles funeste`, the base; `Cotte de mailles Funeste`, Chain Mail with the prefix),
- * or when the affix never rolls on the shorter base (`Prismatic` rolls on jewels alone).
- */
-export interface Ambiguity {
+/** A name a magic item can have that `baseInName` reads as another base, or as none. */
+export interface Misread {
   readonly language: Language;
-  /** The longer base, the one `baseInName` reads. */
-  readonly longer: string;
-  /** The shorter base and the affix that would write the same name. */
-  readonly shorter: string;
-  readonly affix: string;
-  readonly side: "prefix" | "suffix";
-  readonly toldApart: "by the capitals" | "never rolls" | undefined;
+  readonly written: string;
+  readonly base: string;
+  readonly read: string | undefined;
 }
 
-/**
- * The names of a base that are another base with an affix, in a language: in English, a prefix
- * comes before the base and a suffix after it; in French, both after it. Compared in lower case,
- * as `baseInName` falls back to; told apart as `Ambiguity` says.
- */
-export function findAmbiguities(
-  language: Language,
-  bases: readonly MagicBase[],
-  affixes: Affixes,
-  tags: ReadonlyMap<string, ReadonlySet<string>>,
-): Ambiguity[] {
-  const byLowerCase = new Map<string, MagicBase>();
-  for (const base of bases) byLowerCase.set(base.name.toLowerCase(), base);
-  const lowerForms = (map: ReadonlyMap<string, readonly Modifier[]>) => {
-    const forms = new Map<
-      string,
-      { form: string; mods: readonly Modifier[] }[]
-    >();
-    for (const [form, mods] of map) {
-      const key = form.toLowerCase();
-      forms.set(key, [...(forms.get(key) ?? []), { form, mods }]);
-    }
-    return forms;
-  };
-  const sides = {
-    prefix: lowerForms(affixes.prefix),
-    suffix: lowerForms(affixes.suffix),
-  };
+export interface CheckInput {
+  /** The table as the site reads it (`readBaseTable` of the table built). */
+  readonly table: BaseTable;
+  readonly magicBases: Readonly<Record<Language, readonly MagicBase[]>>;
+  readonly affixes: Readonly<Record<Language, Affixes>>;
+  readonly gameBases: ReadonlyMap<string, GameBase>;
+}
 
-  const found: Ambiguity[] = [];
-  for (const longer of bases) {
-    const words = longer.name.split(" ");
-    for (let cut = 1; cut < words.length; cut += 1) {
-      const head = words.slice(0, cut).join(" ");
-      const tail = words.slice(cut).join(" ");
-      const splits: {
-        shorter: string;
-        affix: string;
-        side: "prefix" | "suffix";
-        write: (form: string, base: string) => string;
-      }[] =
-        language === "en"
-          ? [
-              {
-                shorter: tail,
-                affix: head,
-                side: "prefix",
-                write: (form, base) => `${form} ${base}`,
-              },
-              {
-                shorter: head,
-                affix: tail,
-                side: "suffix",
-                write: (form, base) => `${base} ${form}`,
-              },
-            ]
-          : (["prefix", "suffix"] as const).map((side) => ({
-              shorter: head,
-              affix: tail,
-              side,
-              write: (form, base) => `${base} ${form}`,
-            }));
-      for (const split of splits) {
-        const shorter = byLowerCase.get(split.shorter.toLowerCase());
-        if (!shorter || shorter.english === longer.english) continue;
-        for (const { form, mods } of sides[split.side].get(
-          split.affix.toLowerCase(),
-        ) ?? []) {
-          const baseTags = tags.get(shorter.english);
-          const toldApart =
-            split.write(form, shorter.name) !== longer.name
-              ? "by the capitals"
-              : baseTags && !mods.some((mod) => rollsOn(mod, baseTags))
-                ? "never rolls"
-                : undefined;
-          found.push({
+export interface CheckResult {
+  /** How many names were written and read, in each language. */
+  readonly names: Readonly<Record<Language, number>>;
+  readonly misread: readonly Misread[];
+  /** The bases a magic item can have that the fork doesn't know: nothing checks their names. */
+  readonly unknown: readonly string[];
+}
+
+const hasOf = (text: string) => text.split(" ").includes("of");
+
+/**
+ * The names of a base with one affix, in the order of the language (in English, a prefix before
+ * the base and a suffix after it; in French, both after it), and those with two where the reading
+ * of the names with one doesn't tell that of the name with both:
+ * - in English, `baseInName` reads the words before ` of `: with a suffix that starts with `of`,
+ *   the name with both reads as the name with the prefix, unless the base or the prefix holds
+ *   `of` itself;
+ * - in French, it reads the longest name that opens the name: with both, it reads another base
+ *   only if a longer base starts with this base and the prefix (`longer`).
+ */
+function namesOf(
+  language: Language,
+  name: string,
+  prefixes: readonly string[],
+  suffixes: readonly string[],
+  frenchKeys: readonly string[],
+): string[] {
+  if (language === "en") {
+    const names = [
+      ...prefixes.map((prefix) => `${prefix} ${name}`),
+      ...suffixes.map((suffix) => `${name} ${suffix}`),
+    ];
+    for (const prefix of prefixes)
+      for (const suffix of suffixes)
+        if (!suffix.startsWith("of ") || hasOf(name) || hasOf(prefix))
+          names.push(`${prefix} ${name} ${suffix}`);
+    return names;
+  }
+  const names = [...prefixes, ...suffixes].map((affix) => `${name} ${affix}`);
+  const start = `${keyOf(name)} `;
+  const longer = frenchKeys
+    .filter((key) => key.startsWith(start))
+    .map((key) => key.slice(start.length));
+  for (const prefix of prefixes) {
+    const key = `${prefix.toLowerCase()} `;
+    if (longer.some((rest) => rest.startsWith(key)))
+      for (const suffix of suffixes) names.push(`${name} ${prefix} ${suffix}`);
+  }
+  return names;
+}
+
+/** Every name the check writes, read with `baseInName`. */
+export function simulate(input: CheckInput): CheckResult {
+  const names = { en: 0, fr: 0 };
+  const misread: Misread[] = [];
+  const unknown = new Set<string>();
+  const frenchKeys = [...input.table.fr.keys()];
+  for (const language of ["en", "fr"] as const) {
+    for (const base of input.magicBases[language]) {
+      const game = input.gameBases.get(base.english);
+      if (!game) {
+        unknown.add(base.english);
+        continue;
+      }
+      const forms = (affixes: readonly Affix[]) =>
+        affixes
+          .filter(({ mods }) => mods.some((mod) => rollsOn(mod, game)))
+          .map(({ form }) => form);
+      for (const written of namesOf(
+        language,
+        base.name,
+        forms(input.affixes[language].prefix),
+        forms(input.affixes[language].suffix),
+        frenchKeys,
+      )) {
+        names[language] += 1;
+        const read = baseInName(input.table, language, written);
+        if (!read?.bases.some(({ english }) => english === base.english))
+          misread.push({
             language,
-            longer: longer.name,
-            shorter: shorter.name,
-            affix: form,
-            side: split.side,
-            toldApart,
+            written,
+            base: base.english,
+            read: read?.name,
           });
-        }
       }
     }
   }
-  return found;
+  return { names, misread, unknown: [...unknown].sort() };
 }
 
 /**
- * Every ambiguity of the table in English and in French; throws, so that nothing is written, on
- * one that neither the capitals nor the spawn weights tell apart: `baseInName` would read such a
- * name as the longer base, where the game may have written the shorter one with its affix. Decide
- * then what the field does of it (both bases, as for a French name of two), and write it here.
+ * The check `npm run update:bases` runs before it writes the table; throws on French affixes left
+ * in English, on a base a magic item can have that the fork doesn't know (its names would go
+ * unchecked: wait for the fork), and on a name read as another base (decide then how the field
+ * reads it, and write it in `baseInName`).
  */
-export function checkAffixes(input: {
-  readonly magicBases: Readonly<Record<Language, readonly MagicBase[]>>;
-  readonly affixes: Readonly<Record<Language, Affixes>>;
-  readonly tags: ReadonlyMap<string, ReadonlySet<string>>;
-}): Ambiguity[] {
-  const found = (["en", "fr"] as const).flatMap((language) =>
-    findAmbiguities(
-      language,
-      input.magicBases[language],
-      input.affixes[language],
-      input.tags,
-    ),
-  );
-  const open = found.filter((one) => one.toldApart === undefined);
-  if (open.length > 0)
+export function checkAffixes(input: CheckInput): CheckResult {
+  const formsIn = (affixes: Affixes) =>
+    new Set([...affixes.prefix, ...affixes.suffix].map(({ form }) => form));
+  const english = formsIn(input.affixes.en);
+  const asEnglish = [...formsIn(input.affixes.fr)].filter((form) =>
+    english.has(form),
+  ).length;
+  if (asEnglish > MAXIMUM_FRENCH_FORMS_AS_ENGLISH)
     throw new Error(
-      `A magic item may write these names either way, and nothing tells them apart: ${open
-        .map(
-          ({ language, longer, shorter, affix }) =>
-            `${longer} (${language}: ${shorter} with the affix ${affix})`,
-        )
-        .join(
-          "; ",
-        )}. Decide what the field reads of them (src/lib/items/affixes.ts).`,
+      `${asEnglish} French forms of affixes are English ones, more than ${MAXIMUM_FRENCH_FORMS_AS_ENGLISH}: the French modifiers of the RePoE fork are not translated.`,
     );
-  return found;
+  const result = simulate(input);
+  if (result.unknown.length > 0)
+    throw new Error(
+      `The RePoE fork doesn't know these bases, whose magic names can't be checked: ${result.unknown.join(", ")}. Run the update again once it has them.`,
+    );
+  if (result.misread.length > 0) {
+    const shown = result.misread
+      .slice(0, 20)
+      .map(
+        ({ language, written, base, read }) =>
+          `${written} (${language}: ${base}, read ${read ?? "as none"})`,
+      )
+      .join("; ");
+    const more =
+      result.misread.length > 20
+        ? ` and ${result.misread.length - 20} more`
+        : "";
+    throw new Error(
+      `These names of magic items are read as another base: ${shown}${more}. Decide how the field reads them (baseInName in src/lib/items/bases.ts).`,
+    );
+  }
+  return result;
 }

@@ -99,53 +99,88 @@ export function basesNamed(
   return table[language].get(keyOf(name))?.bases ?? [];
 }
 
+/** The entry of the table a part of a name is, written as the pass compares it. */
+function lookup(
+  table: BaseTable,
+  language: Language,
+  part: string,
+  withCase: boolean,
+): TableName | undefined {
+  const entry = table[language].get(withCase ? part.toLowerCase() : part);
+  return entry && (!withCase || entry.name === part) ? entry : undefined;
+}
+
 /**
- * Where a name holds a part as whole words, between spaces or at its ends, the first time: `Ring`
- * isn't in `Ringing`, nor `émeraude` in `d'émeraude`; -1 when it doesn't.
+ * The base where the game writes it: in English, after the prefix, the words that end the name or
+ * come before `of`, where every suffix of the equipment starts; in French, the words that open
+ * the name. The longest such name of the table.
  */
-function wholeIndex(text: string, part: string): number {
-  for (
-    let index = text.indexOf(part);
-    index !== -1;
-    index = text.indexOf(part, index + 1)
-  ) {
-    const end = index + part.length;
-    if (
-      (index === 0 || text[index - 1] === " ") &&
-      (end === text.length || text[end] === " ")
-    )
-      return index;
+function byPlace(
+  table: BaseTable,
+  language: Language,
+  words: readonly string[],
+  withCase: boolean,
+): TableName | undefined {
+  const of = words.indexOf("of");
+  const before = language === "fr" || of === -1 ? words : words.slice(0, of);
+  // The longest tail in English, the longest head in French.
+  for (let length = before.length; length > 0; length -= 1) {
+    const part =
+      language === "en" ? before.slice(-length) : before.slice(0, length);
+    const entry = lookup(table, language, part.join(" "), withCase);
+    if (entry) return entry;
   }
-  return -1;
+  return undefined;
 }
 
-/** The longest part found so far, and where: of two of the same length, the first in the name. */
-interface Found {
-  readonly entry: TableName;
-  readonly length: number;
-  readonly index: number;
-}
-
-function better(found: Found | undefined, next: Found): Found {
-  if (!found || next.length > found.length) return next;
-  if (next.length === found.length && next.index < found.index) return next;
+/**
+ * The longest name of the table the name holds anywhere as whole words, between spaces (`Ring`
+ * isn't in `Ringing`, nor `émeraude` in `d'émeraude`); of two of the same length, the first in
+ * the name.
+ */
+function anywhere(
+  table: BaseTable,
+  language: Language,
+  words: readonly string[],
+  withCase: boolean,
+): TableName | undefined {
+  let found: TableName | undefined;
+  for (let start = 0; start < words.length; start += 1)
+    for (let end = words.length; end > start; end -= 1) {
+      const entry = lookup(
+        table,
+        language,
+        words.slice(start, end).join(" "),
+        withCase,
+      );
+      if (entry) {
+        if (!found || entry.name.length > found.name.length) found = entry;
+        break;
+      }
+    }
   return found;
 }
 
 /**
- * The base inside the name of a magic item, or of a normal item with a word of quality: the
- * longest name of the table the name holds as whole words (`Crackling Temple Maul of the Brute`
- * holds `Temple Maul`; `Piège en plomb Poli of Calamity`, `Piège en plomb`); of two names of the
- * same length, the first in the name.
+ * The base inside the name of a magic item, or of a normal item with a word of quality (review of
+ * step 6d-2, decided by the owner on 2026-12-22):
  *
- * **Written as the game writes it first** (review of step 6d-2): a French prefix comes after the
- * base, where a base writes its own adjectives, but the game writes the prefix with a capital and
- * the adjective without, so `Cotte de mailles Funeste du Renard` holds `Cotte de mailles` (Chain
- * Mail with the prefix Funeste) and not `Cotte de mailles funeste`, another base. Only when no name
- * of the table is in it with its capitals is the case left aside, for a name typed by hand. In
- * English, where a prefix comes before the base, the 5 bases whose name is another base after a
- * prefix of the game (`Prismatic Ring`, `Runic Shortsword`…) are the longer name: that prefix
- * never rolls on that base (measured on the data of the game 1.0.0.5.3, 2026-12-22).
+ * 1. **Where the game writes it**: in English, the longest name of the table that ends the name
+ *    or comes before ` of ` (`Sanguine Iron Ring of the Fox` holds `Iron Ring`, not the currency
+ *    `Sanguine Iron`; `Heavy Crown Mace`, `Crown Mace`, not the helmet `Heavy Crown`); in French,
+ *    the longest that opens it.
+ * 2. Only when none is found there, **anywhere** in the name: two suffixes of the jewels don't
+ *    start with `of` (`Emerald Deepening`), nor those of Prospero’s Coin (`Prospero's Coin -
+ *    Reaper`), some bases hold `of` (`Mark of Silas`), and a normal item writes its word of
+ *    quality before its base, with no affix (`Exceptionnelle Targe de mammouth`).
+ *
+ * Each written with its capitals first, then in lower case: a French prefix comes after the base,
+ * where a base writes its adjectives, but the game writes the prefix with a capital and the
+ * adjective without (`Cotte de mailles Funeste` is Chain Mail with a prefix, `Cotte de mailles
+ * funeste` is Death Mail); the lower case is for a name typed by hand. `npm run update:bases`
+ * writes every name a magic item can have with one affix, and those with two where a longer base
+ * could start, and reads each with this function: a name read as another base stops it
+ * (src/lib/items/affixes.ts).
  */
 export function baseInName(
   table: BaseTable,
@@ -153,24 +188,14 @@ export function baseInName(
   name: string,
 ): TableName | undefined {
   const exact = normalise(name);
-  const lower = exact.toLowerCase();
-  let withCase: Found | undefined;
-  let withoutCase: Found | undefined;
-  for (const [key, entry] of table[language]) {
-    const index = wholeIndex(exact, entry.name);
-    if (index !== -1)
-      withCase = better(withCase, { entry, length: key.length, index });
-    else if (!withCase) {
-      const other = wholeIndex(lower, key);
-      if (other !== -1)
-        withoutCase = better(withoutCase, {
-          entry,
-          length: key.length,
-          index: other,
-        });
-    }
-  }
-  return (withCase ?? withoutCase)?.entry;
+  const words = exact === "" ? [] : exact.split(" ");
+  const lower = words.map((word) => word.toLowerCase());
+  return (
+    byPlace(table, language, words, true) ??
+    byPlace(table, language, lower, false) ??
+    anywhere(table, language, words, true) ??
+    anywhere(table, language, lower, false)
+  );
 }
 
 /** The words before the name of a base that runeforging gives it, in English. */
