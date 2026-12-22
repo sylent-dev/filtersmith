@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DISCLAIMER, headerOf, type HeaderOptions } from "./header";
+import type { PastedItem } from "./items/pasted";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
@@ -45,17 +46,22 @@ const NO_RULE: OwnRules = {
   ssfShards: false,
   ssfRares: false,
   scrolls: undefined,
+  items: 0,
 };
 
 /** The file of the suggested answers: its one rule is the scrolls, shown small. */
 const SUGGESTED: OwnRules = { ...NO_RULE, scrolls: "discreet" };
 
-type Answers = Pick<HeaderOptions, "profile" | "rules" | "leftOut">;
+type Answers = Pick<
+  HeaderOptions,
+  "profile" | "rules" | "leftOut" | "itemsLeftOut"
+>;
 
 const SUGGESTED_ANSWERS: Answers = {
   profile: DEFAULT_PROFILE,
   rules: SUGGESTED,
   leftOut: [],
+  itemsLeftOut: [],
 };
 
 /** A build: two weapons and a family, the scrolls hidden, every rule written. */
@@ -68,16 +74,46 @@ const BUILD: Answers = {
   },
   rules: { ...NO_RULE, highlight: true, hide: true, scrolls: "hide" },
   leftOut: [],
+  itemsLeftOut: [],
 };
 
-/** Every weapon and every family, and names left out: the longest header. */
+/**
+ * Twenty items, the most the list holds, of every rarity, the longest name of the table among
+ * them, a name with accents and one a profile may hold that no base has.
+ */
+const ITEMS: readonly PastedItem[] = [
+  { bases: ["Gothic Quarterstaff"], rarity: "rare" },
+  { bases: ["Gothic Quarterstaff"], rarity: "unique" },
+  { bases: ["Gemini Bow"], rarity: "normal-magic" },
+  { bases: ["Chain Vestments", "Mail Vestments"], rarity: "rare" },
+  { bases: ["Omen of Chance"], rarity: "currency" },
+  { bases: ["Legacy of Mjölner"], rarity: "gem" },
+  {
+    bases: ["[DNT] Incursion Gemcutter's Prism (not visible to players)"],
+    rarity: "quest",
+  },
+  { bases: ["Runeforged Divine Crown"], rarity: "rare" },
+  { bases: ['Bad\n"Name\u2028\t' + "x".repeat(200)], rarity: "rare" },
+  ...Array.from({ length: 11 }, (_, index) => ({
+    bases: [`Iron Ring ${index}`],
+    rarity: "rare" as const,
+  })),
+];
+
+/** Every weapon and every family, names and items left out: the longest header. */
 const EVERYTHING: Answers = {
-  profile: { ...DEFAULT_PROFILE, weapons: WEAPONS, defences: DEFENCES },
-  rules: { ...NO_RULE, highlight: true, scrolls: "discreet" },
+  profile: {
+    ...DEFAULT_PROFILE,
+    weapons: WEAPONS,
+    defences: DEFENCES,
+    items: ITEMS,
+  },
+  rules: { ...NO_RULE, highlight: true, scrolls: "discreet", items: 19 },
   leftOut: [
     { keyword: "Class", name: "Bows" },
     { keyword: "BaseType", name: "Scroll of Wisdom" },
   ],
+  itemsLeftOut: [ITEMS[8]],
 };
 
 /** The answers of each kind of file a profile can give. */
@@ -209,7 +245,7 @@ describe("headerOf", () => {
       ]);
     });
 
-    it("wraps a long answer under its first word, and names what the rules left out", () => {
+    it("wraps a long answer under its first word, lists the items, and names what was left out", () => {
       expect(answers(EVERYTHING)).toEqual([
         "# Weapons:           crossbow, bow, spear, quarterstaff, one-hand mace, two-hand mace,",
         "#                    one-hand sword, two-hand sword, dagger, sceptre, wand, staff, talisman,",
@@ -219,14 +255,38 @@ describe("headerOf", () => {
         "# Trade or SSF:      trade",
         "# Crafting:          yes",
         "# Scrolls of Wisdom: discreet",
+        "# Your items:        rare Gothic Quarterstaff",
+        "#                    unique Gothic Quarterstaff",
+        "#                    normal or magic Gemini Bow",
+        "#                    rare Chain Vestments or Mail Vestments",
+        "#                    Omen of Chance",
+        "#                    Legacy of Mjolner",
+        "#                    [DNT] Incursion Gemcutter's Prism (not visible to players)",
+        "#                    rare Runeforged Divine Crown",
+        '#                    rare Bad "Name xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...',
+        "#                    rare Iron Ring 0",
+        "#                    rare Iron Ring 1",
+        "#                    rare Iron Ring 2",
+        "#                    rare Iron Ring 3",
+        "#                    rare Iron Ring 4",
+        "#                    rare Iron Ring 5",
+        "#                    rare Iron Ring 6",
+        "#                    rare Iron Ring 7",
+        "#                    rare Iron Ring 8",
+        "#                    rare Iron Ring 9",
+        "#                    rare Iron Ring 10",
         "#",
         "# What they change:",
         "# - the rares of your build are highlighted;",
-        "# - the Scrolls of Wisdom are shown small, everywhere.",
+        "# - the Scrolls of Wisdom are shown small, everywhere;",
+        "# - your 19 items stand out, every item of their base and rarity, at every loot level.",
         "#",
         "# Left out of these rules, since NeverSink's base no longer names them:",
         '# - Class "Bows"',
         '# - BaseType "Scroll of Wisdom"',
+        "#",
+        "# Left out of your items, since Filtersmith no longer knows their base:",
+        '# - rare Bad "Name xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...',
       ]);
       // No wider than the longest line written by hand, the first of the disclaimer.
       const widest = Math.max(
@@ -234,6 +294,22 @@ describe("headerOf", () => {
       );
       expect(`# ${DISCLAIMER[0]}`).toHaveLength(95);
       expect(widest).toBeLessThanOrEqual(95);
+    });
+
+    it("says one item in the singular, and lists no item when there is none", () => {
+      const one = answers({
+        ...SUGGESTED_ANSWERS,
+        profile: { ...DEFAULT_PROFILE, items: [ITEMS[0]] },
+        rules: { ...SUGGESTED, items: 1 },
+      });
+      expect(one.slice(5)).toEqual([
+        "# Your items:        rare Gothic Quarterstaff",
+        "#",
+        "# What they change:",
+        "# - the Scrolls of Wisdom are shown small, everywhere;",
+        "# - your item stands out, every item of its base and rarity, at every loot level.",
+      ]);
+      expect(answers(SUGGESTED_ANSWERS).join("\n")).not.toContain("item");
     });
 
     it("says what each answer about the scrolls does", () => {
@@ -287,6 +363,7 @@ describe("headerOf", () => {
         ssfShards: true,
         ssfRares: true,
         scrolls: "show",
+        items: 2,
       };
       expect(answers({ ...BUILD, rules: every }).slice(6)).toEqual([
         "# What they change:",
@@ -295,7 +372,8 @@ describe("headerOf", () => {
         "# - SSF: the four currency shards stay shown;",
         "# - SSF: the rares of your build stay shown in maps, small where NeverSink hides them;",
         "# - the bases worth crafting on, of a high item level, are hidden;",
-        "# - the Scrolls of Wisdom are shown, everywhere.",
+        "# - the Scrolls of Wisdom are shown, everywhere;",
+        "# - your 2 items stand out, every item of their base and rarity, at every loot level.",
       ]);
     });
 

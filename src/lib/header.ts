@@ -17,6 +17,7 @@ import { bugs, homepage, version } from "../../package.json";
 import license from "./base/LICENSE?raw";
 import neversink from "./base/version.json";
 import { EMPTY_LINE } from "./parser/build";
+import type { PastedItem } from "./items/pasted";
 import type { CommentLine, EmptyLine } from "./parser/syntax";
 import {
   DEFENCES,
@@ -28,6 +29,7 @@ import {
   type Scrolls,
   type Weapon,
 } from "./profile/profile";
+import { itemWords } from "./rules/items";
 import type { LeftOut } from "./rules/names";
 import type { OwnRules } from "./rules/own";
 import type { Theme } from "./themes/theme";
@@ -56,6 +58,8 @@ export interface HeaderOptions {
   readonly rules: OwnRules;
   /** The names the rules had to leave out, since the base doesn't hold them. */
   readonly leftOut: readonly LeftOut[];
+  /** The player's items left out, since the table of the bases no longer holds their base. */
+  readonly itemsLeftOut: readonly PastedItem[];
 }
 
 /** The start of what Filtersmith changed, whatever the rules: the theme. */
@@ -139,6 +143,14 @@ function changedBy(rules: OwnRules): string[] {
       "the bases worth crafting on, of a high item level, are hidden",
     );
   if (rules.scrolls !== undefined) changes.push(SCROLLS_CHANGE[rules.scrolls]);
+  if (rules.items === 1)
+    changes.push(
+      "your item stands out, every item of its base and rarity, at every loot level",
+    );
+  else if (rules.items > 1)
+    changes.push(
+      `your ${rules.items} items stand out, every item of their base and rarity, at every loot level`,
+    );
   return changes;
 }
 
@@ -185,14 +197,28 @@ function answer(name: string, picked: readonly string[]): string[] {
 }
 
 /**
+ * The player's items, one a line on the column of the answers; no line without one, the group
+ * of the items being optional (specs.md, Your items).
+ */
+function itemsOf(items: readonly PastedItem[]): string[] {
+  return items.map(
+    (item, index) =>
+      (index === 0
+        ? "Your items:".padEnd(ANSWER_COLUMN)
+        : " ".repeat(ANSWER_COLUMN)) + itemWords(item),
+  );
+}
+
+/**
  * The answers a rule reads, in the order of the questionnaire, then what they change in this
- * file and the names a rule was written without. An answer the questionnaire doesn't have isn't
+ * file, the names a rule was written without and the items left out. An answer the questionnaire doesn't have isn't
  * one, as for the rules (rules/rules.ts).
  */
 function answersOf(
   profile: Profile,
   rules: OwnRules,
   leftOut: readonly LeftOut[],
+  itemsLeftOut: readonly PastedItem[],
 ): readonly string[] {
   const weapons = WEAPONS.filter((weapon) => profile.weapons.includes(weapon));
   const defences = DEFENCES.filter((defence) =>
@@ -216,6 +242,7 @@ function answersOf(
     ),
     ...answer("Crafting", craftOf(profile, economy)),
     ...answer("Scrolls of Wisdom", scrolls),
+    ...itemsOf(profile.items),
     "",
     ...(changes.length > 0
       ? [
@@ -233,6 +260,13 @@ function answersOf(
           ...leftOut.map(({ keyword, name }) => `- ${keyword} "${name}"`),
         ]
       : []),
+    ...(itemsLeftOut.length > 0
+      ? [
+          "",
+          "Left out of your items, since Filtersmith no longer knows their base:",
+          ...itemsLeftOut.map((item) => `- ${itemWords(item)}`),
+        ]
+      : []),
   ];
 }
 
@@ -247,6 +281,7 @@ export function headerOf({
   profile,
   rules,
   leftOut,
+  itemsLeftOut,
 }: HeaderOptions): readonly (CommentLine | EmptyLine)[] {
   const lines = [
     TITLE_RULER,
@@ -277,7 +312,7 @@ export function headerOf({
     comment("YOUR ANSWERS"),
     SECTION_RULER,
     comment(""),
-    ...answersOf(profile, rules, leftOut).map(comment),
+    ...answersOf(profile, rules, leftOut, itemsLeftOut).map(comment),
     comment(""),
     SECTION_RULER,
     comment("CREDIT AND LICENCE"),

@@ -10,6 +10,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import version from "./base/version.json";
 import { generateFilter } from "./generate";
 import { headerOf, type HeaderOptions } from "./header";
+import { readBaseTable } from "./items/bases";
+import data from "./items/exiled-exchange-2/bases.json";
+import type { PastedItem } from "./items/pasted";
+import type { BaseTableData } from "./items/table";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
@@ -45,6 +49,7 @@ const NO_RULE: OwnRules = {
   ssfShards: false,
   ssfRares: false,
   scrolls: undefined,
+  items: 0,
 };
 
 /** The file of the suggested answers on NeverSink's base: the scrolls shown small. */
@@ -62,6 +67,7 @@ function headerLines(
     date,
     profile,
     leftOut: [],
+    itemsLeftOut: [],
     ...options,
   }).map((line) => line.text);
 }
@@ -284,6 +290,65 @@ describe("generateFilter", () => {
         date: new Date(NaN),
       }),
     ).toThrow(RangeError);
+  });
+});
+
+describe("generateFilter, with the player's items", () => {
+  const table = readBaseTable(data as unknown as BaseTableData);
+  const scroll = [
+    "Show # $type->currency->leveling $tier->wisdom !currency_supply4",
+    '\tClass == "Stackable Currency"',
+    '\tBaseType == "Scroll of Wisdom"',
+    "",
+  ].join("\n");
+  const staff: PastedItem = { bases: ["Gothic Quarterstaff"], rarity: "rare" };
+  const gone: PastedItem = { bases: ["Patched Ring"], rarity: "rare" };
+  const withItems: Profile = { ...DEFAULT_PROFILE, items: [staff, gone] };
+
+  it("writes the items first of every block, and says them and those left out in the header", () => {
+    const generated = generateFilter({
+      base: scroll,
+      theme: darkFantasy,
+      profile: withItems,
+      date,
+      table,
+    });
+    expect(generated.leftOut).toEqual([]);
+    expect(generated.itemsLeftOut).toEqual([gone]);
+    const { header, body } = split(generated.text);
+    expect(header).toEqual(
+      headerLines({
+        profile: withItems,
+        rules: { ...SUGGESTED, items: 1 },
+        itemsLeftOut: [gone],
+      }),
+    );
+    expect(header.join("\n")).toContain(
+      "# Your items:        rare Gothic Quarterstaff\n#                    rare Patched Ring\n",
+    );
+    expect(header.join("\n")).toContain(
+      "# Left out of your items, since Filtersmith no longer knows their base:\n# - rare Patched Ring\n",
+    );
+    expect(body.filter((line) => line.startsWith("Show"))).toEqual([
+      "Show # Filtersmith: your item (rare Gothic Quarterstaff)",
+      "Show # Filtersmith: Scrolls of Wisdom (discreet)",
+      "Show # $type->currency->leveling $tier->wisdom !currency_supply4",
+    ]);
+  });
+
+  it("needs the table only for a profile with items", () => {
+    expect(() =>
+      generateFilter({
+        base: scroll,
+        theme: darkFantasy,
+        profile: withItems,
+        date,
+      }),
+    ).toThrow(TypeError);
+    expect(
+      generateFilter({ base: scroll, theme: darkFantasy, profile, date })
+        .itemsLeftOut,
+    ).toEqual([]);
   });
 });
 

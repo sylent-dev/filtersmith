@@ -84,6 +84,7 @@ describe("ownRulesOf", () => {
     ssfShards: false,
     ssfRares: false,
     scrolls: undefined,
+    items: 0,
   };
 
   it("says which rules wrote blocks in the file", () => {
@@ -120,6 +121,13 @@ describe("ownRulesOf", () => {
     });
   });
 
+  it("counts the blocks of the player's items", () => {
+    const rare = block("Show", ownTail("items", "rare Gothic Quarterstaff"));
+    const orb = block("Show", ownTail("items", "Divine Orb"));
+    expect(read(rare)).toEqual({ ...NONE, items: 1 });
+    expect(read(rare, orb, HIDE)).toEqual({ ...NONE, hide: true, items: 2 });
+  });
+
   it("refuses a block of Filtersmith's it can't name", () => {
     // The header would leave to NeverSink what such a block shows or hides.
     for (const tail of [
@@ -130,6 +138,8 @@ describe("ownRulesOf", () => {
       `${OWN_BLOCK}scrolls of wisdom (hide)`,
       `${OWN_BLOCK}SSF (chaos orbs)`,
       `${OWN_BLOCK}SSF (rares of the build)`,
+      `${OWN_BLOCK}your item ()`,
+      `${OWN_BLOCK}your items (rare Gothic Quarterstaff)`,
     ])
       expect(() => read(block("Show", tail)), tail).toThrow(RangeError);
   });

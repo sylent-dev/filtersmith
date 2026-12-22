@@ -14,6 +14,7 @@ const RULE_NAMES = {
   craft: "bases worth crafting on",
   ssf: "SSF",
   scrolls: "Scrolls of Wisdom",
+  items: "your item",
 } as const;
 
 /** The detail of the block of SSF that shows the currency shards. */
@@ -64,6 +65,8 @@ export interface OwnRules {
   readonly ssfRares: boolean;
   /** What the file does of the Scrolls of Wisdom; nothing when it leaves them to NeverSink. */
   readonly scrolls: Scrolls | undefined;
+  /** How many of the player's items stand out: one block each. */
+  readonly items: number;
 }
 
 /**
@@ -81,6 +84,7 @@ export function ownRulesOf(file: FilterFile): OwnRules {
   let ssfShards = false;
   let ssfRares = false;
   let scrolls: Scrolls | undefined;
+  let items = 0;
   for (const entry of file.entries) {
     if (entry.kind !== "block" || entry.disabled || !isOwnBlock(entry))
       continue;
@@ -94,10 +98,11 @@ export function ownRulesOf(file: FilterFile): OwnRules {
     else if (read?.rule === "ssf" && read.detail.startsWith(SSF_RARES))
       ssfRares = true;
     else if (read?.rule === "scrolls" && answer !== undefined) scrolls = answer;
+    else if (read?.rule === "items" && read.detail !== "") items++;
     else
       throw new RangeError(
         `Not a block of a rule of Filtersmith: ${entry.keyword}${entry.tail}`,
       );
   }
-  return { highlight, hide, craft, ssfShards, ssfRares, scrolls };
+  return { highlight, hide, craft, ssfShards, ssfRares, scrolls, items };
 }
