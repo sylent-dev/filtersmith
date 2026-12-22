@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 6d-1. Specifications and wireframe of the pasted item
+
+Pull request [#18](https://github.com/sylent-dev/filtersmith/pull/18), merged on 2026-12-22 (model: Opus 5.5; specifications, wireframe; 10 pull requests expected for step 6 since the split of 6d). Documentation only.
+
+- Open question 21 settled with the owner ([specs.md, Your items](../specs.md#your-items)): the player pastes the text of an item copied in an English or a French client, and every item of the same base and rarity stands out (normal and magic together; a unique makes every unique of its base stand out, which the page says; a stackable, its base alone), by one block per item at the top of every file, before NeverSink and the loot level; a list with « Remove », 20 items at most; gear, jewellery, jewels, flasks, charms and stackables accepted, skill gems, uncut gems, waystones and tablets refused with a reason; the `Profile` keeps the English base and the rarity, never the text.
+- The look of a pasted item: size 45, the colours of the row « Major currency », a lasting orange beam (orange, green and red compared in the game at step 10e), a minimap icon of its own, NeverSink's sound of his red-beam drops.
+- The wireframe, version 5 ([docs/wireframes/home.excalidraw](wireframes/home.excalidraw)): the group « Your items » after « The look », with its states; approved by the owner on 2026-12-22.
+- Exiled Exchange 2 (MIT) checked as the source of the names of the bases, in `docs/external-services.md`; the other languages of the clients and the refused kinds in the backlog.
+- Asked by the owner: the tiles of the class and of the weapons marked by a glowing outline, without a check box (step 7).
+
 ## 6c-3. Facts of the base, snapshots and the guide of the second test
 
 Pull request [#17](https://github.com/sylent-dev/filtersmith/pull/17), merged on 2026-12-22 (model: Opus 5.5, with its review, no Fable 5.2 quota being left; build, the guide of a test by hand; 8 pull requests expected for step 6). Tests and documentation only: no code of `src/lib/` changed.
