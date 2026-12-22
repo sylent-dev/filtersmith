@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   checkAffixes,
   formsOf,
+  LIMITS,
   MAXIMUM_FRENCH_FORMS_AS_ENGLISH,
   MINIMUM_FORMS,
   readAffixes,
@@ -11,6 +12,7 @@ import {
   type Affixes,
   type CheckInput,
   type GameBase,
+  type Limits,
   type Modifier,
 } from "./affixes";
 import { readBaseTable } from "./bases";
@@ -135,12 +137,12 @@ describe("readAffixes", () => {
     );
   });
 
-  it("stops on spawn weights lost", () => {
-    const half = MINIMUM_FORMS.fr / 2;
+  it("stops on spawn weights of the equipment lost", () => {
+    const withWeight = MINIMUM_FORMS.fr * 0.4;
     const some = Object.fromEntries(
       Object.entries(FILLER).map(([id, one], index) => [
         id,
-        index < half ? one : { ...one, spawn_weights: [] },
+        index < withWeight ? one : { ...one, spawn_weights: [] },
       ]),
     );
     expect(() => readAffixes(some, "fr")).not.toThrow();
@@ -149,9 +151,17 @@ describe("readAffixes", () => {
       Filler0: { ...FILLER.Filler0, spawn_weights: [] },
     };
     expect(() => readAffixes(fewer, "fr")).toThrow(
-      /Only 1499 of the 3000 fr prefixes and suffixes have a positive weight/,
+      /Only 1199 of the 3000 fr prefixes and suffixes of the equipment have a positive weight/,
     );
     expect(() => readAffixes(filler(0), "en")).toThrow(/positive weight/);
+    // The modifiers of another domain don't count.
+    const others = Object.fromEntries(
+      Array.from({ length: MINIMUM_FORMS.fr }, (_, index) => [
+        `Monster${index}`,
+        mod(`Monster ${index}`, "suffix", [], "monster"),
+      ]),
+    );
+    expect(() => readAffixes({ ...some, ...others }, "fr")).not.toThrow();
   });
 });
 
@@ -226,6 +236,8 @@ describe("simulate and checkAffixes", () => {
     ["Iron Ring", ring],
     ["Chain Mail", ring],
   ]);
+  // The limits of the real data, left out but in their own tests.
+  const NO_LIMITS: Limits = { names: { en: 0, fr: 0 }, domainsWithAffixes: [] };
   const affix = (form: string, ...mods: Modifier[]) => ({
     form,
     mods: mods.length > 0 ? mods : [mod(form, "prefix")],
@@ -273,18 +285,19 @@ describe("simulate and checkAffixes", () => {
     expect(simulate(stops).misread).toEqual([
       { language: "en", written: "Gold Ring", base: "Ring", read: "Gold Ring" },
     ]);
-    expect(() => checkAffixes(stops)).toThrow(
+    expect(() => checkAffixes(stops, NO_LIMITS)).toThrow(
       /Gold Ring \(en: Ring, read Gold Ring\)/,
     );
     // Not when the prefix never rolls on the base.
     expect(
-      checkAffixes(input({ prefix: [affix("Gold", never)] })).misread,
+      checkAffixes(input({ prefix: [affix("Gold", never)] }), NO_LIMITS)
+        .misread,
     ).toEqual([]);
   });
 
   it("stops on a name read as another base, in French", () => {
     const stops = input({}, { prefix: [affix("funeste")] });
-    expect(() => checkAffixes(stops)).toThrow(
+    expect(() => checkAffixes(stops, NO_LIMITS)).toThrow(
       /Cotte de mailles funeste \(fr: Chain Mail, read Cotte de mailles funeste\)/,
     );
   });
@@ -318,6 +331,7 @@ describe("simulate and checkAffixes", () => {
           {},
           { en: [{ english: "Gold Ring", name: "Gold Ring" }], fr: [] },
         ),
+        NO_LIMITS,
       ),
     ).toThrow(/doesn't know these bases, .*: Gold Ring/);
   });
@@ -329,10 +343,56 @@ describe("simulate and checkAffixes", () => {
     );
     const some = english.slice(0, MAXIMUM_FRENCH_FORMS_AS_ENGLISH);
     expect(() =>
-      checkAffixes(input({ suffix: english }, { suffix: some })),
+      checkAffixes(input({ suffix: english }, { suffix: some }), NO_LIMITS),
     ).not.toThrow();
     expect(() =>
-      checkAffixes(input({ suffix: english }, { suffix: english })),
+      checkAffixes(input({ suffix: english }, { suffix: english }), NO_LIMITS),
     ).toThrow(/501 French forms of affixes are English ones, more than 500/);
+  });
+
+  it("stops on names too few in a language", () => {
+    const both = input(
+      { prefix: [affix("Sanguine")], suffix: [affix("of the Fox")] },
+      { prefix: [affix("Funeste")], suffix: [affix("du Renard")] },
+    );
+    expect(() =>
+      checkAffixes(both, { ...NO_LIMITS, names: { en: 4, fr: 4 } }),
+    ).not.toThrow();
+    expect(() =>
+      checkAffixes(both, { ...NO_LIMITS, names: { en: 4, fr: 5 } }),
+    ).toThrow(/Only 4 fr names of magic items were written, fewer than 5/);
+    expect(() =>
+      checkAffixes(both, { ...NO_LIMITS, names: { en: 5, fr: 0 } }),
+    ).toThrow(/Only 4 en names/);
+    expect(LIMITS.names).toEqual({ en: 200_000, fr: 350_000 });
+  });
+
+  it("stops on a base of a domain with affixes that has no prefix or no suffix", () => {
+    const limits: Limits = { ...NO_LIMITS, domainsWithAffixes: ["item"] };
+    const both = input(
+      { prefix: [affix("Sanguine")], suffix: [affix("of the Fox")] },
+      { prefix: [affix("Funeste")], suffix: [affix("du Renard")] },
+    );
+    expect(checkAffixes(both, limits).bare).toEqual({ en: [], fr: [] });
+    expect(() =>
+      checkAffixes(
+        input({ prefix: [affix("Sanguine")] }, both.affixes.fr),
+        limits,
+      ),
+    ).toThrow(/no en prefix or no suffix that rolls on them: Ring, Iron Ring/);
+    expect(() =>
+      checkAffixes(
+        input(both.affixes.en, { suffix: [affix("du Renard")] }),
+        limits,
+      ),
+    ).toThrow(/no fr prefix or no suffix .*: Ring, Chain Mail/);
+    // Not a base of another domain: a key has no affix.
+    expect(() =>
+      checkAffixes(input({ prefix: [affix("Sanguine")] }, both.affixes.fr), {
+        ...limits,
+        domainsWithAffixes: ["vault_key"],
+      }),
+    ).not.toThrow();
+    expect(LIMITS.domainsWithAffixes).toEqual(["item", "flask"]);
   });
 });

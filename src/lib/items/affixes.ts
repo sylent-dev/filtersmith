@@ -42,15 +42,30 @@ export interface GameBase {
 /**
  * What tells data of the fork cut short or degraded, measured at its commit 789d4e6 (the game
  * 1.0.0.5.3, 2026-12-22): 2,181 forms of prefixes and suffixes in English, 3,644 in French (one
- * for each gender and number), 334 French forms written as an English one, 4,355 of the 5,894
- * prefixes and suffixes with a positive weight somewhere, no base without tags.
+ * for each gender and number), 334 French forms written as an English one, 1,590 of the 2,703
+ * prefixes and suffixes of the equipment (the domain `item`) with a positive weight somewhere, no
+ * base without tags; 259,731 magic names written in English and 442,923 in French, and every base
+ * of the equipment or of a flask with a prefix and a suffix that roll on it, in each language (the
+ * bases without are keys, fragments, the logbook and Prospero's Coin).
  */
 export const MINIMUM_FORMS: Readonly<Record<Language, number>> = {
   en: 1800,
   fr: 3000,
 };
 export const MAXIMUM_FRENCH_FORMS_AS_ENGLISH = 500;
-export const MINIMUM_SHARE_WITH_WEIGHT = 0.5;
+export const MINIMUM_SHARE_WITH_WEIGHT = 0.4;
+
+export interface Limits {
+  /** The fewest names the check must write in each language. */
+  readonly names: Readonly<Record<Language, number>>;
+  /** The domains whose every base must have a prefix and a suffix that roll on it. */
+  readonly domainsWithAffixes: readonly string[];
+}
+
+export const LIMITS: Limits = {
+  names: { en: 200_000, fr: 350_000 },
+  domainsWithAffixes: ["item", "flask"],
+};
 
 /** `<if:MS>{Corsé}<elif:FS>{Corsée}<elif:MP>{Corsés}<elif:FP>{Corsées}`: the forms of each gender. */
 const FORM = /\{([^}]*)\}/g;
@@ -104,8 +119,10 @@ export function readAffixes(mods: unknown, language: Language): Affixes {
       );
     if (mod.generation_type !== "prefix" && mod.generation_type !== "suffix")
       continue;
-    affixes += 1;
-    if (mod.spawn_weights.some(({ weight }) => weight > 0)) withWeight += 1;
+    if (mod.domain === "item") {
+      affixes += 1;
+      if (mod.spawn_weights.some(({ weight }) => weight > 0)) withWeight += 1;
+    }
     if (mod.name === "") continue;
     const map = sides[mod.generation_type];
     for (const form of formsOf(mod.name)) {
@@ -122,7 +139,7 @@ export function readAffixes(mods: unknown, language: Language): Affixes {
     );
   if (withWeight < affixes * MINIMUM_SHARE_WITH_WEIGHT)
     throw new Error(
-      `Only ${withWeight} of the ${affixes} ${language} prefixes and suffixes have a positive weight: the spawn weights are lost.`,
+      `Only ${withWeight} of the ${affixes} ${language} prefixes and suffixes of the equipment have a positive weight: the spawn weights are lost.`,
     );
   const list = (map: Map<string, Modifier[]>) =>
     [...map].map(([form, mods]) => ({ form, mods }));
@@ -196,6 +213,14 @@ export interface CheckResult {
   readonly misread: readonly Misread[];
   /** The bases a magic item can have that the fork doesn't know: nothing checks their names. */
   readonly unknown: readonly string[];
+  /** For each language, the bases with no prefix or no suffix that rolls on them. */
+  readonly bare: Readonly<Record<Language, readonly GameBaseName[]>>;
+}
+
+/** A base with its domains, as the check names one. */
+export interface GameBaseName {
+  readonly english: string;
+  readonly domains: readonly string[];
 }
 
 const hasOf = (text: string) => text.split(" ").includes("of");
@@ -209,6 +234,10 @@ const hasOf = (text: string) => text.split(" ").includes("of");
  *   `of` itself;
  * - in French, it reads the longest name that opens the name: with both, it reads another base
  *   only if a longer base starts with this base and the prefix (`longer`).
+ *
+ * Both rest on the reading where the game writes the base finding it in every name with one
+ * affix, with its capitals: a name with two it doesn't write then never falls back to the reading
+ * anywhere. A change of `baseInName` that breaks this must write every name with two affixes.
  */
 function namesOf(
   language: Language,
@@ -246,6 +275,7 @@ export function simulate(input: CheckInput): CheckResult {
   const names = { en: 0, fr: 0 };
   const misread: Misread[] = [];
   const unknown = new Set<string>();
+  const bare: Record<Language, GameBaseName[]> = { en: [], fr: [] };
   const frenchKeys = [...input.table.fr.keys()];
   for (const language of ["en", "fr"] as const) {
     for (const base of input.magicBases[language]) {
@@ -258,11 +288,18 @@ export function simulate(input: CheckInput): CheckResult {
         affixes
           .filter(({ mods }) => mods.some((mod) => rollsOn(mod, game)))
           .map(({ form }) => form);
+      const prefixes = forms(input.affixes[language].prefix);
+      const suffixes = forms(input.affixes[language].suffix);
+      if (prefixes.length === 0 || suffixes.length === 0)
+        bare[language].push({
+          english: base.english,
+          domains: [...game.domains].sort(),
+        });
       for (const written of namesOf(
         language,
         base.name,
-        forms(input.affixes[language].prefix),
-        forms(input.affixes[language].suffix),
+        prefixes,
+        suffixes,
         frenchKeys,
       )) {
         names[language] += 1;
@@ -277,16 +314,21 @@ export function simulate(input: CheckInput): CheckResult {
       }
     }
   }
-  return { names, misread, unknown: [...unknown].sort() };
+  return { names, misread, unknown: [...unknown].sort(), bare };
 }
 
 /**
  * The check `npm run update:bases` runs before it writes the table; throws on French affixes left
  * in English, on a base a magic item can have that the fork doesn't know (its names would go
- * unchecked: wait for the fork), and on a name read as another base (decide then how the field
- * reads it, and write it in `baseInName`).
+ * unchecked: wait for the fork), on a name read as another base (decide then how the field
+ * reads it, and write it in `baseInName`), and on names too few, or a base of the equipment or a
+ * flask with no prefix or no suffix: the domains, the tags or the weights of the fork are lost
+ * (`limits`, the measured ones but in the tests of the check).
  */
-export function checkAffixes(input: CheckInput): CheckResult {
+export function checkAffixes(
+  input: CheckInput,
+  limits: Limits = LIMITS,
+): CheckResult {
   const formsIn = (affixes: Affixes) =>
     new Set([...affixes.prefix, ...affixes.suffix].map(({ form }) => form));
   const english = formsIn(input.affixes.en);
@@ -317,6 +359,24 @@ export function checkAffixes(input: CheckInput): CheckResult {
     throw new Error(
       `These names of magic items are read as another base: ${shown}${more}. Decide how the field reads them (baseInName in src/lib/items/bases.ts).`,
     );
+  }
+  for (const language of ["en", "fr"] as const) {
+    if (result.names[language] < limits.names[language])
+      throw new Error(
+        `Only ${result.names[language]} ${language} names of magic items were written, fewer than ${limits.names[language]}: the domains, the tags or the spawn weights of the RePoE fork are lost.`,
+      );
+    const bare = result.bare[language].filter(({ domains }) =>
+      domains.some((domain) => limits.domainsWithAffixes.includes(domain)),
+    );
+    if (bare.length > 0)
+      throw new Error(
+        `These bases have no ${language} prefix or no suffix that rolls on them: ${bare
+          .slice(0, 20)
+          .map(({ english }) => english)
+          .join(
+            ", ",
+          )}${bare.length > 20 ? ` and ${bare.length - 20} more` : ""}. The domains or the tags of the RePoE fork are lost.`,
+      );
   }
   return result;
 }
