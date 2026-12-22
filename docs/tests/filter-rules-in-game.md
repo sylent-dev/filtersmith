@@ -1,0 +1,86 @@
+# The rules of a profile, in Path of Exile 2 on PC: the tests (step 6c-3, first run at 6c-4)
+
+Since the first test in the game, the filter holds the rules of the player's answers: the gear the build doesn't use hidden, the bases worth crafting on hidden for a player who doesn't craft, more shown in SSF, the Scrolls of Wisdom as the player chose. The unit tests prove what each item meets in the file; only the game says whether it reads the lines Filtersmith writes that NeverSink's files never hold (`AlwaysShow False`, `Sockets 0`), whether it loads the largest file, and how the labels look. Two profiles, one after the other: their files have the same names in the folder of the game. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
+
+About an hour. Tests 1 and 6 start by loading the files; test 4 needs an area of the campaign from act 2; every other test needs a map (an area of level 65 or more). Skip what your character can't reach yet, and say which.
+
+## Before
+
+1. Read [the guide of the first test](filter-in-game.md), sections Before and test 1: the folder of the game, how the 21 files are copied there and picked in the list, the highlight key (Alt unless you changed it) and the screenshot key (F8 unless you changed it). 📷 marks a screenshot.
+2. In the folder of the project, on the branch of the step: `npm ci` if the dependencies changed.
+3. The names of the items below are those of an English client. In a client in another language, use the same item under its own name.
+4. In the stash, for **profile A** (one of each is enough; what you don't have is skipped, say which):
+   - an Orb of Alchemy and a Scroll of Wisdom;
+   - a normal one-hand mace with no socket and no quality, and a second one with a socket or some quality (an Artificer's Orb adds a socket, a Blacksmith's Whetstone some quality);
+   - a normal bow of item level 81 or less (from 82, some bows are bases worth crafting on, which profile A hides);
+   - a normal or magic bow or quiver of item level 82 or more, not corrupted, of one of these bases: Fanatic Bow, Guardian Bow, Penetrating Quiver, Primed Quiver, Visceral Quiver, Volant Quiver (the item level shows on the item when you hold Alt over it); and, if you can, a second one of these with some quality.
+5. For **profile B**: a currency shard (Transmutation Shard, Regal Shard, Alchemy Shard or Artificer's Shard), a Scroll of Wisdom, and a rare of item level 75 or more of one of these bases, which NeverSink ranks low: Blunt Quiver, Cavalry Bow, Closed Helm, Corsair Cap, Covered Sabatons, Buckled Wraps.
+6. When the tests are done, remove the files: `rm "<the folder of the game>"/filtersmith-*.filter`, and pick your own filter again in the game.
+
+## Profile A: a bow build in trade, which doesn't craft
+
+Generate its 21 files, then copy them to the folder of the game (as in the first guide):
+
+```
+npm run generate:filters -- '{"weapons":["bow","quiver"],"defences":["evasion"],"craft":false}'
+```
+
+It ends with `crafting: no`, `Scrolls of Wisdom: discreet` and `no name left out of a rule`.
+
+1. **The 21 files load**: reload the list of the filters in the game, then pick each of the 21 files, one after the other, down to the last (`filtersmith-ink-and-vellum-6-uber-plus-strict`).
+   ✅ None shows an error, in the chat or in a window, and each stays picked. For an error: the name of the file and the whole message (it names the line). An error that names `AlwaysShow` or `Sockets` is the one this test looks for: the game doesn't read a line Filtersmith writes.
+
+2. **The gear the build doesn't use**: pick `filtersmith-dark-fantasy-0-soft`. In a map, drop the two maces and the normal bow next to each other. 📷 Then hold the highlight key. 📷
+   ✅ The bow has its label. The mace with no socket and no quality has none: NeverSink's Soft shows every piece of gear, so it is Filtersmith that hides it. The mace with a socket or some quality has its label. With the key held, the hidden mace shows its name: say how it looks.
+
+3. **The bases worth crafting on**: still with `filtersmith-dark-fantasy-0-soft`, in the map, drop the bow or quiver of item level 82 or more, and the one with some quality.
+   ✅ The first one has no label: « No » to the craft hides it. The one with some quality has its label. With the key held, the hidden one shows its name.
+
+4. **In the campaign**, if your character can go back to an area of act 2 or later, outside a town (an area of level 17 or more): with `filtersmith-dark-fantasy-1-regular`, drop the two maces and the bow there.
+   ✅ The same as test 2: the mace with no socket and no quality has no label, the two others have theirs.
+
+5. **A discreet scroll**: with `filtersmith-grimoire-1-regular`, in the map, drop the Orb of Alchemy and the Scroll of Wisdom next to each other. 📷
+   ✅ The scroll has its small label (size 26), with no border, smaller than the orb's: say whether it reads at a glance, and whether it is too small, right, or too large.
+
+## Profile B: every weapon and every family, in SSF, the scrolls hidden
+
+Generate its 21 files, then copy them to the folder of the game: they replace those of profile A.
+
+```
+npm run generate:filters -- '{"weapons":["crossbow","bow","spear","quarterstaff","one-hand-mace","two-hand-mace","one-hand-sword","two-hand-sword","dagger","sceptre","wand","staff","talisman","trap","shield","buckler","quiver","focus"],"defences":["armour","evasion","energy-shield","armour-evasion","armour-energy-shield","evasion-energy-shield"],"economy":"ssf","scrolls":"hide"}'
+```
+
+It ends with `trade or SSF: ssf`, `crafting: yes (always in SSF)`, `Scrolls of Wisdom: hide` and `no name left out of a rule`.
+
+6. **The largest files load**: reload the list, then pick each of the 21 files, down to the last. Then pick `filtersmith-ink-and-vellum-3-strict`, the largest file of a profile (571 KB), and play a map with it.
+   ✅ None shows an error, and the game doesn't stall when a map opens or when a pack dies, more than with NeverSink's filter.
+
+7. **The shards in SSF**: pick `filtersmith-dark-fantasy-2-semi-strict`. In a map, drop the currency shard.
+   ✅ It has its label: NeverSink's Semi-Strict hides the shards, SSF shows them, as Regular draws them.
+
+8. **A rare of the build, small**: still with `filtersmith-dark-fantasy-2-semi-strict`, in the map, drop the rare of one of the bases of Before. 📷 Then play the map to its end; where a pack died, hold the highlight key.
+   ✅ The rare has its label: NeverSink's Semi-Strict hides the lowest tiers of rares, and SSF shows them again at the size of the common drops (30), with no sound and no beam; a rare of a tier he still shows keeps his larger label. A rare weapon or armour that shows only with the key held is one to report, with its item level and its base (the rings, amulets, belts and jewels aren't the build's).
+
+9. **The rare of the build on a light ground**: pick `filtersmith-grimoire-1-regular`. Drop the same rare on a light ground (sand, snow, a lit floor) 📷, then on a dark one 📷.
+   ✅ Its label, light in grimoire, is a little see-through (NeverSink makes his lower tiers of rares so, and Filtersmith keeps it): the ground shows a little through it, and its dark text stays readable on both grounds. An opaque label is no error: the rare is of a higher unidentified tier, which the game doesn't show; try another one.
+
+10. **A hidden scroll**: pick `filtersmith-dark-fantasy-1-regular`, drop the Scroll of Wisdom in the map, then hold the highlight key. 📷
+    ✅ Without the key, the scroll has no label: profile B hides the scrolls everywhere. With the key, say how it looks.
+
+11. **Your own scenarios**: whatever else you want to try (a strict file while you play, a boss, a theme kept for a whole map, the files of profile A or B with another theme).
+
+## Results
+
+| Test | Result | Remark |
+|---|---|---|
+| 1. The 21 files load (A) | | |
+| 2. The gear the build doesn't use | | |
+| 3. The bases worth crafting on | | |
+| 4. In the campaign | | |
+| 5. A discreet scroll | | |
+| 6. The largest files load (B) | | |
+| 7. The shards in SSF | | |
+| 8. A rare of the build, small | | |
+| 9. The rare of the build on a light ground | | |
+| 10. A hidden scroll | | |
+| 11. Your own scenarios | | |

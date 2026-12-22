@@ -1,0 +1,146 @@
+// Snapshots of the file generated for a few typical profiles (specs.md, Tests): a change of the
+// code that changes what a player downloads shows in the pull request, as a difference of
+// src/lib/snapshots/, to read before it is accepted (`npx vitest run -u` writes them again).
+//
+// A snapshot holds Filtersmith's header and its blocks alone, each followed by the header line
+// of NeverSink's block it stands in front of: the rest of the file is NeverSink's with a theme,
+// which the tests of the rules and of the themes hold on the 7 files (the file without
+// Filtersmith's blocks is the themed file, entry for entry). The whole files would weigh 2 MB a
+// profile, and their differences couldn't be read.
+//
+// The header holds the version of package.json: the snapshots are written again at each release.
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { generateFilter } from "./generate";
+import { parseFilter } from "./parser/parse";
+import type { Block, Entry } from "./parser/syntax";
+import { writeFilter } from "./parser/write";
+import { DEFAULT_PROFILE, type Profile } from "./profile/profile";
+import { isOwnBlock } from "./rules/own";
+import { darkFantasy } from "./themes/dark-fantasy";
+import { grimoire } from "./themes/grimoire";
+import { inkAndVellum } from "./themes/ink-and-vellum";
+import type { Theme } from "./themes/theme";
+
+/**
+ * The day written in the header of every snapshot. The header writes the day of the local
+ * calendar: noon of a local date is the same day in every time zone.
+ */
+const DATE = new Date(2026, 11, 22, 12);
+
+interface Snapshot {
+  /** The name of its file in src/lib/snapshots/, with no extension. */
+  readonly name: string;
+  readonly profile: Profile;
+  readonly theme: Theme;
+  /** The files of the base it is generated from, by their name in src/lib/base/. */
+  readonly severities: readonly string[];
+}
+
+/**
+ * The typical profiles: each answer of questions 5 to 7 in one of them at least, each theme in
+ * one, and the loot levels where their rules write the most.
+ */
+const SNAPSHOTS: readonly Snapshot[] = [
+  {
+    // A visitor who downloads at once: one block of Filtersmith's, the scrolls shown small.
+    name: "suggested-answers",
+    profile: DEFAULT_PROFILE,
+    theme: darkFantasy,
+    severities: [
+      "0-soft",
+      "1-regular",
+      "2-semi-strict",
+      "3-strict",
+      "4-very-strict",
+      "5-uber-strict",
+      "6-uber-plus-strict",
+    ],
+  },
+  {
+    // A ranger in trade who doesn't craft and hides the scrolls, on the largest file of a build.
+    name: "ranger-trade-no-craft",
+    profile: {
+      ...DEFAULT_PROFILE,
+      classes: ["ranger"],
+      weapons: ["bow", "quiver"],
+      defences: ["evasion"],
+      craft: false,
+      scrolls: "hide",
+      theme: grimoire.id,
+    },
+    theme: grimoire,
+    severities: ["1-regular"],
+  },
+  {
+    // A warrior in SSF who shows the scrolls, where SSF writes its shards and its rares.
+    name: "warrior-ssf",
+    profile: {
+      ...DEFAULT_PROFILE,
+      classes: ["warrior"],
+      weapons: ["two-hand-mace"],
+      defences: ["armour"],
+      economy: "ssf",
+      scrolls: "show",
+      theme: inkAndVellum.id,
+    },
+    theme: inkAndVellum,
+    severities: ["2-semi-strict"],
+  },
+];
+
+const read = (severity: string): string =>
+  readFileSync(new URL(`base/${severity}.filter`, import.meta.url), "utf8");
+
+const textOf = (entries: readonly Entry[]): string =>
+  writeFilter({ lineEnd: "\n", endsWithLineEnd: false, entries });
+
+/** Filtersmith's header, then its blocks of each file, each with the block it stands before. */
+function snapshotOf({ profile, theme, severities }: Snapshot): string {
+  const parts: string[] = [];
+  let header: string | undefined;
+  for (const severity of severities) {
+    const base = read(severity);
+    const { text, leftOut } = generateFilter({
+      base,
+      theme,
+      profile,
+      date: DATE,
+    });
+    expect(leftOut, severity).toEqual([]);
+    const entries = parseFilter(text).entries;
+    // The header stands before NeverSink's file, which starts with the three lines of his title.
+    const title = textOf(parseFilter(base).entries.slice(0, 3));
+    const headerLength = entries.findIndex(
+      (_, index) => textOf(entries.slice(index, index + 3)) === title,
+    );
+    expect(headerLength, severity).toBeGreaterThan(0);
+    const own = entries.filter(isOwnBlock).length;
+    const ownHeader = textOf(entries.slice(0, headerLength));
+    if (header === undefined) header = ownHeader;
+    else expect(ownHeader, severity).toBe(header);
+    parts.push(`#### ${severity}: blocks of Filtersmith's: ${own}`);
+    for (const [index, entry] of entries.entries()) {
+      if (!isOwnBlock(entry)) continue;
+      const next = entries
+        .slice(index + 1)
+        .find((one): one is Block => one.kind === "block" && !isOwnBlock(one));
+      parts.push(
+        textOf([entry]),
+        `#### in front of: ${next ? `${next.disabled ? "#" : ""}${next.keyword}${next.tail}` : "the end of the file"}`,
+      );
+    }
+  }
+  return [header, ...parts, ""].join("\n");
+}
+
+describe("the snapshots of typical profiles", () => {
+  it.each(SNAPSHOTS.map((snapshot) => [snapshot.name, snapshot] as const))(
+    "%s",
+    async (name, snapshot) => {
+      await expect(snapshotOf(snapshot)).toMatchFileSnapshot(
+        `snapshots/${name}.filter`,
+      );
+    },
+  );
+});

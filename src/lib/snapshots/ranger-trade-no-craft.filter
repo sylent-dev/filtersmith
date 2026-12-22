@@ -1,0 +1,908 @@
+#===============================================================================================================
+# Filtersmith 0.0.1 - a loot filter for Path of Exile 2
+#===============================================================================================================
+# WEBSITE:   https://filtersmith.sylent.tools
+# GENERATED: 2026-12-22
+# THEME:     grimoire
+# BASE:      NeverSink's filter for PoE2, version 1.0.1a
+#            https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2
+#
+# Filtersmith isn't affiliated with or endorsed by Grinding Gear Games or NeverSink in any way.
+# Path of Exile is a trademark of Grinding Gear Games.
+#
+#------------------------------------
+# WHAT FILTERSMITH CHANGED
+#------------------------------------
+#
+# This file is NeverSink's filter with the look of a Filtersmith theme: the colours and the
+# font sizes of the labels, and the beams of the drops. What the filter shows and hides is
+# NeverSink's work, but for the blocks marked "# Filtersmith:", which follow your answers
+# below. NeverSink's own header follows this one.
+#
+# It isn't NeverSink's own file: report a problem with it to Filtersmith, not to NeverSink.
+# REPORT A PROBLEM: https://github.com/sylent-dev/filtersmith/issues
+#
+#------------------------------------
+# YOUR ANSWERS
+#------------------------------------
+#
+# Weapons:           bow, quiver
+# Defence:           evasion
+# Trade or SSF:      trade
+# Crafting:          no
+# Scrolls of Wisdom: hide
+#
+# What they change:
+# - the rares of your build are highlighted;
+# - the gear your build doesn't use is hidden from act 2 (rares in maps only);
+# - the bases worth crafting on, of a high item level, are hidden;
+# - the Scrolls of Wisdom are hidden, everywhere.
+#
+#------------------------------------
+# CREDIT AND LICENCE
+#------------------------------------
+#
+# NeverSink's filter for Path of Exile 2 is used and changed under the MIT licence:
+#
+# MIT License
+#
+# Copyright (c) 2026 NeverSink
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+
+#### 1-regular: blocks of Filtersmith's: 65
+Show # Filtersmith: rare of the build (weapons)
+	UnidentifiedItemTier >= 2
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Adherent Cuffs" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Balanced Longsword" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Bolting Quarterstaff" "Chiming Staff" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Drakeskin Boots" "Dueling Wand" "Falconer's Jacket" "Fanatic Greathammer" "Flying Spear" "Freebooter Cap" "Galvanic Wand" "Gemini Bow" "Gladiatorial Helm" "Golden Targe" "Greatsword" "Grinning Mask" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Jade Talisman" "Kalguuran Shortsword" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Shortsword" "Obliterator Bow" "Omen Sceptre" "Paralysing Staff" "Polished Bracers" "Primed Quiver" "Rattling Sceptre" "Razor Quarterstaff" "Ritual Dagger" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Sleek Jacket" "Slipstrike Vest" "Soldier Cuirass" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Tower Shield" "Trarthan Cannon" "Tyrant Blade" "Vile Robe" "Warlord Cuirass" "Warmonger Bow" "Withered Wand" "Wolfskin Mantle"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->ut->rare $tier->gear2a !gear_highlightedsize
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	UnidentifiedItemTier >= 2
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Adherent Cuffs" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Balanced Longsword" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Bolting Quarterstaff" "Chiming Staff" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Drakeskin Boots" "Dueling Wand" "Falconer's Jacket" "Fanatic Greathammer" "Flying Spear" "Freebooter Cap" "Galvanic Wand" "Gemini Bow" "Gladiatorial Helm" "Golden Targe" "Greatsword" "Grinning Mask" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Jade Talisman" "Kalguuran Shortsword" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Shortsword" "Obliterator Bow" "Omen Sceptre" "Paralysing Staff" "Polished Bracers" "Primed Quiver" "Rattling Sceptre" "Razor Quarterstaff" "Ritual Dagger" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Sleek Jacket" "Slipstrike Vest" "Soldier Cuirass" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Tower Shield" "Trarthan Cannon" "Tyrant Blade" "Vile Robe" "Warlord Cuirass" "Warmonger Bow" "Withered Wand" "Wolfskin Mantle"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->ut->rare $tier->gear2a !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Abyssal Cuirass" "Acrid Wand" "Aegis Quarterstaff" "Akoyan Club" "Ancestral Sword" "Ancient Buckler" "Ancient Cuffs" "Apostle Leggings" "Ashbark Talisman" "Attuned Wand" "Austere Garb" "Barbed Bracers" "Baroque Targe" "Cavalry Boots" "Champion Helm" "Charged Dirk" "Charmed Shoes" "Chronal Sceptre" "Cinched Boots" "Clasped Sceptre" "Commander Gauntlets" "Cryptic Helm" "Cultist Gauntlets" "Death Mantle" "Desert Cap" "Divine Crown" "Dragonscale Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Elegant Wraps" "Extravagant Crossbow" "Fanatic Bow" "Fang Talisman" "Faridun Mask" "Feathered Raiment" "Flexed Crossbow" "Flowing Raiment" "Fortified Hammer" "Fortress Sabatons" "Fortress Tower Shield" "Frigid Wand" "Fungal Talisman" "Gemini Crossbow" "Gleaming Cuffs" "Grand Bracers" "Grand Spear" "Guardian Bow" "Heavy Trap" "Hexed Blade" "Imperial Sword" "Jaw Trap" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Masked Greathelm" "Mortuary Sword" "Noble Sabatons" "Opulent Gloves" "Ornate Greaves" "Ornate Knife" "Ornate Mitts" "Ornate Plate" "Overclad Armour" "Paragon Greathelm" "Penetrating Quiver" "Quickslip Shoes" "Rambler Jacket" "Reaping Staff" "Regalia Longsword" "Rending Staff" "Roaring Staff" "Ruination Maul" "Sabre" "Sacramental Robe" "Sacred Focus" "Saintly Crown" "Sanctified Staff" "Sandsworn Sandals" "Searing Wand" "Seastorm Mantle" "Siphoning Wand" "Soaring Mask" "Soaring Spear" "Soaring Targe" "Sorcerous Tiara" "Spiked Spear" "Stalking Bracers" "Stalking Spear" "Stoic Sceptre" "Strife Pick" "Striking Quarterstaff" "Swiftstalker Coat" "Tawhoan Greatclub" "Temple Spear" "Thane Mail" "Thunder Talisman" "Trapper Hood" "Utzaal Cuirass" "Vaal Crest Shield" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Tower Shield" "Vaal Wraps" "Visceral Quiver" "Volant Quiver" "Voltaic Staff" "Voltaic Trap" "Warlock Leggings" "Woven Cap" "Wrath Sceptre" "Wyrmscale Coat"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->ut->rare $tier->gear3b !gear_highlightedsize
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Abyssal Cuirass" "Acrid Wand" "Aegis Quarterstaff" "Akoyan Club" "Ancestral Sword" "Ancient Buckler" "Ancient Cuffs" "Apostle Leggings" "Ashbark Talisman" "Attuned Wand" "Austere Garb" "Barbed Bracers" "Baroque Targe" "Cavalry Boots" "Champion Helm" "Charged Dirk" "Charmed Shoes" "Chronal Sceptre" "Cinched Boots" "Clasped Sceptre" "Commander Gauntlets" "Cryptic Helm" "Cultist Gauntlets" "Death Mantle" "Desert Cap" "Divine Crown" "Dragonscale Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Elegant Wraps" "Extravagant Crossbow" "Fanatic Bow" "Fang Talisman" "Faridun Mask" "Feathered Raiment" "Flexed Crossbow" "Flowing Raiment" "Fortified Hammer" "Fortress Sabatons" "Fortress Tower Shield" "Frigid Wand" "Fungal Talisman" "Gemini Crossbow" "Gleaming Cuffs" "Grand Bracers" "Grand Spear" "Guardian Bow" "Heavy Trap" "Hexed Blade" "Imperial Sword" "Jaw Trap" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Masked Greathelm" "Mortuary Sword" "Noble Sabatons" "Opulent Gloves" "Ornate Greaves" "Ornate Knife" "Ornate Mitts" "Ornate Plate" "Overclad Armour" "Paragon Greathelm" "Penetrating Quiver" "Quickslip Shoes" "Rambler Jacket" "Reaping Staff" "Regalia Longsword" "Rending Staff" "Roaring Staff" "Ruination Maul" "Sabre" "Sacramental Robe" "Sacred Focus" "Saintly Crown" "Sanctified Staff" "Sandsworn Sandals" "Searing Wand" "Seastorm Mantle" "Siphoning Wand" "Soaring Mask" "Soaring Spear" "Soaring Targe" "Sorcerous Tiara" "Spiked Spear" "Stalking Bracers" "Stalking Spear" "Stoic Sceptre" "Strife Pick" "Striking Quarterstaff" "Swiftstalker Coat" "Tawhoan Greatclub" "Temple Spear" "Thane Mail" "Thunder Talisman" "Trapper Hood" "Utzaal Cuirass" "Vaal Crest Shield" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Tower Shield" "Vaal Wraps" "Visceral Quiver" "Volant Quiver" "Voltaic Staff" "Voltaic Trap" "Warlock Leggings" "Woven Cap" "Wrath Sceptre" "Wyrmscale Coat"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->ut->rare $tier->gear3b !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	UnidentifiedItemTier >= 2
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Abyssal Cuirass" "Acrid Wand" "Aegis Quarterstaff" "Akoyan Club" "Ancestral Sword" "Ancient Buckler" "Ancient Cuffs" "Apostle Leggings" "Ashbark Talisman" "Attuned Wand" "Austere Garb" "Barbed Bracers" "Baroque Targe" "Cavalry Boots" "Champion Helm" "Charged Dirk" "Charmed Shoes" "Chronal Sceptre" "Cinched Boots" "Clasped Sceptre" "Commander Gauntlets" "Cryptic Helm" "Cultist Gauntlets" "Death Mantle" "Desert Cap" "Divine Crown" "Dragonscale Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Elegant Wraps" "Extravagant Crossbow" "Fanatic Bow" "Fang Talisman" "Faridun Mask" "Feathered Raiment" "Flexed Crossbow" "Flowing Raiment" "Fortified Hammer" "Fortress Sabatons" "Fortress Tower Shield" "Frigid Wand" "Fungal Talisman" "Gemini Crossbow" "Gleaming Cuffs" "Grand Bracers" "Grand Spear" "Guardian Bow" "Heavy Trap" "Hexed Blade" "Imperial Sword" "Jaw Trap" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Masked Greathelm" "Mortuary Sword" "Noble Sabatons" "Opulent Gloves" "Ornate Greaves" "Ornate Knife" "Ornate Mitts" "Ornate Plate" "Overclad Armour" "Paragon Greathelm" "Penetrating Quiver" "Quickslip Shoes" "Rambler Jacket" "Reaping Staff" "Regalia Longsword" "Rending Staff" "Roaring Staff" "Ruination Maul" "Sabre" "Sacramental Robe" "Sacred Focus" "Saintly Crown" "Sanctified Staff" "Sandsworn Sandals" "Searing Wand" "Seastorm Mantle" "Siphoning Wand" "Soaring Mask" "Soaring Spear" "Soaring Targe" "Sorcerous Tiara" "Spiked Spear" "Stalking Bracers" "Stalking Spear" "Stoic Sceptre" "Strife Pick" "Striking Quarterstaff" "Swiftstalker Coat" "Tawhoan Greatclub" "Temple Spear" "Thane Mail" "Thunder Talisman" "Trapper Hood" "Utzaal Cuirass" "Vaal Crest Shield" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Tower Shield" "Vaal Wraps" "Visceral Quiver" "Volant Quiver" "Voltaic Staff" "Voltaic Trap" "Warlock Leggings" "Woven Cap" "Wrath Sceptre" "Wyrmscale Coat"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D3 $type->ut->rare $tier->gear2b !gear_highlightedsize
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	UnidentifiedItemTier >= 2
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Abyssal Cuirass" "Acrid Wand" "Aegis Quarterstaff" "Akoyan Club" "Ancestral Sword" "Ancient Buckler" "Ancient Cuffs" "Apostle Leggings" "Ashbark Talisman" "Attuned Wand" "Austere Garb" "Barbed Bracers" "Baroque Targe" "Cavalry Boots" "Champion Helm" "Charged Dirk" "Charmed Shoes" "Chronal Sceptre" "Cinched Boots" "Clasped Sceptre" "Commander Gauntlets" "Cryptic Helm" "Cultist Gauntlets" "Death Mantle" "Desert Cap" "Divine Crown" "Dragonscale Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Elegant Wraps" "Extravagant Crossbow" "Fanatic Bow" "Fang Talisman" "Faridun Mask" "Feathered Raiment" "Flexed Crossbow" "Flowing Raiment" "Fortified Hammer" "Fortress Sabatons" "Fortress Tower Shield" "Frigid Wand" "Fungal Talisman" "Gemini Crossbow" "Gleaming Cuffs" "Grand Bracers" "Grand Spear" "Guardian Bow" "Heavy Trap" "Hexed Blade" "Imperial Sword" "Jaw Trap" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Masked Greathelm" "Mortuary Sword" "Noble Sabatons" "Opulent Gloves" "Ornate Greaves" "Ornate Knife" "Ornate Mitts" "Ornate Plate" "Overclad Armour" "Paragon Greathelm" "Penetrating Quiver" "Quickslip Shoes" "Rambler Jacket" "Reaping Staff" "Regalia Longsword" "Rending Staff" "Roaring Staff" "Ruination Maul" "Sabre" "Sacramental Robe" "Sacred Focus" "Saintly Crown" "Sanctified Staff" "Sandsworn Sandals" "Searing Wand" "Seastorm Mantle" "Siphoning Wand" "Soaring Mask" "Soaring Spear" "Soaring Targe" "Sorcerous Tiara" "Spiked Spear" "Stalking Bracers" "Stalking Spear" "Stoic Sceptre" "Strife Pick" "Striking Quarterstaff" "Swiftstalker Coat" "Tawhoan Greatclub" "Temple Spear" "Thane Mail" "Thunder Talisman" "Trapper Hood" "Utzaal Cuirass" "Vaal Crest Shield" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Tower Shield" "Vaal Wraps" "Visceral Quiver" "Volant Quiver" "Voltaic Staff" "Voltaic Trap" "Warlock Leggings" "Woven Cap" "Wrath Sceptre" "Wyrmscale Coat"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D3 $type->ut->rare $tier->gear2b !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D3 $type->ut->rare $tier->gear3c !gear_highlightedsize
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	UnidentifiedItemTier >= 3
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D3 $type->ut->rare $tier->gear3c !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	UnidentifiedItemTier >= 2
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D3 $type->ut->rare $tier->gear2c !gear_highlightedsize
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	UnidentifiedItemTier >= 2
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	AreaLevel >= 65
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D3 $type->ut->rare $tier->gear2c !gear_highlightedsize
+Hide # Filtersmith: bases worth crafting on (wands)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	Mirrored False
+	Corrupted False
+	ItemLevel >= 81
+	Rarity Normal Magic
+	Class == "Sceptres" "Staves" "Wands"
+	BaseType == "Dueling Wand" "Galvanic Wand" "Withered Wand"
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D3 $type->endgame->normalcraft->extra $tier->wands !itemproperty_toplevelbased1
+Hide # Filtersmith: bases worth crafting on (t1ideallevel)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	Mirrored False
+	Corrupted False
+	ItemLevel >= 82
+	Rarity Normal Magic
+	BaseType == "Adherent Cuffs" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Balanced Longsword" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Bolting Quarterstaff" "Chiming Staff" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Drakeskin Boots" "Dueling Wand" "Falconer's Jacket" "Fanatic Greathammer" "Flying Spear" "Freebooter Cap" "Galvanic Wand" "Gemini Bow" "Gladiatorial Helm" "Golden Targe" "Greatsword" "Grinning Mask" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Jade Talisman" "Kalguuran Shortsword" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Shortsword" "Obliterator Bow" "Omen Sceptre" "Paralysing Staff" "Polished Bracers" "Primed Quiver" "Rattling Sceptre" "Razor Quarterstaff" "Ritual Dagger" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Sleek Jacket" "Slipstrike Vest" "Soldier Cuirass" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Tower Shield" "Trarthan Cannon" "Tyrant Blade" "Vile Robe" "Warlord Cuirass" "Warmonger Bow" "Withered Wand" "Wolfskin Mantle"
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D5 $type->endgame->normalcraft->any $tier->t1ideallevel !gear_unstyled
+Hide # Filtersmith: bases worth crafting on (t2ideallevel)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	Mirrored False
+	Corrupted False
+	ItemLevel >= 82
+	Rarity Normal Magic
+	BaseType == "Abyssal Cuirass" "Acrid Wand" "Aegis Quarterstaff" "Akoyan Club" "Ancestral Sword" "Ancient Buckler" "Ancient Cuffs" "Apostle Leggings" "Ashbark Talisman" "Attuned Wand" "Austere Garb" "Barbed Bracers" "Baroque Targe" "Cavalry Boots" "Champion Helm" "Charged Dirk" "Charmed Shoes" "Chronal Sceptre" "Cinched Boots" "Clasped Sceptre" "Commander Gauntlets" "Cryptic Helm" "Cultist Gauntlets" "Death Mantle" "Desert Cap" "Divine Crown" "Dragonscale Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Elegant Wraps" "Extravagant Crossbow" "Fanatic Bow" "Fang Talisman" "Faridun Mask" "Feathered Raiment" "Flexed Crossbow" "Flowing Raiment" "Fortified Hammer" "Fortress Sabatons" "Fortress Tower Shield" "Frigid Wand" "Fungal Talisman" "Gemini Crossbow" "Gleaming Cuffs" "Grand Bracers" "Grand Spear" "Guardian Bow" "Heavy Trap" "Hexed Blade" "Imperial Sword" "Jaw Trap" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Masked Greathelm" "Mortuary Sword" "Noble Sabatons" "Opulent Gloves" "Ornate Greaves" "Ornate Knife" "Ornate Mitts" "Ornate Plate" "Overclad Armour" "Paragon Greathelm" "Penetrating Quiver" "Quickslip Shoes" "Rambler Jacket" "Reaping Staff" "Regalia Longsword" "Rending Staff" "Roaring Staff" "Ruination Maul" "Sabre" "Sacramental Robe" "Sacred Focus" "Saintly Crown" "Sanctified Staff" "Sandsworn Sandals" "Searing Wand" "Seastorm Mantle" "Siphoning Wand" "Soaring Mask" "Soaring Spear" "Soaring Targe" "Sorcerous Tiara" "Spiked Spear" "Stalking Bracers" "Stalking Spear" "Stoic Sceptre" "Strife Pick" "Striking Quarterstaff" "Swiftstalker Coat" "Tawhoan Greatclub" "Temple Spear" "Thane Mail" "Thunder Talisman" "Trapper Hood" "Utzaal Cuirass" "Vaal Crest Shield" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Tower Shield" "Vaal Wraps" "Visceral Quiver" "Volant Quiver" "Voltaic Staff" "Voltaic Trap" "Warlock Leggings" "Woven Cap" "Wrath Sceptre" "Wyrmscale Coat"
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D2 $type->endgame->normalcraft->any $tier->t2ideallevel !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (weapons)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	Rarity Normal Magic
+	Class == "Crossbows" "Spears" "Quarterstaves" "One Hand Maces" "Two Hand Maces" "One Hand Swords" "Two Hand Swords" "Daggers" "Sceptres" "Wands" "Staves" "Talismans" "Traps" "Tower Shields" "Targes" "Crest Shields" "Bucklers" "Foci"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D4 $type->endgame->normalcraft->any $tier->t1 !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (armour)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	BaseEnergyShield 0
+	BaseEvasion 0
+	BaseArmour > 0
+	Rarity Normal Magic
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D4 $type->endgame->normalcraft->any $tier->t1 !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (energy-shield)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	BaseEnergyShield > 0
+	BaseEvasion 0
+	BaseArmour 0
+	Rarity Normal Magic
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D4 $type->endgame->normalcraft->any $tier->t1 !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (armour-evasion)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour > 0
+	Rarity Normal Magic
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D4 $type->endgame->normalcraft->any $tier->t1 !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (armour-energy-shield)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	BaseEnergyShield > 0
+	BaseEvasion 0
+	BaseArmour > 0
+	Rarity Normal Magic
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D4 $type->endgame->normalcraft->any $tier->t1 !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (evasion-energy-shield)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	BaseEnergyShield > 0
+	BaseEvasion > 0
+	BaseArmour 0
+	Rarity Normal Magic
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D4 $type->endgame->normalcraft->any $tier->t1 !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (weapons)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	UnidentifiedItemTier <= 1
+	Rarity Rare
+	Class == "Crossbows" "Spears" "Quarterstaves" "One Hand Maces" "Two Hand Maces" "One Hand Swords" "Two Hand Swords" "Daggers" "Sceptres" "Wands" "Staves" "Talismans" "Traps" "Tower Shields" "Targes" "Crest Shields" "Bucklers" "Foci"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D5 $type->rr $tier->t1_top !gear_highlightedsize
+Hide # Filtersmith: gear the build doesn't use (armour)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	UnidentifiedItemTier <= 1
+	BaseEnergyShield 0
+	BaseEvasion 0
+	BaseArmour > 0
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D5 $type->rr $tier->t1_top !gear_highlightedsize
+Hide # Filtersmith: gear the build doesn't use (energy-shield)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	UnidentifiedItemTier <= 1
+	BaseEnergyShield > 0
+	BaseEvasion 0
+	BaseArmour 0
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D5 $type->rr $tier->t1_top !gear_highlightedsize
+Hide # Filtersmith: gear the build doesn't use (armour-evasion)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	UnidentifiedItemTier <= 1
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour > 0
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D5 $type->rr $tier->t1_top !gear_highlightedsize
+Hide # Filtersmith: gear the build doesn't use (armour-energy-shield)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	UnidentifiedItemTier <= 1
+	BaseEnergyShield > 0
+	BaseEvasion 0
+	BaseArmour > 0
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D5 $type->rr $tier->t1_top !gear_highlightedsize
+Hide # Filtersmith: gear the build doesn't use (evasion-energy-shield)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	UnidentifiedItemTier <= 1
+	BaseEnergyShield > 0
+	BaseEvasion > 0
+	BaseArmour 0
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D5 $type->rr $tier->t1_top !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 82
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Adherent Cuffs" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Balanced Longsword" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Bolting Quarterstaff" "Chiming Staff" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Drakeskin Boots" "Dueling Wand" "Falconer's Jacket" "Fanatic Greathammer" "Flying Spear" "Freebooter Cap" "Galvanic Wand" "Gemini Bow" "Gladiatorial Helm" "Golden Targe" "Greatsword" "Grinning Mask" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Jade Talisman" "Kalguuran Shortsword" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Shortsword" "Obliterator Bow" "Omen Sceptre" "Paralysing Staff" "Polished Bracers" "Primed Quiver" "Rattling Sceptre" "Razor Quarterstaff" "Ritual Dagger" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Sleek Jacket" "Slipstrike Vest" "Soldier Cuirass" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Tower Shield" "Trarthan Cannon" "Tyrant Blade" "Vile Robe" "Warlord Cuirass" "Warmonger Bow" "Withered Wand" "Wolfskin Mantle"
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D5 $type->rr $tier->t1_top !gear_highlightedsize
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 82
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Adherent Cuffs" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Balanced Longsword" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Bolting Quarterstaff" "Chiming Staff" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Drakeskin Boots" "Dueling Wand" "Falconer's Jacket" "Fanatic Greathammer" "Flying Spear" "Freebooter Cap" "Galvanic Wand" "Gemini Bow" "Gladiatorial Helm" "Golden Targe" "Greatsword" "Grinning Mask" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Jade Talisman" "Kalguuran Shortsword" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Shortsword" "Obliterator Bow" "Omen Sceptre" "Paralysing Staff" "Polished Bracers" "Primed Quiver" "Rattling Sceptre" "Razor Quarterstaff" "Ritual Dagger" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Sleek Jacket" "Slipstrike Vest" "Soldier Cuirass" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Tower Shield" "Trarthan Cannon" "Tyrant Blade" "Vile Robe" "Warlord Cuirass" "Warmonger Bow" "Withered Wand" "Wolfskin Mantle"
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D5 $type->rr $tier->t1_top !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 65
+	ItemLevel <= 81
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Adherent Cuffs" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Balanced Longsword" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Bolting Quarterstaff" "Chiming Staff" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Drakeskin Boots" "Dueling Wand" "Falconer's Jacket" "Fanatic Greathammer" "Flying Spear" "Freebooter Cap" "Galvanic Wand" "Gemini Bow" "Gladiatorial Helm" "Golden Targe" "Greatsword" "Grinning Mask" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Jade Talisman" "Kalguuran Shortsword" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Shortsword" "Obliterator Bow" "Omen Sceptre" "Paralysing Staff" "Polished Bracers" "Primed Quiver" "Rattling Sceptre" "Razor Quarterstaff" "Ritual Dagger" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Sleek Jacket" "Slipstrike Vest" "Soldier Cuirass" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Tower Shield" "Trarthan Cannon" "Tyrant Blade" "Vile Robe" "Warlord Cuirass" "Warmonger Bow" "Withered Wand" "Wolfskin Mantle"
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->rr $tier->t1_other !gear_highlightedsize
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 65
+	ItemLevel <= 81
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Adherent Cuffs" "Akoyan Spear" "Alpha Talisman" "Amphora Trap" "Ancestral Tiara" "Balanced Longsword" "Blacksteel Crest Shield" "Blacksteel Gauntlets" "Blacksteel Sabatons" "Bolting Quarterstaff" "Chiming Staff" "Cinquedea" "Conjurer Mantle" "Corsair Coat" "Cryptic Crown" "Cryptic Leggings" "Daggerfoot Shoes" "Dark Blade" "Dastard Armour" "Death Mail" "Desert Buckler" "Desolate Crossbow" "Drakeskin Boots" "Dueling Wand" "Falconer's Jacket" "Fanatic Greathammer" "Flying Spear" "Freebooter Cap" "Galvanic Wand" "Gemini Bow" "Gladiatorial Helm" "Golden Targe" "Greatsword" "Grinning Mask" "Holy Longsword" "Honed Dagger" "Imperial Greathelm" "Jade Talisman" "Kalguuran Shortsword" "Maji Talisman" "Marauding Mace" "Massive Greathammer" "Massive Mitts" "Masterwork Trap" "Mechanised Trap" "Messer" "Molten Shortsword" "Obliterator Bow" "Omen Sceptre" "Paralysing Staff" "Polished Bracers" "Primed Quiver" "Rattling Sceptre" "Razor Quarterstaff" "Ritual Dagger" "Secured Wraps" "Sekhema Sandals" "Siege Crossbow" "Sinister Quarterstaff" "Sirenscale Gloves" "Skullcrusher Quarterstaff" "Sleek Jacket" "Slipstrike Vest" "Soldier Cuirass" "Storm Dagger" "Tasalian Focus" "Tasalian Greaves" "Tawhoan Tower Shield" "Trarthan Cannon" "Tyrant Blade" "Vile Robe" "Warlord Cuirass" "Warmonger Bow" "Withered Wand" "Wolfskin Mantle"
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->rr $tier->t1_other !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 82
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Abyssal Cuirass" "Acrid Wand" "Aegis Quarterstaff" "Akoyan Club" "Ancestral Sword" "Ancient Buckler" "Ancient Cuffs" "Apostle Leggings" "Ashbark Talisman" "Attuned Wand" "Austere Garb" "Barbed Bracers" "Baroque Targe" "Cavalry Boots" "Champion Helm" "Charged Dirk" "Charmed Shoes" "Chronal Sceptre" "Cinched Boots" "Clasped Sceptre" "Commander Gauntlets" "Cryptic Helm" "Cultist Gauntlets" "Death Mantle" "Desert Cap" "Divine Crown" "Dragonscale Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Elegant Wraps" "Extravagant Crossbow" "Fanatic Bow" "Fang Talisman" "Faridun Mask" "Feathered Raiment" "Flexed Crossbow" "Flowing Raiment" "Fortified Hammer" "Fortress Sabatons" "Fortress Tower Shield" "Frigid Wand" "Fungal Talisman" "Gemini Crossbow" "Gleaming Cuffs" "Grand Bracers" "Grand Spear" "Guardian Bow" "Heavy Trap" "Hexed Blade" "Imperial Sword" "Jaw Trap" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Masked Greathelm" "Mortuary Sword" "Noble Sabatons" "Opulent Gloves" "Ornate Greaves" "Ornate Knife" "Ornate Mitts" "Ornate Plate" "Overclad Armour" "Paragon Greathelm" "Penetrating Quiver" "Quickslip Shoes" "Rambler Jacket" "Reaping Staff" "Regalia Longsword" "Rending Staff" "Roaring Staff" "Ruination Maul" "Sabre" "Sacramental Robe" "Sacred Focus" "Saintly Crown" "Sanctified Staff" "Sandsworn Sandals" "Searing Wand" "Seastorm Mantle" "Siphoning Wand" "Soaring Mask" "Soaring Spear" "Soaring Targe" "Sorcerous Tiara" "Spiked Spear" "Stalking Bracers" "Stalking Spear" "Stoic Sceptre" "Strife Pick" "Striking Quarterstaff" "Swiftstalker Coat" "Tawhoan Greatclub" "Temple Spear" "Thane Mail" "Thunder Talisman" "Trapper Hood" "Utzaal Cuirass" "Vaal Crest Shield" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Tower Shield" "Vaal Wraps" "Visceral Quiver" "Volant Quiver" "Voltaic Staff" "Voltaic Trap" "Warlock Leggings" "Woven Cap" "Wrath Sceptre" "Wyrmscale Coat"
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->rr $tier->t2_top !gear_highlightedsize
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 82
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Abyssal Cuirass" "Acrid Wand" "Aegis Quarterstaff" "Akoyan Club" "Ancestral Sword" "Ancient Buckler" "Ancient Cuffs" "Apostle Leggings" "Ashbark Talisman" "Attuned Wand" "Austere Garb" "Barbed Bracers" "Baroque Targe" "Cavalry Boots" "Champion Helm" "Charged Dirk" "Charmed Shoes" "Chronal Sceptre" "Cinched Boots" "Clasped Sceptre" "Commander Gauntlets" "Cryptic Helm" "Cultist Gauntlets" "Death Mantle" "Desert Cap" "Divine Crown" "Dragonscale Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Elegant Wraps" "Extravagant Crossbow" "Fanatic Bow" "Fang Talisman" "Faridun Mask" "Feathered Raiment" "Flexed Crossbow" "Flowing Raiment" "Fortified Hammer" "Fortress Sabatons" "Fortress Tower Shield" "Frigid Wand" "Fungal Talisman" "Gemini Crossbow" "Gleaming Cuffs" "Grand Bracers" "Grand Spear" "Guardian Bow" "Heavy Trap" "Hexed Blade" "Imperial Sword" "Jaw Trap" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Masked Greathelm" "Mortuary Sword" "Noble Sabatons" "Opulent Gloves" "Ornate Greaves" "Ornate Knife" "Ornate Mitts" "Ornate Plate" "Overclad Armour" "Paragon Greathelm" "Penetrating Quiver" "Quickslip Shoes" "Rambler Jacket" "Reaping Staff" "Regalia Longsword" "Rending Staff" "Roaring Staff" "Ruination Maul" "Sabre" "Sacramental Robe" "Sacred Focus" "Saintly Crown" "Sanctified Staff" "Sandsworn Sandals" "Searing Wand" "Seastorm Mantle" "Siphoning Wand" "Soaring Mask" "Soaring Spear" "Soaring Targe" "Sorcerous Tiara" "Spiked Spear" "Stalking Bracers" "Stalking Spear" "Stoic Sceptre" "Strife Pick" "Striking Quarterstaff" "Swiftstalker Coat" "Tawhoan Greatclub" "Temple Spear" "Thane Mail" "Thunder Talisman" "Trapper Hood" "Utzaal Cuirass" "Vaal Crest Shield" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Tower Shield" "Vaal Wraps" "Visceral Quiver" "Volant Quiver" "Voltaic Staff" "Voltaic Trap" "Warlock Leggings" "Woven Cap" "Wrath Sceptre" "Wyrmscale Coat"
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->rr $tier->t2_top !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 75
+	ItemLevel <= 81
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Abyssal Cuirass" "Acrid Wand" "Aegis Quarterstaff" "Akoyan Club" "Ancestral Sword" "Ancient Buckler" "Ancient Cuffs" "Apostle Leggings" "Ashbark Talisman" "Attuned Wand" "Austere Garb" "Barbed Bracers" "Baroque Targe" "Cavalry Boots" "Champion Helm" "Charged Dirk" "Charmed Shoes" "Chronal Sceptre" "Cinched Boots" "Clasped Sceptre" "Commander Gauntlets" "Cryptic Helm" "Cultist Gauntlets" "Death Mantle" "Desert Cap" "Divine Crown" "Dragonscale Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Elegant Wraps" "Extravagant Crossbow" "Fanatic Bow" "Fang Talisman" "Faridun Mask" "Feathered Raiment" "Flexed Crossbow" "Flowing Raiment" "Fortified Hammer" "Fortress Sabatons" "Fortress Tower Shield" "Frigid Wand" "Fungal Talisman" "Gemini Crossbow" "Gleaming Cuffs" "Grand Bracers" "Grand Spear" "Guardian Bow" "Heavy Trap" "Hexed Blade" "Imperial Sword" "Jaw Trap" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Masked Greathelm" "Mortuary Sword" "Noble Sabatons" "Opulent Gloves" "Ornate Greaves" "Ornate Knife" "Ornate Mitts" "Ornate Plate" "Overclad Armour" "Paragon Greathelm" "Penetrating Quiver" "Quickslip Shoes" "Rambler Jacket" "Reaping Staff" "Regalia Longsword" "Rending Staff" "Roaring Staff" "Ruination Maul" "Sabre" "Sacramental Robe" "Sacred Focus" "Saintly Crown" "Sanctified Staff" "Sandsworn Sandals" "Searing Wand" "Seastorm Mantle" "Siphoning Wand" "Soaring Mask" "Soaring Spear" "Soaring Targe" "Sorcerous Tiara" "Spiked Spear" "Stalking Bracers" "Stalking Spear" "Stoic Sceptre" "Strife Pick" "Striking Quarterstaff" "Swiftstalker Coat" "Tawhoan Greatclub" "Temple Spear" "Thane Mail" "Thunder Talisman" "Trapper Hood" "Utzaal Cuirass" "Vaal Crest Shield" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Tower Shield" "Vaal Wraps" "Visceral Quiver" "Volant Quiver" "Voltaic Staff" "Voltaic Trap" "Warlock Leggings" "Woven Cap" "Wrath Sceptre" "Wyrmscale Coat"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D3 $type->rr $tier->t2_a1 !gear_weakrare1
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 75
+	ItemLevel <= 81
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Abyssal Cuirass" "Acrid Wand" "Aegis Quarterstaff" "Akoyan Club" "Ancestral Sword" "Ancient Buckler" "Ancient Cuffs" "Apostle Leggings" "Ashbark Talisman" "Attuned Wand" "Austere Garb" "Barbed Bracers" "Baroque Targe" "Cavalry Boots" "Champion Helm" "Charged Dirk" "Charmed Shoes" "Chronal Sceptre" "Cinched Boots" "Clasped Sceptre" "Commander Gauntlets" "Cryptic Helm" "Cultist Gauntlets" "Death Mantle" "Desert Cap" "Divine Crown" "Dragonscale Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Elegant Wraps" "Extravagant Crossbow" "Fanatic Bow" "Fang Talisman" "Faridun Mask" "Feathered Raiment" "Flexed Crossbow" "Flowing Raiment" "Fortified Hammer" "Fortress Sabatons" "Fortress Tower Shield" "Frigid Wand" "Fungal Talisman" "Gemini Crossbow" "Gleaming Cuffs" "Grand Bracers" "Grand Spear" "Guardian Bow" "Heavy Trap" "Hexed Blade" "Imperial Sword" "Jaw Trap" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Masked Greathelm" "Mortuary Sword" "Noble Sabatons" "Opulent Gloves" "Ornate Greaves" "Ornate Knife" "Ornate Mitts" "Ornate Plate" "Overclad Armour" "Paragon Greathelm" "Penetrating Quiver" "Quickslip Shoes" "Rambler Jacket" "Reaping Staff" "Regalia Longsword" "Rending Staff" "Roaring Staff" "Ruination Maul" "Sabre" "Sacramental Robe" "Sacred Focus" "Saintly Crown" "Sanctified Staff" "Sandsworn Sandals" "Searing Wand" "Seastorm Mantle" "Siphoning Wand" "Soaring Mask" "Soaring Spear" "Soaring Targe" "Sorcerous Tiara" "Spiked Spear" "Stalking Bracers" "Stalking Spear" "Stoic Sceptre" "Strife Pick" "Striking Quarterstaff" "Swiftstalker Coat" "Tawhoan Greatclub" "Temple Spear" "Thane Mail" "Thunder Talisman" "Trapper Hood" "Utzaal Cuirass" "Vaal Crest Shield" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Tower Shield" "Vaal Wraps" "Visceral Quiver" "Volant Quiver" "Voltaic Staff" "Voltaic Trap" "Warlock Leggings" "Woven Cap" "Wrath Sceptre" "Wyrmscale Coat"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D3 $type->rr $tier->t2_a1 !gear_weakrare1
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 65
+	ItemLevel <= 74
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Abyssal Cuirass" "Acrid Wand" "Aegis Quarterstaff" "Akoyan Club" "Ancestral Sword" "Ancient Buckler" "Ancient Cuffs" "Apostle Leggings" "Ashbark Talisman" "Attuned Wand" "Austere Garb" "Barbed Bracers" "Baroque Targe" "Cavalry Boots" "Champion Helm" "Charged Dirk" "Charmed Shoes" "Chronal Sceptre" "Cinched Boots" "Clasped Sceptre" "Commander Gauntlets" "Cryptic Helm" "Cultist Gauntlets" "Death Mantle" "Desert Cap" "Divine Crown" "Dragonscale Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Elegant Wraps" "Extravagant Crossbow" "Fanatic Bow" "Fang Talisman" "Faridun Mask" "Feathered Raiment" "Flexed Crossbow" "Flowing Raiment" "Fortified Hammer" "Fortress Sabatons" "Fortress Tower Shield" "Frigid Wand" "Fungal Talisman" "Gemini Crossbow" "Gleaming Cuffs" "Grand Bracers" "Grand Spear" "Guardian Bow" "Heavy Trap" "Hexed Blade" "Imperial Sword" "Jaw Trap" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Masked Greathelm" "Mortuary Sword" "Noble Sabatons" "Opulent Gloves" "Ornate Greaves" "Ornate Knife" "Ornate Mitts" "Ornate Plate" "Overclad Armour" "Paragon Greathelm" "Penetrating Quiver" "Quickslip Shoes" "Rambler Jacket" "Reaping Staff" "Regalia Longsword" "Rending Staff" "Roaring Staff" "Ruination Maul" "Sabre" "Sacramental Robe" "Sacred Focus" "Saintly Crown" "Sanctified Staff" "Sandsworn Sandals" "Searing Wand" "Seastorm Mantle" "Siphoning Wand" "Soaring Mask" "Soaring Spear" "Soaring Targe" "Sorcerous Tiara" "Spiked Spear" "Stalking Bracers" "Stalking Spear" "Stoic Sceptre" "Strife Pick" "Striking Quarterstaff" "Swiftstalker Coat" "Tawhoan Greatclub" "Temple Spear" "Thane Mail" "Thunder Talisman" "Trapper Hood" "Utzaal Cuirass" "Vaal Crest Shield" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Tower Shield" "Vaal Wraps" "Visceral Quiver" "Volant Quiver" "Voltaic Staff" "Voltaic Trap" "Warlock Leggings" "Woven Cap" "Wrath Sceptre" "Wyrmscale Coat"
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->rr $tier->t2_other !gear_highlightedsize
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 65
+	ItemLevel <= 74
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Abyssal Cuirass" "Acrid Wand" "Aegis Quarterstaff" "Akoyan Club" "Ancestral Sword" "Ancient Buckler" "Ancient Cuffs" "Apostle Leggings" "Ashbark Talisman" "Attuned Wand" "Austere Garb" "Barbed Bracers" "Baroque Targe" "Cavalry Boots" "Champion Helm" "Charged Dirk" "Charmed Shoes" "Chronal Sceptre" "Cinched Boots" "Clasped Sceptre" "Commander Gauntlets" "Cryptic Helm" "Cultist Gauntlets" "Death Mantle" "Desert Cap" "Divine Crown" "Dragonscale Boots" "Dreaming Quarterstaff" "Elegant Crossbow" "Elegant Wraps" "Extravagant Crossbow" "Fanatic Bow" "Fang Talisman" "Faridun Mask" "Feathered Raiment" "Flexed Crossbow" "Flowing Raiment" "Fortified Hammer" "Fortress Sabatons" "Fortress Tower Shield" "Frigid Wand" "Fungal Talisman" "Gemini Crossbow" "Gleaming Cuffs" "Grand Bracers" "Grand Spear" "Guardian Bow" "Heavy Trap" "Hexed Blade" "Imperial Sword" "Jaw Trap" "Kamasan Tiara" "Khanda" "Leyline Focus" "Luxurious Slippers" "Masked Greathelm" "Mortuary Sword" "Noble Sabatons" "Opulent Gloves" "Ornate Greaves" "Ornate Knife" "Ornate Mitts" "Ornate Plate" "Overclad Armour" "Paragon Greathelm" "Penetrating Quiver" "Quickslip Shoes" "Rambler Jacket" "Reaping Staff" "Regalia Longsword" "Rending Staff" "Roaring Staff" "Ruination Maul" "Sabre" "Sacramental Robe" "Sacred Focus" "Saintly Crown" "Sanctified Staff" "Sandsworn Sandals" "Searing Wand" "Seastorm Mantle" "Siphoning Wand" "Soaring Mask" "Soaring Spear" "Soaring Targe" "Sorcerous Tiara" "Spiked Spear" "Stalking Bracers" "Stalking Spear" "Stoic Sceptre" "Strife Pick" "Striking Quarterstaff" "Swiftstalker Coat" "Tawhoan Greatclub" "Temple Spear" "Thane Mail" "Thunder Talisman" "Trapper Hood" "Utzaal Cuirass" "Vaal Crest Shield" "Vaal Gloves" "Vaal Greaves" "Vaal Mitts" "Vaal Tower Shield" "Vaal Wraps" "Visceral Quiver" "Volant Quiver" "Voltaic Staff" "Voltaic Trap" "Warlock Leggings" "Woven Cap" "Wrath Sceptre" "Wyrmscale Coat"
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->rr $tier->t2_other !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 82
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D3 $type->rr $tier->t3_top !gear_weakrare1
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 82
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D3 $type->rr $tier->t3_top !gear_weakrare1
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 75
+	ItemLevel <= 81
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	SetFontSize 30
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 190
+#### in front of: Show # %D2 $type->rr $tier->t3_a1 !gear_weakrare2
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 75
+	ItemLevel <= 81
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	SetFontSize 30
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 190
+#### in front of: Show # %D2 $type->rr $tier->t3_a1 !gear_weakrare2
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 70
+	ItemLevel <= 74
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D3 $type->rr $tier->t3_a2 !gear_weakrare1
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 70
+	ItemLevel <= 74
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D3 $type->rr $tier->t3_a2 !gear_weakrare1
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 65
+	ItemLevel <= 69
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->rr $tier->t3_other !gear_highlightedsize
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 65
+	ItemLevel <= 69
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Adorned Coat" "Adorned Gloves" "Aegis Buckler" "Aeonic Quarterstaff" "Anvil Maul" "Arcane Raiment" "Archon Crown" "Arsonist's Trap" "Ashen Staff" "Assassin Garb" "Belted Coat" "Blacksteel Tower Shield" "Bladed Shoes" "Bold Sabatons" "Bone Wand" "Bound Cuffs" "Bound Sandals" "Brigand Mask" "Bulwark Greaves" "Chieftain Bow" "Clockwork Trap" "Commander Sword" "Condemned Talisman" "Conqueror Plate" "Corvus Mantle" "Covert Hood" "Crescent Dagger" "Crown Mace" "Death Mask" "Destroyer Mitts" "Dread Longsword" "Druidic Crown" "Druidic Focus" "Druidic Staff" "Elaborate Sandals" "Embroidered Boots" "Engraved Bracers" "Engraved Crossbow" "Enlightened Robe" "Faithful Leggings" "Flanged Mace" "Gallant Helm" "Gelid Staff" "Goliath Greathelm" "Grand Targe" "Grim Gloves" "Guardian Greathelm" "Guardian Spear" "Gutspike Buckler" "Hardened Bracers" "Heroic Armour" "Hook Trap" "Infernal Crossbow" "Intricate Crest Shield" "Intricate Crossbow" "Ironwood Greathammer" "Knightly Mitts" "Leatherplate Boots" "Lethal Trap" "Lithe Blade" "Lunar Quarterstaff" "Machete" "Magus Tiara" "Maji Platemail" "Mammoth Targe" "Midnight Dirk" "Molten Hammer" "Oracular Focus" "Orichalcum Spear" "Ornate Buckler" "Ornate Gauntlets" "Ornate Longsword" "Parrying Dagger" "Pearl Buckler" "Pious Leggings" "Pious Quarterstaff" "Plate Piercer" "Plumed Cap" "Pronged Spear" "Pyrophyte Staff" "Refined Trap" "Righteous Cuffs" "Royal Tower Shield" "Runic Shortsword" "Sacred Maul" "Seaglass Spear" "Sekheman Crest Shield" "Shrine Sceptre" "Signet Cuffs" "Simple Dagger" "Skycrown Tiara" "Spectral Kris" "Spiny Talisman" "Steelmail Gauntlets" "Stout Crossbow" "Temporal Blade" "Totemic Greaves" "Tournament Mail" "Toxic Quiver" "Two-Point Quiver" "Umbral Garb" "Utility Wraps" "Vampiric Sword" "Venerated Mantle" "Veteran Sabatons" "Volatile Wand" "Wanderer Shoes" "War Wraps" "Warbow" "Warded Helm" "Warmonger Greathelm" "Wildwood Talisman" "Zenith Vestments"
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->rr $tier->t3_other !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 75
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Anima Quarterstaff" "Attuned Focus" "Aureate Targe" "Blunt Quiver" "Buckled Wraps" "Burnished Gauntlets" "Cavalry Bow" "Closed Helm" "Conscripted Instrument" "Corsair Cap" "Covered Sabatons" "Cursed Blade" "Decorated Helm" "Defiant Tower Shield" "Deified Crest Shield" "Detailed Mitts" "Edged Buckler" "Embroidered Gloves" "Empyreal Crest Shield" "Esoteric Crossbow" "Execratus Hammer" "Exquisite Vest" "Fierce Greathelm" "Fine Bracers" "Flamberge" "Flared Boots" "Flax Sandals" "Flexile Sabatons" "Furtive Wraps" "Giant Maul" "Gilded Vestments" "Gilt Leggings" "Gladiator Armour" "Glorious Plate" "Goldcast Cuffs" "Gothic Sword" "Graceful Quarterstaff" "Hardleather Coat" "Havoc Raiment" "Heavy Bow" "Helix Spear" "Hungering Longsword" "Hunting Shoes" "Intricate Gloves" "Ironwood Shortbow" "Jade Tiara" "Kalguuran Cuffs" "Lamellar Mail" "Laminate Buckler" "Lavish Crown" "Lead Trap" "Leatherbound Hood" "Lizardscale Boots" "Lumbering Talisman" "Lumen Mace" "Mail Breaker" "Medallion Trap" "Monastic Garb" "Mosaic Targe" "Noble Circlet" "Pauascale Gloves" "Phalanx Tower Shield" "Phantom Kris" "Plate Gauntlets" "Precise Greathammer" "Radiant Focus" "Reckoner Jacket" "Reefsteel Greaves" "Revered Vestments" "Roaring Talisman" "Sentinel Greathelm" "Serrated Quiver" "Shaded Mask" "Smooth Quarterstaff" "Solid Mask" "Spined Bracers" "Spiral Wraps" "Steelpoint Shoes" "Strider Vest" "Striking Spear" "Studded Sandals" "Titan Mitts" "Torment Club" "Twilight Tiara" "Velour Shoes" "Velvet Cap" "Weaver Leggings" "Wingbeat Talisman"
+	SetFontSize 30
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 190
+#### in front of: Show # %D1 $type->rr $tier->t4_a1 !gear_weakrare2
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 75
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Anima Quarterstaff" "Attuned Focus" "Aureate Targe" "Blunt Quiver" "Buckled Wraps" "Burnished Gauntlets" "Cavalry Bow" "Closed Helm" "Conscripted Instrument" "Corsair Cap" "Covered Sabatons" "Cursed Blade" "Decorated Helm" "Defiant Tower Shield" "Deified Crest Shield" "Detailed Mitts" "Edged Buckler" "Embroidered Gloves" "Empyreal Crest Shield" "Esoteric Crossbow" "Execratus Hammer" "Exquisite Vest" "Fierce Greathelm" "Fine Bracers" "Flamberge" "Flared Boots" "Flax Sandals" "Flexile Sabatons" "Furtive Wraps" "Giant Maul" "Gilded Vestments" "Gilt Leggings" "Gladiator Armour" "Glorious Plate" "Goldcast Cuffs" "Gothic Sword" "Graceful Quarterstaff" "Hardleather Coat" "Havoc Raiment" "Heavy Bow" "Helix Spear" "Hungering Longsword" "Hunting Shoes" "Intricate Gloves" "Ironwood Shortbow" "Jade Tiara" "Kalguuran Cuffs" "Lamellar Mail" "Laminate Buckler" "Lavish Crown" "Lead Trap" "Leatherbound Hood" "Lizardscale Boots" "Lumbering Talisman" "Lumen Mace" "Mail Breaker" "Medallion Trap" "Monastic Garb" "Mosaic Targe" "Noble Circlet" "Pauascale Gloves" "Phalanx Tower Shield" "Phantom Kris" "Plate Gauntlets" "Precise Greathammer" "Radiant Focus" "Reckoner Jacket" "Reefsteel Greaves" "Revered Vestments" "Roaring Talisman" "Sentinel Greathelm" "Serrated Quiver" "Shaded Mask" "Smooth Quarterstaff" "Solid Mask" "Spined Bracers" "Spiral Wraps" "Steelpoint Shoes" "Strider Vest" "Striking Spear" "Studded Sandals" "Titan Mitts" "Torment Club" "Twilight Tiara" "Velour Shoes" "Velvet Cap" "Weaver Leggings" "Wingbeat Talisman"
+	SetFontSize 30
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 190
+#### in front of: Show # %D1 $type->rr $tier->t4_a1 !gear_weakrare2
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 70
+	ItemLevel <= 74
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Anima Quarterstaff" "Attuned Focus" "Aureate Targe" "Blunt Quiver" "Buckled Wraps" "Burnished Gauntlets" "Cavalry Bow" "Closed Helm" "Conscripted Instrument" "Corsair Cap" "Covered Sabatons" "Cursed Blade" "Decorated Helm" "Defiant Tower Shield" "Deified Crest Shield" "Detailed Mitts" "Edged Buckler" "Embroidered Gloves" "Empyreal Crest Shield" "Esoteric Crossbow" "Execratus Hammer" "Exquisite Vest" "Fierce Greathelm" "Fine Bracers" "Flamberge" "Flared Boots" "Flax Sandals" "Flexile Sabatons" "Furtive Wraps" "Giant Maul" "Gilded Vestments" "Gilt Leggings" "Gladiator Armour" "Glorious Plate" "Goldcast Cuffs" "Gothic Sword" "Graceful Quarterstaff" "Hardleather Coat" "Havoc Raiment" "Heavy Bow" "Helix Spear" "Hungering Longsword" "Hunting Shoes" "Intricate Gloves" "Ironwood Shortbow" "Jade Tiara" "Kalguuran Cuffs" "Lamellar Mail" "Laminate Buckler" "Lavish Crown" "Lead Trap" "Leatherbound Hood" "Lizardscale Boots" "Lumbering Talisman" "Lumen Mace" "Mail Breaker" "Medallion Trap" "Monastic Garb" "Mosaic Targe" "Noble Circlet" "Pauascale Gloves" "Phalanx Tower Shield" "Phantom Kris" "Plate Gauntlets" "Precise Greathammer" "Radiant Focus" "Reckoner Jacket" "Reefsteel Greaves" "Revered Vestments" "Roaring Talisman" "Sentinel Greathelm" "Serrated Quiver" "Shaded Mask" "Smooth Quarterstaff" "Solid Mask" "Spined Bracers" "Spiral Wraps" "Steelpoint Shoes" "Strider Vest" "Striking Spear" "Studded Sandals" "Titan Mitts" "Torment Club" "Twilight Tiara" "Velour Shoes" "Velvet Cap" "Weaver Leggings" "Wingbeat Talisman"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D2 $type->rr $tier->t4_a2 !gear_weakrare1
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 70
+	ItemLevel <= 74
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Anima Quarterstaff" "Attuned Focus" "Aureate Targe" "Blunt Quiver" "Buckled Wraps" "Burnished Gauntlets" "Cavalry Bow" "Closed Helm" "Conscripted Instrument" "Corsair Cap" "Covered Sabatons" "Cursed Blade" "Decorated Helm" "Defiant Tower Shield" "Deified Crest Shield" "Detailed Mitts" "Edged Buckler" "Embroidered Gloves" "Empyreal Crest Shield" "Esoteric Crossbow" "Execratus Hammer" "Exquisite Vest" "Fierce Greathelm" "Fine Bracers" "Flamberge" "Flared Boots" "Flax Sandals" "Flexile Sabatons" "Furtive Wraps" "Giant Maul" "Gilded Vestments" "Gilt Leggings" "Gladiator Armour" "Glorious Plate" "Goldcast Cuffs" "Gothic Sword" "Graceful Quarterstaff" "Hardleather Coat" "Havoc Raiment" "Heavy Bow" "Helix Spear" "Hungering Longsword" "Hunting Shoes" "Intricate Gloves" "Ironwood Shortbow" "Jade Tiara" "Kalguuran Cuffs" "Lamellar Mail" "Laminate Buckler" "Lavish Crown" "Lead Trap" "Leatherbound Hood" "Lizardscale Boots" "Lumbering Talisman" "Lumen Mace" "Mail Breaker" "Medallion Trap" "Monastic Garb" "Mosaic Targe" "Noble Circlet" "Pauascale Gloves" "Phalanx Tower Shield" "Phantom Kris" "Plate Gauntlets" "Precise Greathammer" "Radiant Focus" "Reckoner Jacket" "Reefsteel Greaves" "Revered Vestments" "Roaring Talisman" "Sentinel Greathelm" "Serrated Quiver" "Shaded Mask" "Smooth Quarterstaff" "Solid Mask" "Spined Bracers" "Spiral Wraps" "Steelpoint Shoes" "Strider Vest" "Striking Spear" "Studded Sandals" "Titan Mitts" "Torment Club" "Twilight Tiara" "Velour Shoes" "Velvet Cap" "Weaver Leggings" "Wingbeat Talisman"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D2 $type->rr $tier->t4_a2 !gear_weakrare1
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 65
+	ItemLevel <= 69
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	BaseType == "Anima Quarterstaff" "Attuned Focus" "Aureate Targe" "Blunt Quiver" "Buckled Wraps" "Burnished Gauntlets" "Cavalry Bow" "Closed Helm" "Conscripted Instrument" "Corsair Cap" "Covered Sabatons" "Cursed Blade" "Decorated Helm" "Defiant Tower Shield" "Deified Crest Shield" "Detailed Mitts" "Edged Buckler" "Embroidered Gloves" "Empyreal Crest Shield" "Esoteric Crossbow" "Execratus Hammer" "Exquisite Vest" "Fierce Greathelm" "Fine Bracers" "Flamberge" "Flared Boots" "Flax Sandals" "Flexile Sabatons" "Furtive Wraps" "Giant Maul" "Gilded Vestments" "Gilt Leggings" "Gladiator Armour" "Glorious Plate" "Goldcast Cuffs" "Gothic Sword" "Graceful Quarterstaff" "Hardleather Coat" "Havoc Raiment" "Heavy Bow" "Helix Spear" "Hungering Longsword" "Hunting Shoes" "Intricate Gloves" "Ironwood Shortbow" "Jade Tiara" "Kalguuran Cuffs" "Lamellar Mail" "Laminate Buckler" "Lavish Crown" "Lead Trap" "Leatherbound Hood" "Lizardscale Boots" "Lumbering Talisman" "Lumen Mace" "Mail Breaker" "Medallion Trap" "Monastic Garb" "Mosaic Targe" "Noble Circlet" "Pauascale Gloves" "Phalanx Tower Shield" "Phantom Kris" "Plate Gauntlets" "Precise Greathammer" "Radiant Focus" "Reckoner Jacket" "Reefsteel Greaves" "Revered Vestments" "Roaring Talisman" "Sentinel Greathelm" "Serrated Quiver" "Shaded Mask" "Smooth Quarterstaff" "Solid Mask" "Spined Bracers" "Spiral Wraps" "Steelpoint Shoes" "Strider Vest" "Striking Spear" "Studded Sandals" "Titan Mitts" "Torment Club" "Twilight Tiara" "Velour Shoes" "Velvet Cap" "Weaver Leggings" "Wingbeat Talisman"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D3 $type->rr $tier->t4_other !gear_weakrare1
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 65
+	ItemLevel <= 69
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	BaseType == "Anima Quarterstaff" "Attuned Focus" "Aureate Targe" "Blunt Quiver" "Buckled Wraps" "Burnished Gauntlets" "Cavalry Bow" "Closed Helm" "Conscripted Instrument" "Corsair Cap" "Covered Sabatons" "Cursed Blade" "Decorated Helm" "Defiant Tower Shield" "Deified Crest Shield" "Detailed Mitts" "Edged Buckler" "Embroidered Gloves" "Empyreal Crest Shield" "Esoteric Crossbow" "Execratus Hammer" "Exquisite Vest" "Fierce Greathelm" "Fine Bracers" "Flamberge" "Flared Boots" "Flax Sandals" "Flexile Sabatons" "Furtive Wraps" "Giant Maul" "Gilded Vestments" "Gilt Leggings" "Gladiator Armour" "Glorious Plate" "Goldcast Cuffs" "Gothic Sword" "Graceful Quarterstaff" "Hardleather Coat" "Havoc Raiment" "Heavy Bow" "Helix Spear" "Hungering Longsword" "Hunting Shoes" "Intricate Gloves" "Ironwood Shortbow" "Jade Tiara" "Kalguuran Cuffs" "Lamellar Mail" "Laminate Buckler" "Lavish Crown" "Lead Trap" "Leatherbound Hood" "Lizardscale Boots" "Lumbering Talisman" "Lumen Mace" "Mail Breaker" "Medallion Trap" "Monastic Garb" "Mosaic Targe" "Noble Circlet" "Pauascale Gloves" "Phalanx Tower Shield" "Phantom Kris" "Plate Gauntlets" "Precise Greathammer" "Radiant Focus" "Reckoner Jacket" "Reefsteel Greaves" "Revered Vestments" "Roaring Talisman" "Sentinel Greathelm" "Serrated Quiver" "Shaded Mask" "Smooth Quarterstaff" "Solid Mask" "Spined Bracers" "Spiral Wraps" "Steelpoint Shoes" "Strider Vest" "Striking Spear" "Studded Sandals" "Titan Mitts" "Torment Club" "Twilight Tiara" "Velour Shoes" "Velvet Cap" "Weaver Leggings" "Wingbeat Talisman"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D3 $type->rr $tier->t4_other !gear_weakrare1
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 75
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	SetFontSize 30
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 190
+#### in front of: Show # %D1 $type->rr $tier->t5_a1 !gear_weakrare2
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 75
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	SetFontSize 30
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 190
+#### in front of: Show # %D1 $type->rr $tier->t5_a1 !gear_weakrare2
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 70
+	ItemLevel <= 74
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	SetFontSize 30
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 190
+#### in front of: Show # %D2 $type->rr $tier->t5_a2 !gear_weakrare2
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 70
+	ItemLevel <= 74
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	SetFontSize 30
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 190
+#### in front of: Show # %D2 $type->rr $tier->t5_a2 !gear_weakrare2
+Show # Filtersmith: rare of the build (weapons)
+	ItemLevel >= 65
+	ItemLevel <= 69
+	Rarity Rare
+	Class == "Bows" "Quivers"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D3 $type->rr $tier->t5_other !gear_weakrare1
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	ItemLevel >= 65
+	ItemLevel <= 69
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	SetFontSize 32
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 240
+#### in front of: Show # %D3 $type->rr $tier->t5_other !gear_weakrare1
+Hide # Filtersmith: Scrolls of Wisdom (hide)
+	Class == "Stackable Currency"
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
+Show # Filtersmith: rare of the build (evasion)
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour 0
+	Rarity Rare
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel <= 64
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->leveling->rare->armours $tier->ev !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	Rarity Rare
+	Class == "Bows"
+	AreaLevel <= 64
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->leveling->rare->weapons $tier->bows !gear_highlightedsize
+Show # Filtersmith: rare of the build (weapons)
+	Rarity Rare
+	Class == "Quivers"
+	AreaLevel <= 64
+	SetFontSize 36
+	SetTextColor 30 42 16
+	SetBorderColor 106 122 42
+	SetBackgroundColor 230 224 168 255
+#### in front of: Show # %D4 $type->leveling->rare->weapons $tier->quivers !gear_highlightedsize
+Hide # Filtersmith: gear the build doesn't use (weapons)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	Rarity Normal Magic
+	Class == "Crossbows" "Spears" "Quarterstaves" "One Hand Maces" "Two Hand Maces" "One Hand Swords" "Two Hand Swords" "Daggers" "Sceptres" "Wands" "Staves" "Talismans" "Traps" "Tower Shields" "Targes" "Crest Shields" "Bucklers" "Foci"
+	AreaLevel >= 17
+	AreaLevel <= 64
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D3 $type->leveling->normalmagic->armours $tier->ar !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (armour)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	BaseEnergyShield 0
+	BaseEvasion 0
+	BaseArmour > 0
+	Rarity Normal Magic
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 17
+	AreaLevel <= 64
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D3 $type->leveling->normalmagic->armours $tier->ar !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (energy-shield)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	BaseEnergyShield > 0
+	BaseEvasion 0
+	BaseArmour 0
+	Rarity Normal Magic
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 17
+	AreaLevel <= 64
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D3 $type->leveling->normalmagic->armours $tier->ar !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (armour-evasion)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	BaseEnergyShield 0
+	BaseEvasion > 0
+	BaseArmour > 0
+	Rarity Normal Magic
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 17
+	AreaLevel <= 64
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D3 $type->leveling->normalmagic->armours $tier->ar !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (armour-energy-shield)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	BaseEnergyShield > 0
+	BaseEvasion 0
+	BaseArmour > 0
+	Rarity Normal Magic
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 17
+	AreaLevel <= 64
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D3 $type->leveling->normalmagic->armours $tier->ar !gear_unstyled
+Hide # Filtersmith: gear the build doesn't use (evasion-energy-shield)
+	Sockets 0
+	Quality 0
+	AlwaysShow False
+	BaseEnergyShield > 0
+	BaseEvasion > 0
+	BaseArmour 0
+	Rarity Normal Magic
+	Class == "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 17
+	AreaLevel <= 64
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D3 $type->leveling->normalmagic->armours $tier->ar !gear_unstyled

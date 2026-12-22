@@ -5,3 +5,4 @@ What only the game or a real browser shows, written as guides that stay blank: t
 | Guide | What it tests | Step |
 |---|---|---|
 | [The generated filter, in the game](filter-in-game.md) | The 21 generated files load in Path of Exile 2 on PC, and each theme reads on the ground of a map. | 4d, first run at 4e |
+| [The rules of a profile, in the game](filter-rules-in-game.md) | The files of two profiles load in Path of Exile 2 on PC, and the rules of the answers hide and show what they say: the gear the build doesn't use, the craft bases, SSF, the Scrolls of Wisdom. | 6c-3, first run at 6c-4 |
