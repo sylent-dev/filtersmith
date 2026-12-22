@@ -1,0 +1,120 @@
+// Generates the table of the bases, English and French, into src/lib/items/exiled-exchange-2/:
+// `bases.json` and the LICENSE of Exiled Exchange 2 (docs/technical-choices.md, The table of the
+// bases; specs.md, Your items).
+//
+//   npm run update:bases -- 66029a3   a commit of Exiled Exchange 2
+//   npm run update:bases -- latest    the latest commit of its default branch
+//
+// It reads the items of each language there, and the base types of NeverSink's 7 files of
+// src/lib/base/: run it again after `npm run update:neversink`, since the skill gems the table
+// keeps are those NeverSink names, and his names the data don't have are added. Everything is
+// downloaded and checked before anything is written (src/lib/items/table.ts); run again on the
+// same commit and the same base, it rewrites nothing.
+
+import { mkdir, readFile } from "node:fs/promises";
+import { download, resolveCommit, writeIfChanged } from "./github.ts";
+import { withVite } from "./vite.ts";
+
+const REPOSITORY = "Kvan7/Exiled-Exchange-2";
+const ROOT = new URL("../", import.meta.url);
+const BASE_DIRECTORY = new URL("src/lib/base/", ROOT);
+const TARGET_DIRECTORY = new URL("src/lib/items/exiled-exchange-2/", ROOT);
+const FILES = {
+  english: "renderer/public/data/en/items.ndjson",
+  french: "renderer/public/data/fr/items.ndjson",
+};
+
+async function main(): Promise<void> {
+  const argument = process.argv[2];
+  if (!argument || argument.startsWith("-")) {
+    console.error("Usage: npm run update:bases -- <commit | latest>");
+    process.exit(2);
+  }
+  const commit = await resolveCommit(
+    REPOSITORY,
+    argument === "latest" ? "HEAD" : argument,
+  );
+  console.log(`Exiled Exchange 2 at ${argument} (commit ${commit})`);
+
+  const english = await download(REPOSITORY, commit, FILES.english);
+  const french = await download(REPOSITORY, commit, FILES.french);
+  const license = await download(REPOSITORY, commit, "LICENSE");
+
+  const version = JSON.parse(
+    await readFile(new URL("version.json", BASE_DIRECTORY), "utf8"),
+  ) as { version: string; files: Record<string, string> };
+
+  const { table, report, text } = await withVite(async (vite) => {
+    const { parseFilter } = (await vite.ssrLoadModule(
+      "/src/lib/parser/parse.ts",
+    )) as typeof import("../src/lib/parser/parse.ts");
+    const { listNames } = (await vite.ssrLoadModule(
+      "/src/lib/parser/names.ts",
+    )) as typeof import("../src/lib/parser/names.ts");
+    const { buildBaseTable, writeBaseTable } = (await vite.ssrLoadModule(
+      "/src/lib/items/table.ts",
+    )) as typeof import("../src/lib/items/table.ts");
+
+    const neverSinkNames = new Set<string>();
+    for (const name of Object.keys(version.files)) {
+      const base = await readFile(new URL(name, BASE_DIRECTORY), "utf8");
+      for (const baseType of listNames(parseFilter(base)).baseTypes)
+        neverSinkNames.add(baseType);
+    }
+    const built = buildBaseTable({
+      english: english.toString("utf8"),
+      french: french.toString("utf8"),
+      source: {
+        repository: `https://github.com/${REPOSITORY}`,
+        commit,
+        files: [FILES.english, FILES.french],
+      },
+      license: license.toString("utf8"),
+      neverSinkNames,
+      neverSinkVersion: version.version,
+    });
+    return { ...built, text: writeBaseTable(built.table) };
+  });
+
+  await mkdir(TARGET_DIRECTORY, { recursive: true });
+  for (const [name, bytes] of [
+    ["bases.json", Buffer.from(text)],
+    ["LICENSE", license],
+  ] as const) {
+    const written = await writeIfChanged(
+      new URL(name, TARGET_DIRECTORY),
+      bytes,
+    );
+    console.log(
+      `  ${written ? "updated  " : "unchanged"} src/lib/items/exiled-exchange-2/${name}`,
+    );
+  }
+
+  console.log(
+    `${report.bases} bases (${report.gems} skill gems NeverSink names, ${report.englishOnly} in English alone), ${table.bases.length} lines, with NeverSink's ${table.neverSink}.`,
+  );
+  const list = (title: string, lines: readonly string[]) => {
+    console.log(lines.length === 0 ? `${title}: none` : `${title}:`);
+    for (const line of lines) console.log(`  ${line}`);
+  };
+  list(
+    "NeverSink's names Exiled Exchange 2 doesn't have, added in English alone",
+    report.addedFromNeverSink,
+  );
+  list(
+    "Names written as NeverSink writes them",
+    report.spelledAsNeverSink.map(({ from, to }) => `${from} → ${to}`),
+  );
+  list(
+    "French names of several English bases",
+    report.ambiguousFrench.map(
+      ({ french: name, english: names }) => `${name}: ${names.join(", ")}`,
+    ),
+  );
+  list("Bases of uniques not in the table", report.uniqueBasesMissing);
+}
+
+main().catch((error: unknown) => {
+  console.error(error instanceof Error ? error.message : error);
+  process.exit(1);
+});

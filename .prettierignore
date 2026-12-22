@@ -4,3 +4,5 @@
 /docs/
 /.claude/
 package-lock.json
+# The table of the bases, written by `npm run update:bases`: one base per line, for its diff.
+src/lib/items/exiled-exchange-2/
