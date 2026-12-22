@@ -433,15 +433,15 @@ Decided by the owner on 2026-12-22 (open question 21); the field and its states 
   - a **magic** item writes its base inside its name, between its prefix and its suffix, which a French client may write in English (`Piège en plomb Poli of Calamity`): the base is the longest name of the table of the bases the name holds;
   - a **stackable** item (currency, omens, runes, soul cores, fragments…) writes its base alone.
 - **The name the filter needs is the English one** ([The filter language](#the-filter-language)): a French name is turned into it through the table of the bases. The list shows the English name, the one the filter reads.
-- **Accepted**: the weapons, the armour, the jewellery, the jewels, the flasks, the charms, and what stacks. **Refused, with the reason**: the skill gems, which don't drop; the uncut gems, the waystones and the tablets, whose level or tier matters (in the backlog).
+- **Accepted**: the weapons, the armour, the jewellery, the jewels, the flasks, the charms, what stacks, the other items a filter names by their base (relics, quest items, keys, Wombgifts, Prospero’s Coin), and the skill gems NeverSink names, which drop (decided by the owner on 2026-12-22, measured at step 6d-2: 121 gems in his 7 files, his lineage supports and his « special » gems; a gem copied writes `Rarity: Gem`). **Refused, with the reason**: the other skill gems, which don't drop as they are; the uncut gems, the waystones, the tablets, the logbooks of the Expeditions and the Inscribed Ultimatums, whose level or tier matters (in the backlog).
 - **The item is added as soon as it is pasted**, and the field empties, with “✓ Added: Rare · Gothic Quarterstaff”; no button « Add »: pasting is already done with the keyboard. A text not recognised **stays in the field** with one reason, the first that holds:
   - “This isn’t the text of an item copied in the game: hover the item, press Ctrl+C, then paste it here.”
   - “Only the English and French clients are read for now.”
-  - “Skill gems don’t drop: there’s nothing to make stand out.”
-  - “Uncut gems, waystones and tablets can’t be added yet: their level or tier matters.”
+  - “This gem doesn’t drop as it is: there’s nothing to make stand out.”
+  - “Uncut gems, waystones, tablets, logbooks and ultimatums can’t be added yet: their level or tier matters.”
   - “This base isn’t known yet (a patch?): try again after the next update of Filtersmith.”
   - “Already in your items.”
-- **The list**: one line per item, its rarity and its base (« Rare · Gothic Quarterstaff », « Normal or magic · Gemini Bow », « Unique · Gothic Quarterstaff » with “every unique of this base”, « Currency · Omen of Chance »), each with « Remove », and the count (« 4 of 20 items »). **20 items at most**: at 20, the field is turned off and says “20 items at most: remove one to add another.”
+- **The list**: one line per item, its rarity and its base (« Rare · Gothic Quarterstaff », « Normal or magic · Gemini Bow », « Unique · Gothic Quarterstaff » with “every unique of this base”, « Currency · Omen of Chance », « Gem · Amanamu’s Tithe »; the two bases of a French name of two, « Rare · Chain Vestments or Mail Vestments »), each with « Remove », and the count (« 4 of 20 items »). **20 items at most**: at 20, the field is turned off and says “20 items at most: remove one to add another.”
 - The `Profile` keeps, for each item, its English base and its rarity, never the pasted text; the list is kept on the device with the other answers ([Main action](#main-action)).
 
 ### What stands out
@@ -452,8 +452,10 @@ Decided by the owner on 2026-12-22 (open question 21); the field and its states 
 | Rare | Every rare of its base. |
 | Unique | Every unique of its base: the official reference has no condition on the name of an item (checked on 2026-12-22), so the page says that every unique of the base stands out, not the pasted one alone (“✓ Added: Unique · Gothic Quarterstaff. A filter only sees the base: every unique Gothic Quarterstaff stands out, not The Sentry alone.”). |
 | Stackable | Every item of its base, whatever the stack. |
+| Runeforged or runemastered | The same, of its base and of the base it is made from (`BaseType == "Divine Crown" "Runeforged Divine Crown"`, decided by the owner on 2026-12-22): the owner never saw one drop, and NeverSink names none; the page says “every rare Divine Crown stands out, runeforged or not”. 727 of the 732 such names have their base in the table at step 6d-2; the others keep their own name alone. |
+| A French name of two bases | The same, of both bases (decided by the owner on 2026-12-22): 7 French names are each the name of two English bases (`Habits en mailles`: `Chain Vestments` and `Mail Vestments`), which the copied text can't tell apart. |
 
-A block names the base with `BaseType ==` (the exact name) and the rarity, nothing else: no item level, no area, no class.
+A block names the base with `BaseType ==` (the exact name, or the two above) and the rarity, nothing else: no item level, no area, no class.
 
 ### Where the rule goes
 
@@ -468,8 +470,9 @@ A block names the base with `BaseType ==` (the exact name) and the rarity, nothi
 ### The table of the bases
 
 - **The names of the bases, English and French, from the items of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2)** (MIT licence; [docs/external-services.md](docs/external-services.md#exiled-exchange-2-names-of-the-bases)), generated by a command of the project at its commit of the current version of the game, as NeverSink’s base is ([The NeverSink base](#the-neversink-base)); the generated file is committed, with the credit.
-- **Loaded only when the player pastes an item**, never with the page ([Constraints](#constraints)): about 125 KB for the 2,527 French names of the items of 1.0 (no gems), 30 KB compressed.
-- **A base the table doesn’t know is refused** (“This base isn’t known yet…”), so that the filter never names a base that doesn’t exist; whether the game refuses a file that names one, and how, is measured at step 6d-3. NeverSink’s base names only some base types (`Ruby Ring`, not `Cultist Bow`): the names of the player’s items are checked against the table, not against the base file ([Generation pipeline](#generation-pipeline), step 6), and the tests check that every base type NeverSink names in his 7 files is in the table.
+- **What it holds** (built at step 6d-2 by `npm run update:bases`, at the commit `66029a3` of Exiled Exchange 2 and NeverSink’s 1.0.1a): 2,669 bases by their English name, each with its French name and whether it is refused, in 2,676 lines (an English base of two French names has two). The items of Exiled Exchange 2 but its skill gems, which are kept only when NeverSink names them; the uniques are read by their base, which is an item of the table (the 14 uniques without a name in both languages aren’t released). **NeverSink’s names that Exiled Exchange 2 doesn’t have are added, in English alone** (decided by the owner on 2026-12-22: 21 at 1.0.1a, among them `Gold`, which the owner copied, `Alchemy Shard`, `Thaumaturgic Flux (Level 1)` to `(Level 7)`): the game loads his files, so they exist; a French client can’t paste them. A name written by NeverSink with other capitals is written as he writes it (`Fist of Kalguur`, `Fist Of Kalguur` in Exiled Exchange 2).
+- **Loaded only when the player pastes an item**, never with the page ([Constraints](#constraints)): 152 KB, 30.5 KB compressed, with the MIT licence of Exiled Exchange 2 in the file itself, so that the file the browser fetches carries it; a test keeps it under 35 KB compressed.
+- **A base the table doesn’t know is refused** (“This base isn’t known yet…”), so that the filter never names a base that doesn’t exist; whether the game refuses a file that names one, and how, is measured at step 6d-3. NeverSink’s base names only some base types (`Ruby Ring`, not `Cultist Bow`): the names of the player’s items are checked against the table, not against the base file ([Generation pipeline](#generation-pipeline), step 6), and the tests check that every base type NeverSink names in his 7 files is in the table, as he writes it, and that the table was generated with the base of `src/lib/base/`.
 
 ### In the header and the preview
 

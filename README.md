@@ -51,6 +51,7 @@ npm run lint           # astro check, svelte-check, ESLint, Stylelint
 npm run check          # format, lint, tests, build, links and addresses, width on a phone
 npm run brand:images   # favicon and preview card, from src/assets/brand/
 npm run update:neversink -- latest   # NeverSink's base at its latest release (or a tag, a commit)
+npm run update:bases -- latest       # the names of the bases, English and French, from Exiled Exchange 2 (or a commit)
 npm run generate:filters             # every theme on every severity, to outputs/filters/, for the test in the game
 npm run generate:filters -- '{"weapons":["bow","quiver"],"defences":["evasion"]}'   # the same files with the rules of a build
 ```
@@ -64,6 +65,8 @@ Every merge into `main` deploys the site to GitHub Pages (`.github/workflows/dep
 ## Credits
 
 The loot filter is built on [NeverSink's filter for Path of Exile 2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), by NeverSink, released under the MIT license. Its 7 files and its [`LICENSE`](src/lib/base/LICENSE) are in [`src/lib/base/`](src/lib/base/), with the version used in `version.json`, downloaded by `npm run update:neversink -- <version>`; every generated `.filter` holds the credit and the whole license in its header.
+
+The names of the bases, English and French, with which an item pasted by the player is read, come from the items of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), released under the MIT license: the table generated from them, and its [`LICENSE`](src/lib/items/exiled-exchange-2/LICENSE), are in [`src/lib/items/exiled-exchange-2/`](src/lib/items/exiled-exchange-2/), downloaded by `npm run update:bases -- <commit>`; the file the browser loads holds the license too. The names themselves are those of the game.
 
 Path of Exile is a trademark of Grinding Gear Games. Filtersmith is a fan project, not affiliated with Grinding Gear Games.
 
