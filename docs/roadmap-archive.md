@@ -2,6 +2,17 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 6c-2. Trade or SSF, and craft
+
+Pull request [#16](https://github.com/sylent-dev/filtersmith/pull/16), merged on 2026-12-22 (model: Fable 5.2, written on Opus 5.5 with its review, no Fable 5.2 quota being left; specifications, build; 7 pull requests expected for step 6, then 8 with the review of 6e).
+
+- `src/lib/rules/craft.ts`: craft « No », in trade only: in front of each of NeverSink's blocks turned on of the craft bases of a high item level (`$type->endgame->normalcraft->any` and `->extra` with an `ItemLevel`: in 1.0.1a his two tiers of item level 82 and three wands of 81), a copy of its conditions that hides, with `Sockets 0`, `Quality 0` and `AlwaysShow False` and the look of his layers that hide. His economy bases, the jewellery and the bases to chance are out of its reach; Uber Plus Strict gets no block.
+- `src/lib/rules/ssf.ts`: the four currency shards stay shown (one block in front of his block of the supplies, only where it doesn't show them, from Semi-Strict, drawn as in Regular); the rares of the build stay shown in the maps (a copy of each of his tiers of rares that doesn't show, narrowed to the build and to `AreaLevel >= 65`, in the row « Rare of the build » at his smallest size, 30 once themed, with no sound, beam or icon); the craft held on « Yes ».
+- The header lists « Trade or SSF » and « Crafting », and what the new blocks change, read from the blocks.
+- `specs.md` (Trade or SSF, Do you craft?, the loot levels, Generation pipeline, Tests), `docs/technical-choices.md` (Rules), `docs/lessons.md`; step 6e added to the roadmap; 2,186 tests.
+- The facts of the base measured with the evaluator before the code; the craft also checked whatever the order of NeverSink's file (each of his blocks read alone against a closed list), with a tampered copy of Regular that fails it. 21 broken versions of the code before the review, all caught; the review ran 51 more and 11 tampered bases, and the 8 holes it found are now tests.
+- Decided by the owner: the three guards of the gear the build doesn't use hold for the craft; a magic item of an economy base of item level 82 is hidden by « No »; the block of the shards only where his block doesn't show them, and a third line on the cards of the loot levels in SSF; a rare of the build with some quality or a socket shown in SSF as a rare of the build.
+
 ## 6c-1. Scrolls of Wisdom and the answers in the header
 
 Pull request [#15](https://github.com/sylent-dev/filtersmith/pull/15), merged on 2026-12-21 (model: Fable 5.2; specifications, build; 7 pull requests expected for step 6 since the split of 6c).
