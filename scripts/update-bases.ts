@@ -2,20 +2,30 @@
 // `bases.json` and the LICENSE of Exiled Exchange 2 (docs/technical-choices.md, The table of the
 // bases; specs.md, Your items).
 //
-//   npm run update:bases -- 66029a3   a commit of Exiled Exchange 2
-//   npm run update:bases -- latest    the latest commit of its default branch
+//   npm run update:bases -- 66029a3            a commit of Exiled Exchange 2
+//   npm run update:bases -- latest             the latest commit of its default branch
+//   npm run update:bases -- 66029a3 789d4e6    and a commit of the RePoE fork (latest otherwise)
 //
 // It reads the items of each language there, and the base types of NeverSink's 7 files of
 // src/lib/base/: run it again after `npm run update:neversink`, since the skill gems the table
-// keeps are those NeverSink names, and his names the data don't have are added. Everything is
-// downloaded and checked before anything is written (src/lib/items/table.ts); run again on the
-// same commit and the same base, it rewrites nothing.
+// keeps are those NeverSink names, and his names the data don't have are added. It checks the
+// table against the prefixes and suffixes of the game, from the RePoE fork (about 40 MB, read and
+// never kept: src/lib/items/affixes.ts). Everything is downloaded and checked before anything is
+// written (src/lib/items/table.ts); run again on the same commit and the same base, it rewrites
+// nothing.
 
 import { mkdir, readFile } from "node:fs/promises";
 import { download, resolveCommit, writeIfChanged } from "./github.ts";
 import { withVite } from "./vite.ts";
 
 const REPOSITORY = "Kvan7/Exiled-Exchange-2";
+const REPOE = "repoe-fork/poe2";
+const REPOE_FILES = {
+  english: "data/mods.json",
+  french: "data/French/mods.json",
+  bases: "data/base_items.json",
+  version: "exported-version.txt",
+};
 const ROOT = new URL("../", import.meta.url);
 const BASE_DIRECTORY = new URL("src/lib/base/", ROOT);
 const TARGET_DIRECTORY = new URL("src/lib/items/exiled-exchange-2/", ROOT);
@@ -27,7 +37,9 @@ const FILES = {
 async function main(): Promise<void> {
   const argument = process.argv[2];
   if (!argument || argument.startsWith("-")) {
-    console.error("Usage: npm run update:bases -- <commit | latest>");
+    console.error(
+      "Usage: npm run update:bases -- <commit | latest> [<commit of the RePoE fork>]",
+    );
     process.exit(2);
   }
   const commit = await resolveCommit(
@@ -40,11 +52,36 @@ async function main(): Promise<void> {
   const french = await download(REPOSITORY, commit, FILES.french);
   const license = await download(REPOSITORY, commit, "LICENSE");
 
+  const repoeArgument = process.argv[3] ?? "latest";
+  const repoeCommit = await resolveCommit(
+    REPOE,
+    repoeArgument === "latest" ? "HEAD" : repoeArgument,
+  );
+  const repoe = async (path: string) =>
+    (await download(REPOE, repoeCommit, path)).toString("utf8");
+  const gameVersion = (await repoe(REPOE_FILES.version)).trim();
+  console.log(
+    `RePoE fork at ${repoeArgument} (commit ${repoeCommit}), the game ${gameVersion}`,
+  );
+  const json = async (path: string): Promise<unknown> => {
+    const text = await repoe(path);
+    try {
+      return JSON.parse(text);
+    } catch {
+      throw new Error(`${path} of the RePoE fork isn't JSON.`);
+    }
+  };
+  const modifiers = {
+    en: await json(REPOE_FILES.english),
+    fr: await json(REPOE_FILES.french),
+  };
+  const baseItems = await json(REPOE_FILES.bases);
+
   const version = JSON.parse(
     await readFile(new URL("version.json", BASE_DIRECTORY), "utf8"),
   ) as { version: string; files: Record<string, string> };
 
-  const { table, report, text } = await withVite(async (vite) => {
+  const { table, report, text, ambiguities } = await withVite(async (vite) => {
     const { parseFilter } = (await vite.ssrLoadModule(
       "/src/lib/parser/parse.ts",
     )) as typeof import("../src/lib/parser/parse.ts");
@@ -54,6 +91,10 @@ async function main(): Promise<void> {
     const { buildBaseTable, writeBaseTable } = (await vite.ssrLoadModule(
       "/src/lib/items/table.ts",
     )) as typeof import("../src/lib/items/table.ts");
+    const { checkAffixes, readAffixes, readBaseTags } =
+      (await vite.ssrLoadModule(
+        "/src/lib/items/affixes.ts",
+      )) as typeof import("../src/lib/items/affixes.ts");
 
     const neverSinkNames = new Set<string>();
     for (const name of Object.keys(version.files)) {
@@ -73,7 +114,15 @@ async function main(): Promise<void> {
       neverSinkNames,
       neverSinkVersion: version.version,
     });
-    return { ...built, text: writeBaseTable(built.table) };
+    const ambiguities = checkAffixes({
+      magicBases: built.magicBases,
+      affixes: {
+        en: readAffixes(modifiers.en, "English"),
+        fr: readAffixes(modifiers.fr, "French"),
+      },
+      tags: readBaseTags(baseItems),
+    });
+    return { ...built, ambiguities, text: writeBaseTable(built.table) };
   });
 
   await mkdir(TARGET_DIRECTORY, { recursive: true });
@@ -91,7 +140,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `${report.bases} bases (${report.gems} skill gems NeverSink names, ${report.englishOnly} in English alone), ${table.bases.length} lines, with NeverSink's ${table.neverSink}.`,
+    `${report.bases} bases (${report.gems} skill gems NeverSink names, ${report.englishOnly} in English alone, ${report.frenchAsEnglish} French names written as the English one), ${table.bases.length} lines, with NeverSink's ${table.neverSink}.`,
   );
   const list = (title: string, lines: readonly string[]) => {
     console.log(lines.length === 0 ? `${title}: none` : `${title}:`);
@@ -99,7 +148,7 @@ async function main(): Promise<void> {
   };
   list(
     "NeverSink's names Exiled Exchange 2 doesn't have, added in English alone",
-    report.addedFromNeverSink,
+    report.addedFromNeverSink.map(({ name, kind }) => `${name} (${kind})`),
   );
   list(
     "Names written as NeverSink writes them",
@@ -112,6 +161,13 @@ async function main(): Promise<void> {
     ),
   );
   list("Bases of uniques not in the table", report.uniqueBasesMissing);
+  list(
+    "Names of a base that are another base with an affix, told apart",
+    ambiguities.map(
+      ({ language, longer, shorter, affix, toldApart }) =>
+        `${language}: ${longer} | ${shorter} + ${affix} (${toldApart})`,
+    ),
+  );
 }
 
 main().catch((error: unknown) => {

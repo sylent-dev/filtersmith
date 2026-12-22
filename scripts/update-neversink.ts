@@ -10,12 +10,7 @@
 // writing). Run again on the same version, it rewrites nothing.
 
 import { mkdir } from "node:fs/promises";
-import {
-  download as downloadFile,
-  get,
-  resolveCommit,
-  writeIfChanged,
-} from "./github.ts";
+import { download, get, resolveCommit, writeIfChanged } from "./github.ts";
 
 const REPOSITORY = "NeverSinkDev/NeverSink-Filter-for-PoE2";
 const BASE_DIRECTORY = new URL("../src/lib/base/", import.meta.url);
@@ -46,10 +41,6 @@ async function latestTag(): Promise<string> {
   return release.tag_name;
 }
 
-function download(commit: string, path: string): Promise<Buffer> {
-  return downloadFile(REPOSITORY, commit, path);
-}
-
 /** A field of the header NeverSink writes at the top of each filter, e.g. `# VERSION:  1.0.1a`. */
 function headerField(bytes: Buffer, field: string, path: string): string {
   const head = bytes.subarray(0, 2048).toString("utf8");
@@ -74,7 +65,7 @@ async function main(): Promise<void> {
   const files = new Map<string, Buffer>();
   let version: string | undefined;
   for (const severity of SEVERITIES) {
-    const bytes = await download(commit, severity.source);
+    const bytes = await download(REPOSITORY, commit, severity.source);
     // The header names the severity and the version: a file renamed or swapped upstream fails
     // here, before anything is written.
     const type = headerField(bytes, "TYPE", severity.source);
@@ -94,7 +85,7 @@ async function main(): Promise<void> {
   }
   // The base is redistributed under NeverSink's MIT license, which version.json and the header
   // of every generated filter state: a LICENSE that changed stops the update.
-  const license = await download(commit, "LICENSE");
+  const license = await download(REPOSITORY, commit, "LICENSE");
   const licenseText = license.toString("utf8");
   if (
     !licenseText.startsWith("MIT License") ||

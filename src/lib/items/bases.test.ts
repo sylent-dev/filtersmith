@@ -10,6 +10,7 @@ import {
   basesNamed,
   keyOf,
   loadBaseTable,
+  normalise,
   plainBase,
   readBaseTable,
   type Language,
@@ -117,6 +118,31 @@ describe("basesNamed", () => {
     expect(englishOf("fr", "TARGE DE MAMMOUTH")).toEqual(["Mammoth Targe"]);
   });
 
+  it("reads a name whatever a copy changed on its way", () => {
+    // The data write this one name with the curly apostrophe.
+    expect(englishOf("fr", "Médaille d'Arjun")).toEqual(["Arjun's Medal"]);
+    expect(englishOf("fr", "Médaille d’Arjun")).toEqual(["Arjun's Medal"]);
+    // The same letter written as a letter and its accent (NFD).
+    expect(englishOf("fr", "Targe de mammouth".normalize("NFD"))).toEqual([
+      "Mammoth Targe",
+    ]);
+    expect(
+      englishOf("fr", "Couronne divine runeforgée".normalize("NFD")),
+    ).toEqual(["Runeforged Divine Crown"]);
+    // A no-break space, two spaces.
+    expect(englishOf("en", "Divine\u00a0Crown")).toEqual(["Divine Crown"]);
+    expect(englishOf("en", "Divine  Crown")).toEqual(["Divine Crown"]);
+    expect(englishIn("en", "Superior\u00a0Divine Crown")).toEqual([
+      "Divine Crown",
+    ]);
+  });
+
+  it("finds nothing for an empty name", () => {
+    expect(englishOf("en", "")).toEqual([]);
+    expect(englishOf("fr", "   ")).toEqual([]);
+    expect(englishIn("fr", "   ")).toBeUndefined();
+  });
+
   it("gives both bases of a French name of two", () => {
     expect(englishOf("fr", "Habits en mailles")).toEqual([
       "Chain Vestments",
@@ -221,10 +247,103 @@ describe("baseInName", () => {
     expect(englishIn("en", "Nothing here")).toBeUndefined();
   });
 
-  it("gives the name found as the table writes it, in lower case", () => {
+  it("takes a French prefix for a prefix: the game writes it with a capital", () => {
+    // `Cotte de mailles funeste` is Death Mail; `Funeste` is a prefix of the game.
+    expect(englishIn("fr", "Cotte de mailles Funeste du Renard")).toEqual([
+      "Chain Mail",
+    ]);
+    expect(englishIn("fr", "Cotte de mailles funeste du Renard")).toEqual([
+      "Death Mail",
+    ]);
+    expect(englishIn("fr", "Cotte de mailles Ancestrale")).toEqual([
+      "Chain Mail",
+    ]);
+    expect(englishIn("fr", "Bague Prismatique de la Brute")).toEqual(["Ring"]);
+    expect(englishIn("fr", "Bague prismatique de la Brute")).toEqual([
+      "Prismatic Ring",
+    ]);
+    expect(englishIn("fr", "Épée courte Runique")).toEqual(["Shortsword"]);
+  });
+
+  it("leaves the case aside only when no name is there with its capitals", () => {
+    expect(englishIn("fr", "cotte de mailles funeste du renard")).toEqual([
+      "Death Mail",
+    ]);
+    expect(englishIn("en", "crackling temple maul of the brute")).toEqual([
+      "Temple Maul",
+    ]);
+  });
+
+  it("takes the longer English name: the prefix it would hold never rolls on the shorter base", () => {
+    for (const name of [
+      "Prismatic Ring",
+      "Mnemonic Ring",
+      "Sapphire Ring",
+      "Breach Ring",
+      "Runic Shortsword",
+    ])
+      expect(englishIn("en", `${name} of the Fox`)).toEqual([name]);
+  });
+
+  it("gives the name found as the table writes it", () => {
     expect(baseInName(table, "fr", "Claymore Bourdonnante")?.name).toBe(
-      "claymore",
+      "Claymore",
     );
+  });
+});
+
+describe("baseInName, on a table of its own", () => {
+  const small = readBaseTable({
+    ...TABLE_DATA,
+    bases: [
+      ["Ring", "Bague"],
+      ["Gold Ring", "Bague en or"],
+      ["Iron Ring", "Bague de fer"],
+      ["Emerald", "Émeraude"],
+    ],
+  });
+  const found = (language: Language, name: string) =>
+    baseInName(small, language, name)?.name;
+
+  it("looks past a name found inside a word for the same name further on", () => {
+    expect(found("fr", "Baguette Bague")).toBe("Bague");
+    expect(found("en", "Ringing Ring")).toBe("Ring");
+  });
+
+  it("takes the first in the name of two names of the same length", () => {
+    expect(found("en", "Gold Ring Iron Ring")).toBe("Gold Ring");
+    expect(found("en", "Iron Ring Gold Ring")).toBe("Iron Ring");
+  });
+
+  it("takes a space alone as the end of a word, not a hyphen or an apostrophe", () => {
+    expect(found("en", "Time-Emerald")).toBeUndefined();
+    expect(found("en", "Emerald-Lost")).toBeUndefined();
+    expect(found("fr", "Bijou d'Émeraude")).toBeUndefined();
+    expect(found("fr", "Émeraude'")).toBeUndefined();
+    expect(found("en", "Lost Emerald")).toBe("Emerald");
+  });
+});
+
+describe("baseInName, with the names of the table normalised", () => {
+  it("compares a name of the data with its capitals once normalised", () => {
+    const small = readBaseTable({
+      ...TABLE_DATA,
+      bases: [
+        ["Gold Band", "Bague d’or"],
+        ["Doom Band", "Bague d’or funeste"],
+      ],
+    });
+    expect(baseInName(small, "fr", "Bague d'or Funeste")?.bases).toEqual([
+      { english: "Gold Band", kind: "accepted" },
+    ]);
+  });
+});
+
+describe("normalise", () => {
+  it("keeps the capitals, and folds what a copy may change", () => {
+    expect(normalise("  Médaille\u00a0d’Arjun ")).toBe("Médaille d'Arjun");
+    expect(normalise("e\u0301")).toBe("é");
+    expect(keyOf("Targe De Mammouth")).toBe("targe de mammouth");
   });
 });
 
@@ -237,7 +356,7 @@ describe("plainBase", () => {
 
   it("finds it for almost every runeforged and runemastered name", () => {
     const rune = [...table.en.values()]
-      .flat()
+      .flatMap((entry) => entry.bases)
       .filter((base) => /^Rune(forged|mastered) /.test(base.english));
     const without = rune.filter((base) => !plainBase(table, base.english));
     expect(rune.length).toBe(732);
