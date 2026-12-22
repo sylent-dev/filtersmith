@@ -2,6 +2,17 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 6d-3a. The copied text read
+
+Pull request [#20](https://github.com/sylent-dev/filtersmith/pull/20), merged on 2026-12-22 (model: Fable 5.2, written on Opus 5.5 with its review, no Fable 5.2 quota being left; build; 11 pull requests expected for step 6 since the split of 6d-3). No generated file changed: the rule that writes the block is step 6d-3b.
+
+- `src/lib/items/pasted.ts`: `readItem` reads the name plate from the client strings of Exiled Exchange 2 at the commit of the table (the item class line some gems lack, the rarity, the line of an item the character can't use, the words of quality of a normal item, the first two lines of the eight other clients); a rare or unique by its base line, a magic item by `baseInName` alone, a normal item by its word of quality taken off then a whole base, the rest by its whole name. The reasons are codes; the sentences come with the island (step 10e).
+- The list: `addItem` (already there, 20 at most), `removeItem`, `sameItem`; `readItems`, and the items in the `Profile`, read back by `readProfile`.
+- `src/lib/items/test-items/`: the 82 copies of rust-exile-market (77 copied in the game, in English and in French, 1.0 included; 5 written by hand), with their sources.
+- `specs.md`, `docs/technical-choices.md` (The pasted item), `backlog.md` (gold pasted from a French client), `docs/lessons.md`; 2,330 tests.
+- 27 broken versions of the code before the review, all caught; code review on Opus 5.5: one high, one medium and five low findings, all applied (a French magic name was read in lower case before `baseInName`, `Cotte de mailles Funeste` as a Death Mail); after its fixes, 39 broken versions all fail a test. To be reviewed again on Fable 5.2 at step 6e.
+- Decided by the owner: step 6d-3 split into the reading and the rule; the items kept checked again against the table when the files are generated, a base gone left out and said next to the download.
+
 ## 6d-2. The table of the bases
 
 Pull request [#19](https://github.com/sylent-dev/filtersmith/pull/19), merged on 2026-12-22 (model: Fable 5.2, written on Opus 5.5 with its reviews, no Fable 5.2 quota being left; build; 10 pull requests expected for step 6).
