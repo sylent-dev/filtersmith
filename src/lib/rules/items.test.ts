@@ -5,14 +5,15 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import version from "../base/version.json";
 import { generateFilter } from "../generate";
-import { readBaseTable, type BaseTable } from "../items/bases";
+import { basesNamed, readBaseTable, type BaseTable } from "../items/bases";
 import data from "../items/exiled-exchange-2/bases.json";
 import type { ItemRarity, PastedItem } from "../items/pasted";
 import type { BaseTableData } from "../items/table";
+import { readNames } from "../parser/names";
 import { parseFilter } from "../parser/parse";
 import type { Rarity } from "../parser/rarity";
 import type { Block, FilterFile } from "../parser/syntax";
-import { writeFilter } from "../parser/write";
+import { writeChecked, writeFilter } from "../parser/write";
 import { DEFAULT_PROFILE, type Profile } from "../profile/profile";
 import { seeIn, type Item } from "../testing/evaluator";
 import { darkFantasy } from "../themes/dark-fantasy";
@@ -237,6 +238,43 @@ describe("showItems", () => {
     ]);
   });
 
+  it("goes before the section of the first block, not before one of its sub-sections", () => {
+    const sub = [
+      ...NEVERSINK.slice(0, 11),
+      "#------------------------------------",
+      "#   [0101] Piles",
+      "#------------------------------------",
+      ...NEVERSINK.slice(11),
+    ];
+    expect(items(sub, [RARE_STAFF]).lines.slice(6, 8)).toEqual([
+      "",
+      "Show # Filtersmith: your item (rare Gothic Quarterstaff)",
+    ]);
+  });
+
+  it("goes after the comments before the first block when no section stands before it", () => {
+    const noted = ["# a note", "", ...NEVERSINK.slice(12)];
+    expect(items(noted, [RARE_STAFF]).lines.slice(0, 3)).toEqual([
+      "# a note",
+      "",
+      "Show # Filtersmith: your item (rare Gothic Quarterstaff)",
+    ]);
+  });
+
+  it("leaves out the plain base of a runeforged item when the table refuses it", () => {
+    const bases = tableOf(
+      ["Runeforged Abyss Tablet", null],
+      ["Abyss Tablet", null, "levelled"],
+    );
+    const lines = items(
+      NEVERSINK,
+      [{ bases: ["Runeforged Abyss Tablet"], rarity: "rare" }],
+      darkFantasy,
+      bases,
+    ).lines;
+    expect(lines[9]).toBe('\tBaseType == "Runeforged Abyss Tablet"');
+  });
+
   it("goes before the first block when no section stands before it, and at the end with none", () => {
     const blocks = NEVERSINK.slice(12);
     expect(items(blocks, [RARE_STAFF]).lines.slice(0, 2)).toEqual([
@@ -248,6 +286,31 @@ describe("showItems", () => {
       "# a note",
       "Show # Filtersmith: your item (rare Gothic Quarterstaff)",
     ]);
+  });
+
+  it("writes every accepted base of the table in a line that reads back as its name", () => {
+    const accepted = (data as unknown as BaseTableData).bases
+      .filter(([, , kind]) => kind === undefined)
+      .map(([english]) => english);
+    expect(accepted.length).toBeGreaterThan(2000);
+    const file = showItems(
+      parseFilter(NEVERSINK.join("\n")),
+      accepted.map((english) => ({ bases: [english], rarity: "currency" })),
+      table,
+      darkFantasy.rows.majorCurrency,
+    ).file;
+    // The text reads back as the very tree, with no line end the game may read where the
+    // parser reads none.
+    const read = parseFilter(writeChecked(file));
+    const written = read.entries.flatMap((entry) =>
+      entry.kind === "block" && isOwnBlock(entry)
+        ? entry.lines
+            .filter((line) => line.keyword === "BaseType")
+            .map((line) => readNames(line.tail)?.names[0])
+        : [],
+    );
+    // A runeforged base writes its plain base second: the first name is the item's.
+    expect(written).toEqual(accepted);
   });
 
   it("changes nothing without items, and leaves the file it was given as it was", () => {
@@ -272,6 +335,29 @@ describe("showItems", () => {
   });
 });
 
+describe("the file of the test of a base the game doesn't know", () => {
+  it("reads as two blocks the parser knows, the first naming the scroll", () => {
+    const file = parseFilter(
+      readFileSync(
+        new URL("../../../docs/tests/unknown-base.filter", import.meta.url),
+        "utf8",
+      ),
+    );
+    expect(file.entries.filter((entry) => entry.kind === "unknown")).toEqual(
+      [],
+    );
+    const blocks = file.entries.filter(
+      (entry): entry is Block => entry.kind === "block",
+    );
+    expect(blocks).toHaveLength(2);
+    expect(readNames(blocks[0].lines[0].tail)?.names).toEqual([
+      "Filtersmith Unknown Base",
+      "Scroll of Wisdom",
+    ]);
+    expect(basesNamed(table, "en", "Filtersmith Unknown Base")).toEqual([]);
+  });
+});
+
 describe("itemWords", () => {
   it("writes the rarity a filter reads, then the bases", () => {
     expect(itemWords(RARE_STAFF)).toBe("rare Gothic Quarterstaff");
@@ -290,6 +376,11 @@ describe("itemWords", () => {
     });
     expect(words).toMatch(/^normal or magic Oisin\?s Oath x+\.\.\.$/);
     expect(words).toHaveLength(74);
+    // Cut past 74 characters, and only then.
+    const of = (length: number) =>
+      itemWords({ bases: ["y".repeat(length - 5)], rarity: "rare" });
+    expect(of(74)).toBe(`rare ${"y".repeat(69)}`);
+    expect(of(75)).toBe(`rare ${"y".repeat(66)}...`);
     const longest = (data as unknown as BaseTableData).bases
       .map(([english]) => english)
       .reduce((one, other) => (other.length > one.length ? other : one));
