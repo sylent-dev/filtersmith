@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 6d-2. The table of the bases
+
+Pull request [#19](https://github.com/sylent-dev/filtersmith/pull/19), merged on 2026-12-22 (model: Fable 5.2, written on Opus 5.5 with its reviews, no Fable 5.2 quota being left; build; 10 pull requests expected for step 6).
+
+- `npm run update:bases` (`scripts/update-bases.ts`): the names of the bases, English and French, from the items of Exiled Exchange 2 (MIT) at its commit `66029a3`, written to `src/lib/items/exiled-exchange-2/bases.json` (152 KB, 30.5 KB compressed, kept under 35 KB by a test) with its `LICENSE`; the reads of GitHub and the loading through Vite shared in `scripts/github.ts` and `scripts/vite.ts`.
+- `src/lib/items/table.ts` (`buildBaseTable`) and `bases.ts` (`basesNamed`, `baseInName`, `plainBase`, `loadBaseTable`): a French name to its English base or bases, the base inside a magic name (where the game writes it: in English the longest name ending it or before ` of `, in French the longest opening it, capitals first, the longest anywhere as a fallback), the base a runeforged or runemastered item is made from, and whether a kind is refused.
+- Measured on NeverSink's 7 files before the code, and decided by the owner: the 121 gems he names accepted, the other gems refused; his 21 names absent from Exiled Exchange 2 added in English alone (`Gold` among them); the 7 French names of two English bases give both; relics, quest items, keys, Wombgifts and Prospero's Coin accepted, logbooks and Inscribed Ultimatums refused with the waystones; a runeforged item names its base and its plain base.
+- `src/lib/items/affixes.ts`: each update writes every name a magic item can have with one affix of the game (from the RePoE fork), and with two where the reading could differ (259,731 English and 442,923 French names), reads each back with `baseInName`, and stops on degraded data.
+- Every base type of NeverSink's 7 files found in the table, as he writes it; three code reviews on Opus 5.5, all their findings applied; roadmap 10e asks for the credit to Exiled Exchange 2 next to NeverSink's.
+
 ## 6d-1. Specifications and wireframe of the pasted item
 
 Pull request [#18](https://github.com/sylent-dev/filtersmith/pull/18), merged on 2026-12-22 (model: Opus 5.5; specifications, wireframe; 10 pull requests expected for step 6 since the split of 6d). Documentation only.

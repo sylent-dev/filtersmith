@@ -21,6 +21,7 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 <!-- Cases at the margin that need thought before a pull request. -->
 
 - The `Hide` blocks keep NeverSink's colours (specs.md, From NeverSink's styles to the rows): if the game draws a hidden item with them while the player holds the highlight key, give the `Hide` blocks of a row the colours of the theme, without touching their size, or write the limit in `specs.md`. Depends on: the test in the game (step 4e). Noted on 2026-12-19 (review of step 4b).
+- Your items: NeverSink's 21 names that Exiled Exchange 2 doesn't have (`Gold`, `Alchemy Shard`…) are in English alone in the table, so a French client that pastes one (`Or`) reads “This base isn't known yet (a patch?)”, which is wrong: give them their French name by hand, or a reason of their own. Depends on: step 10e (the texts of the field); the French names, copied in the game. Noted on 2026-12-22 (step 6d-3a).
 
 ## Features
 
