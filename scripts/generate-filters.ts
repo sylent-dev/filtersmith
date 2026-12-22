@@ -158,8 +158,13 @@ async function main(): Promise<void> {
       );
       for (const missing of placesMissing) console.log(`    ${missing}`);
     } else console.log("With the suggested answers: no rule of a build.");
+    console.log(`  trade or SSF: ${profile.economy}`);
+    console.log(
+      `  crafting: ${profile.economy === "ssf" ? "yes (always in SSF)" : profile.craft ? "yes" : "no"}`,
+    );
     console.log(`  Scrolls of Wisdom: ${profile.scrolls}`);
-    // With or without a build: the rule of the scrolls is one of the suggested answers.
+    // With or without a build: the rule of the scrolls is one of the suggested answers, and
+    // trade or SSF and the craft are answered too.
     console.log(
       leftOut.size === 0
         ? "  no name left out of a rule"

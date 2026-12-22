@@ -3,6 +3,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import version from "../base/version.json";
+import { generateFilter } from "../generate";
 import { parseFilter } from "../parser/parse";
 import { writeFilter } from "../parser/write";
 import {
@@ -10,6 +11,7 @@ import {
   DEFENCES,
   WEAPONS,
   type Defence,
+  type Economy,
   type Profile,
   type Scrolls,
   type Weapon,
@@ -17,7 +19,7 @@ import {
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { ARMOUR_CLASSES, weaponClassesOf } from "./gear";
-import { isOwnBlock } from "./own";
+import { isOwnBlock, ownRulesOf } from "./own";
 import { applyRules } from "./rules";
 
 const BLOCK = [
@@ -445,5 +447,44 @@ describe.each(Object.keys(version.files))("applyRules on %s", (name) => {
     );
     const none = { ...DEFAULT_PROFILE, scrolls: "burn" as Scrolls };
     expect(applyRules(themed, none, darkFantasy).file).toBe(themed);
+  });
+});
+
+describe("trade or SSF, and the craft", () => {
+  const semiStrict = readFileSync(
+    new URL("../base/2-semi-strict.filter", import.meta.url),
+    "utf8",
+  );
+  const themed = applyTheme(parseFilter(semiStrict), darkFantasy);
+
+  it("takes an answer to trade or SSF the questionnaire doesn't have for no answer", () => {
+    // Neither SSF, which would show more, nor trade, which would read the craft.
+    const profile: Profile = {
+      ...DEFAULT_PROFILE,
+      weapons: ["bow"],
+      economy: "solo" as Economy,
+      craft: false,
+    };
+    const rules = ownRulesOf(applyRules(themed, profile, darkFantasy).file);
+    expect(rules).toMatchObject({
+      craft: false,
+      ssfShards: false,
+      ssfRares: false,
+      highlight: true,
+    });
+  });
+
+  it("reports a shard the base no longer names, next to the download and in the header", () => {
+    const tampered = semiStrict.replaceAll(' "Regal Shard"', "");
+    expect(tampered).not.toBe(semiStrict);
+    const { text, leftOut } = generateFilter({
+      base: tampered,
+      theme: darkFantasy,
+      profile: { ...DEFAULT_PROFILE, economy: "ssf" },
+      date: new Date("2026-12-22T12:00:00Z"),
+    });
+    expect(leftOut).toEqual([{ keyword: "BaseType", name: "Regal Shard" }]);
+    expect(text).toContain('# - BaseType "Regal Shard"\n');
+    expect(text).toContain("# - SSF: the four currency shards stay shown;\n");
   });
 });

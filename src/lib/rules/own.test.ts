@@ -2,7 +2,14 @@
 import { describe, expect, it } from "vitest";
 import { parseFilter } from "../parser/parse";
 import { SCROLLS } from "../profile/profile";
-import { isOwnBlock, OWN_BLOCK, ownRulesOf, ownTail } from "./own";
+import {
+  isOwnBlock,
+  OWN_BLOCK,
+  ownRulesOf,
+  ownTail,
+  SSF_RARES,
+  SSF_SHARDS,
+} from "./own";
 
 describe("isOwnBlock", () => {
   it("tells a block Filtersmith added from one of NeverSink's", () => {
@@ -70,7 +77,14 @@ describe("ownRulesOf", () => {
         [...blocks, NEVERSINK].map((lines) => lines.join("\n")).join("\n\n"),
       ),
     );
-  const NONE = { highlight: false, hide: false, scrolls: undefined };
+  const NONE = {
+    highlight: false,
+    hide: false,
+    craft: false,
+    ssfShards: false,
+    ssfRares: false,
+    scrolls: undefined,
+  };
 
   it("says which rules wrote blocks in the file", () => {
     expect(read()).toEqual(NONE);
@@ -86,9 +100,23 @@ describe("ownRulesOf", () => {
   it.each(SCROLLS)("reads the answer of the scrolls: %s", (answer) => {
     const keyword = answer === "hide" ? "Hide" : "Show";
     expect(read(block(keyword, ownTail("scrolls", answer)), HIDE)).toEqual({
-      highlight: false,
+      ...NONE,
       hide: true,
       scrolls: answer,
+    });
+  });
+
+  it("reads the craft and the two rules of SSF apart", () => {
+    const craft = block("Hide", ownTail("craft", "t1ideallevel"));
+    const shards = block("Show", ownTail("ssf", SSF_SHARDS));
+    const rares = block("Show", ownTail("ssf", `${SSF_RARES}weapons`));
+    expect(read(craft)).toEqual({ ...NONE, craft: true });
+    expect(read(shards)).toEqual({ ...NONE, ssfShards: true });
+    expect(read(rares)).toEqual({ ...NONE, ssfRares: true });
+    expect(read(rares, shards)).toEqual({
+      ...NONE,
+      ssfShards: true,
+      ssfRares: true,
     });
   });
 
@@ -100,6 +128,8 @@ describe("ownRulesOf", () => {
       `${OWN_BLOCK}rare of the build (weapons`,
       `${OWN_BLOCK}Scrolls of Wisdom (burn)`,
       `${OWN_BLOCK}scrolls of wisdom (hide)`,
+      `${OWN_BLOCK}SSF (chaos orbs)`,
+      `${OWN_BLOCK}SSF (rares of the build)`,
     ])
       expect(() => read(block("Show", tail)), tail).toThrow(RangeError);
   });

@@ -49,10 +49,10 @@ export const RARE_GEAR_TYPES: readonly (readonly string[])[] = [
 ];
 
 /** The category whose blocks list the base types of the gear, tier by tier. */
-const GEAR_TIERS_TYPE: readonly string[] = ["rr"];
+export const GEAR_TIERS_TYPE: readonly string[] = ["rr"];
 
 /** The row of the other rares and of the gear: what an ordinary rare is drawn in. */
-const GEAR_ROW: Row = "gear";
+export const GEAR_ROW: Row = "gear";
 
 const EXACT: Value = bare("==");
 
@@ -124,31 +124,38 @@ function isRareGear(
     });
 }
 
-/** The copies of a block narrowed to the build: the weapons first, then each family. */
-function copiesOf(block: Block, gear: Gear, row: RowColours): Block[] {
-  const copies: Block[] = [];
-  const weapons = withClasses(block.lines, gear.weaponClasses);
-  if (weapons) copies.push(copyOf(block, "weapons", weapons, row));
-  for (const defence of gear.defences) {
-    const armour = withDefence(block.lines, defence, gear.armourClasses);
-    if (armour) copies.push(copyOf(block, defence, armour, row));
-  }
-  return copies;
+/** The lines of a block narrowed to a part of the build, named by that part. */
+export interface Narrowed {
+  /** `weapons`, or the family of armour: `evasion`. */
+  readonly label: string;
+  readonly lines: readonly RuleLine[];
 }
 
-function copyOf(
-  block: Block,
-  label: string,
-  lines: readonly RuleLine[],
-  row: RowColours,
-): Block {
-  return {
+/**
+ * The lines of a block narrowed to the build: the weapons first, then each family; none for a
+ * part of the build no item of which reaches the block. Shared with the rares SSF shows again
+ * (ssf.ts).
+ */
+export function narrowedToBuild(block: Block, gear: Gear): Narrowed[] {
+  const narrowed: Narrowed[] = [];
+  const weapons = withClasses(block.lines, gear.weaponClasses);
+  if (weapons) narrowed.push({ label: "weapons", lines: weapons });
+  for (const defence of gear.defences) {
+    const armour = withDefence(block.lines, defence, gear.armourClasses);
+    if (armour) narrowed.push({ label: defence, lines: armour });
+  }
+  return narrowed;
+}
+
+/** The copies of a block narrowed to the build: the weapons first, then each family. */
+function copiesOf(block: Block, gear: Gear, row: RowColours): Block[] {
+  return narrowedToBuild(block, gear).map(({ label, lines }) => ({
     kind: "block",
     keyword: block.keyword,
     disabled: false,
     tail: ownTail("highlight", label),
     lines: withRowColours(lines, row),
-  };
+  }));
 }
 
 /**

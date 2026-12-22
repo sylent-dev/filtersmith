@@ -20,6 +20,7 @@ import { EMPTY_LINE } from "./parser/build";
 import type { CommentLine, EmptyLine } from "./parser/syntax";
 import {
   DEFENCES,
+  ECONOMIES,
   SCROLLS,
   WEAPONS,
   type Defence,
@@ -121,15 +122,35 @@ const SCROLLS_CHANGE: Readonly<Record<Scrolls, string>> = {
 };
 
 /** What the blocks of Filtersmith do in the file, one rule a line, in the order of the answers. */
-function changedBy({ highlight, hide, scrolls }: OwnRules): string[] {
+function changedBy(rules: OwnRules): string[] {
   const changes: string[] = [];
-  if (highlight) changes.push("the rares of your build are highlighted");
-  if (hide)
+  if (rules.highlight) changes.push("the rares of your build are highlighted");
+  if (rules.hide)
     changes.push(
       "the gear your build doesn't use is hidden from act 2 (rares in maps only)",
     );
-  if (scrolls !== undefined) changes.push(SCROLLS_CHANGE[scrolls]);
+  if (rules.ssfShards) changes.push("SSF: the four currency shards stay shown");
+  if (rules.ssfRares)
+    changes.push(
+      "SSF: the rares of your build stay shown in maps, small where NeverSink hides them",
+    );
+  if (rules.craft)
+    changes.push(
+      "the bases worth crafting on, of a high item level, are hidden",
+    );
+  if (rules.scrolls !== undefined) changes.push(SCROLLS_CHANGE[rules.scrolls]);
   return changes;
+}
+
+/**
+ * The answer about the craft as the header says it: in SSF the question is turned off on
+ * « Yes », whatever the player answered before (specs.md, Trade or SSF). With an answer to
+ * trade or SSF the questionnaire doesn't have, no rule reads the craft (rules/rules.ts).
+ */
+function craftOf(profile: Profile, economy: string | undefined): string[] {
+  if (economy === "ssf") return ["yes (always in SSF)"];
+  if (economy === undefined || typeof profile.craft !== "boolean") return [];
+  return [profile.craft ? "yes" : "no"];
 }
 
 /** The width of the name of an answer, its colon and the space after it. */
@@ -177,6 +198,7 @@ function answersOf(
   const defences = DEFENCES.filter((defence) =>
     profile.defences.includes(defence),
   );
+  const economy = ECONOMIES.find((one) => one === profile.economy);
   const scrolls = SCROLLS.filter((one) => one === profile.scrolls);
   const changes = changedBy(rules);
   return [
@@ -188,6 +210,11 @@ function answersOf(
       "Defence",
       defences.map((defence) => DEFENCE_NAMES[defence]),
     ),
+    ...answer(
+      "Trade or SSF",
+      economy === "ssf" ? ["SSF"] : economy ? [economy] : [],
+    ),
+    ...answer("Crafting", craftOf(profile, economy)),
     ...answer("Scrolls of Wisdom", scrolls),
     "",
     ...(changes.length > 0

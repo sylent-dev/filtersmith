@@ -13,6 +13,7 @@ import {
   SCROLLS,
   WEAPONS,
   type Defence,
+  type Economy,
   type Scrolls,
   type Weapon,
 } from "./profile/profile";
@@ -37,7 +38,14 @@ const neversink = JSON.parse(read("./base/version.json")) as {
 const license = read("./base/LICENSE");
 
 /** A file with no block of Filtersmith's: a base that doesn't name the scroll. */
-const NO_RULE: OwnRules = { highlight: false, hide: false, scrolls: undefined };
+const NO_RULE: OwnRules = {
+  highlight: false,
+  hide: false,
+  craft: false,
+  ssfShards: false,
+  ssfRares: false,
+  scrolls: undefined,
+};
 
 /** The file of the suggested answers: its one rule is the scrolls, shown small. */
 const SUGGESTED: OwnRules = { ...NO_RULE, scrolls: "discreet" };
@@ -58,14 +66,14 @@ const BUILD: Answers = {
     defences: ["evasion"],
     scrolls: "hide",
   },
-  rules: { highlight: true, hide: true, scrolls: "hide" },
+  rules: { ...NO_RULE, highlight: true, hide: true, scrolls: "hide" },
   leftOut: [],
 };
 
 /** Every weapon and every family, and names left out: the longest header. */
 const EVERYTHING: Answers = {
   profile: { ...DEFAULT_PROFILE, weapons: WEAPONS, defences: DEFENCES },
-  rules: { highlight: true, hide: false, scrolls: "discreet" },
+  rules: { ...NO_RULE, highlight: true, scrolls: "discreet" },
   leftOut: [
     { keyword: "Class", name: "Bows" },
     { keyword: "BaseType", name: "Scroll of Wisdom" },
@@ -126,6 +134,8 @@ describe("headerOf", () => {
       "#",
       "# Weapons:           none picked",
       "# Defence:           none picked",
+      "# Trade or SSF:      trade",
+      "# Crafting:          yes",
       "# Scrolls of Wisdom: discreet",
       "#",
       "# What they change:",
@@ -188,6 +198,8 @@ describe("headerOf", () => {
       expect(answers(BUILD)).toEqual([
         "# Weapons:           bow, quiver",
         "# Defence:           evasion",
+        "# Trade or SSF:      trade",
+        "# Crafting:          yes",
         "# Scrolls of Wisdom: hide",
         "#",
         "# What they change:",
@@ -204,6 +216,8 @@ describe("headerOf", () => {
         "#                    trap, shield, buckler, quiver, focus",
         "# Defence:           armour, evasion, energy shield, armour / evasion, armour / energy shield,",
         "#                    evasion / energy shield",
+        "# Trade or SSF:      trade",
+        "# Crafting:          yes",
         "# Scrolls of Wisdom: discreet",
         "#",
         "# What they change:",
@@ -240,7 +254,7 @@ describe("headerOf", () => {
 
     it("names each rule alone, and ends the last one with a full stop", () => {
       const changed = (rules: OwnRules) =>
-        answers({ ...BUILD, rules }).slice(4);
+        answers({ ...BUILD, rules }).slice(6);
       expect(changed({ ...NO_RULE, highlight: true })).toEqual([
         "# What they change:",
         "# - the rares of your build are highlighted.",
@@ -249,6 +263,62 @@ describe("headerOf", () => {
         "# What they change:",
         "# - the gear your build doesn't use is hidden from act 2 (rares in maps only).",
       ]);
+      expect(changed({ ...NO_RULE, craft: true })).toEqual([
+        "# What they change:",
+        "# - the bases worth crafting on, of a high item level, are hidden.",
+      ]);
+      expect(changed({ ...NO_RULE, ssfShards: true })).toEqual([
+        "# What they change:",
+        "# - SSF: the four currency shards stay shown.",
+      ]);
+      expect(changed({ ...NO_RULE, ssfRares: true })).toEqual([
+        "# What they change:",
+        "# - SSF: the rares of your build stay shown in maps, small where NeverSink hides them.",
+      ]);
+    });
+
+    it("lists the rules in the order of the questionnaire", () => {
+      // Every rule at once: no profile writes them all (SSF holds the craft on « Yes »), but
+      // the header reads what the file holds.
+      const every: OwnRules = {
+        highlight: true,
+        hide: true,
+        craft: true,
+        ssfShards: true,
+        ssfRares: true,
+        scrolls: "show",
+      };
+      expect(answers({ ...BUILD, rules: every }).slice(6)).toEqual([
+        "# What they change:",
+        "# - the rares of your build are highlighted;",
+        "# - the gear your build doesn't use is hidden from act 2 (rares in maps only);",
+        "# - SSF: the four currency shards stay shown;",
+        "# - SSF: the rares of your build stay shown in maps, small where NeverSink hides them;",
+        "# - the bases worth crafting on, of a high item level, are hidden;",
+        "# - the Scrolls of Wisdom are shown, everywhere.",
+      ]);
+    });
+
+    it("says trade or SSF, and the craft held on « Yes » in SSF", () => {
+      const of = (economy: Economy, craft: boolean) =>
+        answers({
+          ...SUGGESTED_ANSWERS,
+          profile: { ...DEFAULT_PROFILE, economy, craft },
+        }).slice(2, 4);
+      expect(of("trade", true)).toEqual([
+        "# Trade or SSF:      trade",
+        "# Crafting:          yes",
+      ]);
+      expect(of("trade", false)).toEqual([
+        "# Trade or SSF:      trade",
+        "# Crafting:          no",
+      ]);
+      // The answer the player gave stays in the profile, for a return to trade.
+      for (const craft of [true, false])
+        expect(of("ssf", craft)).toEqual([
+          "# Trade or SSF:      SSF",
+          "# Crafting:          yes (always in SSF)",
+        ]);
     });
 
     it("says what the file holds, not what the profile asked for", () => {
@@ -256,6 +326,8 @@ describe("headerOf", () => {
       expect(answers({ ...BUILD, rules: NO_RULE })).toEqual([
         "# Weapons:           bow, quiver",
         "# Defence:           evasion",
+        "# Trade or SSF:      trade",
+        "# Crafting:          yes",
         "# Scrolls of Wisdom: hide",
         "#",
         "# They change nothing in this file.",
@@ -267,12 +339,24 @@ describe("headerOf", () => {
         ...DEFAULT_PROFILE,
         weapons: ["quiver", "sword" as Weapon, "bow", "quiver"] as Weapon[],
         defences: ["ward" as Defence, "evasion", "armour"] as Defence[],
+        economy: "barter" as Economy,
+        craft: "maybe" as unknown as boolean,
         scrolls: "burn" as Scrolls,
       };
-      expect(answers({ ...SUGGESTED_ANSWERS, profile }).slice(0, 3)).toEqual([
+      expect(answers({ ...SUGGESTED_ANSWERS, profile }).slice(0, 5)).toEqual([
         "# Weapons:           bow, quiver",
         "# Defence:           armour, evasion",
+        "# Trade or SSF:      none picked",
+        "# Crafting:          none picked",
         "# Scrolls of Wisdom: none picked",
+      ]);
+      // With trade or SSF unknown, no rule reads the craft, whatever it holds.
+      const unknown = { ...profile, craft: false };
+      expect(
+        answers({ ...SUGGESTED_ANSWERS, profile: unknown }).slice(2, 4),
+      ).toEqual([
+        "# Trade or SSF:      none picked",
+        "# Crafting:          none picked",
       ]);
     });
 

@@ -2,6 +2,18 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 6c-1. Scrolls of Wisdom and the answers in the header
+
+Pull request [#15](https://github.com/sylent-dev/filtersmith/pull/15), merged on 2026-12-21 (model: Fable 5.2; specifications, build; 7 pull requests expected for step 6 since the split of 6c).
+
+- `src/lib/rules/scrolls.ts`: the Scrolls of Wisdom shown, discreet or hidden, in every area and at every loot level, by one block, `Show # Filtersmith: Scrolls of Wisdom (…)`, in front of the first block of NeverSink that names the scroll, turned on or off; none of his lines changes. Show: the size 32 and the three colours of the common currency of the theme; Discreet (suggested): the size 26, the text and the background of the same row, no border; Hide: the look of what NeverSink's layers hide.
+- The suggested answers write that block too (discreet): the file of a visitor who downloads at once is NeverSink's with a theme and the scrolls shown small.
+- The header: a section « YOUR ANSWERS » (the answers a rule reads, what Filtersmith's blocks change, read back from the blocks with `ownRulesOf` in `src/lib/rules/own.ts`, and the names a rule left out), in place of the sentence that named each rule; the generator gives no file with a block of Filtersmith's it can't name.
+- The evaluator of the tests reads a stack of currency (`stackSize`); what it supposes of a currency is written in its header. The local command prints the answer about the scrolls and the names left out.
+- `specs.md` (Scrolls of Wisdom, Generation pipeline, Tests), `docs/technical-choices.md` (Rules, Generator), `docs/branding.md` (a discreet scroll), `docs/tests/filter-in-game.md`, `docs/lessons.md`; 2,064 tests.
+- Code review on Fable 5.2: no high, two medium and four low recommendations, all approved by the owner and applied; 32 broken versions of the code run before the review, 28 by the review with 14 tampered bases: what survived is now a test (the block compared line by line in the row of each theme through the generator, a block that names the scroll by a part of its name).
+- Decided by the owner: step 6c split into 6c-1 to 6c-4; the draft of the header approved; « Trade or SSF » and « Crafting » join the header with their rules in 6c-2; the size of a discreet scroll (26) tuned at the second test in the game (6c-4).
+
 ## 6b-2. The gear the build doesn't use, hidden
 
 Pull request [#14](https://github.com/sylent-dev/filtersmith/pull/14), merged on 2026-12-21 (model: Fable 5.2; specifications, build; 5 pull requests expected for step 6 since the split of 6b).
