@@ -38,7 +38,14 @@ const BUILD: Profile = {
 };
 
 /** A file with no block of Filtersmith's: a base that doesn't name the scroll. */
-const NO_RULE: OwnRules = { highlight: false, hide: false, scrolls: undefined };
+const NO_RULE: OwnRules = {
+  highlight: false,
+  hide: false,
+  craft: false,
+  ssfShards: false,
+  ssfRares: false,
+  scrolls: undefined,
+};
 
 /** The file of the suggested answers on NeverSink's base: the scrolls shown small. */
 const SUGGESTED: OwnRules = { ...NO_RULE, scrolls: "discreet" };
@@ -308,7 +315,7 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
     expect(header).toEqual(
       headerLines({
         profile: build as Profile,
-        rules: { highlight: true, hide: true, scrolls: undefined },
+        rules: { ...NO_RULE, highlight: true, hide: true },
         leftOut,
       }),
     );
@@ -562,7 +569,12 @@ describe.each(Object.keys(version.files))("%s", (name) => {
           headerLines({
             theme,
             profile: BUILD,
-            rules: { highlight: rareGear > 0, hide: true, scrolls: "discreet" },
+            rules: {
+              ...NO_RULE,
+              highlight: rareGear > 0,
+              hide: true,
+              scrolls: "discreet",
+            },
           }),
         );
       });

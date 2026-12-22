@@ -11,8 +11,16 @@ export const OWN_BLOCK = " # Filtersmith: ";
 const RULE_NAMES = {
   highlight: "rare of the build",
   hide: "gear the build doesn't use",
+  craft: "bases worth crafting on",
+  ssf: "SSF",
   scrolls: "Scrolls of Wisdom",
 } as const;
+
+/** The detail of the block of SSF that shows the currency shards. */
+export const SSF_SHARDS = "currency shards";
+
+/** How the detail of a block of SSF that shows rares of the build starts: `…, weapons`. */
+export const SSF_RARES = "rares of the build, ";
 
 /** A rule of the profile that adds blocks. */
 export type OwnRule = keyof typeof RULE_NAMES;
@@ -48,6 +56,12 @@ export interface OwnRules {
   readonly highlight: boolean;
   /** The gear the build doesn't use is hidden. */
   readonly hide: boolean;
+  /** The bases worth crafting on of a high item level are hidden: the craft answered « No ». */
+  readonly craft: boolean;
+  /** SSF: the currency shards are shown where NeverSink's level hides them. */
+  readonly ssfShards: boolean;
+  /** SSF: the rares of the build are shown in the maps where his level hides them. */
+  readonly ssfRares: boolean;
   /** What the file does of the Scrolls of Wisdom; nothing when it leaves them to NeverSink. */
   readonly scrolls: Scrolls | undefined;
 }
@@ -63,6 +77,9 @@ export interface OwnRules {
 export function ownRulesOf(file: FilterFile): OwnRules {
   let highlight = false;
   let hide = false;
+  let craft = false;
+  let ssfShards = false;
+  let ssfRares = false;
   let scrolls: Scrolls | undefined;
   for (const entry of file.entries) {
     if (entry.kind !== "block" || entry.disabled || !isOwnBlock(entry))
@@ -71,11 +88,16 @@ export function ownRulesOf(file: FilterFile): OwnRules {
     const answer = SCROLLS.find((one) => one === read?.detail);
     if (read?.rule === "highlight") highlight = true;
     else if (read?.rule === "hide") hide = true;
+    else if (read?.rule === "craft") craft = true;
+    else if (read?.rule === "ssf" && read.detail === SSF_SHARDS)
+      ssfShards = true;
+    else if (read?.rule === "ssf" && read.detail.startsWith(SSF_RARES))
+      ssfRares = true;
     else if (read?.rule === "scrolls" && answer !== undefined) scrolls = answer;
     else
       throw new RangeError(
         `Not a block of a rule of Filtersmith: ${entry.keyword}${entry.tail}`,
       );
   }
-  return { highlight, hide, scrolls };
+  return { highlight, hide, craft, ssfShards, ssfRares, scrolls };
 }

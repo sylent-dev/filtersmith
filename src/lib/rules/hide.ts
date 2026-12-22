@@ -55,7 +55,7 @@ const rule = (
  * turned off only (turned on: `Sockets > 0`, `>= 2`, `>= 3`), and `AlwaysShow` with `True`
  * alone. The test of the rule holds the two facts, and the test in the game validates the lines.
  */
-const KEPT: readonly RuleLine[] = [
+export const KEPT: readonly RuleLine[] = [
   rule("Sockets", "0"),
   rule("Quality", "0"),
   rule("AlwaysShow", "False"),
