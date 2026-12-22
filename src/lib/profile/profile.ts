@@ -4,6 +4,7 @@
 //
 // The suggested answers add no rule that hides an item: what the profile hides is always
 // something the player asked for.
+import { readItems, type PastedItem } from "../items/pasted";
 import { DEFAULT_THEME, THEMES } from "../themes/themes";
 import { MAX_SHIFT } from "./severity";
 import { DEFAULT_STAGE, STAGES, type StageId } from "./stages";
@@ -100,6 +101,11 @@ export interface Profile {
    * a theme declares its `id` as a text (themes/theme.ts), and `readProfile` keeps a known one.
    */
   readonly theme: string;
+  /**
+   * Your items, the optional group after the questions (specs.md, Your items): the items the
+   * player pasted, in the order they were added, at most `MAX_ITEMS`, each one once.
+   */
+  readonly items: readonly PastedItem[];
 }
 
 /**
@@ -116,6 +122,7 @@ export const DEFAULT_PROFILE: Profile = Object.freeze({
   scrolls: "discreet",
   lootShift: 0,
   theme: DEFAULT_THEME.id,
+  items: Object.freeze([]),
 });
 
 /**
@@ -151,6 +158,7 @@ export function readProfile(value: unknown): Profile {
       ? stored.lootShift + 0
       : DEFAULT_PROFILE.lootShift,
     theme: oneOf(themeIds(), stored.theme) ?? DEFAULT_PROFILE.theme,
+    items: readItems(stored.items),
   };
 }
 

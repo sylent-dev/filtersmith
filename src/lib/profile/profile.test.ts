@@ -26,6 +26,10 @@ const FILLED: Profile = {
   scrolls: "hide",
   lootShift: -2,
   theme: "grimoire",
+  items: [
+    { bases: ["Gothic Quarterstaff"], rarity: "rare" },
+    { bases: ["Chain Vestments", "Mail Vestments"], rarity: "unique" },
+  ],
 };
 
 /** What JSON gives back of a value: the way a stored profile comes back. */
@@ -103,6 +107,7 @@ describe("the suggested answers", () => {
       scrolls: "discreet",
       lootShift: 0,
       theme: "dark-fantasy",
+      items: [],
     });
   });
 
@@ -144,6 +149,7 @@ describe("readProfile", () => {
     expect(read.classes).not.toBe(DEFAULT_PROFILE.classes);
     expect(read.weapons).not.toBe(DEFAULT_PROFILE.weapons);
     expect(read.defences).not.toBe(DEFAULT_PROFILE.defences);
+    expect(read.items).not.toBe(DEFAULT_PROFILE.items);
     // What holds the profile may change it.
     (read.classes as string[]).push("warrior");
     expect(readProfile(undefined).classes).toEqual([]);
@@ -154,6 +160,7 @@ describe("readProfile", () => {
     expect(Object.isFrozen(DEFAULT_PROFILE.classes)).toBe(true);
     expect(Object.isFrozen(DEFAULT_PROFILE.weapons)).toBe(true);
     expect(Object.isFrozen(DEFAULT_PROFILE.defences)).toBe(true);
+    expect(Object.isFrozen(DEFAULT_PROFILE.items)).toBe(true);
   });
 
   it("keeps the answers it knows next to one it doesn't", () => {
@@ -167,6 +174,14 @@ describe("readProfile", () => {
       scrolls: ["Show", "auto", "always", false, null, ["hide"]],
       lootShift: [7, -7, 0.5, "1", null, [1], true, 1e21],
       theme: ["Grimoire", "aura", 3, null],
+      items: [
+        "Gothic Quarterstaff",
+        null,
+        {},
+        [null],
+        [{ bases: ["Gothic Quarterstaff"], rarity: "magic" }],
+        [{ bases: [], rarity: "rare" }],
+      ],
     };
     for (const [field, values] of Object.entries(wrong)) {
       for (const value of values) {
@@ -186,7 +201,7 @@ describe("readProfile", () => {
       const rest = Object.fromEntries(
         Object.entries(FILLED).filter(([key]) => key !== field),
       );
-      expect(Object.keys(rest)).toHaveLength(8);
+      expect(Object.keys(rest)).toHaveLength(9);
       expect(readProfile(rest), field).toEqual({
         ...FILLED,
         [field]: DEFAULT_PROFILE[field],
