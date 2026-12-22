@@ -31,8 +31,8 @@ const said = (reading: ItemReading) =>
 const read = (text: string) => said(readItem(table, text));
 
 /**
- * What each real copy reads as (test-items/README.md): every file of the folder is here, so that a
- * copy added is read too.
+ * What each copy of the folder reads as (test-items/README.md): 77 copied in the game, and the 5
+ * `en-plain-*` written by hand; every file of the folder is here, so that a copy added is read too.
  */
 const EXPECTED: Readonly<Record<string, string>> = {
   "en-currency-uncut-gem.txt": "refused: levelled",
@@ -121,7 +121,7 @@ const EXPECTED: Readonly<Record<string, string>> = {
   "fr-unique-ring-mirrored.txt": "unique: Ring",
 };
 
-describe("the real copies", () => {
+describe("the copies of the folder", () => {
   it("are each read as their base and rarity, or refused with their reason", () => {
     const files = readdirSync(COPIES).filter((file) => file.endsWith(".txt"));
     expect(files.sort()).toEqual(Object.keys(EXPECTED).sort());
@@ -169,6 +169,7 @@ describe("the text of a copy", () => {
       RARE.replace(/\n/g, "\r\n"),
       RARE.replace(/\n/g, "\r"),
       RARE.replace(/\n/g, "\u2028"),
+      RARE.replace(/\n/g, "\u2029"),
       `\n\n  ${RARE}\n\n`,
       RARE.replace("Gothic Quarterstaff", "Gothic\u00a0 Quarterstaff  "),
       RARE.replace(
@@ -179,6 +180,10 @@ describe("the text of a copy", () => {
       RARE.replace(
         "Gothic Quarterstaff",
         "<if:MS>{Gothic Quarterstaff}<else>{Bow}",
+      ),
+      RARE.replace(
+        "Gothic Quarterstaff",
+        "<if:MS>{Gothic Quarterstaff}<elif:FS>{Bow}<else>{Wand}",
       ),
       RARE.replace("Gothic Quarterstaff", "gothic quarterstaff"),
     ])
@@ -283,6 +288,46 @@ describe("the text of a copy", () => {
     ).toBe("normal-magic: Divine Crown");
   });
 
+  it("takes off every form of the French words of quality", () => {
+    for (const [name, base] of [
+      [
+        "Bâton de combat d'écraseur de crânes supérieur",
+        "Skullcrusher Quarterstaff",
+      ],
+      ["Couronne divine supérieure", "Divine Crown"],
+      ["Habits en mailles supérieurs", "Chain Vestments / Mail Vestments"],
+      ["Sandales cloutées supérieures", "Studded Sandals"],
+      [
+        "Exceptionnel Bâton de combat d'écraseur de crânes",
+        "Skullcrusher Quarterstaff",
+      ],
+      ["Exceptionnelle Targe de mammouth", "Mammoth Targe"],
+      ["Exceptionnels Habits en mailles", "Chain Vestments / Mail Vestments"],
+      ["Exceptionnelles Sandales cloutées", "Studded Sandals"],
+    ])
+      expect(
+        read(plate("Classe d'objet: Armures", "Rareté: Normal", name)),
+        name,
+      ).toBe(`normal-magic: ${base}`);
+  });
+
+  it("reads a French magic item with its capitals first, as the check of the update does", () => {
+    // A French prefix comes after the base with a capital; the adjective of a base has none. In
+    // lower case, each of these names is another base whole (review of step 6d-3a).
+    for (const [name, base] of [
+      ["Cotte de mailles Funeste", "Chain Mail"],
+      ["Cotte de mailles Ancestrale", "Chain Mail"],
+      ["Bague Mnémonique", "Ring"],
+      ["Épée courte Runique", "Shortsword"],
+      ["Cotte de mailles funeste", "Death Mail"],
+      ["Bague mnémonique", "Mnemonic Ring"],
+    ])
+      expect(
+        read(plate("Classe d'objet: Bagues", "Rareté: Magique", name)),
+        name,
+      ).toBe(`normal-magic: ${base}`);
+  });
+
   it("reads a magic item by the base inside its name, and a normal one by its word of quality", () => {
     expect(
       read(
@@ -329,7 +374,26 @@ describe("a text refused", () => {
       expect(read(text), JSON.stringify(text)).toBe("refused: not-an-item");
   });
 
-  it("is told to come from a client of another language", () => {
+  it("is told to come from a client of another language, by its item class or its rarity", () => {
+    // The two lines of each client in client_strings.js of Exiled Exchange 2 at commit 66029a3.
+    const clients = [
+      ["de", "Gegenstandsklasse: ", "Seltenheit: "],
+      ["es", "Clase de objeto: ", "Rareza: "],
+      ["pt", "Classe do Item: ", "Raridade: "],
+      ["ru", "Класс предмета: ", "Редкость: "],
+      ["ja", "アイテムクラス: ", "レアリティ: "],
+      ["ko", "아이템 종류: ", "아이템 희귀도: "],
+      ["cmn-Hant", "物品種類: ", "稀有度: "],
+      ["th", "ชนิดไอเทม: ", "ความหายาก: "],
+    ];
+    for (const [language, itemClass, rarity] of clients)
+      for (const text of [
+        plate(`${itemClass}X`, `${rarity}X`, "X"),
+        plate(`${itemClass}X`, "X", "X"),
+        plate("X", `${rarity}X`, "X"),
+        plate(`${rarity}X`, "X"),
+      ])
+        expect(read(text), `${language}: ${text}`).toBe("refused: language");
     for (const text of [
       plate(
         "Gegenstandsklasse: Ringe",
@@ -376,6 +440,34 @@ describe("a text refused", () => {
   it("says a base or a rarity the table doesn't know isn't known yet", () => {
     for (const text of [
       RARE.replace("Gothic Quarterstaff", "Patched Quarterstaff"),
+      // A base a patch brought, whose name ends with a base the table has, isn't that base.
+      plate(
+        "Item Class: Rings",
+        "Rarity: Rare",
+        "Doom Loop",
+        "Patched Iron Ring",
+      ),
+      plate(
+        "Item Class: Rings",
+        "Rarity: Unique",
+        "Some Unique",
+        "Patched Iron Ring",
+      ),
+      plate("Item Class: Rings", "Rarity: Rare", "Patched Iron Ring"),
+      plate("Item Class: Rings", "Rarity: Normal", "Patched Iron Ring"),
+      plate("Item Class: Rings", "Rarity: Normal", "Patched Ring"),
+      plate("Item Class: Rings", "Rarity: Rare", "Iron Ring", "Patched Ring"),
+      plate(
+        "Classe d'objet: Bagues",
+        "Rareté: Rare",
+        "Cercle",
+        "Bague en fer rapiécée",
+      ),
+      plate(
+        "Item Class: Stackable Currency",
+        "Rarity: Currency",
+        "Greater Orb of Chance",
+      ),
       plate("Item Class: Rings", "Rarity: Magic", "Sanguine of the Fox"),
       plate("Item Class: Rings", "Rarity: Normal", "Superior Patched Ring"),
       plate(
@@ -502,6 +594,22 @@ describe("readItems", () => {
         { bases: ["Iron Ring"], rarity: "normal-magic" },
       ]),
     ).toEqual([{ bases: ["Iron Ring"], rarity: "normal-magic" }, ITEM]);
+  });
+
+  it("tells two items apart by all their bases, not the first alone", () => {
+    const two: PastedItem = {
+      bases: ["Chain Vestments", "Mail Vestments"],
+      rarity: "rare",
+    };
+    const first: PastedItem = { bases: ["Chain Vestments"], rarity: "rare" };
+    expect(readItems([two, first])).toEqual([two, first]);
+    expect(readItems([first, two])).toEqual([first, two]);
+    expect(
+      readItems([
+        two,
+        { bases: ["Mail Vestments", "Chain Vestments"], rarity: "rare" },
+      ]),
+    ).toEqual([two]);
   });
 
   it(`keeps the first ${MAX_ITEMS} items`, () => {

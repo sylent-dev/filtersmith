@@ -220,7 +220,10 @@ function namePlateOf(text: string): NamePlate | "language" | undefined {
  * - a normal item writes its base alone, or with a word of quality (`Superior Iron Ring`,
  *   `Habits en mailles supérieurs`), taken off: never a base found inside a longer name, which
  *   would read a base a patch brought (`Superior Patched Ring`) as a shorter one (`Ring`);
- * - a magic item writes its base inside its name (`baseInName`), or alone while unidentified;
+ * - a magic item writes its base inside its name, or alone while unidentified: read by
+ *   `baseInName` alone, which `npm run update:bases` checks on every magic name of the game,
+ *   with its capitals first (`Cotte de mailles Funeste` is a Chain Mail with a prefix, where the
+ *   whole name in lower case would be a Death Mail: review of step 6d-3a);
  * - a stackable item, a gem and a quest item write their base alone.
  *
  * Nothing for a name of more lines than its rarity writes.
@@ -234,10 +237,9 @@ function basesOf(
   const twoLines = rarity === "rare" || rarity === "unique";
   if (names.length === 0 || names.length > (twoLines ? 2 : 1)) return undefined;
   const name = names[names.length - 1];
-  const whole = basesNamed(table, language, name);
-  if (whole.length > 0) return whole;
   if (rarity === "magic") return baseInName(table, language, name)?.bases ?? [];
-  if (rarity !== "normal") return [];
+  const whole = basesNamed(table, language, name);
+  if (whole.length > 0 || rarity !== "normal") return whole;
   for (const quality of CLIENTS[language].quality) {
     const base = quality.exec(name)?.[1];
     if (base !== undefined) return basesNamed(table, language, base);
