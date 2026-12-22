@@ -15,13 +15,11 @@
 // sorts them by theme, then by severity. The files of that name already in the folder are
 // removed first: after a theme is renamed, no file of an earlier run stays next to the new ones.
 //
-// The logic of src/lib/ is loaded through Vite, as the site and the tests load it: its imports
-// have no extension, and the header reads NeverSink's LICENSE as a text (`?raw`), which Node.js
-// alone doesn't do.
+// The logic of src/lib/ is loaded through Vite (scripts/vite.ts).
 
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { createServer } from "vite";
+import { withVite } from "./vite.ts";
 
 const ROOT = new URL("../", import.meta.url);
 const BASE_DIRECTORY = new URL("src/lib/base/", ROOT);
@@ -77,16 +75,7 @@ function profileOf(
 }
 
 async function main(): Promise<void> {
-  // Vite only reads and runs the modules asked for: no page, no file watched, no port opened.
-  const vite = await createServer({
-    root: fileURLToPath(ROOT),
-    configFile: false,
-    appType: "custom",
-    logLevel: "error",
-    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-    optimizeDeps: { noDiscovery: true },
-  });
-  try {
+  await withVite(async (vite) => {
     const { generateFilter } = (await vite.ssrLoadModule(
       "/src/lib/generate.ts",
     )) as typeof import("../src/lib/generate.ts");
@@ -172,9 +161,7 @@ async function main(): Promise<void> {
     );
     for (const [name, targets] of leftOut)
       console.log(`    ${name} (${targets.length} files)`);
-  } finally {
-    await vite.close();
-  }
+  });
 }
 
 function messageOf(error: unknown): string {

@@ -1,0 +1,436 @@
+import { describe, expect, it } from "vitest";
+import {
+  buildBaseTable,
+  CATEGORIES,
+  MAXIMUM_ADDED_FROM_NEVERSINK,
+  MAXIMUM_FRENCH_AS_ENGLISH,
+  MINIMUM_BASES,
+  writeBaseTable,
+  type BaseTableInput,
+} from "./table";
+
+const LICENSE =
+  "MIT License\n\nCopyright (c) 2020 Someone\n\nPermission is hereby granted, free of charge, to any person…\n";
+
+type Line = Record<string, unknown>;
+
+const item = (refName: string, name: string, category: string): Line[] => [
+  { name: refName, refName, namespace: "ITEM", craftable: { category } },
+  { name, refName, namespace: "ITEM", craftable: { category } },
+];
+const gem = (refName: string, name: string): Line[] => [
+  { name: refName, refName, namespace: "GEM" },
+  { name, refName, namespace: "GEM" },
+];
+
+/** Enough filler bases for the table to pass its minimum. */
+const FILLER = Array.from({ length: MINIMUM_BASES }, (_, index) =>
+  item(`Filler ${index}`, `Remplissage ${index}`, "Currency"),
+);
+
+function input(
+  pairs: Line[][],
+  changes: Partial<BaseTableInput> = {},
+): BaseTableInput {
+  const all = [...pairs, ...FILLER];
+  const text = (side: 0 | 1) =>
+    all.map((pair) => JSON.stringify(pair[side])).join("\n") + "\n";
+  return {
+    english: text(0),
+    french: text(1),
+    source: { repository: "r", commit: "c", files: ["en", "fr"] },
+    license: LICENSE,
+    neverSinkNames: new Set(),
+    neverSinkVersion: "1.0.1a",
+    ...changes,
+  };
+}
+
+const rowOf = (pairs: Line[][], english: string, changes = {}) =>
+  buildBaseTable(input(pairs, changes)).table.bases.filter(
+    ([name]) => name === english,
+  );
+
+describe("buildBaseTable", () => {
+  it("keeps each item of a category with its French name, and its kind", () => {
+    const pairs = [
+      item("Divine Crown", "Couronne divine", "Helmet"),
+      item("Waystone (Tier 12)", "Pierre de téléportation (Palier 12)", "Map"),
+      item("Irradiated Tablet", "Tablette irradiée", "TowerAugment"),
+    ];
+    expect(rowOf(pairs, "Divine Crown")).toEqual([
+      ["Divine Crown", "Couronne divine"],
+    ]);
+    expect(rowOf(pairs, "Waystone (Tier 12)")).toEqual([
+      ["Waystone (Tier 12)", "Pierre de téléportation (Palier 12)", "levelled"],
+    ]);
+    expect(rowOf(pairs, "Irradiated Tablet")).toEqual([
+      ["Irradiated Tablet", "Tablette irradiée", "levelled"],
+    ]);
+  });
+
+  it("refuses the Inscribed Ultimatum, filed with the Barya", () => {
+    const pairs = [
+      item("Inscribed Ultimatum", "Ultimatum gravé", "MiscMapItem"),
+    ];
+    expect(rowOf(pairs, "Inscribed Ultimatum")).toEqual([
+      ["Inscribed Ultimatum", "Ultimatum gravé", "levelled"],
+    ]);
+  });
+
+  it("refuses a base filed in two categories when one of them is refused, in either order", () => {
+    const fragment = item("Expedition Logbook", "Journal", "MapFragment");
+    const logbook = item("Expedition Logbook", "Journal", "ExpeditionLogbook");
+    // The data of commit 66029a3 write the logbook first, then the fragment.
+    for (const pairs of [
+      [logbook, fragment],
+      [fragment, logbook],
+    ])
+      expect(rowOf(pairs, "Expedition Logbook")).toEqual([
+        ["Expedition Logbook", "Journal", "levelled"],
+      ]);
+  });
+
+  it("keeps one line per English and French name, sorted", () => {
+    const pairs = [
+      item("Ornate Buckler", "Bocle orné", "Buckler"),
+      item("Ornate Buckler", "Bocle orné", "Shield"),
+      item("Mail Vestments", "Habits en mailles", "Body Armour"),
+      item("Chain Vestments", "Habits en mailles", "Body Armour"),
+      item("Ascetic Garb", "Tenue d'ascète", "Body Armour"),
+      item("Ascetic Garb", "Tenue ascétique", "Body Armour"),
+    ];
+    const { table, report } = buildBaseTable(input(pairs));
+    const kept = table.bases.filter(([name]) => !name.startsWith("Filler"));
+    expect(kept).toEqual([
+      ["Ascetic Garb", "Tenue ascétique"],
+      ["Ascetic Garb", "Tenue d'ascète"],
+      ["Chain Vestments", "Habits en mailles"],
+      ["Mail Vestments", "Habits en mailles"],
+      ["Ornate Buckler", "Bocle orné"],
+    ]);
+    expect(report.ambiguousFrench).toEqual([
+      {
+        french: "Habits en mailles",
+        english: ["Chain Vestments", "Mail Vestments"],
+      },
+    ]);
+  });
+
+  it("keeps the skill gems NeverSink names, and only those", () => {
+    const pairs = [
+      gem("Amanamu's Tithe", "Dîme d'Amanamu"),
+      gem("Flame Wall", "Mur de flammes"),
+    ];
+    const changes = { neverSinkNames: new Set(["Amanamu's Tithe"]) };
+    const { table, report } = buildBaseTable(input(pairs, changes));
+    expect(rowOf(pairs, "Amanamu's Tithe", changes)).toEqual([
+      ["Amanamu's Tithe", "Dîme d'Amanamu"],
+    ]);
+    expect(table.bases.some(([name]) => name === "Flame Wall")).toBe(false);
+    expect(report.gems).toBe(1);
+  });
+
+  it("writes a name as NeverSink does when only its case differs", () => {
+    const pairs = [gem("Fist Of Kalguur", "Poing de Kalguur")];
+    const changes = { neverSinkNames: new Set(["Fist of Kalguur"]) };
+    const { table, report } = buildBaseTable(input(pairs, changes));
+    expect(table.bases).toContainEqual(["Fist of Kalguur", "Poing de Kalguur"]);
+    expect(table.bases.some(([name]) => name === "Fist Of Kalguur")).toBe(
+      false,
+    );
+    expect(report.spelledAsNeverSink).toEqual([
+      { from: "Fist Of Kalguur", to: "Fist of Kalguur" },
+    ]);
+  });
+
+  it("adds NeverSink's names the data don't have, in English alone", () => {
+    const changes = { neverSinkNames: new Set(["Gold", "Filler 3"]) };
+    const { table, report } = buildBaseTable(input([], changes));
+    expect(table.bases).toContainEqual(["Gold", null]);
+    expect(report.addedFromNeverSink).toEqual([
+      { name: "Gold", kind: "accepted" },
+    ]);
+    expect(report.englishOnly).toBe(1);
+  });
+
+  it("refuses a name added from NeverSink whose level or tier matters", () => {
+    // After a patch, NeverSink may name a base before Exiled Exchange 2 has it.
+    const refused = [
+      "Waystone (Tier 17)",
+      "Uncut Spirit Gem (Level 21)",
+      "Uncut Support Gem",
+      "Ritual Tablet",
+      "Expedition Logbook",
+      "Inscribed Ultimatum",
+    ];
+    const changes = { neverSinkNames: new Set([...refused, "Gold"]) };
+    const { table, report } = buildBaseTable(input([], changes));
+    for (const name of refused)
+      expect(table.bases).toContainEqual([name, null, "levelled"]);
+    expect(table.bases).toContainEqual(["Gold", null]);
+    expect(report.addedFromNeverSink.map(({ kind }) => kind)).toEqual([
+      "levelled",
+      "accepted",
+      "levelled",
+      "levelled",
+      "levelled",
+      "levelled",
+      "levelled",
+    ]);
+  });
+
+  it("reads a unique by its base, and lists a base the table lacks", () => {
+    const unique = (base: string): Line[] => [
+      { name: "U", refName: "U", namespace: "UNIQUE", unique: { base } },
+      { name: "U", refName: "U", namespace: "UNIQUE", unique: { base } },
+    ];
+    // A unique not released has no name at all.
+    const nameless: Line[] = [
+      { namespace: "UNIQUE", unique: { base: "Ring" } },
+      { namespace: "UNIQUE", unique: { base: "Ring" } },
+    ];
+    const pairs = [unique("Filler 1"), unique("Lost Base"), nameless];
+    const { table, report } = buildBaseTable(input(pairs));
+    expect(table.bases.some(([name]) => name === "U")).toBe(false);
+    expect(report.uniqueBasesMissing).toEqual(["Lost Base", "Ring"]);
+  });
+
+  it("keeps the names without the spaces around them", () => {
+    const pairs = [item(" Divine Crown ", "Couronne divine ", "Helmet")];
+    expect(rowOf(pairs, "Divine Crown")).toEqual([
+      ["Divine Crown", "Couronne divine"],
+    ]);
+  });
+
+  it("sorts in the order of the code points, whatever the locale", () => {
+    const pairs = [
+      item("axe", "hache", "One Hand Axe"),
+      item("Zeal", "Zèle", "One Hand Axe"),
+      item("Étoile", "Étoile filante", "Ring"),
+    ];
+    const names = buildBaseTable(input(pairs))
+      .table.bases.map(([name]) => name)
+      .filter((name) => !name.startsWith("Filler"));
+    // `localeCompare` would give axe, Étoile, Zeal.
+    expect(names).toEqual(["Zeal", "axe", "Étoile"]);
+  });
+
+  it("reads files with Windows line ends and blank lines", () => {
+    const good = input([item("Divine Crown", "Couronne divine", "Helmet")]);
+    const windows = (text: string) => text.replace(/\n/g, "\r\n") + "\r\n";
+    const { table } = buildBaseTable({
+      ...good,
+      english: windows(good.english),
+      french: windows(good.french),
+    });
+    expect(table).toEqual(buildBaseTable(good).table);
+  });
+
+  it("counts the French names written as the English one", () => {
+    const pairs = [item("Claymore", "Claymore", "Two Hand Sword")];
+    expect(buildBaseTable(input(pairs)).report.frenchAsEnglish).toBe(1);
+  });
+
+  it("gives the bases a magic item can have, for the check of the affixes", () => {
+    const pairs = [
+      item("Chain Mail", "Cotte de mailles", "Body Armour"),
+      item("Chaos Orb", "Orbe du chaos", "Currency"),
+      item("Omen of Chance", "Présage de chance", "Omen"),
+      item("Soul Core of Tacati", "Noyau de Tacati", "SoulCore"),
+      item("Uncut Skill Gem", "Gemme brute", "UncutSkillGem"),
+      item("Waystone (Tier 1)", "Pierre (Palier 1)", "Map"),
+      // A base of two categories may be magic when one of them is.
+      item("Ornate Buckler", "Bocle orné", "Currency"),
+      item("Ornate Buckler", "Bocle orné", "Buckler"),
+      gem("Amanamu's Tithe", "Dîme d'Amanamu"),
+    ];
+    const changes = {
+      neverSinkNames: new Set(["Amanamu's Tithe", "Ancient Gauntlets"]),
+    };
+    const { magicBases } = buildBaseTable(input(pairs, changes));
+    const english = magicBases.en
+      .map(({ name }) => name)
+      .filter((name) => !name.startsWith("Filler"));
+    expect(english.sort()).toEqual([
+      "Ancient Gauntlets",
+      "Chain Mail",
+      "Ornate Buckler",
+      "Waystone (Tier 1)",
+    ]);
+    expect(magicBases.fr).toContainEqual({
+      english: "Chain Mail",
+      name: "Cotte de mailles",
+    });
+    expect(magicBases.fr.some(({ english }) => english === "Chaos Orb")).toBe(
+      false,
+    );
+  });
+
+  it("states its source, NeverSink's version, the licence and the rights", () => {
+    const { table } = buildBaseTable(input([]));
+    expect(table.source).toEqual({
+      repository: "r",
+      commit: "c",
+      files: ["en", "fr"],
+    });
+    expect(table.neverSink).toBe("1.0.1a");
+    expect(table.license).toBe(LICENSE);
+    expect(table.rights).toMatch(/Grinding Gear Games/);
+  });
+
+  describe("stops, so that nothing is written", () => {
+    const pairs = [item("Divine Crown", "Couronne divine", "Helmet")];
+
+    it("on a licence that is no longer MIT", () => {
+      expect(() =>
+        buildBaseTable(input(pairs, { license: "All rights reserved" })),
+      ).toThrow(/no longer the MIT licence/);
+      const other = LICENSE.replace("MIT License", "Another Licence");
+      expect(() => buildBaseTable(input(pairs, { license: other }))).toThrow(
+        /no longer the MIT licence/,
+      );
+    });
+
+    it("on a line that isn't JSON or an object", () => {
+      const good = input(pairs);
+      expect(() =>
+        buildBaseTable({ ...good, french: good.french.replace("{", "") }),
+      ).toThrow(/Line 1 of the French items isn't JSON/);
+      expect(() =>
+        buildBaseTable({ ...good, english: `[1]\n${good.english}` }),
+      ).toThrow(/Line 1 of the English items isn't an object/);
+    });
+
+    it("on two languages that aren't the same items", () => {
+      const good = input(pairs);
+      const lines = good.french.split("\n");
+      expect(() =>
+        buildBaseTable({ ...good, french: lines.slice(1).join("\n") }),
+      ).toThrow(/must be the same items/);
+      [lines[0], lines[1]] = [lines[1], lines[0]];
+      expect(() =>
+        buildBaseTable({ ...good, french: lines.join("\n") }),
+      ).toThrow(/At line 1, the English and French items aren't the same item/);
+    });
+
+    it("on a name made of spaces alone", () => {
+      expect(() =>
+        buildBaseTable(input([item("Divine Crown", "   ", "Helmet")])),
+      ).toThrow(/an item has no English or French name/);
+    });
+
+    it("on an item without its names", () => {
+      const nameless: Line[] = [
+        {
+          refName: "Divine Crown",
+          namespace: "ITEM",
+          craftable: { category: "Helmet" },
+        },
+        {
+          refName: "Divine Crown",
+          namespace: "ITEM",
+          craftable: { category: "Helmet" },
+        },
+      ];
+      expect(() => buildBaseTable(input([nameless]))).toThrow(
+        /an item has no English or French name/,
+      );
+    });
+
+    it("on a category or a namespace it doesn't know", () => {
+      expect(() =>
+        buildBaseTable(input([item("New Thing", "Chose", "NewCategory")])),
+      ).toThrow(/the category "NewCategory" of New Thing isn't known/);
+      const other: Line[] = [
+        { name: "X", refName: "X", namespace: "NEW" },
+        { name: "X", refName: "X", namespace: "NEW" },
+      ];
+      expect(() => buildBaseTable(input([other]))).toThrow(
+        /the namespace "NEW" isn't known/,
+      );
+    });
+
+    it("on too many of NeverSink's names to add: data cut short", () => {
+      const names = Array.from(
+        { length: MAXIMUM_ADDED_FROM_NEVERSINK + 1 },
+        (_, index) => `Missing ${index}`,
+      );
+      expect(() =>
+        buildBaseTable(input(pairs, { neverSinkNames: new Set(names) })),
+      ).toThrow(/more than 50: a file of Exiled Exchange 2 is cut short/);
+      expect(() =>
+        buildBaseTable(
+          input(pairs, { neverSinkNames: new Set(names.slice(1)) }),
+        ),
+      ).not.toThrow();
+    });
+
+    it("on too many French names left in English: a translation lost", () => {
+      const english = (count: number) =>
+        Array.from({ length: count }, (_, index) =>
+          item(`Sword ${index}`, `Sword ${index}`, "One Hand Sword"),
+        );
+      expect(() =>
+        buildBaseTable(input(english(MAXIMUM_FRENCH_AS_ENGLISH + 1))),
+      ).toThrow(/more than 200: the French items of Exiled Exchange 2/);
+      expect(() =>
+        buildBaseTable(input(english(MAXIMUM_FRENCH_AS_ENGLISH))),
+      ).not.toThrow();
+    });
+
+    it("on fewer bases than its minimum, counted as bases, not as lines", () => {
+      // 1,001 bases of two French names each: 2,002 lines, but half the bases.
+      const pairs = Array.from({ length: 1001 }, (_, index) => [
+        ...item(`Base ${index}`, `Base ${index} a`, "Helmet"),
+        ...item(`Base ${index}`, `Base ${index} b`, "Helmet"),
+      ]);
+      const text = (side: 0 | 1) =>
+        pairs
+          .flatMap((four) => [four[side], four[side + 2]])
+          .map((line) => JSON.stringify(line))
+          .join("\n");
+      const good = input([]);
+      expect(() =>
+        buildBaseTable({ ...good, english: text(0), french: text(1) }),
+      ).toThrow(/holds 1001 bases, fewer than 2000/);
+    });
+
+    it("on too few bases", () => {
+      const good = input(pairs);
+      const cut = (text: string) => text.split("\n").slice(0, 100).join("\n");
+      expect(() =>
+        buildBaseTable({
+          ...good,
+          english: cut(good.english),
+          french: cut(good.french),
+        }),
+      ).toThrow(/fewer than 2000/);
+    });
+  });
+
+  it("knows every category with a kind", () => {
+    expect(
+      Object.values(CATEGORIES).every(
+        (kind) => kind === "accepted" || kind === "levelled",
+      ),
+    ).toBe(true);
+  });
+});
+
+describe("writeBaseTable", () => {
+  it("writes JSON that reads back as the table, one base per line", () => {
+    const { table } = buildBaseTable(
+      input([item("Mail Vestments", "Habits en mailles", "Body Armour")], {
+        neverSinkNames: new Set(["Gold"]),
+      }),
+    );
+    const text = writeBaseTable(table);
+    expect(JSON.parse(text)).toEqual(table);
+    const lines = text.split("\n");
+    expect(lines).toContain('    ["Gold",null],');
+    // The last base has no comma after it.
+    expect(lines).toContain('    ["Mail Vestments","Habits en mailles"]');
+    expect(text.endsWith("  ]\n}\n")).toBe(true);
+  });
+});
