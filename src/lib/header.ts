@@ -136,7 +136,7 @@ function changedBy(rules: OwnRules): string[] {
     );
   if (rules.craft)
     changes.push(
-      "the bases worth crafting on (item level 81 and 82) are hidden",
+      "the bases worth crafting on, of a high item level, are hidden",
     );
   if (rules.scrolls !== undefined) changes.push(SCROLLS_CHANGE[rules.scrolls]);
   return changes;
@@ -144,11 +144,12 @@ function changedBy(rules: OwnRules): string[] {
 
 /**
  * The answer about the craft as the header says it: in SSF the question is turned off on
- * « Yes », whatever the player answered before (specs.md, Trade or SSF).
+ * « Yes », whatever the player answered before (specs.md, Trade or SSF). With an answer to
+ * trade or SSF the questionnaire doesn't have, no rule reads the craft (rules/rules.ts).
  */
 function craftOf(profile: Profile, economy: string | undefined): string[] {
   if (economy === "ssf") return ["yes (always in SSF)"];
-  if (typeof profile.craft !== "boolean") return [];
+  if (economy === undefined || typeof profile.craft !== "boolean") return [];
   return [profile.craft ? "yes" : "no"];
 }
 

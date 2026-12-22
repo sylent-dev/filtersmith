@@ -17,7 +17,7 @@ import { isType, readMarkers } from "../parser/markers";
 import type { Block, Entry, FilterFile } from "../parser/syntax";
 import { KEPT } from "./hide";
 import { HIDDEN_LOOK } from "./look";
-import { isOwnBlock, ownTail } from "./own";
+import { ownTail } from "./own";
 
 /**
  * The categories (`$type`) of the craft bases of the maps: by tiers of base types, and the extra
@@ -36,7 +36,7 @@ export const CRAFT_TYPES: readonly (readonly string[])[] = [
 export function isHighLevelCraft(entry: Entry): entry is Block {
   if (entry.kind !== "block" || entry.keyword !== "Show" || entry.disabled)
     return false;
-  if (isOwnBlock(entry)) return false;
+  // A block of Filtersmith's has no category: it is never taken for one of his.
   if (entry.lines.some((line) => line.kind === "continue")) return false;
   const { type } = readMarkers(entry.tail);
   if (!CRAFT_TYPES.some((path) => isType(type, path))) return false;

@@ -111,15 +111,18 @@ describe("hideCraftBases", () => {
     expect(craft(none)).toEqual({ lines: none, same: true });
   });
 
-  it("takes no block of Filtersmith's for one of NeverSink's", () => {
-    // A block of Filtersmith's that asks for an item level, as a block of the rule does.
-    const own = [
-      "Hide # Filtersmith: bases worth crafting on (t1ideallevel)",
+  it("copies no decorator, though it asks for an item level", () => {
+    // A decorator only marks an item on its way: a block that hides in front of it would hide
+    // everything it marks.
+    const decorator = [
+      "Show # $type->endgame->normalcraft->any $tier->t1ideallevel !gear_unstyled",
       "\tItemLevel >= 82",
-      '\tBaseType == "Gemini Bow"',
+      "\tRarity Normal Magic",
+      "\tSetBorderColor 122 87 0",
+      "\tContinue",
       "",
     ];
-    expect(craft(own)).toEqual({ lines: own, same: true });
+    expect(craft(decorator)).toEqual({ lines: decorator, same: true });
   });
 
   it("leaves the file it was given as it was", () => {
@@ -284,6 +287,61 @@ const lookOf = (seen: Seen) => ({
   actions: [...seen.actions],
 });
 
+/**
+ * The categories of NeverSink's blocks that may take, alone, an item the rule hides: the blocks
+ * of the rule, the ordinary gear of the maps and of the campaign, and his layers that show what
+ * is left (1.0.1a). Read alone, whatever their place in his file: a block he shows for its value
+ * (a high unidentified tier, an exotic modifier, an economy base) that an update moves after the
+ * craft bases would take such an item, and fail the test, where the sweep, which reads what
+ * stops an item in his order, would not see it (review of step 6c-2). The list is closed tier by
+ * tier, but for the normal and magic gear of the campaign, his blocks by weapon class and by
+ * family, whose every tier is ordinary gear (rules/hide.ts): a category or a tier an update adds
+ * fails the test until it is read and sorted here.
+ */
+const MAY_TAKE_ALONE = [
+  "anyremaining restex",
+  "endgame->normalcraft->any t1",
+  "endgame->normalcraft->any t1ideallevel",
+  "endgame->normalcraft->any t2ideallevel",
+  "endgame->normalcraft->extra wands",
+  "lowstrictnessshowlayer anyfinal",
+  "lowstrictnessshowlayer normalmagicendgameany",
+];
+
+/** The categories of the campaign whose every tier is ordinary gear. */
+const ORDINARY_OF_THE_CAMPAIGN = [
+  "leveling->normalmagic->weapons ",
+  "leveling->normalmagic->armours ",
+];
+
+const mayTakeAlone = (category: string): boolean =>
+  MAY_TAKE_ALONE.includes(category) ||
+  ORDINARY_OF_THE_CAMPAIGN.some((start) => category.startsWith(start));
+
+/**
+ * The categories of the blocks of NeverSink turned on that would take, each one alone, an item
+ * the rule hides in `ruled`; sorted.
+ */
+function takersOf(base: FilterFile, ruled: FilterFile): string[] {
+  const after = seeIn(ruled);
+  const alone = blocksOf(base)
+    .filter(
+      (block) =>
+        !block.disabled &&
+        block.keyword === "Show" &&
+        !block.lines.some((line) => line.kind === "continue"),
+    )
+    .map((block) => [block, seeIn({ ...base, entries: [block] })] as const);
+  const takers = new Set<string>();
+  for (const item of samplesOf(base)) {
+    const seen = after(item);
+    if (seen.block === undefined || !isOwnBlock(seen.block)) continue;
+    for (const [block, see] of alone)
+      if (see(item).block === block) takers.add(categoryOf(block));
+  }
+  return [...takers].sort();
+}
+
 describe.each(Object.keys(version.files))("the craft bases on %s", (name) => {
   const severity = name.replace(/\.filter$/, "");
   const text = readFileSync(
@@ -377,6 +435,12 @@ describe.each(Object.keys(version.files))("the craft bases on %s", (name) => {
     expect(hidden > 0).toBe(on);
   });
 
+  it("hides no item a block of his shown for its value would take, wherever it stands", () => {
+    const takers = takersOf(base, ruled);
+    expect(takers.filter((category) => !mayTakeAlone(category))).toEqual([]);
+    expect(takers.length > 0).toBe(severity !== "6-uber-plus-strict");
+  });
+
   it("never hides an economy base, a ring or a base he doesn't name", () => {
     const after = seeIn(ruled);
     for (const item of samplesOf(base)) {
@@ -448,7 +512,39 @@ describe("the craft through the generator, for every theme", () => {
     expect(text).toContain("# Trade or SSF:      trade\n");
     expect(text).toContain("# Crafting:          no\n");
     expect(text).toContain(
-      "# - the bases worth crafting on (item level 81 and 82) are hidden;\n",
+      "# - the bases worth crafting on, of a high item level, are hidden;\n",
+    );
+  });
+});
+
+describe("a base whose blocks of value come after the craft bases", () => {
+  it("fails the test of what may take a hidden item alone", () => {
+    // Regular, with his blocks of the magic items of a high unidentified tier moved after his
+    // blocks of the craft bases of a high item level, in front of his first ordinary tier: the
+    // sweep in his order no longer sees them, the test that reads each block alone does.
+    const regular = parseFilter(
+      readFileSync(
+        new URL("../base/1-regular.filter", import.meta.url),
+        "utf8",
+      ),
+    );
+    const isMagicTier = (entry: FilterFile["entries"][number]) =>
+      entry.kind === "block" && categoryOf(entry).startsWith("ut->magic ");
+    const moved = regular.entries.filter(isMagicTier);
+    expect(moved.length).toBeGreaterThan(0);
+    const rest = regular.entries.filter((entry) => !isMagicTier(entry));
+    const first = rest.findIndex(
+      (entry) =>
+        entry.kind === "block" &&
+        categoryOf(entry) === "endgame->normalcraft->any t1",
+    );
+    const tampered: FilterFile = {
+      ...regular,
+      entries: [...rest.slice(0, first), ...moved, ...rest.slice(first)],
+    };
+    const takers = takersOf(tampered, hideCraftBases(tampered));
+    expect(takers.filter((category) => !mayTakeAlone(category))).not.toEqual(
+      [],
     );
   });
 });

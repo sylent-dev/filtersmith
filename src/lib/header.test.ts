@@ -265,7 +265,7 @@ describe("headerOf", () => {
       ]);
       expect(changed({ ...NO_RULE, craft: true })).toEqual([
         "# What they change:",
-        "# - the bases worth crafting on (item level 81 and 82) are hidden.",
+        "# - the bases worth crafting on, of a high item level, are hidden.",
       ]);
       expect(changed({ ...NO_RULE, ssfShards: true })).toEqual([
         "# What they change:",
@@ -294,7 +294,7 @@ describe("headerOf", () => {
         "# - the gear your build doesn't use is hidden from act 2 (rares in maps only);",
         "# - SSF: the four currency shards stay shown;",
         "# - SSF: the rares of your build stay shown in maps, small where NeverSink hides them;",
-        "# - the bases worth crafting on (item level 81 and 82) are hidden;",
+        "# - the bases worth crafting on, of a high item level, are hidden;",
         "# - the Scrolls of Wisdom are shown, everywhere.",
       ]);
     });
@@ -349,6 +349,14 @@ describe("headerOf", () => {
         "# Trade or SSF:      none picked",
         "# Crafting:          none picked",
         "# Scrolls of Wisdom: none picked",
+      ]);
+      // With trade or SSF unknown, no rule reads the craft, whatever it holds.
+      const unknown = { ...profile, craft: false };
+      expect(
+        answers({ ...SUGGESTED_ANSWERS, profile: unknown }).slice(2, 4),
+      ).toEqual([
+        "# Trade or SSF:      none picked",
+        "# Crafting:          none picked",
       ]);
     });
 

@@ -10,12 +10,18 @@ import { listNames, readNames } from "../parser/names";
 import { parseFilter } from "../parser/parse";
 import type { Block, Entry, FilterFile } from "../parser/syntax";
 import { writeFilter } from "../parser/write";
-import { DEFAULT_PROFILE, type Profile } from "../profile/profile";
+import {
+  DEFAULT_PROFILE,
+  DEFENCES,
+  WEAPONS,
+  type Profile,
+} from "../profile/profile";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { grimoire } from "../themes/grimoire";
 import { inkAndVellum } from "../themes/ink-and-vellum";
+import { lookOf as rowOf } from "../themes/rows";
 import type { Theme } from "../themes/theme";
 import { THEMES } from "../themes/themes";
 import type { Gear } from "./gear";
@@ -113,17 +119,34 @@ describe("showShards", () => {
   });
 
   it("goes in front of the first block that names a shard, by a part of its name too", () => {
+    // In front of his block that hides them by their whole names: the block that names them
+    // by a part of the name takes them first, so a block after it would show nothing.
     const partial = [
       "Hide # $type->currency $tier->shards",
       '\tBaseType "Shard"',
       "",
-      ...supplies("Show"),
+      ...supplies("Hide"),
     ];
     const { lines, same } = shards(partial);
-    // His block that names them by a part of their name decides first: it can't be copied as
-    // it is, so nothing is written and the tests of the base fail on it.
+    // That block can't be copied as it is (no list of exact names): nothing is written, his
+    // blocks decide, and the tests of the base fail on it.
     expect(same).toBe(true);
     expect(lines).toEqual(partial);
+  });
+
+  it("copies no block of his with `Continue`", () => {
+    // A decorator only marks a shard on its way: shown in front of it, the shard would miss
+    // the block that decides.
+    // Turned off, so that the block doesn't show the shards itself, where nothing is written.
+    const decorator = [
+      "#Show # $type->currency $tier->supplieslow !currency_supply4",
+      '#\tBaseType == "Alchemy Shard"',
+      "#\tSetFontSize 35",
+      "#\tContinue",
+      "",
+      ...supplies("Hide"),
+    ];
+    expect(shards(decorator)).toMatchObject({ same: true });
   });
 
   it("takes no block of Filtersmith's for his", () => {
@@ -255,19 +278,27 @@ describe("showBuildRares", () => {
     expect(rares(TIERS.slice(0, 7)).same).toBe(true);
   });
 
-  it("takes no block of Filtersmith's for one of his tiers", () => {
-    const file = parseFilter(TIERS.join("\n"));
-    const once = showBuildRares(
-      file,
-      BOWS_AND_EVASION,
-      darkFantasy.rows.buildRare,
-    );
-    const twice = showBuildRares(
-      once,
-      BOWS_AND_EVASION,
-      darkFantasy.rows.buildRare,
-    );
-    expect(twice.entries.filter(isOwnBlock)).toHaveLength(8);
+  it("copies no tier with `Continue`, nor one of another row, and reads no size there", () => {
+    const tier = (header: string, size: number, more: readonly string[]) => [
+      header,
+      "#\tItemLevel >= 75",
+      "#\tRarity Rare",
+      '#\tClass == "Bows"',
+      `#\tSetFontSize ${size}`,
+      ...more,
+      "",
+    ];
+    const lines = [
+      ...tier("#Show # $type->rr $tier->t4_a1 !gear_weakrare2", 32, [
+        "#\tContinue",
+      ]),
+      ...tier("#Show # $type->rr $tier->t4_a2 !exotics_ctier", 26, []),
+    ];
+    const file = parseFilter(lines.join("\n"));
+    const [, other] = blocksOf(file);
+    expect(rowOf(readMarkers(other.tail))).not.toBe("gear");
+    expect(rares(lines).same).toBe(true);
+    expect(smallestRareSize(file)).toBeUndefined();
   });
 
   it("leaves the file it was given as it was", () => {
@@ -361,6 +392,12 @@ const VARIANTS: readonly Partial<Item>[] = [
   {},
   { quality: 1 },
   { sockets: 1 },
+  // The sizes NeverSink's blocks of salvage read, with a socket: gloves, boots and helmets,
+  // a wand or a dagger.
+  { sockets: 1, width: 2, height: 2 },
+  { sockets: 1, width: 1, height: 3 },
+  { sockets: 1, width: 1, height: 4 },
+  { sockets: 1, width: 1, height: 1 },
   { unidentifiedTier: 0 },
   { unidentifiedTier: 2 },
   { unidentifiedTier: 4 },
@@ -453,6 +490,18 @@ const SOFT = applyRules(
 ).file;
 const REGULAR = applyTheme(read("1-regular.filter"), darkFantasy);
 
+/** The names the game reads in NeverSink's 7 files: those of his blocks turned on. */
+const READ_NAMES = (() => {
+  const classes = new Set<string>();
+  const baseTypes = new Set<string>();
+  for (const file of Object.keys(version.files)) {
+    const names = namesOfFile(read(file));
+    for (const name of names.classes) classes.add(name);
+    for (const name of names.baseTypes) baseTypes.add(name);
+  }
+  return { classes, baseTypes };
+})();
+
 /** NeverSink's levels that show the shards, by the block of the supplies. */
 const SHOWS_SHARDS = ["0-soft.filter", "1-regular.filter"];
 
@@ -514,12 +563,12 @@ describe.each(Object.keys(version.files))("SSF on %s", (name) => {
         continue;
       }
       // Only a rare of the build in the maps gets another block, one of SSF's: one that trade
-      // hides, or one with some quality that a strict level shows after his tiers for what it
-      // salvages into, then shown as a rare of the build.
+      // hides, or one with some quality or a socket that a strict level shows after his tiers
+      // for what it salvages into, then shown as a rare of the build.
       expect(build, which).toBe(true);
       if (was.shown) {
         expect(categoryOf(was.block), which).toMatch(/^rare->salvagable /);
-        expect(item.quality, which).toBeGreaterThan(0);
+        expect(item.quality > 0 || item.sockets > 0, which).toBe(true);
       }
       expect(seen.block?.tail, which).toMatch(
         /^ # Filtersmith: SSF \(rares of the build, /,
@@ -589,6 +638,30 @@ describe.each(Object.keys(version.files))("SSF on %s", (name) => {
     expect(writeFilter(noCraft.file)).toBe(writeFilter(ssf.file));
     expect(ownRulesOf(ssf.file).craft).toBe(false);
     expect(parseFilter(writeFilter(ssf.file))).toEqual(ssf.file);
+  });
+
+  it("writes only names that a block of his turned on names, in one of his 7 files", () => {
+    // A copy of a tier turned off holds his names, which the game reads only where a block
+    // turned on holds them: a name an update leaves in a tier turned off alone would make the
+    // game refuse the whole file (specs.md, Generation pipeline, step 6).
+    const every = applyRules(
+      themed,
+      { ...SSF, weapons: [...WEAPONS], defences: [...DEFENCES] },
+      darkFantasy,
+    ).file;
+    const own = blocksOf(every).filter(
+      (block) => isOwnBlock(block) && block.tail.includes("SSF"),
+    );
+    // None in Soft and Regular, which show the shards and turn every tier on.
+    expect(own.length > 0).toBe(!SHOWS_SHARDS.includes(name));
+    for (const block of own)
+      for (const line of block.lines) {
+        if (line.keyword !== "Class" && line.keyword !== "BaseType") continue;
+        const held =
+          line.keyword === "Class" ? READ_NAMES.classes : READ_NAMES.baseTypes;
+        for (const named of readNames(line.tail)?.names ?? [])
+          expect(held.has(named), `${line.keyword} "${named}"`).toBe(true);
+      }
   });
 
   it("writes no line the game doesn't read in a block of his turned on, in one of his 7 files", () => {

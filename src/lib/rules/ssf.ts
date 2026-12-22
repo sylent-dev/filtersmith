@@ -123,7 +123,8 @@ export function showShards(
 
 /** A tier of rares of the maps of NeverSink's, in the row of the gear, turned on or off. */
 function isRareTier(entry: Entry): entry is Block {
-  if (entry.kind !== "block" || isOwnBlock(entry)) return false;
+  // A block of Filtersmith's has no category: it is never taken for one of his.
+  if (entry.kind !== "block") return false;
   if (entry.lines.some((line) => line.kind === "continue")) return false;
   const markers = readMarkers(entry.tail);
   return isType(markers.type, GEAR_TIERS_TYPE) && lookOf(markers) === GEAR_ROW;
