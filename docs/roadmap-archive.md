@@ -2,6 +2,17 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 6c-3. Facts of the base, snapshots and the guide of the second test
+
+Pull request [#17](https://github.com/sylent-dev/filtersmith/pull/17), merged on 2026-12-22 (model: Opus 5.5, with its review, no Fable 5.2 quota being left; build, the guide of a test by hand; 8 pull requests expected for step 6). Tests and documentation only: no code of `src/lib/` changed.
+
+- `src/lib/profile/loot-levels.test.ts`: every claim of the 7 cards of the loot levels held on NeverSink's 7 files (1.0.1a), through the evaluator where it reads the items, by his blocks turned on or off for the rest.
+- Two cards corrected in `specs.md`, measured: Very Strict hides the common runes « in maps »; Uber Plus Strict « most piles of gold ».
+- Snapshots of three typical profiles (`src/lib/snapshots.test.ts`, `src/lib/snapshots/`): Filtersmith's header and blocks, each with the line of NeverSink's block it stands in front of; written again with `npx vitest run -u` once a difference is read, and at each release.
+- [docs/tests/filter-rules-in-game.md](tests/filter-rules-in-game.md): 11 tests on two profiles, every item it names measured on the files the command writes.
+- About 20 tampered bases before the review, each failing its fact alone; code review on Opus 5.5: no high, three medium and six low recommendations, all applied; 2,212 tests.
+- Decided by the owner: every claim of the cards held; the snapshots hold the header and Filtersmith's blocks, not the whole files; the two profiles of the guide (a bow build in trade that doesn't craft; every weapon and family in SSF with the scrolls hidden).
+
 ## 6c-2. Trade or SSF, and craft
 
 Pull request [#16](https://github.com/sylent-dev/filtersmith/pull/16), merged on 2026-12-22 (model: Fable 5.2, written on Opus 5.5 with its review, no Fable 5.2 quota being left; specifications, build; 7 pull requests expected for step 6, then 8 with the review of 6e).
