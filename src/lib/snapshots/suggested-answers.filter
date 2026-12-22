@@ -1,0 +1,129 @@
+#===============================================================================================================
+# Filtersmith 0.0.1 - a loot filter for Path of Exile 2
+#===============================================================================================================
+# WEBSITE:   https://filtersmith.sylent.tools
+# GENERATED: 2026-12-22
+# THEME:     dark-fantasy
+# BASE:      NeverSink's filter for PoE2, version 1.0.1a
+#            https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2
+#
+# Filtersmith isn't affiliated with or endorsed by Grinding Gear Games or NeverSink in any way.
+# Path of Exile is a trademark of Grinding Gear Games.
+#
+#------------------------------------
+# WHAT FILTERSMITH CHANGED
+#------------------------------------
+#
+# This file is NeverSink's filter with the look of a Filtersmith theme: the colours and the
+# font sizes of the labels, and the beams of the drops. What the filter shows and hides is
+# NeverSink's work, but for the blocks marked "# Filtersmith:", which follow your answers
+# below. NeverSink's own header follows this one.
+#
+# It isn't NeverSink's own file: report a problem with it to Filtersmith, not to NeverSink.
+# REPORT A PROBLEM: https://github.com/sylent-dev/filtersmith/issues
+#
+#------------------------------------
+# YOUR ANSWERS
+#------------------------------------
+#
+# Weapons:           none picked
+# Defence:           none picked
+# Trade or SSF:      trade
+# Crafting:          yes
+# Scrolls of Wisdom: discreet
+#
+# What they change:
+# - the Scrolls of Wisdom are shown small, everywhere.
+#
+#------------------------------------
+# CREDIT AND LICENCE
+#------------------------------------
+#
+# NeverSink's filter for Path of Exile 2 is used and changed under the MIT licence:
+#
+# MIT License
+#
+# Copyright (c) 2026 NeverSink
+#
+# Permission is hereby granted, free of charge, to any person obtaining a copy
+# of this software and associated documentation files (the "Software"), to deal
+# in the Software without restriction, including without limitation the rights
+# to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+# copies of the Software, and to permit persons to whom the Software is
+# furnished to do so, subject to the following conditions:
+#
+# The above copyright notice and this permission notice shall be included in all
+# copies or substantial portions of the Software.
+#
+# THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+# IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+# FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+# AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+# LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+# OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+# SOFTWARE.
+#
+
+#### 0-soft: blocks of Filtersmith's: 1
+Show # Filtersmith: Scrolls of Wisdom (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
+#### 1-regular: blocks of Filtersmith's: 1
+Show # Filtersmith: Scrolls of Wisdom (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
+#### 2-semi-strict: blocks of Filtersmith's: 1
+Show # Filtersmith: Scrolls of Wisdom (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
+#### 3-strict: blocks of Filtersmith's: 1
+Show # Filtersmith: Scrolls of Wisdom (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
+#### 4-very-strict: blocks of Filtersmith's: 1
+Show # Filtersmith: Scrolls of Wisdom (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: #Show # %D3 $type->currency->leveling $tier->wisdomstart
+#### 5-uber-strict: blocks of Filtersmith's: 1
+Show # Filtersmith: Scrolls of Wisdom (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: #Show # %D3 $type->currency->leveling $tier->wisdomstart
+#### 6-uber-plus-strict: blocks of Filtersmith's: 1
+Show # Filtersmith: Scrolls of Wisdom (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: #Show # %D3 $type->currency->leveling $tier->wisdomstart
