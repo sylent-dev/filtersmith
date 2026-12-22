@@ -153,6 +153,14 @@ const GEAR_CLASSES = [
   "Amulets",
   "Belts",
 ];
+/** The weapons and armour of GEAR_CLASSES: the jewellery is left to its own tiers. */
+const weaponsAndArmour = (
+  rarities: readonly Item["rarity"][],
+  areas: readonly number[],
+): Item[] =>
+  plainGear(rarities, areas).filter(
+    (item) => !["Rings", "Amulets", "Belts"].includes(item.class),
+  );
 const plainGear = (
   rarities: readonly Item["rarity"][],
   areas: readonly number[],
@@ -164,20 +172,27 @@ const plainGear = (
   );
 
 /**
- * The prefixes of the life and mana flasks, with the last area of the campaign where his block
- * of the levelling flasks still shows them (his tiers t1 to t8): past it, a flask is outgrown.
- * Lesser has no block: no level but Soft shows it past the first area.
+ * His tiers of the levelling flasks, read from Soft: the prefix of the base each one shows
+ * (`BaseType "Medium"`), and the last area where it shows it (`AreaLevel <= 9`). Past it, a
+ * flask is outgrown. Lesser has no tier: no level but Soft shows it past the first area.
  */
-const FLASKS: readonly (readonly [string, number])[] = [
-  ["Medium", 9],
-  ["Greater", 15],
-  ["Grand", 22],
-  ["Giant", 29],
-  ["Colossal", 39],
-  ["Gargantuan", 49],
-  ["Transcendent", 59],
-  ["Ultimate", 64],
-];
+const FLASKS: readonly (readonly [string, string, number])[] = blocksOf(
+  BASES[0],
+).flatMap((block) => {
+  const kind = /^leveling->flasks->(life|mana) /.exec(categoryOf(block))?.[1];
+  if (!kind) return [];
+  const prefix = readNames(
+    block.lines.find(({ keyword }) => keyword === "BaseType")?.tail ?? "",
+  )?.names;
+  const last = /^ <= (\d+)$/.exec(
+    block.lines.find(({ keyword }) => keyword === "AreaLevel")?.tail ?? "",
+  )?.[1];
+  if (prefix?.length !== 1 || last === undefined)
+    throw new Error(`Not read: ${categoryOf(block)}`);
+  return [
+    [kind === "life" ? "Life" : "Mana", prefix[0], Number(last)] as const,
+  ];
+});
 const flask = (
   prefix: string,
   kind: string,
@@ -192,8 +207,12 @@ const flask = (
   height: 2,
   armour: 0,
 });
-const flasks = (prefix: string, areas: readonly number[]): Item[] =>
-  ["Life", "Mana"].flatMap((kind) =>
+const flasks = (
+  prefix: string,
+  areas: readonly number[],
+  kinds: readonly string[] = ["Life", "Mana"],
+): Item[] =>
+  kinds.flatMap((kind) =>
     (["Normal", "Magic"] as const).flatMap((rarity) =>
       areas.map((area) => flask(prefix, kind, rarity, area)),
     ),
@@ -254,8 +273,8 @@ describe("the facts the cards of the loot levels state, on NeverSink's 7 files",
 
   describe("Soft: almost nothing; every flask still shows", () => {
     it("shows every life and mana flask, in every area", () => {
-      const all = [["Lesser", 0] as const, ...FLASKS].flatMap(([prefix]) =>
-        flasks(prefix, AREAS),
+      const all = ["Lesser", ...FLASKS.map(([, prefix]) => prefix)].flatMap(
+        (prefix) => flasks(prefix, AREAS),
       );
       expect(astray(all, "S??????")).toEqual([]);
     });
@@ -268,21 +287,25 @@ describe("the facts the cards of the loot levels state, on NeverSink's 7 files",
   });
 
   describe("Regular: the flasks you have outgrown; in maps, the gear no rule singles out", () => {
-    it("hides a flask outgrown in the campaign, from Regular", () => {
+    it("reads his eight tiers of the life flasks and of the mana flasks", () => {
+      expect(FLASKS).toHaveLength(16);
+      expect(FLASKS.map(([, prefix]) => prefix)).toContain("Ultimate");
+    });
+
+    it("hides a flask outgrown, from Regular, and shows it in Regular until then", () => {
+      // Past the last area of its tier, in the campaign (the maps have a fact of their own); Lesser,
+      // which no tier shows, past the first areas, where his blocks of the first levels show it.
       const outgrown = [
         ...flasks("Lesser", [9, 15, 40, 64]),
-        ...FLASKS.filter(([, last]) => last < 64).flatMap(([prefix, last]) =>
-          flasks(prefix, [last + 1, 64]),
+        ...FLASKS.filter(([, , last]) => last + 1 <= 64).flatMap(
+          ([kind, prefix, last]) => flasks(prefix, [last + 1], [kind]),
         ),
       ];
       expect(astray(outgrown, "Shhhhhh")).toEqual([]);
-    });
-
-    it("shows a flask not yet outgrown at every level", () => {
-      const current = FLASKS.flatMap(([prefix, last]) =>
-        flasks(prefix, [1, last]),
+      const current = FLASKS.flatMap(([kind, prefix, last]) =>
+        flasks(prefix, [1, last], [kind]),
       );
-      expect(astray(current, "SSSSSSS")).toEqual([]);
+      expect(astray(current, "SS?????")).toEqual([]);
     });
 
     it("hides the normal and magic gear and the flasks of the maps no rule singles out, from Regular", () => {
@@ -291,7 +314,7 @@ describe("the facts the cards of the loot levels state, on NeverSink's 7 files",
         astray(
           [
             ...plainGear(["Normal", "Magic"], MAPS),
-            ...FLASKS.flatMap(([prefix]) => flasks(prefix, maps)),
+            ...FLASKS.flatMap(([kind, prefix]) => flasks(prefix, maps, [kind])),
           ],
           "Shhhhhh",
         ),
@@ -318,13 +341,35 @@ describe("the facts the cards of the loot levels state, on NeverSink's 7 files",
     });
 
     it("turns off his tiers of the rares of the maps, from the lowest: 15, 15, 13, 10, 5, 1, 0 of 15", () => {
+      // His tiers by the value of the base (t1 the best) and by the item level (top, a1, a2,
+      // other): the lowest go first.
+      const tiers = blocksOf(BASES[0])
+        .filter((block) => readMarkers(block.tail).type?.join("->") === "rr")
+        .map(categoryOf);
+      expect(
+        Object.fromEntries(tiers.map((tier) => [tier, stateOf(tier)])),
+      ).toEqual({
+        "rr t1_top": "SSSSSS-",
+        "rr t1_other": "SSSSS--",
+        "rr t2_top": "SSSSS--",
+        "rr t2_a1": "SSSS---",
+        "rr t2_other": "SSSSS--",
+        "rr t3_top": "SSSS---",
+        "rr t3_a1": "SSS----",
+        "rr t3_a2": "SSSS---",
+        "rr t3_other": "SSSSS--",
+        "rr t4_a1": "SS-----",
+        "rr t4_a2": "SSS----",
+        "rr t4_other": "SSSS---",
+        "rr t5_a1": "SS-----",
+        "rr t5_a2": "SSS----",
+        "rr t5_other": "SSSS---",
+      });
       expect(turnedOn("rr")).toEqual([15, 15, 13, 10, 5, 1, 0]);
-      for (const file of BASES)
-        expect(
-          blocksOf(file).filter(
-            (block) => readMarkers(block.tail).type?.join("->") === "rr",
-          ),
-        ).toHaveLength(15);
+      // A tier turned off hides nothing by itself: the rare goes on to his layer that hides the
+      // rares of the maps, which only Soft passes over by a layer that shows them.
+      expect(stateOf("lowstrictnessshowlayer raresendgameany")).toBe("S------");
+      expect(stateOf("hidelayer raresendgame")).toBe("HHHHHHH");
     });
   });
 
@@ -333,19 +378,44 @@ describe("the facts the cards of the loot levels state, on NeverSink's 7 files",
       expect(stateOf("endgame->normalcraft->any t1")).toBe("SSSSS--");
       expect(stateOf("endgame->normalcraft->any t2onlevel")).toBe("SSSS---");
       expect(stateOf("endgame->normalcraft->any t3onlevel")).toBe("SSS----");
+      // What a tier turned off leaves goes on to his layer that hides the normal and magic gear
+      // of the maps, which only Soft passes over.
+      expect(stateOf("lowstrictnessshowlayer normalmagicendgameany")).toBe(
+        "S------",
+      );
+      expect(stateOf("hidelayer normalmagicendgame")).toBe("HHHHHHH");
     });
 
     it("hides the plain charms of the maps past the first ones, from Strict", () => {
-      const charms = (["Normal", "Magic"] as const).flatMap((rarity) =>
-        [72, 75, 80, 82].map((area) => ({
-          ...at(GEAR, area),
-          class: "Charms",
-          baseType: "Thawing Charm",
-          rarity,
-          width: 1,
-          height: 1,
-          armour: 0,
-        })),
+      // Every base his blocks of charms name; in the first maps (areas up to 70), some stay
+      // shown up to Very Strict.
+      const bases = new Set(
+        blocksOf(BASES[0])
+          .map(categoryOf)
+          .filter((category) => category.includes("charms "))
+          .flatMap((category) => {
+            const block = blocksOf(BASES[0]).find(
+              (one) => categoryOf(one) === category,
+            );
+            const line = block?.lines.find(
+              ({ keyword }) => keyword === "BaseType",
+            );
+            return readNames(line?.tail ?? "")?.names ?? [];
+          }),
+      );
+      expect(bases.size).toBeGreaterThanOrEqual(12);
+      const charms = [...bases].flatMap((baseType) =>
+        (["Normal", "Magic"] as const).flatMap((rarity) =>
+          [72, 75, 80, 82].map((area) => ({
+            ...at(GEAR, area),
+            class: "Charms",
+            baseType,
+            rarity,
+            width: 1,
+            height: 1,
+            armour: 0,
+          })),
+        ),
       );
       expect(astray(charms, "SSShhhh")).toEqual([]);
     });
@@ -379,6 +449,17 @@ describe("the facts the cards of the loot levels state, on NeverSink's 7 files",
       expect(levelling).toHaveLength(26);
       for (const category of levelling)
         expect(stateOf(category), category).toBe("SSSS---");
+      // What the player sees: the normal weapons and armour from the second area, the magic ones
+      // from the area 30 (his blocks of the first acts show them up to Very Strict).
+      expect(
+        astray(
+          [
+            ...weaponsAndArmour(["Normal"], [5, 20, 40, 64]),
+            ...weaponsAndArmour(["Magic"], [30, 40, 64]),
+          ],
+          "SSSShhh",
+        ),
+      ).toEqual([]);
     });
   });
 
@@ -394,6 +475,17 @@ describe("the facts the cards of the loot levels state, on NeverSink's 7 files",
       expect(levelling).toHaveLength(26);
       for (const category of levelling)
         expect(stateOf(category), category).toBe("SSSSS--");
+      // What the player sees: the rare weapons and armour from act 2 (an area of level 17), the
+      // magic ones of the first acts; the rare jewellery stays shown.
+      expect(
+        astray(
+          [
+            ...weaponsAndArmour(["Rare"], [17, 20, 40, 64]),
+            ...weaponsAndArmour(["Magic"], [5, 10, 20]),
+          ],
+          "SSSSShh",
+        ),
+      ).toEqual([]);
     });
 
     it("turns off the waystones under tier 14", () => {
@@ -404,6 +496,16 @@ describe("the facts the cards of the loot levels state, on NeverSink's 7 files",
       expect(stateOf("waystones waystone_t14")).toBe("SSSSSS-");
       expect(stateOf("waystones waystone_t15")).toBe("SSSSSSS");
       expect(stateOf("waystones waystone_t16")).toBe("SSSSSSS");
+      // A tier turned off hides nothing by itself: the waystone goes on to his layer that hides
+      // the waystones left, in every file, in front of his layer of the unknown items.
+      const order = blocksOf(BASES[5]).map(categoryOf);
+      expect(stateOf("waystones exhide")).toBe("HHHHHHH");
+      expect(order.indexOf("waystones exhide")).toBeGreaterThan(
+        order.indexOf("waystones waystone_rares_other"),
+      );
+      expect(order.indexOf("waystones exhide")).toBeLessThan(
+        order.indexOf("waystones restex"),
+      );
     });
 
     it("hides the least valuable uniques, in every area, from Uber Strict", () => {
@@ -411,7 +513,7 @@ describe("the facts the cards of the loot levels state, on NeverSink's 7 files",
     });
   });
 
-  describe("Uber Plus Strict: nearly all gear, most gems, low currency and more uniques", () => {
+  describe("Uber Plus Strict: nearly all gear, most gems, low currency, most piles of gold and more uniques", () => {
     it("turns on no tier of the rares of the maps, nor of the normal and magic bases", () => {
       expect(turnedOn("rr").at(-1)).toBe(0);
       expect(stateOf("endgame->normalcraft->any t1").at(-1)).toBe("-");
@@ -422,10 +524,12 @@ describe("the facts the cards of the loot levels state, on NeverSink's 7 files",
         .map(categoryOf)
         .filter((category) => category.startsWith("gems"));
       const states = gems.map((category) => [category, stateOf(category)]);
-      // No gem is hidden but in Uber Plus Strict, apart from his layer that hides what is left.
+      // Every tier of gems turned on in Soft shows up to Uber Strict: none is turned off nor
+      // hidden before Uber Plus Strict. His layer that hides the uncut gems left hides them all.
+      expect(stateOf("gems->uncut exhide")).toBe("HHHHHHH");
       for (const [category, state] of states)
-        if (category !== "gems->uncut exhide")
-          expect(state.slice(0, 6), category).not.toContain("H");
+        if (category !== "gems->uncut exhide" && state[0] !== "-")
+          expect(state.slice(0, 6), category).toBe("SSSSSS");
       expect(
         states
           .filter(([, state]) => state === "SSSSSSH")
@@ -446,7 +550,7 @@ describe("the facts the cards of the loot levels state, on NeverSink's 7 files",
       ]);
     });
 
-    it("hides the low currency and the medium piles of gold, from Uber Plus Strict", () => {
+    it("hides the low currency and most piles of gold, from Uber Plus Strict", () => {
       expect(astray(currency(namesOf("currency d"), AREAS), "SSSSSSh")).toEqual(
         [],
       );

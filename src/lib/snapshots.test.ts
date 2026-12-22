@@ -22,8 +22,11 @@ import { grimoire } from "./themes/grimoire";
 import { inkAndVellum } from "./themes/ink-and-vellum";
 import type { Theme } from "./themes/theme";
 
-/** The day written in the header of every snapshot. */
-const DATE = new Date("2026-12-22T12:00:00Z");
+/**
+ * The day written in the header of every snapshot. The header writes the day of the local
+ * calendar: noon of a local date is the same day in every time zone.
+ */
+const DATE = new Date(2026, 11, 22, 12);
 
 interface Snapshot {
   /** The name of its file in src/lib/snapshots/, with no extension. */
