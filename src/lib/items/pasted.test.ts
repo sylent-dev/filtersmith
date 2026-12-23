@@ -31,7 +31,7 @@ const said = (reading: ItemReading) =>
 const read = (text: string) => said(readItem(table, text));
 
 /**
- * What each copy of the folder reads as (test-items/README.md): 77 copied in the game, and the 5
+ * What each copy of the folder reads as (test-items/README.md): 76 copied in the game, and the 5
  * `en-plain-*` written by hand; every file of the folder is here, so that a copy added is read too.
  */
 const EXPECTED: Readonly<Record<string, string>> = {

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import version from "../base/version.json";
 import { generateFilter } from "../generate";
 import { readMarkers } from "../parser/markers";
-import { listNames, readNames } from "../parser/names";
+import { listNamesRead, readNames } from "../parser/names";
 import { parseFilter } from "../parser/parse";
 import type { Block, Entry, FilterFile } from "../parser/syntax";
 import { writeFilter } from "../parser/write";
@@ -17,6 +17,7 @@ import {
   type Profile,
 } from "../profile/profile";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
+import { shapeOf, shapesReadIn } from "../testing/neversink";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { grimoire } from "../themes/grimoire";
@@ -28,14 +29,6 @@ import type { Gear } from "./gear";
 import { isOwnBlock, ownRulesOf } from "./own";
 import { applyRules } from "./rules";
 import { SHARDS, showBuildRares, showShards, smallestRareSize } from "./ssf";
-
-const namesOfFile = (file: FilterFile) =>
-  listNames({
-    ...file,
-    entries: file.entries.filter(
-      (entry) => entry.kind !== "block" || !entry.disabled,
-    ),
-  });
 
 /** NeverSink's block of the supplies, as `keyword` gives it, then his layer that hides. */
 const supplies = (keyword: string): string[] => [
@@ -54,7 +47,7 @@ const supplies = (keyword: string): string[] => [
 
 function shards(lines: readonly string[], theme: Theme = darkFantasy) {
   const file = parseFilter(lines.join("\n"));
-  const ruled = showShards(file, theme, namesOfFile(file));
+  const ruled = showShards(file, theme, listNamesRead(file));
   return {
     lines: writeFilter(ruled.file).split("\n"),
     leftOut: ruled.leftOut,
@@ -118,6 +111,22 @@ describe("showShards", () => {
     expect(none.leftOut).toHaveLength(4);
   });
 
+  it("writes nothing where his block names the shards and the game reads none of them", () => {
+    // His block turned off is a comment to the game, and no other names a shard: a block with no
+    // name left would be a line `BaseType ==` with nothing after it.
+    const off = [
+      ...supplies("#Hide").slice(0, 6),
+      "Show # $type->gold $tier->stack1",
+      '\tBaseType == "Gold"',
+      "",
+    ];
+    expect(shards(off)).toEqual({
+      lines: off,
+      leftOut: SHARDS.map((name) => ({ keyword: "BaseType", name })),
+      same: true,
+    });
+  });
+
   it("goes in front of the first block that names a shard, by a part of its name too", () => {
     // In front of his block that hides them by their whole names: the block that names them
     // by a part of the name takes them first, so a block after it would show nothing.
@@ -151,8 +160,8 @@ describe("showShards", () => {
 
   it("takes no block of Filtersmith's for his", () => {
     const once = parseFilter(supplies("Hide").join("\n"));
-    const ruled = showShards(once, darkFantasy, namesOfFile(once)).file;
-    const twice = showShards(ruled, darkFantasy, namesOfFile(ruled)).file;
+    const ruled = showShards(once, darkFantasy, listNamesRead(once)).file;
+    const twice = showShards(ruled, darkFantasy, listNamesRead(ruled)).file;
     // A second block in front of his, not in front of the first one.
     const own = twice.entries.filter(isOwnBlock);
     expect(own).toHaveLength(2);
@@ -162,7 +171,7 @@ describe("showShards", () => {
   it("leaves the file it was given as it was", () => {
     const file = parseFilter(supplies("Hide").join("\n"));
     const text = writeFilter(file);
-    showShards(file, darkFantasy, namesOfFile(file));
+    showShards(file, darkFantasy, listNamesRead(file));
     expect(writeFilter(file)).toBe(text);
   });
 });
@@ -495,7 +504,7 @@ const READ_NAMES = (() => {
   const classes = new Set<string>();
   const baseTypes = new Set<string>();
   for (const file of Object.keys(version.files)) {
-    const names = namesOfFile(read(file));
+    const names = listNamesRead(read(file));
     for (const name of names.classes) classes.add(name);
     for (const name of names.baseTypes) baseTypes.add(name);
   }
@@ -665,31 +674,16 @@ describe.each(Object.keys(version.files))("SSF on %s", (name) => {
   });
 
   it("writes no line the game doesn't read in a block of his turned on, in one of his 7 files", () => {
-    const shape = (keyword: string, tail: string) =>
-      `${keyword}${tail
-        .replace(/"[^"]*"/g, '"…"')
-        .replace(/("…" )+/g, "")
-        .replace(/\d+/g, "0")}`;
     // A copy of a tier turned off holds the lines of that tier, which the game reads in the
     // files where NeverSink turns it on.
-    const lines = new Set(
-      Object.keys(version.files).flatMap((file) =>
-        blocksOf(read(file))
-          .filter((block) => !block.disabled)
-          .flatMap((block) =>
-            block.lines.map((line) => shape(line.keyword, line.tail)),
-          ),
-      ),
-    );
+    const lines = shapesReadIn(Object.keys(version.files).map(read));
     const own = blocksOf(ssf.file).filter(
       (block) => isOwnBlock(block) && block.tail.includes("SSF"),
     );
     expect(own.length > 0).toBe(!SHOWS_SHARDS.includes(name));
     for (const block of own)
       for (const line of block.lines)
-        expect(lines, `${line.keyword}${line.tail}`).toContain(
-          shape(line.keyword, line.tail),
-        );
+        expect(lines, `${line.keyword}${line.tail}`).toContain(shapeOf(line));
   });
 });
 

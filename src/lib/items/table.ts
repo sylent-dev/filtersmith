@@ -175,7 +175,8 @@ export interface BaseTableInput {
   readonly source: BaseTableData["source"];
   /** The text of its LICENSE. */
   readonly license: string;
-  /** The exact base types of NeverSink's 7 files (`listNames` of src/lib/parser/names.ts). */
+  /** The exact base types of NeverSink's 7 files that the game reads (`listNamesRead` of
+   * src/lib/parser/names.ts). */
   readonly neverSinkNames: ReadonlySet<string>;
   readonly neverSinkVersion: string;
 }

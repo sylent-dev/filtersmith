@@ -17,6 +17,14 @@ import {
   type Weapon,
 } from "../profile/profile";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
+import {
+  blocksOf,
+  isDecorator,
+  placementOf,
+  soughtModifiersOf,
+  typeOf,
+  VALUE_CATEGORIES,
+} from "../testing/neversink";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { THEMES } from "../themes/themes";
@@ -351,7 +359,8 @@ const VARIANTS: readonly Partial<Item>[] = [
   { corrupted: true },
   { mirrored: true },
   { alwaysShow: true },
-  { identified: true, explicitMods: ["Merciless", "Hellion's", "Runic"] },
+  // With every modifier he shows an item for (`samplesOf`).
+  { identified: true },
   { dropLevel: 5, width: 1, height: 1 },
   // Two things at once: NeverSink's blocks of the items with sockets or quality ask for an
   // item that isn't corrupted, and those of the corrupted items for more than the mark.
@@ -390,6 +399,9 @@ function firstOf(file: FilterFile, type: string, tier: string): string[] {
  * more: `SAMPLES` items a file.
  */
 function samplesOf(file: FilterFile): Sample[] {
+  const explicitMods = soughtModifiersOf(file).flatMap(
+    ({ modifiers }) => modifiers,
+  );
   const exotic = firstOf(file, "exoticbases", "superexoticbases");
   const economy = firstOf(file, "endgame->normalcraft->economy", "group1t1");
   const tiers = ["t1_top", "t2_top", "t3_top", "t4_a1"].map((tier) =>
@@ -458,6 +470,7 @@ function samplesOf(file: FilterFile): Sample[] {
                 areaLevel,
                 itemLevel,
                 ...variant,
+                ...(variant.identified ? { explicitMods } : {}),
               },
             });
   expect(samples).toHaveLength(SAMPLES);
@@ -525,15 +538,15 @@ const FIRST_OF_PLACES = [
   "leveling->normalmagic->armours ar",
 ];
 
+/** The last block of his file, which shows whatever no other took: ordinary gear included. */
+const SHOWS_THE_REST = "anyremaining restex";
+
 /** The tiers the sweeps took an item from, through the 7 files and the builds. */
 const takenTiers = new Set<string>();
 
-const typeOf = (block: Block | undefined): string =>
-  block ? (readMarkers(block.tail).type?.join("->") ?? block.tail) : "none";
-
 /** `rr t1_top`: the category and the tier of a block of NeverSink. */
 const tierOf = (block: Block | undefined): string =>
-  `${typeOf(block)} ${block ? readMarkers(block.tail).tier : undefined}`;
+  block ? `${typeOf(block)} ${readMarkers(block.tail).tier}` : "none";
 
 /** Whether a block is one of the ordinary gear, read once a block: a sweep asks for each item. */
 const ordinary = new WeakMap<Block, boolean>();
@@ -606,21 +619,6 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     expect(tiers).toBeGreaterThan(0);
     expect(rares).toBeGreaterThan(tiers);
     expect(campaign).toBeGreaterThan(rares);
-    // The maps: the exotic bases, the items with many sockets or a high quality, the craft
-    // bases of a high level and the rares of a high unidentified tier come before.
-    for (const before of [
-      /\$type->exoticbases /,
-      /\$type->exotic->exceptional /,
-      /\$type->endgame->normalcraft->economy /,
-      /\$type->endgame->normalcraft->extra /,
-      /\$type->endgame->normalcraft->any \$tier->\w*ideallevel /,
-      /\$type->endgame->normalcraft->any \$tier->minionsceptresoptional /,
-      /\$type->ut->magic /,
-      /\$type->ut->rare /,
-    ]) {
-      expect(first(before), String(before)).toBeGreaterThan(0);
-      expect(last(before), String(before)).toBeLessThan(tiers);
-    }
     // The campaign: the items with a socket or some quality, the uniques, the rares, the
     // jewellery and the magic boots of the first acts come before.
     for (const before of [
@@ -632,6 +630,72 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       expect(first(before), String(before)).toBeGreaterThan(0);
       expect(last(before), String(before)).toBeLessThan(campaign);
     }
+  });
+
+  it("has nothing he shows for its value after a place, by a closed list of his categories", () => {
+    // The craft bases of a high level stand between his categories of value and the first place.
+    const gear = [
+      ...VALUE_CATEGORIES,
+      "endgame->normalcraft->extra",
+      "endgame->normalcraft->any",
+    ];
+    const [normalAndMagic, rares, campaign] = FIRST_OF_PLACES.map((first) =>
+      placementOf(themed, (block) => tierOf(block) === first),
+    );
+    expect(normalAndMagic).toEqual({ before: gear, late: [] });
+    expect(rares).toEqual({
+      before: [
+        ...gear,
+        "endgame->jewellery",
+        "endgame->salvagable",
+        "special->alwaysshow",
+        "lowstrictnessshowlayer",
+        "hidelayer",
+        "conditionalhide",
+        "rr->jewelleryeg",
+        "rr->jewellery",
+      ],
+      late: [],
+    });
+    // Between the rares and the campaign stand his currencies, his gems, his waystones…: no gear
+    // the build may leave out, but the uniques and the gear of the campaign of the test above.
+    expect(campaign.before.slice(0, gear.length)).toEqual(gear);
+    expect(campaign.late).toEqual([]);
+  });
+
+  it("hides no item that another block of his would show, wherever it stands", () => {
+    // Every weapon and every family left out: the most the rule can hide. Without his blocks of
+    // the ordinary gear, no block that shows and stops an item takes one of these: a block of
+    // value an update moves after a place, or adds there, does.
+    const seeHidden = seeIn(
+      hideUnused(themed, {
+        weaponClasses: weaponClassesOf(WEAPONS),
+        armourClasses: ARMOUR_CLASSES,
+        defences: DEFENCES,
+      }),
+    );
+    const others = {
+      ...themed,
+      entries: blocksOf(themed).filter(
+        (block) =>
+          block.keyword === "Show" &&
+          !isDecorator(block) &&
+          !isOrdinary(block) &&
+          tierOf(block) !== SHOWS_THE_REST,
+      ),
+    };
+    const seeOthers = seeIn(others);
+    let hidden = 0;
+    const takers = new Set<string>();
+    for (const { item } of samples) {
+      const { block } = seeHidden(item);
+      if (block === undefined || !isOwnBlock(block)) continue;
+      hidden += 1;
+      const taker = seeOthers(item).block;
+      if (taker) takers.add(tierOf(taker));
+    }
+    expect([...takers].sort()).toEqual([]);
+    expect(hidden).toBeGreaterThan(1000);
   });
 
   it("holds the three places", () => {

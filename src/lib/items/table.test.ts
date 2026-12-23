@@ -57,6 +57,7 @@ describe("buildBaseTable", () => {
       item("Divine Crown", "Couronne divine", "Helmet"),
       item("Waystone (Tier 12)", "Pierre de téléportation (Palier 12)", "Map"),
       item("Irradiated Tablet", "Tablette irradiée", "TowerAugment"),
+      item("Uncut Skill Gem", "Gemme d'aptitude brute", "UncutSkillGem"),
     ];
     expect(rowOf(pairs, "Divine Crown")).toEqual([
       ["Divine Crown", "Couronne divine"],
@@ -66,6 +67,9 @@ describe("buildBaseTable", () => {
     ]);
     expect(rowOf(pairs, "Irradiated Tablet")).toEqual([
       ["Irradiated Tablet", "Tablette irradiée", "levelled"],
+    ]);
+    expect(rowOf(pairs, "Uncut Skill Gem")).toEqual([
+      ["Uncut Skill Gem", "Gemme d'aptitude brute", "levelled"],
     ]);
   });
 

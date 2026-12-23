@@ -5,7 +5,7 @@
 // Filtersmith only adds blocks, each in front of the blocks of NeverSink it takes over from:
 // what he places before them (what has value) stays out of their reach, and none of his lines
 // changes.
-import { listNames } from "../parser/names";
+import { listNamesRead } from "../parser/names";
 import type { FilterFile } from "../parser/syntax";
 import { DEFENCES, ECONOMIES, WEAPONS, type Profile } from "../profile/profile";
 import type { Theme } from "../themes/theme";
@@ -38,14 +38,7 @@ export function applyRules(
   profile: Profile,
   theme: Theme,
 ): RuledFilter {
-  // Only a line the game reads proves that it accepts a name: a block turned off is a comment
-  // to it, where a name the game dropped could stay without NeverSink's file failing to load.
-  const names = listNames({
-    ...file,
-    entries: file.entries.filter(
-      (entry) => entry.kind !== "block" || !entry.disabled,
-    ),
-  });
+  const names = listNamesRead(file);
   // In the order of the questionnaire, each answer once, whatever built the profile. An answer
   // the questionnaire doesn't have is no answer: alone, it ticks nothing, and hides nothing.
   const ticked = WEAPONS.filter((weapon) => profile.weapons.includes(weapon));

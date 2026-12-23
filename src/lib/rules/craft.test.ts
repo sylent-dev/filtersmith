@@ -12,6 +12,16 @@ import type { Block, FilterFile } from "../parser/syntax";
 import { writeFilter } from "../parser/write";
 import { DEFAULT_PROFILE } from "../profile/profile";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
+import {
+  blocksOf,
+  isDecorator,
+  placementOf,
+  shapeOf,
+  shapesReadIn,
+  soughtModifiersOf,
+  typeOf,
+  VALUE_CATEGORIES,
+} from "../testing/neversink";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { THEMES } from "../themes/themes";
@@ -140,13 +150,13 @@ const categoryOf = (block: Block | undefined): string => {
   return `${type?.join("->")} ${tier}`;
 };
 
-const blocksOf = (file: FilterFile): Block[] =>
-  file.entries.filter((entry): entry is Block => entry.kind === "block");
-
 const isCraftType = (block: Block): boolean =>
-  CRAFT_TYPES.some(
-    (path) => readMarkers(block.tail).type?.join("->") === path.join("->"),
-  );
+  CRAFT_TYPES.some((path) => typeOf(block) === path.join("->"));
+
+/** His blocks of the craft categories that ask for an item level: the ones the rule reads. */
+const isHighLevelTier = (block: Block): boolean =>
+  isCraftType(block) &&
+  block.lines.some((line) => line.keyword === "ItemLevel");
 
 /**
  * NeverSink's blocks of the craft categories that ask for an item level, in the order of his
@@ -228,8 +238,10 @@ const VARIANTS: readonly Partial<Item>[] = [
 /**
  * The craft bases shown to a file: two bases of the first of his tiers of item level 82 and one
  * of the second, that no economy block names, an economy base, the three wands, a ring and a
- * base he doesn't name; of each rarity, in the maps, at the
- * item levels around his limits, plain or with one thing more.
+ * base he doesn't name; and, for each of his blocks of sought modifiers but the one of the amulets, which
+ * no craft category holds, an identified item of its class with these modifiers, on a base of the
+ * first tier. Of each rarity, in the maps, at
+ * the item levels around his limits, plain or with one thing more.
  */
 function samplesOf(file: FilterFile): Item[] {
   const economy = new Set(
@@ -253,6 +265,16 @@ function samplesOf(file: FilterFile): Item[] {
     ),
     ["Rings", "Ruby Ring", {}],
     ["Bows", PLAIN.baseType, {}],
+    ...soughtModifiersOf(file)
+      .filter(({ classes }) => !classes.includes("Amulets"))
+      .map(
+        ({ classes, modifiers }) =>
+          [
+            classes[0],
+            first[0],
+            { identified: true, explicitMods: modifiers },
+          ] as const,
+      ),
   ];
   for (const [, name] of bases) expect(name).toBeDefined();
   const items: Item[] = [];
@@ -327,9 +349,7 @@ function takersOf(base: FilterFile, ruled: FilterFile): string[] {
   const alone = blocksOf(base)
     .filter(
       (block) =>
-        !block.disabled &&
-        block.keyword === "Show" &&
-        !block.lines.some((line) => line.kind === "continue"),
+        !block.disabled && block.keyword === "Show" && !isDecorator(block),
     )
     .map((block) => [block, seeIn({ ...base, entries: [block] })] as const);
   const takers = new Set<string>();
@@ -353,11 +373,7 @@ describe.each(Object.keys(version.files))("the craft bases on %s", (name) => {
   const ruled = hideCraftBases(themed);
 
   it("holds NeverSink's blocks of the craft bases of a high item level, a closed list", () => {
-    const tiers = blocksOf(base).filter(
-      (block) =>
-        isCraftType(block) &&
-        block.lines.some((line) => line.keyword === "ItemLevel"),
-    );
+    const tiers = blocksOf(base).filter(isHighLevelTier);
     expect(tiers.map(categoryOf)).toEqual(
       HIGH_LEVEL_TIERS.map(([category]) => category),
     );
@@ -365,11 +381,15 @@ describe.each(Object.keys(version.files))("the craft bases on %s", (name) => {
       const [category, on] = HIGH_LEVEL_TIERS[index];
       expect(!block.disabled, category).toBe(on.includes(severity));
       expect(block.keyword, category).toBe("Show");
-      expect(
-        block.lines.some((line) => line.kind === "continue"),
-        category,
-      ).toBe(false);
+      expect(isDecorator(block), category).toBe(false);
     }
+  });
+
+  it("has nothing he shows for its value after the craft bases, by a closed list of his categories", () => {
+    expect(placementOf(base, isHighLevelTier)).toEqual({
+      before: VALUE_CATEGORIES,
+      late: [],
+    });
   });
 
   it("adds a block right before each of them turned on, and changes nothing else", () => {
@@ -456,18 +476,7 @@ describe.each(Object.keys(version.files))("the craft bases on %s", (name) => {
   });
 
   it("writes no line the game doesn't read in a block of his turned on, but two of the rule that hides", () => {
-    const shape = (keyword: string, tail: string) =>
-      `${keyword}${tail
-        .replace(/"[^"]*"/g, '"…"')
-        .replace(/("…" )+/g, "")
-        .replace(/\d+/g, "0")}`;
-    const read = new Set(
-      blocksOf(base)
-        .filter((block) => !block.disabled)
-        .flatMap((block) =>
-          block.lines.map((line) => shape(line.keyword, line.tail)),
-        ),
-    );
+    const read = shapesReadIn([base]);
     // The two lines the second test in the game loads first (rules/hide.ts, `KEPT`).
     const unread = new Set(["Sockets 0", "AlwaysShow False"]);
     const own = blocksOf(ruled).filter(isOwnBlock);
@@ -476,7 +485,7 @@ describe.each(Object.keys(version.files))("the craft bases on %s", (name) => {
       for (const line of block.lines) {
         const written = `${line.keyword}${line.tail}`;
         if (unread.has(written)) continue;
-        expect(read, written).toContain(shape(line.keyword, line.tail));
+        expect(read, written).toContain(shapeOf(line));
       }
   });
 });

@@ -1,6 +1,6 @@
 // The names of the `Class` and `BaseType` conditions, and the list of the exact names of a file.
 import { describe, expect, it } from "vitest";
-import { listNames, NAME_OPERATORS, readNames } from "./names";
+import { listNames, listNamesRead, NAME_OPERATORS, readNames } from "./names";
 import { parseFilter } from "./parse";
 
 describe("readNames", () => {
@@ -206,5 +206,25 @@ describe("listNames", () => {
         '#\tClass == "Spears"',
       ]),
     ).toEqual({ classes: [], baseTypes: ["Gold"] });
+  });
+});
+
+describe("listNamesRead", () => {
+  it("lists the exact names of the blocks turned on alone", () => {
+    const file = parseFilter(
+      [
+        "#Show # $type->chancing $tier->chanceany",
+        '#\tClass == "Charms"',
+        '#\tBaseType == "Silver Charm" "Gold"',
+        "",
+        "Show # $type->gold $tier->stack1",
+        '\tBaseType == "Gold"',
+        "",
+      ].join("\n"),
+    );
+    expect(listNamesRead(file)).toEqual({
+      classes: new Set(),
+      baseTypes: new Set(["Gold"]),
+    });
   });
 });
