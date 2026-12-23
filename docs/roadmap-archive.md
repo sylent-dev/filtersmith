@@ -2,6 +2,26 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 6e. Review on Fable 5.2 of what Opus 5.5 wrote
+
+Pull request [#29](https://github.com/sylent-dev/filtersmith/pull/29), merged on 2026-12-23 (model: Fable 5.2; review of the filter rules).
+
+- Nothing of value is hidden on NeverSink's base; no generated filter changes.
+- The tests of the two rules that hide now see a block of value that an update of NeverSink moves: what stands before each place of the maps is a closed list (`src/lib/testing/neversink.ts`), and what the rules can hide is compared with his other blocks whatever their order. Tampered copies of the 7 files: 20 that move, add or rename a block of value all fail, five ordinary additions pass.
+- An unidentified rare or unique item with some quality is read instead of refused.
+- The names checked against his files are those of the blocks turned on, in one function (`listNamesRead`).
+
+## 10a-1. The questions
+
+Pull request [#28](https://github.com/sylent-dev/filtersmith/pull/28), merged on 2026-12-23 (model: Opus 5.5; build).
+
+- The 9 questions (the theme at the end), the suggested severity and its change by hand, the `Profile` kept as decided in question 16, « Welcome back », « Reset to defaults » and « Undo », the message without JavaScript; the images of the game loaded as the page comes near them; keyboard and labels.
+- A class adds its gear and never undoes what the player changed by hand (owner, 2026-12-23).
+- `npm run check:island`, new, in `npm run check`: what the page does in a real browser, tried on 11 broken versions of the page, all caught.
+- First load, measured before the fixes of the review: 186 KB on a phone, 244 KB on a laptop, 336 KB at 2560 px.
+- Not tested: Firefox, Safari, a real phone, a real screen reader.
+- Step 10a split with the owner on 2026-12-23: 1 pull request expected, then 2.
+
 ## 9b. The top of the home page
 
 Pull request [#27](https://github.com/sylent-dev/filtersmith/pull/27), merged on 2026-12-23 (model: Opus 5.5; build).
