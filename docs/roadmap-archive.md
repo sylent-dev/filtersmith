@@ -11,6 +11,15 @@ Pull request [#29](https://github.com/sylent-dev/filtersmith/pull/29), merged on
 - An unidentified rare or unique item with some quality is read instead of refused.
 - The names checked against his files are those of the blocks turned on, in one function (`listNamesRead`).
 
+## 10a-2. The titles of the groups
+
+Pull request [#30](https://github.com/sylent-dev/filtersmith/pull/30), merged on 2026-12-23 (model: Opus 5.6; build).
+
+- The unique weapons behind « Your loot » and « The look », which come in with the scroll and light the letters of the title with their tip; the title lit while the keyboard is in its group; everything in its place and lit with reduced motion.
+- `src/lib/title-torch.ts` (where the weapon is, what each letter gets), drawn by `src/scripts/title-torch.ts`; the delay of the weapon is a time, the same whatever the refresh rate of the screen.
+- 21 broken versions of the page tried, 19 caught; the two left are seen by the eye alone.
+- Not tested: a real phone, a real screen reader.
+
 ## 10a-1. The questions
 
 Pull request [#28](https://github.com/sylent-dev/filtersmith/pull/28), merged on 2026-12-23 (model: Opus 5.5; build).
