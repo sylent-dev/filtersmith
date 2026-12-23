@@ -148,7 +148,7 @@ async function withTool(options, visit) {
 }
 
 /* The functions given to `evaluate` run in the page, with the globals of the browser. */
-/* global document, window, innerHeight */
+/* global document, window, innerHeight, requestAnimationFrame */
 
 describe("the answers", () => {
   it("are the suggested ones at the first visit, with nothing kept", () =>
@@ -346,6 +346,213 @@ function focused() {
         window.getComputedStyle(element).outlineStyle === "solid",
     ),
   };
+}
+
+describe("the titles of the groups", () => {
+  const MIDDLE = "Your loot";
+  const LAST = "The look";
+  /** The colours of `--color-unlit` and `--color-text`. */
+  const UNLIT = [38, 35, 30];
+  const WHITE = [255, 255, 255];
+  /** Heights on the screen: just under it, and where the tip goes by the letters. */
+  const UNDER = 1.05;
+  const HALFWAY = 0.7;
+
+  const titleOf = (tool, name) => tool.page.locator("h2", { hasText: name });
+
+  function assertDark({ colours, shift, lineWidth, opacity }) {
+    for (const colour of colours) assert.deepEqual(colour, UNLIT);
+    assert.ok(shift > lineWidth, `the weapon is at ${shift}`);
+    assert.equal(opacity, 0);
+  }
+
+  function assertLit({ colours, shift, opacity }) {
+    for (const colour of colours) assert.deepEqual(colour, WHITE);
+    assert.equal(shift, 0);
+    assert.equal(opacity, 0.62);
+  }
+
+  /** The tip is by the letters: the last ones are lit more than the first, and some are warm. */
+  function assertHalfway({ colours, shift, lineWidth }) {
+    const [first, last] = [colours[0], colours.at(-1)];
+    assert.ok(first[1] < last[1], `from ${first} to ${last}`);
+    const isWarm = ([red, , blue]) => red - blue > 40;
+    assert.ok(colours.some(isWarm), `no warm letter: ${colours.join(" / ")}`);
+    assert.ok(shift > 0 && shift < lineWidth, `the weapon is at ${shift}`);
+  }
+
+  it("wait in the dark, are lit as the weapon comes in, and go back", () =>
+    withTool(COMPUTER, async (tool) => {
+      const title = titleOf(tool, MIDDLE);
+      assertDark(await title.evaluate(titleAt, UNDER));
+      assertHalfway(await title.evaluate(titleAt, HALFWAY));
+      assertLit(await title.evaluate(titleAt, 0.59));
+      assertLit(await title.evaluate(titleAt, 0.1));
+      assertDark(await title.evaluate(titleAt, UNDER));
+    }));
+
+  it("are all lit at the end of the page, however tall the screen", () =>
+    withTool({ viewport: { width: 1366, height: 2400 } }, async (tool) => {
+      const title = titleOf(tool, LAST);
+      // Too low on this screen to arrive by its place alone.
+      const { y } = await title.boundingBox();
+      assert.ok(y > 2400 * 0.6, `the title is at ${y}`);
+      assertLit(await title.evaluate(titleAt, 0));
+    }));
+
+  it("follow an answer that moves them without a scroll", () =>
+    withTool(COMPUTER, async (tool) => {
+      // Chromium scrolls to hold what is on the screen in its place; Safari doesn't.
+      await tool.page.addStyleTag({
+        content: "html { overflow-anchor: none; }",
+      });
+      const title = titleOf(tool, MIDDLE);
+      const { colours } = await title.evaluate(titleAt, HALFWAY);
+      const top = () => title.evaluate((h2) => h2.getBoundingClientRect().top);
+      const from = await top();
+      // Off the screen, so that nothing scrolls to reach it.
+      await tool.field("place", "maps").evaluate((field) => field.click());
+      const moved = await title.evaluate(titleAt, null);
+      assert.notEqual(await top(), from);
+      assert.notDeepEqual(moved.colours, colours);
+    }));
+
+  it("are lit while the keyboard is in their group", () =>
+    withTool(COMPUTER, async (tool) => {
+      const title = titleOf(tool, MIDDLE);
+      // Its first question is on the screen already: the keyboard gets there without a scroll.
+      await title.evaluate(titleAt, 0.75);
+      await tool.page.locator('input[name="defences"]').last().focus();
+      await tool.page.keyboard.press("Tab");
+      const { y } = await title.boundingBox();
+      assert.ok(y > 768 * 0.6, `the title is at ${y}`);
+      assertLit(await title.evaluate(titleAt, null));
+      await tool.page.keyboard.press("Shift+Tab");
+      const { shift } = await title.evaluate(titleAt, null);
+      assert.ok(shift > 0, "the title stays lit once the keyboard has left");
+    }));
+
+  it("are in place and lit with reduced motion", () =>
+    withTool({ ...COMPUTER, reducedMotion: "reduce" }, async (tool) => {
+      assertLit(await titleOf(tool, MIDDLE).evaluate(titleAt, UNDER));
+    }));
+
+  it("are measured before they are drawn", () =>
+    withTool(COMPUTER, async (tool) => {
+      // The sizes come late, as when a page is restored in the middle of its scroll.
+      await tool.page.addInitScript(() => {
+        window.ResizeObserver = class {
+          observe() {}
+          disconnect() {}
+        };
+      });
+      await tool.reload();
+      assertHalfway(await titleOf(tool, MIDDLE).evaluate(titleAt, HALFWAY));
+    }));
+
+  it("are measured again when the width changes", async () => {
+    // Two widths where the letters have the same size: only the line of the title changes.
+    const [NARROW, WIDE] = [390, 600].map((width) => ({ width, height: 700 }));
+    let expected;
+    await withTool({ viewport: WIDE }, async (tool) => {
+      expected = await titleOf(tool, MIDDLE).evaluate(titleAt, HALFWAY);
+      assertHalfway(expected);
+    });
+    await withTool({ viewport: NARROW }, async (tool) => {
+      const title = titleOf(tool, MIDDLE);
+      await title.evaluate(titleAt, HALFWAY);
+      await tool.page.setViewportSize(WIDE);
+      assert.deepEqual(await title.evaluate(titleAt, HALFWAY), expected);
+    });
+  });
+
+  it("are measured again when their font comes", () =>
+    withTool(COMPUTER, async (tool) => {
+      const title = titleOf(tool, MIDDLE);
+      /** The weapon is dim up to 60 px after the title, which starts 70 px after the mask. */
+      const assertDimUnder = ({ mask, titleWidth }) =>
+        assert.ok(mask.includes(`${70 + titleWidth + 60}px`), mask);
+      const before = await title.evaluate(titleAt, HALFWAY);
+      assertDimUnder(before);
+      await tool.page.addStyleTag({
+        content: "form h2 { font-family: monospace; }",
+      });
+      const after = await title.evaluate(titleAt, HALFWAY);
+      assert.notEqual(after.titleWidth, before.titleWidth);
+      assertDimUnder(after);
+    }));
+
+  it("ask for no frame at rest", () =>
+    withTool(COMPUTER, async (tool) => {
+      await titleOf(tool, MIDDLE).evaluate(titleAt, HALFWAY);
+      const asked = await tool.page.evaluate(async () => {
+        const ask = window.requestAnimationFrame;
+        let count = 0;
+        window.requestAnimationFrame = (step) => {
+          count++;
+          return ask(step);
+        };
+        await new Promise((resolve) => window.setTimeout(resolve, 500));
+        return count;
+      });
+      assert.equal(asked, 0);
+    }));
+
+  it("are read whole by a screen reader", () =>
+    withTool(COMPUTER, async (tool) => {
+      const titles = tool.form.getByRole("heading", { level: 2 });
+      const read = [];
+      for (const title of await titles.all())
+        read.push(await title.ariaSnapshot());
+      assert.deepEqual(
+        read,
+        ["Your character", MIDDLE, LAST].map(
+          (name) => `- heading "${name}" [level=2]`,
+        ),
+      );
+    }));
+});
+
+/**
+ * Runs in the page: scrolls until the middle of the title is at `height` of the screen, from 0 (its
+ * top) to 1 (its foot), or leaves the page where it is without one, waits until nothing moves, and
+ * says what is drawn: the colour of each letter, and where the weapon is from its place.
+ */
+async function titleAt(h2, height) {
+  /** More frames than the weapon needs to come to rest. */
+  const MOST_FRAMES = 600;
+  const host = h2.parentElement;
+  const weapon = host.querySelector("img");
+  const letters = [...h2.querySelectorAll("i")];
+  if (height !== null) {
+    const { top, height: own } = h2.getBoundingClientRect();
+    window.scrollBy(0, top + own / 2 - innerHeight * height);
+  }
+  const read = () => ({
+    colours: letters.map((letter) =>
+      window
+        .getComputedStyle(letter)
+        .color.match(/[\d.]+/g)
+        .map((channel) => Math.round(channel * 255)),
+    ),
+    shift: Math.round(
+      weapon.getBoundingClientRect().left - host.getBoundingClientRect().left,
+    ),
+    opacity: Number(window.getComputedStyle(weapon).opacity),
+    mask: window.getComputedStyle(weapon.parentElement).maskImage,
+    lineWidth: host.clientWidth,
+    titleWidth: h2.querySelector("[aria-hidden]").offsetWidth,
+  });
+  let still = 0;
+  let before = "";
+  for (let frame = 0; still < 10; frame++) {
+    if (frame > MOST_FRAMES) throw new Error("The title never comes to rest.");
+    await new Promise(requestAnimationFrame);
+    const now = JSON.stringify(read());
+    still = now === before ? still + 1 : 0;
+    before = now;
+  }
+  return read();
 }
 
 describe("the images of the game", () => {
