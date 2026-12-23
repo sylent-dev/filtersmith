@@ -85,7 +85,7 @@ const TEXTS = {
     legal: "Legal", legalNotice: "Legal notice", project: "Project", report: "Report a problem", neversink: "NeverSink’s filter", patreon: "Support NeverSink", tools: "Other tools", community: "Community", discord: "Join us on Discord",
     built: "Built on NeverSink’s loot filter for PoE2 – MIT licence",
     affiliation: "Filtersmith isn’t affiliated with or endorsed by Grinding Gear Games or NeverSink in any way<br>Path of Exile is a trademark of Grinding Gear Games",
-    by: "by Sylent",
+    by: "by",
     items: {},
   },
   fr: {
@@ -170,7 +170,7 @@ const TEXTS = {
     legal: "Légal", legalNotice: "Mentions légales", project: "Projet", report: "Signaler un problème", neversink: "Le filtre de NeverSink", patreon: "Soutenir NeverSink", tools: "Autres outils", community: "Communauté", discord: "Rejoins-nous sur Discord",
     built: "Basé sur le filtre de loot de NeverSink pour PoE2 – licence MIT",
     affiliation: "Filtersmith n’est ni affilié à Grinding Gear Games ou à NeverSink, ni approuvé par eux<br>Path of Exile est une marque de Grinding Gear Games",
-    by: "par Sylent",
+    by: "par",
     // From the table of the bases (src/lib/items/exiled-exchange-2/bases.json); a base it doesn't translate stays in English.
     items: {
       "Divine Orb": "Orbe divin", "Exalted Orb": "Orbe exalté", "Regal Shard": "Éclat royal", "Scroll of Wisdom": "Parchemin de sagesse", "Omen of Chance": "Présage de Chance", "Gothic Quarterstaff": "Bâton de combat gothique", "Ruby Ring": "Bague de rubis", "Uncut Skill Gem": "Gemme d’aptitude brute",

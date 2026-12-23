@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 7b-1. The states of the home page
+
+Pull request [#23](https://github.com/sylent-dev/filtersmith/pull/23), merged on 2026-12-23 (model: Opus 5.5; mock-up).
+
+- Every state of the page ([specs.md, Home page](../specs.md#home-page-)) in a list of the viewer (`docs/mockups/home/js/states.js`), with the warning of a rule or of an item left out next to the download, the install guide of one filter alone, and the reasons of a refused item each on one line.
+- The weight of the page back under the 300 KB of `specs.md` (Constraints), from 491 KB of images loaded at once: an image is loaded when the page comes near it (`docs/mockups/home/js/images.js`).
+- Checked on the owner's phone (a Poco, Firefox); every decision: [branding.md](branding.md#principles).
+
 ## 7a. The style of the home page chosen
 
 Pull request [#22](https://github.com/sylent-dev/filtersmith/pull/22), merged on 2026-12-23 (model: Opus 5.5; mock-up).
