@@ -176,7 +176,21 @@
         "waystone": "Waystone"
       }
     },
-    "reset": "Reset to defaults"
+    "reset": "Reset to defaults",
+    "preview": {
+      "title": "Preview",
+      "notes": {
+        "yours": "yours",
+        "rare": "rare",
+        "exceptional": "exceptional",
+        "magic": "magic",
+        "craft": "to craft",
+        "normal": "normal"
+      },
+      "hidden": "hidden",
+      "moreItems": "+ {count} more of yours",
+      "legend": "Indicative: the exact font and frame come from the game."
+    }
   },
   "noScript": {
     "message": "Filtersmith builds your filters in your browser, with JavaScript, which is off or failed to load. Turn it on, or try another browser.",

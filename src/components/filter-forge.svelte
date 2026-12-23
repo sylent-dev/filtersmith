@@ -1,6 +1,6 @@
 <!--
   The island of the home page, loaded with `client:load`: it holds the answers of the player, asks
-  the questions, and will show the live preview and give the download (roadmap.md, step 10). Astro
+  the questions, shows the live preview and will give the download (roadmap.md, step 10). Astro
   renders it into the HTML with the suggested answers; the ones kept in the browser come once its
   JavaScript runs. Its texts come from src/content/home.json, as props.
 -->
@@ -12,6 +12,7 @@
     loadProfile,
     saveProfile,
   } from "../lib/profile/storage";
+  import LivePreview from "./forge/live-preview.svelte";
   import Questionnaire from "./forge/questionnaire.svelte";
   import type { ForgeTexts } from "./forge/texts";
 
@@ -29,6 +30,13 @@
   let ready = $state(false);
   /** Whether the answers come from the last visit. */
   let restored = $state(false);
+
+  // On a computer, what follows the page is held at the middle of the screen, whatever its height.
+  let screenHeight = $state(0);
+  let sideHeight = $state(0);
+  const sideTop = $derived(
+    Math.max(8, Math.round((screenHeight - sideHeight) / 2)),
+  );
 
   onMount(() => {
     ready = true;
@@ -50,6 +58,8 @@
   }
 </script>
 
+<svelte:window bind:innerHeight={screenHeight} />
+
 <form
   autocomplete="off"
   inert={!ready}
@@ -62,6 +72,13 @@
   <button class="reset" type="button" onclick={reset}>{texts.reset}</button>
 </form>
 
+<aside
+  bind:offsetHeight={sideHeight}
+  style:--side-top={ready ? `${sideTop}px` : undefined}
+>
+  <LivePreview {texts} {profile} />
+</aside>
+
 <style>
   .welcome {
     margin-top: var(--space-6);
@@ -71,7 +88,7 @@
 
   .reset {
     display: block;
-    margin-block: var(--space-8) var(--space-12);
+    margin-top: var(--space-8);
     min-height: var(--height-choice);
     padding-inline: var(--space-4);
     border: 1px solid var(--color-line);
@@ -84,5 +101,21 @@
 
   .reset:hover {
     border-color: var(--color-text);
+  }
+
+  aside {
+    margin-block: var(--space-12);
+  }
+
+  @media (width >= 1000px) {
+    form {
+      padding-bottom: var(--space-12);
+    }
+
+    aside {
+      position: sticky;
+      top: var(--side-top, var(--space-4));
+      margin-top: var(--space-8);
+    }
   }
 </style>

@@ -213,6 +213,12 @@ function disagreements(
   return wrong;
 }
 
+/** The drops of a preview, in the order they are drawn. */
+const dropsOf = (profile: Profile, theme: Theme): Drop[] => {
+  const { items, examples } = previewOf(profile, theme);
+  return [...items, ...examples];
+};
+
 type Answers = Omit<Profile, "stage" | "lootShift" | "theme">;
 
 /** The drops of the preview the filters don't agree with, at every stage and loot level. */
@@ -225,10 +231,10 @@ function wrongDrops(answers: Partial<Answers>, theme: Theme): string[] {
     };
     const see = seeIn(applyRules(themed(rank, theme), profile, theme).file);
     return STAGES.flatMap(({ id: stage }) =>
-      previewOf(
+      dropsOf(
         { ...profile, stage, lootShift: shiftTo(stage, level) },
         theme,
-      ).drops.flatMap((drop) => {
+      ).flatMap((drop) => {
         const item = itemOf(drop, stage);
         return disagreements(drop, item, see(item)).map(
           (wrong) => `${stage}, ${level}: ${drop.id} (${drop.name}) ${wrong}`,
@@ -296,11 +302,11 @@ describe("the preview and the filter agree", () => {
 
 describe("the drops of the preview", () => {
   const idsOf = (profile: Partial<Profile>): string[] =>
-    previewOf({ ...DEFAULT_PROFILE, ...profile }, DEFAULT_THEME).drops.map(
+    dropsOf({ ...DEFAULT_PROFILE, ...profile }, DEFAULT_THEME).map(
       ({ id }) => id,
     );
   const dropOf = (id: string, profile: Partial<Profile>): Drop | undefined =>
-    previewOf({ ...DEFAULT_PROFILE, ...profile }, DEFAULT_THEME).drops.find(
+    dropsOf({ ...DEFAULT_PROFILE, ...profile }, DEFAULT_THEME).find(
       (drop) => drop.id === id,
     );
 
@@ -370,17 +376,17 @@ describe("the items of the player", () => {
     previewOf({ ...DEFAULT_PROFILE, ...profile, items }, DEFAULT_THEME);
 
   it("come first, the last two pasted, then the count of the others", () => {
-    const { drops, moreItems } = previewWith([
+    const { items, moreItems, examples } = previewWith([
       item("rare", "Gothic Quarterstaff"),
       item("unique", "Gothic Quarterstaff"),
       item("rare", "Chain Vestments", "Mail Vestments"),
       item("currency", "Omen of Chance"),
     ]);
-    expect(drops.slice(0, 3).map(({ name }) => name)).toEqual([
+    expect(items.map(({ name }) => name)).toEqual([
       "Omen of Chance",
       "Chain Vestments / Mail Vestments",
-      "Divine Orb",
     ]);
+    expect(examples).toEqual(previewWith([]).examples);
     expect(moreItems).toBe(2);
     expect(previewWith([]).moreItems).toBe(0);
     expect(previewWith([item("currency", "Omen of Chance")]).moreItems).toBe(0);
@@ -410,7 +416,7 @@ describe("the items of the player", () => {
           table,
         });
         const see = seeIn(parseFilter(text));
-        const [bow, shard] = previewOf(profile, theme).drops;
+        const [bow, shard] = previewOf(profile, theme).items;
         const ground = { ...GEAR, areaLevel: 79, itemLevel: 79 };
         const bowOnGround: Item = {
           ...ground,
@@ -429,7 +435,7 @@ describe("the items of the player", () => {
   it("take the place of the example they are, which a level may hide", () => {
     const strict = { stage: "maps-tier-15-up", weapons: ["bow"] } as const;
     const ids = (items: PastedItem[]) =>
-      previewWith(items, strict).drops.map(({ id }) => id);
+      previewWith(items, strict).examples.map(({ id }) => id);
     expect(ids([])).toContain("shard");
     expect(ids([item("currency", "regal shard")])).not.toContain("shard");
     expect(ids([item("rare", "Gemini Bow")])).not.toContain("build-weapon");

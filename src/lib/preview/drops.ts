@@ -64,12 +64,15 @@ export interface Drop {
 }
 
 export interface Preview {
-  readonly drops: readonly Drop[];
-  /** The items of the player the preview has no room for. */
+  /** The items of the player, the last pasted first. */
+  readonly items: readonly Drop[];
+  /** How many more of them there are, which the preview has no room for. */
   readonly moreItems: number;
+  /** The examples, the most valuable first. */
+  readonly examples: readonly Drop[];
 }
 
-/** The items of the player the preview draws, the last pasted first (owner, 2026-12-23). */
+/** The items of the player the preview draws: more would push the button off the screen. */
 export const ITEMS_DRAWN = 2;
 
 /**
@@ -166,10 +169,7 @@ export const WAYSTONE_TIERS: Readonly<Partial<Record<StageId, number>>> = {
 const ANY_DEFENCE: Defence = "armour";
 const ANY_WEAPON = "bow";
 
-/**
- * The preview of the filter of the stage where the player plays. The items of the player come
- * first, then the examples, the most valuable first.
- */
+/** The preview of the filter of the stage where the player plays. */
 export function previewOf(profile: Profile, theme: Theme): Preview {
   const level = lootLevelOf(profile.stage, profile.lootShift);
   const rank = STAGES.findIndex(({ id }) => id === profile.stage);
@@ -296,22 +296,20 @@ export function previewOf(profile: Profile, theme: Theme): Preview {
 
   const items = profile.items.slice(-ITEMS_DRAWN).reverse();
   return {
-    drops: [
-      ...items.map((item, index): Drop => ({
-        id: `item-${index}`,
-        name: item.bases.join(" / "),
-        note: "yours",
-        ...inRow("majorCurrency"),
-        size: ITEM_SIZE,
-        hidden: false,
-      })),
-      // An item of the player stands out whatever the examples say of its base: the same drop
-      // would be there twice, or said hidden.
-      ...examples.filter(
-        (drop) => !profile.items.some((item) => isDrawnBy(item, drop)),
-      ),
-    ],
+    items: items.map((item, index) => ({
+      id: `item-${index}`,
+      name: item.bases.join(" / "),
+      note: "yours",
+      ...inRow("majorCurrency"),
+      size: ITEM_SIZE,
+      hidden: false,
+    })),
     moreItems: profile.items.length - items.length,
+    // An item of the player stands out whatever the examples say of its base: the same drop would
+    // be there twice, or said hidden.
+    examples: examples.filter(
+      (drop) => !profile.items.some((item) => isDrawnBy(item, drop)),
+    ),
   };
 }
 

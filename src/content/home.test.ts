@@ -30,6 +30,7 @@ describe("the texts of the island", () => {
     expect(namesIn(home.forge)).toEqual({
       "lootLevel.suggested": ["stage"],
       "lootLevel.back": ["level"],
+      "preview.moreItems": ["count"],
     });
   });
 });
