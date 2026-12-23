@@ -1,9 +1,7 @@
 // The legal notice (specs.md, Legal notice), in the layout of the one of Exile Market (its
 // src/components/legal-page.astro) in cream: its title on the honeycomb, one column of text, white
 // headings, cream links, then an outlined button back to the home page.
-// The draft of src/content/legal.json. What only the owner can give is written missing("…"), drawn in
-// a dashed box (the SIRET): it is never made up, and none may be left when the page is built (step 10c).
-const missing = (what) => `<mark class="fs-missing">${what}</mark>`;
+// The draft of src/content/legal.json (step 10c).
 const away = (address, words) => `<a href="${address}" target="_blank" rel="noopener">${words}</a>`;
 const ISSUES = "https://github.com/sylent-dev/filtersmith/issues";
 const GITHUB_PRIVACY = "https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement";
@@ -17,7 +15,7 @@ const LEGAL = {
       ["Publisher", [
         "Sylent, sole trader",
         "8 Place Roger Salengro, 31000 Toulouse, France",
-        `SIRET ${missing("number")}`,
+        "SIRET 894 104 132 00028",
         "Director of publication: Sylent",
         `A problem with the site or with a filter? ${away(ISSUES, "Open an issue on GitHub")}.`,
       ]],
@@ -50,7 +48,7 @@ const LEGAL = {
       ["Éditeur", [
         "Sylent, entrepreneur individuel (EI)",
         "8 Place Roger Salengro, 31000 Toulouse, France",
-        `SIRET ${missing("numéro")}`,
+        "SIRET 894 104 132 00028",
         "Directeur de la publication : Sylent",
         `Un problème avec le site ou avec un filtre ? ${away(ISSUES, "Ouvre un ticket sur GitHub")}.`,
       ]],

@@ -18,7 +18,7 @@ What the owner provides (process.md, Specifications), where it is kept, and what
 | Fonts, with their license (self-hosting allowed) | Name, or files | | To ask |
 | Photos of the owner or the team, with their rights | JPEG or PNG, large | | To ask |
 | Logos of the partners or clients, with the permission to show them | SVG | | To ask |
-| Public contact details and legal information | Text | `src/i18n/en.json`, `src/content/legal.json` | Written on the mock-up (`docs/mockups/home/js/legal.js`), but the SIRET, to ask; written in the files at step 10c |
+| Public contact details and legal information | Text | `src/i18n/en.json`, `src/content/legal.json` | Given: on the mock-up (`docs/mockups/home/js/legal.js`); written in the files at step 10c |
 
 ## Themes of the filter
 

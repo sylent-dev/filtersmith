@@ -66,7 +66,7 @@ The same choices as on the owner's other site, exile-market.sylent.tools (owner,
 
 - **Chosen (owner, 2026-12-18): article 1-1, I**, the notice of a professional publisher, since the site links to the owner's Ko-fi page and the donations are revenue of their individual business (as on exile-market). I asks a natural person for « nom, prénoms, domicile et numéro de téléphone » and the registration number, and the name of the director of publication: the domiciliation address stands in for the home address, which is never shown. Read by Claude Code, not by a lawyer.
 - **What the notice shows (owner, 2026-12-23)**: « Sylent, sole trader », the domiciliation address, the SIRET, « Sylent » as the director of publication, and the issues on GitHub as the contact. The owner's civil name, email address and phone number aren't shown, which the owner accepts: they say that their lawyer validated this version, and the footer links to sylent.art, their main site.
-- **The donation link** appears only with that notice (owner, 2026-12-18; kept on 2026-12-23), and the notice isn't published before the owner gives the SIRET.
+- **The donation link** appears only with that notice (owner, 2026-12-18; kept on 2026-12-23).
 - **Accepted (owner, 2026-11-06, for sylent.art and exile-market): the phone number of the host**. GitHub's own pages publish none; the notice uses +1 877 448 4820, the number given for GitHub by third-party records ([datarequests.org](https://www.datarequests.org/db/github.json)), public but without an official source.
 
 ## Ko-fi (donations)
