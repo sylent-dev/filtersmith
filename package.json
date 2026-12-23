@@ -1,6 +1,6 @@
 {
   "name": "filtersmith",
-  "description": "Forge your Path of Exile 2 loot filter in a minute: a short questionnaire, a dark fantasy theme, a .filter file to download.",
+  "description": "Your personalised Path of Exile 2 loot filter in a minute, built on NeverSink’s: a few questions, a live preview, three themes, the files to download.",
   "type": "module",
   "version": "0.0.1",
   "private": true,

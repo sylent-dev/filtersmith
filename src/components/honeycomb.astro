@@ -1,0 +1,69 @@
+---
+// The honeycomb behind the top of every page and behind the footer (docs/branding.md, Principles):
+// thin lines, one SVG pattern with nothing to load, and the canvas of the fluid that runs along
+// them under a mouse. It fills the zone its parent gives it with a class, and fades with the mask
+// of that class.
+import type { HTMLAttributes } from "astro/types";
+import { PATTERN, TURN } from "../lib/honeycomb";
+
+interface Props extends HTMLAttributes<"div"> {
+  /** The name of its pattern, one for each honeycomb of a page. */
+  id: string;
+}
+
+const { id, class: name, ...attributes } = Astro.props;
+---
+
+<div class:list={["honeycomb", name]} aria-hidden="true" {...attributes}>
+  <svg>
+    <defs>
+      <pattern
+        id={id}
+        patternUnits="userSpaceOnUse"
+        width={PATTERN.width}
+        height={PATTERN.height}
+        patternTransform={`rotate(${TURN})`}
+      >
+        <path
+          d={PATTERN.path}
+          fill="none"
+          stroke="#ffffff"
+          stroke-opacity="0.09"
+        ></path>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill={`url(#${id})`}></rect>
+  </svg>
+  <canvas></canvas>
+</div>
+
+<script>
+  import { startHoneycombFluids } from "../scripts/honeycomb-fluid";
+
+  startHoneycombFluids();
+</script>
+
+<style>
+  /* Behind the content of its zone, header included. */
+  .honeycomb {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  svg,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* The system that forces its colours asks for plain grounds. */
+  @media (forced-colors: active) {
+    .honeycomb {
+      display: none;
+    }
+  }
+</style>

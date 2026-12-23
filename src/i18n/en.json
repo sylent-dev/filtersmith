@@ -7,6 +7,7 @@
   },
   "skipLink": "Skip to content",
   "newTab": "opens in a new tab",
+  "discord": { "server": "Sylent", "join": "Join us on Discord" },
   "footer": {
     "legal": { "heading": "Legal", "notice": "Legal notice" },
     "project": {
@@ -14,7 +15,7 @@
       "report": "Report a problem",
       "neversink": "NeverSink’s filter"
     },
-    "community": { "heading": "Community", "discord": "Join us on Discord" },
+    "community": { "heading": "Community" },
     "tools": {
       "heading": "Other tools",
       "exileMarket": "Exile Market",

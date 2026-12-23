@@ -58,6 +58,7 @@ Decided by the owner on 2026-12-23:
 - **The title of the preview is centred**, as the drops, in white, « Preview » on a line of its own (17 px), the theme and the loot level under it (15 px); behind them, the black of the page, out of which the ground of the game and the border come between 55 and 122 px (the fade tuned by the owner, moved down by the line added); the note under the drops says only that the preview is indicative, since « hidden » is written beside each hidden drop (owner, 2026-12-23).
 - **« by Sylent » in the footer** is in the weight of the text, in cream, white under the pointer (owner, 2026-12-23).
 - **The Discord link under the title is the message of Exile Market** (owner, 2026-12-23): a square box of 51 px on `--color-surface`, the logo of Discord on a cream square of 30 px, « Sylent », then « Join us on Discord » typed letter by letter once when the page opens, and the cream dot of an unread message; at rest at once with reduced motion. The logo is black and whole: Discord allows it in colour, in black or in white, never recoloured, and white on cream can’t be read.
+- **The note for the phones doesn’t send the download to the computer**: « The filter is installed on a computer: open this page there, on Windows, Linux or Mac. », since the download works on a phone too (owner, 2026-12-23, step 9b).
 - **The questions carry no number.** The steps of the install guide keep theirs, since their order matters.
 - **The header holds EN and FR**, on the right; the language shown is written in beige and in a heavier weight, without a background.
 - « Endgame » rather than « Maps (atlas) »; « ACTS » in capitals on the tiles of the campaign.
@@ -163,6 +164,7 @@ Two values are outside the scale, tuned by eye by the owner on 2026-12-23: the t
 
 ## Layout and shapes
 
+- **The header** is 56 px high (`--height-header`).
 - **The content** is 1120 px wide at most (`--width-content`): on a computer, the questions on 660 px (`--width-questions`) and the preview beside them. The legal notice is one column of 720 px (`--width-notice`), a line of text 68 characters at most (`--width-text`).
 - **Two breakpoints**, written as numbers in the media queries: from **640 px**, more cards on a line and the weapons at their full width; from **1000 px**, the two columns and the sizes of a computer. On a computer screen of 800 px high or less, the preview tightens, so that it stays whole with the download.
 - **Every corner is square**: no radius, but for the dots of the Discord message. The headings of the footer and the labels of the logo are cut at the same angle.
@@ -183,6 +185,7 @@ Every state is on [the mock-up](mockups/home.html). The keyboard focus is the sa
 | Field of the items | A dashed line of `--color-text-faint` | | The name of the item in cream, for a moment | 50 %, at 20 items |
 | Link | Cream, 600, never underlined | White | | |
 | Path to copy | A line of `--color-border` | A cream line | « Copied », for a moment | |
+| Discord message (51 px) | A line of `--color-border`, on `--color-surface` | A line of `--color-accent-deep` | | |
 | Message | A surface with a cream line of 2 px on its left | | | |
 
 What is chosen is never told by the colour alone: its name is also in a heavier weight, on a full ground.

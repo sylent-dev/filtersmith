@@ -1,8 +1,12 @@
 {
-  "title": "Filtersmith",
-  "description": "Forge your Path of Exile 2 loot filter in a minute: a few questions, a dark fantasy theme, a .filter file to download.",
-  "heading": "Forge your PoE2 loot filter in a minute",
-  "lead": "A few questions about your character, a live preview, and your filter is ready to load in the game.",
+  "$comment": "The texts of the home page. The game stands over the title, whose end is in cream.",
+  "title": "Filtersmith – Path of Exile 2 loot filter generator",
+  "description": "Your personalised Path of Exile 2 loot filter in a minute, built on NeverSink’s: answer a few questions, see your drops, download it for free.",
+  "game": "Path of Exile 2",
+  "heading": "Your loot filter",
+  "headingEnd": "in a minute",
+  "lead": "Pick up what matters",
+  "phoneNote": "The filter is installed on a computer: open this page there, on Windows, Linux or Mac.",
   "forge": {
     "waiting": "Loading the form…",
     "ready": "The form is coming soon."

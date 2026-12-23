@@ -32,7 +32,7 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: var(--
 .fs-top .fs-hexagons { height: calc(100% + 120px); mask-image: linear-gradient(#000 45%, transparent); }
 /* On the not-found page, the honeycomb stops under the header. */
 .fs-top.is-header .fs-hexagons { height: calc(100% + 40px); }
-.fs-header { display: flex; align-items: center; justify-content: space-between; height: 56px; }
+.fs-header { display: flex; align-items: center; justify-content: space-between; height: var(--height-header); }
 .fs-logo { display: inline-flex; align-items: center; gap: var(--space-2); --ink: var(--color-text); --accent: var(--color-accent); color: var(--color-text); font: 800 var(--size-action)/1 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
 .fs-languages { display: flex; margin-right: -10px; }
 .fs-languages a { display: grid; place-items: center; min-width: 40px; min-height: 32px; color: var(--color-text-weak); font-size: var(--size-label); font-weight: 700; }

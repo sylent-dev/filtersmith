@@ -1,6 +1,6 @@
 # Filtersmith
 
-> Forge your Path of Exile 2 loot filter in a minute.
+> Your Path of Exile 2 loot filter in a minute. Pick up what matters.
 
 Filtersmith is a static website that generates a personalised **loot filter for Path of Exile 2** from a short questionnaire: where the character plays, its weapons and defence, trade or solo self-found, crafting, and how strict the filter should be. The player sees a live preview, then downloads their filters, one `.filter` file for each stage of the game, to load in the game. The filter is built on top of [NeverSink's filter for PoE2](https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2), with muted themes close to the mood of the game (« dark fantasy » by default) instead of the bright default colours.
 

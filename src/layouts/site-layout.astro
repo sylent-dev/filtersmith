@@ -1,7 +1,10 @@
 ---
 // The frame of every page: a link to skip to the content, the header, the content in main and the
 // footer. main clips what runs past the sides of the screen (src/styles/global.css): anything
-// that may, as a large faded word, goes inside it.
+// that may, as a large faded word, goes inside it. The title of the page goes in the slot `title`,
+// in front of the honeycomb, which goes up behind the header too; a page without that slot, as the
+// not-found page, has it behind the header alone.
+import Honeycomb from "../components/honeycomb.astro";
 import SiteFooter from "../components/site-footer.astro";
 import SiteHeader from "../components/site-header.astro";
 import ui from "../i18n/en.json";
@@ -22,6 +25,13 @@ const props = Astro.props;
   </a>
   <SiteHeader />
   <main id="content" tabindex="-1">
+    <div class="top">
+      <Honeycomb
+        id="honeycomb-top"
+        class:list={["honeycomb-top", { short: !Astro.slots.has("title") }]}
+      />
+      <slot name="title" />
+    </div>
     <slot />
   </main>
   <SiteFooter />
@@ -39,5 +49,22 @@ const props = Astro.props;
 
   main:focus {
     outline: none;
+  }
+
+  .top {
+    position: relative;
+  }
+
+  /* From the top of the header, and fading out under the title, behind what follows. */
+  .honeycomb-top {
+    --under: 120px;
+
+    top: calc(-1 * var(--height-header));
+    bottom: calc(-1 * var(--under));
+    mask-image: linear-gradient(#000000 45%, transparent);
+  }
+
+  .honeycomb-top.short {
+    --under: 40px;
   }
 </style>
