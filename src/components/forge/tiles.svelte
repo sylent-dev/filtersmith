@@ -82,11 +82,15 @@
       box-shadow var(--time-hover);
   }
 
+  /* As large as what is drawn, so that the browser shows it whole when the focus comes. */
   input {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
     opacity: 0;
+    cursor: inherit;
   }
 
   .art {
@@ -199,6 +203,13 @@
     font-weight: 800;
   }
 
+  /* The longest name, « Quarterstaff », doesn't fit a quarter of the narrowest screens. */
+  @media (width < 350px) {
+    .gear {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
   @media (width >= 640px) {
     .tiles {
       grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
@@ -232,6 +243,15 @@
 
     .waystones .art :global(img) {
       height: 84px;
+    }
+  }
+
+  /* The high contrast of the system takes the grounds away, and they tell what is chosen. */
+  @media (forced-colors: active) {
+    label:has(:checked) .name {
+      background: highlight;
+      color: highlighttext;
+      forced-color-adjust: none;
     }
   }
 </style>

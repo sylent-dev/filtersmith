@@ -1,0 +1,35 @@
+// What the types can't hold of the texts of the island: the names of the themes, whose `id` is a
+// plain text, and the names in braces, which only throw once the page replaces them.
+import { describe, expect, it } from "vitest";
+import { THEMES } from "../lib/themes/themes";
+import home from "./home.json";
+
+/** The names in braces of every text, by its place: `lootLevel.back` → `["level"]`. */
+function namesIn(texts: object, place = ""): Record<string, string[]> {
+  return Object.fromEntries(
+    Object.entries(texts).flatMap(([key, value]: [string, unknown]) => {
+      const path = place ? `${place}.${key}` : key;
+      if (typeof value === "object" && value !== null)
+        return Object.entries(namesIn(value, path));
+      const names = [...String(value).matchAll(/\{(.*?)\}/g)].map(
+        ([, name]) => name!,
+      );
+      return names.length > 0 ? [[path, names]] : [];
+    }),
+  );
+}
+
+describe("the texts of the island", () => {
+  it("name every theme, and no other", () => {
+    expect(Object.keys(home.forge.theme.answers)).toEqual(
+      THEMES.map(({ id }) => id),
+    );
+  });
+
+  it("hold in braces the names the page replaces, and no other", () => {
+    expect(namesIn(home.forge)).toEqual({
+      "lootLevel.suggested": ["stage"],
+      "lootLevel.back": ["level"],
+    });
+  });
+});

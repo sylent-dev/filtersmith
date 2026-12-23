@@ -29,6 +29,13 @@ describe("the answers kept in the browser", () => {
     expect(loadProfile(storageOf)).toEqual(ANSWERS);
   });
 
+  // The answers of every former visit are under this name: another one would lose them.
+  it("are kept under a name that never changes", () => {
+    const { held, storageOf } = storage();
+    saveProfile(storageOf, ANSWERS);
+    expect(Object.keys(held)).toEqual(["filtersmith-profile"]);
+  });
+
   it("are none at the first visit, nor once cleared", () => {
     const { held, storageOf } = storage({ other: "kept" });
     expect(loadProfile(storageOf)).toBeNull();

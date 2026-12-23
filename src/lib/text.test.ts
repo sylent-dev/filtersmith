@@ -7,6 +7,7 @@ describe("fill", () => {
       "One for two, One",
     );
     expect(fill("Plain", {})).toBe("Plain");
+    expect(fill("a{b}c", { b: "" })).toBe("ac");
   });
 
   it("writes the value as it is", () => {

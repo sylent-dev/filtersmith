@@ -6,29 +6,34 @@
   keyboard, the finger and the screen readers use that one.
 -->
 <script lang="ts">
-  import { SEVERITIES, type Severity } from "../../lib/profile/severity";
-  import type { Slider } from "../../lib/profile/stages";
+  import { SEVERITIES } from "../../lib/profile/severity";
+  import {
+    shiftTo,
+    sliderOf,
+    suggestedLootLevel,
+    type StageId,
+  } from "../../lib/profile/stages";
   import { fill } from "../../lib/text";
   import type { ForgeTexts } from "./texts";
 
   interface Props {
     texts: ForgeTexts["lootLevel"];
-    slider: Slider;
-    /** The loot level suggested for the stage, and the name of the stage. */
-    suggested: Severity;
-    stage: string;
+    /** Where the player plays, and its name on the page. */
+    stage: StageId;
+    stageName: string;
+    /** The notches the player moved the slider by (`Profile.lootShift`). */
+    shift: number;
     /** What SSF keeps shown though the level hides it, if anything. */
     kept: keyof ForgeTexts["lootLevel"]["ssf"] | null;
-    onmove: (level: Severity) => void;
-    /** Back to the suggestion. */
-    onback: () => void;
+    onshift: (shift: number) => void;
   }
 
-  const { texts, slider, suggested, stage, kept, onmove, onback }: Props =
-    $props();
+  const { texts, stage, stageName, shift, kept, onshift }: Props = $props();
 
   const LAST = SEVERITIES.length - 1;
 
+  const slider = $derived(sliderOf(stage, shift));
+  const suggested = $derived(suggestedLootLevel(stage));
   const rank = $derived(SEVERITIES.indexOf(slider.level));
   const card = $derived(texts.levels[slider.level]);
 
@@ -37,6 +42,8 @@
   let hand: "still" | "dragged" | "landing" = $state("still");
   /** The mark the bar was taken from. */
   let ghost = $state(0);
+  /** The shift when the bar was taken. */
+  let shiftBefore = 0;
 
   const place = (mark: number) => `${(mark / LAST) * 100}%`;
 
@@ -63,6 +70,7 @@
 
   function take() {
     ghost = rank;
+    shiftBefore = shift;
     hand = "dragged";
   }
 
@@ -70,14 +78,22 @@
     if (hand === "dragged") hand = "landing";
   }
 
-  function back() {
-    onback();
+  // A finger that lands on the slider to scroll the page moves it at once; the browser then
+  // cancels the gesture. The shift comes back, rather than the level: an end of the scale may
+  // have been holding it.
+  function giveBack() {
+    if (hand === "dragged" && shift !== shiftBefore) onshift(shiftBefore);
+    drop();
+  }
+
+  function backToSuggestion() {
+    onshift(0);
     // The link goes away with the shift: the keyboard stays in the question.
     field.focus({ preventScroll: true });
   }
 </script>
 
-<svelte:window onpointerup={drop} onpointercancel={drop} />
+<svelte:window onpointerup={drop} onpointercancel={giveBack} />
 
 <div class={["slider", hand]} style:--level={rank} style:--last={LAST}>
   <input
@@ -92,7 +108,7 @@
     aria-valuetext={card.name}
     onpointerdown={take}
     oninput={({ currentTarget }) =>
-      onmove(SEVERITIES[currentTarget.valueAsNumber]!)}
+      onshift(shiftTo(stage, SEVERITIES[currentTarget.valueAsNumber]!))}
   />
   <div class="track" aria-hidden="true">
     <span class="thread"></span>
@@ -114,7 +130,9 @@
 <div class="card" aria-live="polite">
   <strong>{card.name}</strong>
   <span class="origin">
-    {slider.changed ? texts.changed : fill(texts.suggested, { stage })}
+    {slider.changed
+      ? texts.changed
+      : fill(texts.suggested, { stage: stageName })}
   </span>
   <p>{card.hides}<br />{card.forWhom}</p>
   {#if kept}
@@ -122,7 +140,7 @@
   {/if}
   {#if slider.changed}
     <p>{texts.allMove}</p>
-    <button type="button" onclick={back}>
+    <button type="button" onclick={backToSuggestion}>
       {fill(texts.back, { level: texts.levels[suggested].name })}
     </button>
   {/if}
@@ -291,9 +309,12 @@
     font-size: var(--size-answer);
   }
 
+  /* 44 px to press with a finger, drawn as the one line of its words. */
   .card button {
-    margin-top: var(--space-2);
-    padding: 0;
+    --around: 14px;
+
+    margin-block: calc(var(--space-2) - var(--around)) calc(-1 * var(--around));
+    padding: var(--around) 0;
     border: 0;
     background: none;
     color: var(--color-accent);
@@ -305,6 +326,20 @@
   .card button:hover,
   .card button:focus-visible {
     color: var(--color-text);
+  }
+
+  /* The high contrast of the system takes the grounds away, and they draw the whole slider. */
+  @media (forced-colors: active) {
+    .thread,
+    .mark,
+    .bar {
+      background: canvastext;
+      forced-color-adjust: none;
+    }
+
+    .bar:not(.ghost) {
+      background: highlight;
+    }
   }
 
   @keyframes land {

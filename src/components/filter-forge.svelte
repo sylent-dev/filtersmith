@@ -25,12 +25,15 @@
 
   // Never changed in place: each answer makes a new profile.
   let profile = $state.raw<Profile>(DEFAULT_PROFILE);
+  /** Whether the island runs: before, a click would be lost. */
+  let ready = $state(false);
   /** Whether the answers come from the last visit. */
   let restored = $state(false);
   /** The answers before « Reset to defaults », which « Undo » brings back until the next answer. */
   let beforeReset = $state.raw<Profile | null>(null);
 
   onMount(() => {
+    ready = true;
     const stored = loadProfile(storageOf);
     if (!stored) return;
     profile = stored;
@@ -56,7 +59,11 @@
   }
 </script>
 
-<form autocomplete="off" onsubmit={(event) => event.preventDefault()}>
+<form
+  autocomplete="off"
+  inert={!ready}
+  onsubmit={(event) => event.preventDefault()}
+>
   {#if restored}
     <p class="welcome">{texts.welcome}</p>
   {/if}

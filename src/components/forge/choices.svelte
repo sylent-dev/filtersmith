@@ -56,11 +56,15 @@
     cursor: pointer;
   }
 
+  /* As large as what is drawn, so that the browser shows it whole when the focus comes. */
   input {
     position: absolute;
-    width: 1px;
-    height: 1px;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
     opacity: 0;
+    cursor: inherit;
   }
 
   span {
@@ -91,9 +95,21 @@
     outline-offset: 3px;
   }
 
+  label:has(:disabled) {
+    cursor: not-allowed;
+  }
+
   input:disabled + span {
     border-color: var(--color-line);
     opacity: 0.45;
-    cursor: not-allowed;
+  }
+
+  /* The high contrast of the system takes the grounds away, and they tell what is chosen. */
+  @media (forced-colors: active) {
+    input:checked + span {
+      background: highlight;
+      color: highlighttext;
+      forced-color-adjust: none;
+    }
   }
 </style>

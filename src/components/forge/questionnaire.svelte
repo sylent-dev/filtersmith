@@ -18,14 +18,7 @@
     type Profile,
     type Weapon,
   } from "../../lib/profile/profile";
-  import {
-    shiftTo,
-    sliderOf,
-    STAGES,
-    suggestedLootLevel,
-    type Place,
-    type StageId,
-  } from "../../lib/profile/stages";
+  import { STAGES, type Place, type StageId } from "../../lib/profile/stages";
   import { THEMES } from "../../lib/themes/themes";
   import Choices from "./choices.svelte";
   import GameImage from "./game-image.svelte";
@@ -221,12 +214,11 @@
   >
     <LootLevel
       texts={texts.lootLevel}
-      slider={sliderOf(profile.stage, profile.lootShift)}
-      suggested={suggestedLootLevel(profile.stage)}
-      stage={texts.stage.answers[profile.stage]}
+      stage={profile.stage}
+      stageName={texts.stage.answers[profile.stage]}
+      shift={profile.lootShift}
       kept={keptInSsf(profile)}
-      onmove={(level) => onanswer({ lootShift: shiftTo(profile.stage, level) })}
-      onback={() => onanswer({ lootShift: 0 })}
+      onshift={(lootShift) => onanswer({ lootShift })}
     />
   </Question>
 </section>

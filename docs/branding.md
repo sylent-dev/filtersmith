@@ -166,7 +166,7 @@ Two values are outside the scale, tuned by eye by the owner on 2026-12-23: the t
 
 - **The header** is 56 px high (`--height-header`).
 - **The content** is 1120 px wide at most (`--width-content`): on a computer, the questions on 660 px (`--width-questions`) and the preview beside them. The legal notice is one column of 720 px (`--width-notice`), a line of text 68 characters at most (`--width-text`).
-- **Two breakpoints**, written as numbers in the media queries: from **640 px**, more cards on a line and the weapons at their full width; from **1000 px**, the two columns and the sizes of a computer. On a computer screen of 800 px high or less, the preview tightens, so that it stays whole with the download.
+- **Two breakpoints**, written as numbers in the media queries: from **640 px**, more cards on a line and the weapons at their full width; from **1000 px**, the two columns and the sizes of a computer. Under 350 px, three weapons on a line instead of four, so that « Quarterstaff » holds. On a computer screen of 800 px high or less, the preview tightens, so that it stays whole with the download.
 - **Every corner is square**: no radius, but for the dots of the Discord message. The headings of the footer and the labels of the logo are cut at the same angle.
 - **No shadow** to lift a surface: a line, or a black a little lighter. A black shadow only behind a text over an image or over the honeycomb.
 

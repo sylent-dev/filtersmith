@@ -62,6 +62,7 @@
     font-weight: 500;
     line-height: var(--line-tight);
     white-space: nowrap;
+    forced-color-adjust: none;
   }
 
   @media (width >= 640px) {
