@@ -2,8 +2,10 @@
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
 // The open decisions of the viewer: what is a tab goes to the attributes, what is a slider to HEXAGONS.
-const LOOK = { ground: "theme", button: "full", reach: "top" };
+const LOOK = { ground: "theme", button: "full", reach: "top", blades: "mixed", sides: "one", motion: "slide" };
 for (const [key, fallback] of Object.entries(LOOK)) root.dataset[key] = params.get(key) ?? fallback;
+const BLADE = { length: 520, cut: 24, fade: 30, opacity: 85, tilt: 0, line: 25 };
+for (const [key, fallback] of Object.entries(BLADE)) root.style.setProperty(`--blade-${key}`, params.get(key) ?? fallback);
 for (const key of Object.keys(HEXAGONS)) if (params.has(key)) HEXAGONS[key] = Number(params.get(key));
 let lang = params.get("lang") === "fr" ? "fr" : "en";
 let text = TEXTS[lang];
@@ -52,6 +54,7 @@ const page = () => `
           <h4>${text.offHand}</h4>${tiles("gear", "checkbox", "weapons", named(Object.keys(OFF_HAND), text.weapons), 7)}`, "weapons")}
         ${question("defence", text.defence, text.defenceHint, choices("checkbox", "defences", named(DEFENCES, text.defences)), "defences")}
       </section>
+      ${blade()}
       <section class="fs-group"><h2>${text.groups.loot}</h2>
         ${question("league", text.league, text.leagueHint, choices("radio", "league", [["trade", text.trade], ["ssf", text.ssf]]))}
         ${question("craft", text.craft, `<span id="craft-hint"></span>`, choices("radio", "craft", [["yes", text.yes], ["no", text.no]]))}
@@ -60,9 +63,11 @@ const page = () => `
           <div class="fs-slider"><input type="range" name="level" min="0" max="6" step="1" aria-labelledby="amount"><div class="fs-ticks" aria-hidden="true">${LEVELS.map(() => "<i></i>").join("")}</div>
           <div class="fs-ends"><span>${text.more}</span><span>${text.less}</span></div></div><div class="fs-level" id="level" aria-live="polite"></div>`)}
       </section>
+      ${blade()}
       <section class="fs-group"><h2>${text.groups.look}</h2>
         ${question("theme", text.theme, text.themeHint, `<div class="fs-tiles fs-themes" style="--columns:3;--phone:3">${THEMES.map(themeTile).join("")}</div>`)}
       </section>
+      ${blade()}
       <section class="fs-group fs-items"><h2>${text.groups.items} <span class="fs-tag">${text.optional}</span></h2>
         <div class="fs-question"><h3 id="paste-title"><span class="fs-title">${text.paste}</span></h3><p class="fs-hint">${text.pasteHint}</p>
           <textarea class="fs-paste" rows="2" aria-labelledby="paste-title" placeholder="${text.pasteHere}"></textarea>
@@ -77,6 +82,7 @@ const page = () => `
         <p><a href="#install" id="one">${text.one}</a><br><span class="fs-file" id="one-file"></span></p></section>
     </aside>
   </div>
+  <div class="fs-wrap fs-blade-wide">${blade()}</div>
   <div class="fs-band" id="install"><div class="fs-wrap">
     <section class="fs-install"><h2>${text.install}</h2>
       <div role="radiogroup" aria-label="${text.system}">${choices("radio", "system", Object.entries(SYSTEMS))}</div><ol id="steps"></ol>
@@ -169,6 +175,7 @@ function draw() {
   root.lang = text.htmlLang;
   document.body.innerHTML = page();
   drawHexagons();
+  drawBlades();
   update();
   showSystem(system);
   scrollTo({ top: place, behavior: "instant" });
@@ -220,7 +227,9 @@ document.addEventListener("click", (event) => {
   }
 });
 // The viewer changes the look and the answers without reloading, so that a comparison keeps its place.
-window.setLook = (key, value) => { root.dataset[key] = value; };
+window.setLook = (key, value) => { root.dataset[key] = value; if (key === "blades" || key === "sides") drawBlades(); };
+window.setBlade = (key, value) => root.style.setProperty(`--blade-${key}`, value);
+window.showBlades = () => $(".fs-blade").scrollIntoView({ block: "center" });
 window.setHexagons = (key, value) => { HEXAGONS[key] = Number(value); drawHexagons(); };
 window.setLang = (_, value) => { lang = value; draw(); };
 window.setAnswers = (_, which) => { state = structuredClone(which === "suggested" ? SUGGESTED : SAMPLE); update(); };

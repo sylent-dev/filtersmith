@@ -60,7 +60,20 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-phone-note { padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--size-label); }
 
 .fs-group { padding-top: var(--space-8); }
-.fs-group + .fs-group { margin-top: var(--space-12); border-top: 1px solid var(--color-border); }
+/* The separator of two groups: a weapon whose grip is cut off at the edge of the column, fading in
+   from there, then a thin line from its tip. The lengths are the sliders of the viewer. */
+.fs-blade { position: relative; height: 72px; margin: var(--space-8) 0 0; --size: calc(var(--blade-length) * 1px); --most: 100%; --shown: (1 - var(--blade-cut) / 100); --tip: min(var(--size) * var(--shown), var(--most)); }
+.fs-blade span { position: absolute; inset: -40px 0; overflow: hidden; pointer-events: none; mask-image: linear-gradient(90deg, transparent, #000 calc(var(--blade-fade) * 1%)); }
+.fs-blade img { position: absolute; top: 50%; left: 0; width: min(var(--size), var(--most) / var(--shown)); max-width: none; transform-origin: 100% 50%; opacity: calc(var(--blade-opacity) / 100); filter: brightness(1.25); translate: calc(var(--blade-cut) * -1%) -50%; rotate: calc(var(--blade-tilt) * 1deg); transition: translate 1.1s cubic-bezier(.16, 1, .3, 1), opacity .7s; }
+.fs-blade::before { content: ""; position: absolute; top: 50%; left: var(--tip); right: 0; height: 1px; background: linear-gradient(90deg, var(--color-accent), transparent); opacity: calc(var(--blade-line) / 100); }
+.fs-blade.is-right::before { left: 0; right: var(--tip); background: linear-gradient(270deg, var(--color-accent), transparent); }
+/* From the right: the same, mirrored. */
+.fs-blade.is-right span:first-child, .fs-blade:not(.is-right) span:last-child { transform: scaleX(-1); }
+:root[data-sides="one"] .fs-blade span:last-child { display: none; }
+:root[data-sides="both"] .fs-blade { --size: calc(var(--blade-length) * .8px); --most: 49%; --tip: min(var(--size) * var(--shown), var(--most)); }
+:root[data-sides="both"] .fs-blade::before { left: var(--tip); right: var(--tip); background: var(--color-accent); }
+:root[data-motion="slide"] .fs-blade:not(.is-seen) img { translate: -100% -50%; opacity: 0; }
+.fs-blade-wide .fs-blade { margin: var(--space-10) 0 0; }
 .fs-group > h2, .fs-install h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font: 800 var(--size-group)/1.15 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
 /* What can be skipped is a grey tag, as the tags of the patch notes of Exile Market. */
 .fs-tag { padding: 4px 8px; border-radius: 2px; background: var(--color-border); color: var(--color-weak); font: 700 var(--size-tag)/1.2 var(--font-text); letter-spacing: .06em; }
@@ -102,6 +115,7 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-gear:has(:checked) .fs-tile:not(:has(:checked), :hover) img, .fs-waystones:has(:checked) .fs-tile:not(:has(:checked), :hover) img { filter: saturate(.7) brightness(1); }
 .fs-gear .fs-tile-name { letter-spacing: -.035em; }
 .fs-themes .fs-tile-art { display: grid; align-content: center; justify-items: center; gap: 5px; min-height: 128px; background: center / cover var(--ground-image); }
+.fs-themes .fs-tile-name { font-size: 11px; text-transform: uppercase; }
 .fs-chip { padding: 1px 6px 2px; border: 1px solid; font: 500 11.5px/1.2 "Alegreya SC", Georgia, serif; white-space: nowrap; }
 .fs-tiles.fs-themes:has(:checked) .fs-tile:not(:has(:checked), :hover) .fs-tile-art { filter: brightness(.86); }
 
@@ -157,7 +171,7 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-file { color: var(--color-weak); font-size: 12px; overflow-wrap: anywhere; }
 .fs-done:empty { display: none; }
 
-.fs-band { margin-top: var(--space-12); padding: var(--space-12) 0; background: var(--color-band); border-top: 1px solid var(--color-border); }
+.fs-band { margin-top: var(--space-6); padding: var(--space-12) 0; background: var(--color-band); }
 .fs-install { max-width: 800px; }
 .fs-install ol { display: grid; gap: var(--space-3); margin: var(--space-6) 0; list-style: none; counter-reset: step; }
 .fs-install li { position: relative; padding-left: 34px; counter-increment: step; }
@@ -182,6 +196,7 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 @media (min-width: 640px) {
   .fs-tiles { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
   .fs-chip { font-size: 15px; }
+  .fs-themes .fs-tile-name { font-size: var(--size-tile); }
   .fs-acts img { aspect-ratio: 20 / 11; }
   .fs-gear .fs-tile-name { letter-spacing: 0; }
   .fs-themes .fs-tile-art { min-height: 150px; }

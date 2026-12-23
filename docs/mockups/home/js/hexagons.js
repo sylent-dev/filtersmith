@@ -3,14 +3,14 @@
 // energy; a mouse pours energy into the corners around it, more as it moves faster; the energy
 // spreads to the next corners and fades out in about a second, and each edge glows with the energy of
 // its two ends. A mouse only, and never with reduced motion.
-const HEXAGONS = { turn: 15, size: 18, line: 9 };
+const HEXAGONS = { turn: 15, size: 18, strength: 9 };
 
 // The lines themselves are one SVG pattern: no image to load, and nothing to run without a mouse.
 const hexagons = (id) => `<div class="fs-hexagons" aria-hidden="true"><svg><defs><pattern id="${id}" patternUnits="userSpaceOnUse"><path fill="none" stroke="#fff"></path></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"></rect></svg><canvas></canvas></div>`;
 
 let fluids = [];
 function drawHexagons() {
-  const { turn, size, line } = HEXAGONS;
+  const { turn, size, strength } = HEXAGONS;
   const width = size * Math.sqrt(3);
   for (const pattern of document.querySelectorAll(".fs-hexagons pattern")) {
     pattern.setAttribute("width", width);
@@ -18,7 +18,7 @@ function drawHexagons() {
     pattern.setAttribute("patternTransform", `rotate(${turn})`);
     // The hexagon in the middle of the pattern and the edge under it; its neighbours draw the rest.
     pattern.firstChild.setAttribute("d", `M${width / 2} ${size * 3}V${size * 2}L0 ${size * 1.5}V${size / 2}L${width / 2} 0L${width} ${size / 2}V${size * 1.5}L${width / 2} ${size * 2}`);
-    pattern.firstChild.setAttribute("stroke-opacity", line / 100);
+    pattern.firstChild.setAttribute("stroke-opacity", strength / 100);
   }
   for (const fluid of fluids) fluid.stop();
   fluids = matchMedia("(prefers-reduced-motion: reduce)").matches ? [] : [...document.querySelectorAll(".fs-hexagons canvas")].map(hexagonFluid);
