@@ -166,7 +166,7 @@
 </section>
 
 <section>
-  <GroupHeading title={texts.groups.loot} />
+  <GroupHeading title={texts.groups.loot} weapon="blade-fire" />
 
   <Question id="economy" title={texts.economy.title} hint={texts.economy.hint}>
     <Choices
@@ -224,7 +224,7 @@
 </section>
 
 <section>
-  <GroupHeading title={texts.groups.look} />
+  <GroupHeading title={texts.groups.look} weapon="blade-frost" />
 
   <Question id="theme" title={texts.theme.title} hint={texts.theme.hint}>
     <Tiles

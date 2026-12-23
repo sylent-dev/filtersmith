@@ -252,6 +252,18 @@ The background of the top of every page and of the footer ([branding.md](brandin
 - **The fluid is in `src/scripts/honeycomb-fluid.ts`**, the scripts of the browser that belong to no island; it draws in a canvas over the pattern. The corners are only computed once a mouse comes over the zone, so that a phone pays nothing, and the loop stops when the light is gone. Never with a finger, a pen or reduced motion.
 - **The title of a page goes in the slot `title` of `src/layouts/site-layout.astro`**: it stays inside `main`, and the honeycomb takes its height, from the top of the header (`--height-header`) to 120 px under it. A page without that slot (the not-found page) has it behind the header alone, 40 px under it.
 
+## Titles of the groups
+
+The weapon that the scroll brings in behind the title of a group, and the torch at its tip that lights the letters ([branding.md](branding.md#principles)), rewritten from the mock-up (`docs/mockups/home/js/headings.js`) at step 10a-2.
+
+- **Where the weapon is and what each letter gets is in `src/lib/title-torch.ts`**, plain TypeScript with its tests; `src/scripts/title-torch.ts` measures the title and draws it, and `src/components/forge/group-heading.svelte` holds its HTML and its styles. The script takes the elements of a title and nothing of Svelte, so that the title of the install guide, which stays in Astro (step 10c), can use it.
+- **A title without a weapon (« Your character ») is a plain `h2`**, with no script: it is the first one, on the screen when the page opens.
+- **The letters are lit until the script runs**, so that a title is never left in the dark by a script that doesn't come.
+- **The title is read whole by a screen reader**: its text is hidden from the eye alone, and the letters drawn apart are hidden from the screen reader.
+- **Nothing runs at rest**: a frame is asked by the scroll, by the size of the window, and by the height of the page, since an answer that makes it longer or shorter moves the titles without a scroll; the loop stops once the weapon has arrived.
+- **The image is loaded when the title comes near the screen**, not the image itself, which waits on the right, clipped, where the browser never sees it come.
+- **Rejected**: the scroll-driven animations of CSS (`animation-timeline`), which can't give the weapon its little delay on the scroll, nor bring in the last titles at the end of the page.
+
 ## Deployment
 
 - `.github/workflows/deploy.yml` follows the [Astro guide](https://docs.astro.build/en/guides/deploy/github/): `withastro/action` installs, builds and uploads `dist/`, then `actions/deploy-pages` publishes it. In the repository's **Settings → Pages**, the source is **GitHub Actions**.
@@ -302,7 +314,7 @@ Decided with the owner on 2026-12-18, at step 1a: the site is **in English first
 ## Island check
 
 - **Why**: the logic of `src/lib/` has its unit tests, but nothing checked what the page does with it. Asked by Claude Code and accepted by the owner on 2026-12-23, at step 10a, since every sub-step of step 10 changes the same components.
-- **`scripts/check-island.mjs`** opens the home page of `dist/` and does what a visitor does: the suggested answers, a class that leaves what was changed by hand, the craft in SSF, the answers kept, reset and undone, a browser that refuses its storage, the slider with the keyboard, the mouse and a finger that scrolls the page from it, every question reached with Tab, whole on the screen and outlined, every image loaded, and the page without JavaScript or without the script of the island. An error in the console fails it. Each new state of the page (steps 10b to 10e) adds its check there.
+- **`scripts/check-island.mjs`** opens the home page of `dist/` and does what a visitor does: the suggested answers, a class that leaves what was changed by hand, the craft in SSF, the answers kept, reset and undone, a browser that refuses its storage, the slider with the keyboard, the mouse and a finger that scrolls the page from it, every question reached with Tab, whole on the screen and outlined, the titles lit by the scroll, at the end of the page and with reduced motion, every image loaded, and the page without JavaScript or without the script of the island. An error in the console fails it. Each new state of the page (steps 10b to 10e) adds its check there.
 - **`node:test`**, the test runner of Node.js, names each check and says which one failed, with no other dependency. Rejected: the test runner of Playwright (`@playwright/test`), a second package to keep in step with the library, for one page; the components tested alone in Vitest, which would see neither the build nor the HTML before the script.
 - `scripts/static-server.mjs` serves `dist/` for this check and for the width check.
 

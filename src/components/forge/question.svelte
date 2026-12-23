@@ -30,7 +30,10 @@
 </div>
 
 <style>
+  /* Over the weapon behind the title of its group, which runs past the title's line. */
   .question {
+    position: relative;
+    z-index: 1;
     margin-top: var(--space-8);
   }
 

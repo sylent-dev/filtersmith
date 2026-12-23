@@ -148,7 +148,7 @@ async function withTool(options, visit) {
 }
 
 /* The functions given to `evaluate` run in the page, with the globals of the browser. */
-/* global document, window, innerHeight */
+/* global document, window, innerHeight, requestAnimationFrame */
 
 describe("the answers", () => {
   it("are the suggested ones at the first visit, with nothing kept", () =>
@@ -346,6 +346,101 @@ function focused() {
         window.getComputedStyle(element).outlineStyle === "solid",
     ),
   };
+}
+
+describe("the titles of the groups", () => {
+  const MIDDLE = "Your loot";
+  const LAST = "The look";
+  const DARK = { lit: 0, shift: "right", opacity: 0 };
+  const LIT = { lit: 1, shift: "none", opacity: 0.62 };
+  /** Heights on the screen: just under it, and where the tip goes by the letters. */
+  const UNDER = 1.05;
+  const HALFWAY = 0.7;
+
+  it("wait in the dark, are lit as the weapon comes in, and go back", () =>
+    withTool(COMPUTER, async (tool) => {
+      const title = tool.page.locator("h2", { hasText: MIDDLE });
+      assert.deepEqual(await title.evaluate(titleAt, UNDER), DARK);
+      const between = await title.evaluate(titleAt, HALFWAY);
+      assert.ok(between.lit > 0 && between.lit < 1, `half lit: ${between.lit}`);
+      assert.equal(between.shift, "right");
+      assert.deepEqual(await title.evaluate(titleAt, 0.59), LIT);
+      assert.deepEqual(await title.evaluate(titleAt, 0.1), LIT);
+      assert.deepEqual(await title.evaluate(titleAt, UNDER), DARK);
+    }));
+
+  it("are all lit at the end of the page, however tall the screen", () =>
+    withTool({ viewport: { width: 1366, height: 1400 } }, async (tool) => {
+      const title = tool.page.locator("h2", { hasText: LAST });
+      assert.deepEqual(await title.evaluate(titleAt, 0), LIT);
+    }));
+
+  it("follow an answer that moves them without a scroll", () =>
+    withTool(COMPUTER, async (tool) => {
+      const title = tool.page.locator("h2", { hasText: MIDDLE });
+      const { lit } = await title.evaluate(titleAt, HALFWAY);
+      const top = () => title.evaluate((h2) => h2.getBoundingClientRect().top);
+      const from = await top();
+      // Off the screen, so that nothing scrolls to reach it.
+      await tool.field("place", "maps").evaluate((field) => field.click());
+      const moved = await title.evaluate(titleAt, null);
+      assert.notEqual(await top(), from);
+      assert.notEqual(moved.lit, lit);
+    }));
+
+  it("are in place and lit with reduced motion", () =>
+    withTool({ ...COMPUTER, reducedMotion: "reduce" }, async (tool) => {
+      const title = tool.page.locator("h2", { hasText: MIDDLE });
+      assert.deepEqual(await title.evaluate(titleAt, UNDER), LIT);
+    }));
+
+  it("are read whole by a screen reader", () =>
+    withTool(COMPUTER, async (tool) => {
+      const names = tool.form.getByRole("heading", { level: 2 });
+      assert.equal(
+        await names.first().ariaSnapshot(),
+        '- heading "Your character" [level=2]',
+      );
+      for (const [index, name] of [MIDDLE, LAST].entries())
+        assert.equal(
+          await names.nth(index + 1).ariaSnapshot(),
+          `- heading "${name}" [level=2]`,
+        );
+    }));
+});
+
+/**
+ * Runs in the page: scrolls until the middle of the title is at `height` of the screen, from 0 (its
+ * top) to 1 (its foot), or leaves the page where it is without one, waits until nothing moves, and
+ * says how lit the letters are on the whole and where the weapon is.
+ */
+async function titleAt(h2, height) {
+  const weapon = h2.parentElement.querySelector("img");
+  const letters = [...h2.querySelectorAll("i")];
+  if (height !== null) {
+    const { top, height: own } = h2.getBoundingClientRect();
+    window.scrollBy(0, top + own / 2 - innerHeight * height);
+  }
+  const read = () => {
+    const lights = letters.map((letter) =>
+      Number(letter.style.getPropertyValue("--lit")),
+    );
+    return {
+      lit: lights.reduce((sum, light) => sum + light, 0) / lights.length,
+      shift: parseFloat(weapon.style.translate) > 0 ? "right" : "none",
+      opacity: Number(window.getComputedStyle(weapon).opacity),
+    };
+  };
+  const frame = () => new Promise(requestAnimationFrame);
+  let still = 0;
+  let before = "";
+  while (still < 10) {
+    await frame();
+    const now = `${weapon.style.translate} ${JSON.stringify(read())}`;
+    still = now === before ? still + 1 : 0;
+    before = now;
+  }
+  return read();
 }
 
 describe("the images of the game", () => {
