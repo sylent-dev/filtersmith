@@ -278,9 +278,13 @@ document.addEventListener("change", ({ target }) => {
   else if (name === "classes" || name === "weapons" || name === "defences") {
     state[name] = $$(`input[name=${name}]:checked`).map((input) => input.value);
     if (name === "classes") {
-      // Several classes: all of theirs; the player then changes them.
-      state.weapons = [...new Set(state.classes.flatMap((key) => CLASSES[key][0]))];
-      state.defences = [...new Set(state.classes.map((key) => CLASSES[key][1]))];
+      // A class adds its gear; taken off, it takes back what no other class fills in. What the
+      // player changed by hand stays (src/lib/profile/classes.ts, withClass).
+      const [weapons, defence] = CLASSES[value];
+      const left = state.classes.flatMap((key) => [...CLASSES[key][0], CLASSES[key][1]]);
+      const changed = (now, own) => checked ? [...new Set([...now, ...own])] : now.filter((one) => !own.includes(one) || left.includes(one));
+      state.weapons = changed(state.weapons, weapons);
+      state.defences = changed(state.defences, [defence]);
     }
   } else if (name in state && checked) state[name] = value;
   else return;
