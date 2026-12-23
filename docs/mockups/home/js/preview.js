@@ -13,6 +13,8 @@ function exampleDrops(state) {
   const drops = state.items.slice(0, 2).map((item) => ({
     name: item.base, note: "yours", row: "majorCurrency", size: 45,
   }));
+  // The two last pasted, so that the preview keeps its height; the others are counted.
+  if (state.items.length > 2) drops.push({ more: state.items.length - 2 });
   drops.push({ name: "Divine Orb", row: "majorCurrency", size: 45 });
   if (build) drops.push({ name: EXAMPLE_BASES[build], note: "rare", row: "buildRare", size: 40, hidden: maps && level > 5 && !ssf });
   drops.push({ name: "Exalted Orb", row: "usefulCurrency", size: 40 });
@@ -27,6 +29,7 @@ function exampleDrops(state) {
 }
 
 function dropLabel(drop, theme) {
+  if (drop.more) return `<li class="fs-drop fs-drop-hidden">${text.moreYours(drop.more)}</li>`;
   const colours = theme.rows[drop.row];
   const ink = drop.rarity ? theme.gearText[drop.rarity] : colours.text;
   const name = text.items[drop.name] ?? drop.name;
