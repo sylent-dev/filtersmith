@@ -71,9 +71,19 @@ try {
   }, iconUrl);
   writeFileSync("public/apple-touch-icon.png", await drawIcon(180, corner));
 
+  // The card needs its background, its logo and its fonts, which come from the network: without
+  // one of them, it would be drawn wrong without a word.
+  const missing = [];
+  page.on("requestfailed", (request) => missing.push(request.url()));
+  page.on("response", (response) => {
+    if (response.status() >= 400) missing.push(response.url());
+  });
   await page.setViewportSize({ width: 1200, height: 630 });
   await page.goto(pathToFileURL(card).href);
   await page.evaluate(() => document.fonts.ready);
+  if (missing.length > 0) {
+    throw new Error(`The card can't be drawn without: ${missing.join(", ")}`);
+  }
   await page.screenshot({ path: "src/assets/brand/social-card.png" });
 } finally {
   await browser.close();

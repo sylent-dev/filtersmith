@@ -66,7 +66,7 @@ The layout was agreed on the wireframes ([docs/wireframes/home.excalidraw](docs/
 4. **The live preview**: a set of example drops shown with the theme, the loot level and the profile, updated at each answer; the drops the chosen level hides are drawn dashed and marked « hidden »; the player’s items come first, with their look ([Your items](#your-items)). It is indicative: the exact font and frame come from the game.
 5. **The download** ([The pack of filters](#the-pack-of-filters)): the button « Download your filters », attached under the preview, then the name of the archive, « 6 filters » and its size, then the link “Only the filter for where I play now” with the name of that file.
 6. **The install instructions** ([Player install text](#player-install-text)): one guide per system, Windows, Linux and Mac, the one of the visitor shown first, in four steps and nothing else.
-7. **The footer**, in four columns: « Legal » (the legal notice), « Project » (« Report a problem », the issues of the repository; NeverSink’s filter; « Support NeverSink », once the legal notice allows it), « Community » (“Join us on Discord”) and « Other tools » (Exile Market and Pathweaver, the owner’s two other tools for the game); then the credit, “Built on NeverSink’s loot filter for PoE2 – MIT licence”, and the statement that Filtersmith is not official, with the trademark on a line of its own; then the name of the site and “by Sylent”, which leads to [sylent.art](https://sylent.art), the owner’s main site. The sentence on what Filtersmith adds to the filter is gone from the page (decided by the owner on 2026-12-23).
+7. **The footer**, in four columns: « Legal » (the legal notice), « Project » (« Report a problem », the issues of the repository; NeverSink’s filter; « Support NeverSink », once the legal notice allows it), « Community » (“Join us on Discord”) and « Other tools » (Exile Market and Pathweaver, the owner’s two other tools for the game); then the credit, “Built on NeverSink’s loot filter for PoE2 – MIT licence”, and the statement that Filtersmith is not official, with the trademark on a line of its own; then the name of the site and “by Sylent”, which leads to [sylent.art](https://sylent.art), the owner’s main site, over the logo as a watermark. The sentence on what Filtersmith adds to the filter is gone from the page (decided by the owner on 2026-12-23).
 
 **On a computer** (from 1000 px), two columns: the questionnaire then the install instructions on the left, and on the right the preview and the download, which follow the whole page, held at the middle of the screen, so that each answer shows at once and the button is always at hand. **At phone width**, every block stacked in the order above, the download button alone staying at the foot of the screen down to the footer.
 
@@ -104,7 +104,7 @@ The look of the notice of exile-market.sylent.tools, in cream (decided by the ow
 
 ### Not-found page
 
-From the template: a link back to the home page.
+“Loot not found”, then “This page doesn’t exist, or your filter hides it”, and an outlined button back to the home page, in front of a huge 404: the layout of the not-found page of exile-market.sylent.tools, in cream (decided by the owner on 2026-12-23). GitHub Pages serves one file, `404.html`, for every missing address: in cycle 2 it holds both languages.
 
 ## The questionnaire
 

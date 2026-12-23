@@ -2,6 +2,7 @@
   "$comment": "The legal notice (in France, article 6 of the LCEN, which applies to a French publisher whatever the language of the site): the publisher and the host. Fill it from specs.md (Contact details and legal information) and record the accepted risks in docs/external-services.md.",
   "title": "Legal notice",
   "description": "The publisher and the host of the site.",
+  "home": "Back to the home page",
   "sections": [
     {
       "heading": "Publisher",

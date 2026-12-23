@@ -1,4 +1,7 @@
-@import url("./tokens.css");
+@import url("../../../../src/styles/tokens.css");
+
+/* The fonts that Astro gives the site (astro.config.mjs), here from Google Fonts. */
+:root { --font-manrope: "Manrope", sans-serif; --font-alegreya-sc: "Alegreya SC", georgia, serif; }
 
 /* The look of exile-market.sylent.tools (its tokens, src/styles/tokens.css) with a beige accent
    in place of its red: neutral blacks and white, a thin honeycomb in place of its grid, Manrope alone, no underlined link. */
@@ -27,6 +30,8 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: var(--
 .fs-hexagons { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .fs-hexagons svg, .fs-hexagons canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fs-top .fs-hexagons { height: calc(100% + 120px); mask-image: linear-gradient(#000 45%, transparent); }
+/* On the not-found page, the honeycomb stops under the header. */
+.fs-top.is-header .fs-hexagons { height: calc(100% + 40px); }
 .fs-header { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .fs-logo { display: inline-flex; align-items: center; gap: var(--space-2); --ink: var(--color-text); --accent: var(--color-accent); color: var(--color-text); font: 800 var(--size-action)/1 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
 .fs-languages { display: flex; margin-right: -10px; }
@@ -228,7 +233,7 @@ html { scroll-padding-bottom: 90px; }
 .fs-path span { display: grid; place-items: center; min-width: 74px; padding: 0 var(--space-3); background: var(--color-surface); color: var(--color-text); font: 700 var(--size-small)/1 var(--font-text); }
 
 /* The footer of Exile Market: its headings on a blade with a cut corner. */
-.fs-footer { position: relative; isolation: isolate; padding: var(--space-10) 0 var(--space-8); color: var(--color-text-weak); font-size: var(--size-label); }
+.fs-footer { position: relative; isolation: isolate; overflow: clip; padding: var(--space-10) 0 var(--space-8); color: var(--color-text-weak); font-size: var(--size-label); }
 /* The honeycomb of the header, the other way round: it comes in towards the bottom. */
 .fs-footer .fs-hexagons { mask-image: linear-gradient(transparent, #000 75%); }
 .fs-footer-columns { display: grid; gap: var(--space-8) var(--space-20); }
@@ -237,7 +242,10 @@ html { scroll-padding-bottom: 90px; }
 .fs-footer ul { display: grid; gap: var(--space-2); margin-top: var(--space-3); }
 .fs-footer li a { font-weight: 400; }
 .fs-footer-notes { display: grid; gap: var(--space-2); max-width: 86ch; margin-top: var(--space-10); }
-.fs-brand { margin-top: var(--space-6); text-align: right; }
+.fs-brand { position: relative; margin-top: var(--space-6); text-align: right; }
+/* The logo as a watermark, as on Exile Market: 320 px, its lower 35 % cut by the bottom of the page.
+   Held by the name rather than by the page, so that it always runs a little under it. */
+.fs-watermark { position: absolute; z-index: -1; right: -50px; bottom: calc(-112px - var(--space-8)); --ink: var(--color-text); --accent: var(--color-accent); opacity: .12; pointer-events: none; }
 .fs-brand a:not(.fs-logo) { font-weight: 400; }
 
 /* The legal notice (js/legal.js), in the layout of the one of Exile Market. */
@@ -254,6 +262,13 @@ html { scroll-padding-bottom: 90px; }
 .fs-outline rect { x: .5px; y: .5px; width: calc(100% - 1px); height: calc(100% - 1px); fill: none; stroke: var(--color-line); }
 .fs-outline rect + rect { stroke: var(--color-accent); stroke-width: 2px; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 6px var(--color-glow)); transition: stroke-dashoffset .25s ease-out, opacity 0s linear .25s; }
 .fs-outline:hover rect + rect, .fs-outline:focus-visible rect + rect { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset var(--time-draw) var(--ease-draw), opacity 0s; }
+
+/* The not-found page (js/not-found.js), in the layout of the one of Exile Market. */
+.fs-not-found { position: relative; display: flex; align-items: center; min-height: 460px; padding-block: var(--space-16); }
+.fs-not-found-code { position: absolute; z-index: -1; top: var(--space-6); left: 50%; color: var(--color-accent); font: 800 clamp(170px, 34vw, 440px)/1 var(--font-text); letter-spacing: var(--tracking-title); opacity: .05; transform: translateX(-50%); user-select: none; }
+.fs-not-found-words { display: grid; justify-items: start; width: 100%; }
+.fs-not-found h1 { font: 800 var(--size-page)/var(--line-tight) var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; text-shadow: 0 2px 18px var(--color-background); }
+.fs-not-found-lead { text-wrap: balance; margin: var(--space-1) 0 var(--space-6); line-height: var(--line-heading); color: var(--color-text-weak); text-shadow: 0 2px 18px var(--color-background); }
 
 @media (width >= 640px) {
   .fs-tiles { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
@@ -272,6 +287,9 @@ html { scroll-padding-bottom: 90px; }
   .fs-hero { padding: var(--space-10) 0 var(--space-12); }
   .fs-legal-head h1 { text-align: center; }
   .fs-legal { padding-bottom: var(--space-20); }
+  .fs-not-found { justify-content: flex-end; min-height: 560px; }
+  .fs-not-found-code { top: 50%; left: 0; transform: translateY(-50%); }
+  .fs-not-found-words { width: 50%; }
   .fs-gear .fs-tile-art { height: 112px; }
   .fs-gear img { height: 96px; }
   .fs-waystones .fs-tile-art { height: 104px; }

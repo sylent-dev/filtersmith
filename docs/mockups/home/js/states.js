@@ -5,6 +5,7 @@ const TWENTY = ["Gemini Bow", "Obliterator Bow", "Warmonger Bow", "Gothic Quarte
 const refusal = (refused) => ({ label: `Item refused: ${refused}`, moment: { refused }, at: ".fs-paste-zone" });
 const STATES = {
   legal: { label: "The legal notice (the other page)", moment: { legal: true } },
+  notFound: { label: "The not-found page", moment: { notFound: true } },
   first: { label: "First visit", answers: () => SUGGESTED },
   answers: { label: "Answers given" },
   welcome: { label: "Welcome back", moment: { welcome: true }, at: ".fs-welcome" },

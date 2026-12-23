@@ -1,6 +1,6 @@
 # Branding
 
-The visual identity of the site: the brand assets, then every design decision settled with the owner during the mock-up, with its tokens. Each decision is written here in the same commit as the change; the options set aside go to [Set aside](#set-aside). The tokens live in [docs/mockups/home/css/tokens.css](mockups/home/css/tokens.css), which becomes `src/styles/tokens.css` as it is at step 9.
+The visual identity of the site: the brand assets, then every design decision settled with the owner during the mock-up, with its tokens. Each decision is written here in the same commit as the change; the options set aside go to [Set aside](#set-aside). The tokens live in [src/styles/tokens.css](../src/styles/tokens.css), one file read by the site and by the mock-up.
 
 ## Brand assets
 
@@ -8,12 +8,11 @@ What the owner provides (process.md, Specifications), where it is kept, and what
 
 | Asset | Format | File | Status |
 |---|---|---|---|
-| Logo for a light background | SVG (or PNG at least 512 px) | `src/assets/brand/logo.svg` | Placeholder |
-| Logo for a dark background | SVG (or PNG at least 512 px) | | To ask |
+| Logo, for a dark background, the only one of the site | SVG | `src/assets/brand/logo.svg` | Chosen, « The labels » |
 | Wordmark (the name, if apart from the symbol) | SVG | | To ask |
-| Square icon, readable at 16 px | SVG | `src/assets/brand/icon.svg` | Chosen (`docs/mockups/home/js/brand.js`); the file is a placeholder until step 9 |
+| Square icon, readable at 16 px | SVG | `src/assets/brand/icon.svg` | Chosen, « Two labels » |
 | Favicon (SVG, ICO 16/32/48 px) and iPhone icon (180 px) | Made from the icon | `public/` | Made by the script |
-| Preview card of the links (1200 × 630 px) | HTML drawn to PNG, converted to JPEG by the build | `src/assets/brand/social-card.html` | Chosen (`docs/mockups/brand.html`); the file is a placeholder until step 9 |
+| Preview card of the links (1200 × 630 px) | HTML drawn to PNG, converted to JPEG by the build | `src/assets/brand/social-card.html` | Chosen, « The loot » |
 | Colors of an existing charter | Hex values | | To ask |
 | Fonts, with their license (self-hosting allowed) | Name, or files | | To ask |
 | Photos of the owner or the team, with their rights | JPEG or PNG, large | | To ask |
@@ -45,6 +44,7 @@ Decided by the owner on 2026-12-23:
 - **The download button is attached under the preview**, as its lower edge, without a gap.
 - The field of « Your items » can't be resized by the visitor.
 - **The footer** has four headings with their links, « Legal », « Project », « Community » (Discord, a plain link) and « Other tools » (Exile Market and Pathweaver, their names alone, in the words of the footer of Exile Market; owner, 2026-12-23). It has no line above it, and its honeycomb fades in from the top, as the one of the header fades out. Its texts are short: no name of a service in brackets after a link, one line for the base (« Built on NeverSink’s loot filter for PoE2 – MIT licence »), then the affiliation and the trademark on a line each, no full stop at the end of a line.
+- **The logo is a watermark behind the end of the footer**, as the emblem of Exile Market: 320 px, its lower 35 % cut by the bottom of the page, but at 12 % (6 % there), and held 50 px to the right of the name, so that it always runs a little under « Filtersmith by Sylent », at every width (owner, 2026-12-23, tuned by eye).
 - The band of the install guide keeps its background for now.
 - **The full beige download button, the ground of the theme behind the preview, the honeycomb at the top and in the footer only**: recommended by Claude Code, shown twice, taken without a remark of the owner.
 - The names of the themes are in capitals on their tiles.
@@ -83,6 +83,11 @@ Decided by the owner on 2026-12-23, on the legal notice (step 7b-2; the state «
 - **The legal notice has the look of the one of Exile Market, in cream**: the header and the footer of the home page, the title in capitals on the honeycomb (38 px and centred on a computer, 25 px on the left on a phone), one column of 720 px, white headings (they can't be clicked), cream links, white under the pointer.
 - **The button back to the home page is outlined**: 46 px high, a line of `--color-line`, over which a cream line draws itself clockwise in 0.7 s under the pointer or the keyboard focus; at once with reduced motion.
 - **« Sylent » is the only name shown**, on the notice as in the footer, where « by Sylent » leads to sylent.art.
+
+Decided by the owner on 2026-12-23, on the not-found page (step 9a; the state « The not-found page » of the mock-up):
+
+- **The layout of the one of Exile Market, in cream**: a huge 404 at 5 %, 170 to 440 px high, on the left of a computer and at the top of a phone; in front of it, in the second half of a computer screen, « Loot not found » in the look of a page title, its sentence close under it (4 px), then the outlined button.
+- **The honeycomb stays behind the header and the footer**, never behind the 404: both together were too heavy.
 
 ## Logo
 
@@ -218,6 +223,7 @@ Decided with the owner on 2026-12-18:
 
 <!-- The options compared and not kept, with the reason, so that they are not proposed again. -->
 
+- **On the not-found page** (2026-12-23): a dashed label « The Lost Page », marked « hidden », over the title; the honeycomb behind the 404; the 404 at 13 %, then 9 %.
 - **A sweep of light over « Path of Exile 2 »** (2026-12-23), lost in letters that thin: the whole name lights up instead; and the legend of the dashed drops, « Dashed: hidden in the game at this level », which said again what « hidden » says beside each one.
 - **The values written by hand during the mock-up** (step 8): sizes a point apart (19 px for « Path of Exile 2 », 17 and 19 px for the headings of the legal notice) and greys nobody tells apart (`#c9c9c9`, `#b9b6af`, `#111111`), brought to one value per role.
 - **Four styles of the site** (2026-12-23): Labels (sober, verdigris), Codex (light, an illuminated manuscript), Temper (tempered steel) and The floor (a dungeon floor in WebGL behind the preview). None is the art direction of the owner, who wants the look of Exile Market; their page is in the Git history of the branch of step 7a.

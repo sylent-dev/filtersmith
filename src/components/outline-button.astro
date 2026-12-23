@@ -1,0 +1,79 @@
+---
+// The outlined link, as the way back to the home page: under the pointer or the keyboard focus, a
+// cream line draws itself clockwise over its border. Both are drawn in SVG, on the same path, so
+// that they land on the same pixels (Exile Market, src/components/outline-button.astro).
+interface Props {
+  href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a class="outline-button" href={href}>
+  <span data-one-line>
+    <slot />
+  </span>
+  <svg aria-hidden="true">
+    <rect></rect>
+    <rect class="line" pathLength="1"></rect>
+  </svg>
+</a>
+
+<style>
+  .outline-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--height-button);
+    padding: 0 var(--space-6);
+    color: var(--color-text);
+  }
+
+  svg {
+    position: absolute;
+    inset: 0;
+    overflow: visible;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  rect {
+    x: 0.5px;
+    y: 0.5px;
+    width: calc(100% - 1px);
+    height: calc(100% - 1px);
+    fill: none;
+    stroke: var(--color-line);
+  }
+
+  .line {
+    stroke: var(--color-accent);
+    stroke-width: 2px;
+    stroke-dasharray: 1 1;
+    stroke-dashoffset: 1;
+    opacity: 0;
+    filter: drop-shadow(0 0 6px var(--color-glow));
+    transition:
+      stroke-dashoffset 0.25s ease-out,
+      opacity 0s linear 0.25s;
+  }
+
+  .outline-button:hover .line,
+  .outline-button:focus-visible .line {
+    stroke-dashoffset: 0;
+    opacity: 1;
+    transition:
+      stroke-dashoffset var(--time-draw) var(--ease-draw),
+      opacity 0s;
+  }
+
+  /* The colours forced by the system don't reach the stroke of an SVG. */
+  @media (forced-colors: active) {
+    rect,
+    .line {
+      stroke: LinkText;
+    }
+  }
+</style>

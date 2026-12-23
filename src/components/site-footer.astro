@@ -1,42 +1,182 @@
 ---
-// The footer of every page: the copyright and the link to the legal notice.
+// The footer of every page (docs/branding.md, Principles): four headings with their links, the
+// credit to NeverSink, the statement that the tool is not official, which every generated file
+// says too (DISCLAIMER of src/lib/header.ts, compared by src/lib/header.test.ts), then the name
+// and the author.
+import { bugs } from "../../package.json";
+import logo from "../assets/brand/logo.svg?raw";
+import links from "../data/links.json";
 import ui from "../i18n/en.json";
-import { href } from "../lib/url";
+import neversink from "../lib/base/version.json";
+import { currentOf, href } from "../lib/url";
+import ExternalLink from "./external-link.astro";
 
-const copyright = ui.footer.copyright.replace(
-  "{year}",
-  String(new Date().getFullYear()),
-);
+const { legal, project, community, tools, credit, disclaimer, by, author } =
+  ui.footer;
+const current = Astro.url.pathname;
+const columns = [
+  {
+    heading: project.heading,
+    links: [
+      { to: bugs.url, label: project.report },
+      { to: neversink.repository, label: project.neversink },
+    ],
+  },
+  {
+    heading: community.heading,
+    links: [{ to: links.discord, label: community.discord }],
+  },
+  {
+    heading: tools.heading,
+    links: [
+      { to: links.exileMarket, label: tools.exileMarket },
+      { to: links.pathweaver, label: tools.pathweaver },
+    ],
+  },
+];
 ---
 
-<footer class="site-footer">
+<footer>
   <div class="wrap">
-    <p>{copyright}</p>
-    <a href={href("/legal-notice/")}>{ui.footer.legal}</a>
+    <div class="columns">
+      <div>
+        <h2>
+          <span data-one-line>{legal.heading}</span>
+        </h2>
+        <ul>
+          <li>
+            <a
+              href={href("/legal-notice/")}
+              aria-current={currentOf("/legal-notice/", current)}
+            >
+              {legal.notice}
+            </a>
+          </li>
+        </ul>
+      </div>
+      {columns.map(({ heading, links }) => (
+        <div>
+          <h2>
+            <span data-one-line>{heading}</span>
+          </h2>
+          <ul>
+            {links.map(({ to, label }) => (
+              <li>
+                <ExternalLink href={to}>{label}</ExternalLink>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+    <div class="notes">
+      <p>{credit}</p>
+      <p>
+        {disclaimer.map((sentence) => (
+          <span>{sentence}</span>
+        ))}
+      </p>
+    </div>
+    <div class="brand">
+      <div class="watermark" aria-hidden="true">
+        <Fragment set:html={logo} />
+      </div>
+      <a class="name" href={href("/")}>
+        {ui.site.name}
+      </a>
+      <p>
+        {by} <ExternalLink href={links.author}>{author}</ExternalLink>
+      </p>
+    </div>
   </div>
 </footer>
 
 <style>
-  .site-footer {
-    margin-top: var(--space-16);
-    border-top: 1px solid var(--color-border);
+  footer {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    padding: var(--space-10) 0 var(--space-8);
     color: var(--color-text-weak);
     font-size: var(--size-label);
   }
 
-  .wrap {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: var(--space-4);
-    padding-block: var(--space-6);
+  .columns {
+    display: grid;
+    gap: var(--space-8) var(--space-20);
   }
 
-  p {
-    margin: 0;
+  /* The heading stands on a blade with a cut corner, at the angle of the logo. */
+  h2 {
+    display: inline-block;
+    padding: 6px 18px 6px 10px;
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+    font-size: var(--size-caption);
+    font-weight: 800;
+    letter-spacing: var(--tracking-wide);
+    line-height: var(--line-tight);
+    text-transform: uppercase;
+    clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
   }
 
-  a {
-    color: inherit;
+  ul {
+    display: grid;
+    gap: var(--space-2);
+    margin-top: var(--space-3);
+  }
+
+  footer :global(a) {
+    font-weight: 400;
+  }
+
+  .notes {
+    display: grid;
+    gap: var(--space-2);
+    max-width: 86ch;
+    margin-top: var(--space-10);
+  }
+
+  .notes span {
+    display: block;
+  }
+
+  .brand {
+    position: relative;
+    margin-top: var(--space-6);
+    text-align: right;
+  }
+
+  /* The logo as a watermark, as on Exile Market: 320 px, its lower 35 % cut by the bottom of the
+     page. Held by the name rather than by the page, so that it always runs a little under it. */
+  .watermark {
+    position: absolute;
+    z-index: -1;
+    right: -50px;
+    bottom: calc(-112px - var(--space-8));
+    width: 320px;
+    opacity: 0.12;
+    pointer-events: none;
+  }
+
+  .brand .name {
+    color: var(--color-text);
+    font-size: var(--size-action);
+    font-weight: 800;
+    letter-spacing: var(--tracking-title);
+    line-height: 1;
+    text-transform: uppercase;
+  }
+
+  @media (width >= 640px) {
+    .columns {
+      grid-template-columns: repeat(2, max-content);
+    }
+  }
+
+  @media (width >= 1000px) {
+    .columns {
+      grid-template-columns: repeat(4, max-content);
+    }
   }
 </style>

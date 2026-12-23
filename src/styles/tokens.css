@@ -1,41 +1,137 @@
 /* The design tokens: the named values of the visual design, written once here and used by every
-   component (`color: var(--color-accent)`), so that changing a color or a size means changing one
-   line. These are neutral starting values: the mock-up replaces them, and docs/branding.md
-   records each one with its reason. The breakpoints can't be variables, since a media query
-   doesn't read them: they are listed in docs/branding.md (Layout). */
+   component (`color: var(--color-accent)`), so that changing a colour or a size means changing one
+   line. docs/branding.md records each one with its reason. The breakpoints can't be variables,
+   since a media query doesn't read them: 640 px and 1000 px (docs/branding.md, Layout and shapes).
+   The mock-up (docs/mockups/home/css/page.css) reads this same file.
+   What only one drawing uses (the thread of the slider, the spear of the install guide) stays a
+   number in its component. */
 :root {
-  /* Colors: contrast checked against WCAG AA in docs/branding.md. */
-  --color-background: #ffffff;
-  --color-surface: #f4f4f5;
-  --color-border: #d4d4d8;
-  --color-text: #18181b;
-  --color-text-weak: #52525b;
-  --color-accent: #1d4ed8;
-  --color-focus: #1d4ed8;
+  /* Grounds, from the page to what stands on it. */
+  --color-background: #0a0a0a;
+  --color-band: #0d0d0d;
+  --color-surface: #1a1a1a;
+  --color-row: #ffffff0d;
+  --color-row-alt: #ffffff05;
+  --color-border: #262626;
+  --color-line: #404040;
+
+  /* Texts, from the strongest to the weakest. */
+  --color-text: #ffffff;
+  --color-text-soft: #d4d4d4;
+  --color-text-weak: #a3a3a3;
+  --color-text-faint: #858585;
+
+  /* The accent, Cream: what is chosen, what can be clicked. */
+  --color-accent: #ece0c8;
+  --color-on-accent: #17120a;
+  --color-accent-deep: color-mix(
+    in srgb,
+    var(--color-accent) 62%,
+    var(--color-background)
+  );
+  --color-glow: color-mix(in srgb, var(--color-accent) 45%, transparent);
+  --color-focus: #ffffff;
+  --color-error: #f2a08e;
+
+  /* The torch that lights the titles of the groups. */
+  --color-unlit: #26231e;
+  --color-torch: #ffdca6;
+  --color-torch-halo: #ffb25c;
+
+  /* The game: the light behind the image of an item, and a drop the filter hides. */
+  --color-tile-light: #4a453c;
+  --color-hidden: #c4c0b2;
+  --color-hidden-line: #8b877a;
 
   /* Spacing: --space-N = N × 4 px. */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
   --space-4: 16px;
+  --space-5: 20px;
   --space-6: 24px;
   --space-8: 32px;
+  --space-10: 40px;
   --space-12: 48px;
   --space-16: 64px;
+  --space-20: 80px;
 
-  /* Typography: one size per role rather than a scale. */
-  --font-text: system-ui, sans-serif;
-  --font-title: system-ui, sans-serif;
-  --size-display: clamp(36px, 8vw, 64px);
-  --size-title: 28px;
-  --size-body: 17px;
+  /* Fonts: the text of the site, the labels of the drops, what is typed or copied. The first two
+     come from the fonts of astro.config.mjs, with their fallbacks. */
+  --font-text: var(--font-manrope);
+  --font-drop: var(--font-alegreya-sc);
+  --font-code: ui-monospace, "Cascadia Code", consolas, monospace;
+
+  /* One size per role rather than a scale. */
+  --size-display: clamp(30px, 8.8vw, 37px);
+  --size-group: 35px;
+  --size-page: 25px;
+  --size-step: 25px;
+  --size-question: 18px;
+  --size-action: 17px;
+  --size-lead: 16px;
+  --size-body: 16px;
+  --size-answer: 15px;
   --size-label: 14px;
-  --line-body: 1.6;
+  --size-small: 13px;
+  --size-tile: 12px;
+  --size-caption: 12px;
+  --size-tag: 11px;
+  --size-watermark: 68px;
   --line-title: 1.15;
+  --line-tight: 1.2;
+  --line-heading: 1.35;
+  --line-body: 1.55;
+  --tracking-title: -0.045em;
+  --tracking-heading: -0.015em;
+  --tracking-wide: 0.1em;
 
-  /* Layout and shapes. */
-  --width-content: 1100px;
+  /* Layout: the content, the column of the questions, the one of the legal notice, a line of text. */
+  --width-content: 1120px;
+  --width-questions: 660px;
+  --width-notice: 720px;
   --width-text: 68ch;
-  --gutter: var(--space-4);
-  --radius: 8px;
+  --gutter: var(--space-5);
+
+  /* What is pressed: the download, a button, an answer. */
+  --height-action: 54px;
+  --height-button: 46px;
+  --height-choice: 44px;
+
+  /* Tuned by eye by the owner: Manrope looks too high when it is centred by its line box. */
+  --nudge-tile: 1.25px;
+  --nudge-action: 2px;
+
+  /* The scale of the drops of the preview, for the sizes the filter writes. */
+  --drop-scale: 0.47;
+
+  /* Motion. */
+  --time-hover: 0.2s;
+  --time-draw: 0.7s;
+  --ease-draw: cubic-bezier(0.215, 0.61, 0.355, 1);
+  --ease-rise: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-slide: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-settle: cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+
+@media (width >= 1000px) {
+  :root {
+    --size-display: 54px;
+    --size-group: 44px;
+    --size-page: 38px;
+    --size-question: 20px;
+    --size-lead: 18px;
+    --size-label: 15px;
+    --size-tile: 13px;
+    --size-watermark: 84px;
+    --drop-scale: 0.52;
+  }
+}
+
+/* A laptop: the preview and the download stay whole on the screen while the questions scroll. */
+@media (width >= 1000px) and (height <= 800px) {
+  :root {
+    --height-action: var(--height-button);
+    --drop-scale: 0.43;
+  }
 }
