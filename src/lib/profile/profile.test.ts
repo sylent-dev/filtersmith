@@ -5,6 +5,7 @@ import {
   DEFAULT_PROFILE,
   DEFENCES,
   ECONOMIES,
+  keptInSsf,
   MAIN_HAND_WEAPONS,
   OFF_HAND_WEAPONS,
   parseProfile,
@@ -12,8 +13,10 @@ import {
   SCROLLS,
   showsCraftBases,
   WEAPONS,
+  withAnswer,
   type Profile,
 } from "./profile";
+import { STAGES } from "./stages";
 
 /** A profile where every answer differs from its suggestion. */
 const FILLED: Profile = {
@@ -286,5 +289,56 @@ describe("parseProfile", () => {
     for (const text of ["null", "42", '"acts-1-to-3"', "[]"]) {
       expect(parseProfile(text)).toEqual(DEFAULT_PROFILE);
     }
+  });
+});
+
+describe("withAnswer", () => {
+  it("ticks and unticks an answer, in the order of the questionnaire", () => {
+    const one = withAnswer(WEAPONS, [], "quiver", true);
+    expect(one).toEqual(["quiver"]);
+    const two = withAnswer(WEAPONS, one, "bow", true);
+    expect(two).toEqual(["bow", "quiver"]);
+    expect(withAnswer(WEAPONS, two, "quiver", false)).toEqual(["bow"]);
+  });
+
+  it("holds an answer once, and takes off none that isn't there", () => {
+    expect(withAnswer(WEAPONS, ["bow"], "bow", true)).toEqual(["bow"]);
+    expect(withAnswer(WEAPONS, ["bow"], "wand", false)).toEqual(["bow"]);
+  });
+});
+
+describe("keptInSsf", () => {
+  /** What the card adds at the suggested level of each stage, Soft to Uber Strict. */
+  const alongStages = (answers: Partial<Profile>) =>
+    STAGES.map(({ id }) =>
+      keptInSsf({ ...DEFAULT_PROFILE, ...answers, stage: id }),
+    );
+  const from = (kept: string) => [null, null, kept, kept, kept, kept];
+
+  it("adds nothing in trade", () => {
+    expect(alongStages({ weapons: ["bow"] })).toEqual(Array(6).fill(null));
+  });
+
+  it("speaks of the shards from Semi-Strict", () => {
+    expect(alongStages({ economy: "ssf" })).toEqual(from("shards"));
+  });
+
+  it("speaks of the rares of the build once a weapon or a family is ticked", () => {
+    for (const build of [
+      { weapons: ["bow"] },
+      { defences: ["armour"] },
+    ] satisfies Partial<Profile>[])
+      expect(alongStages({ economy: "ssf", ...build })).toEqual(
+        from("shards-and-rares"),
+      );
+  });
+
+  it("follows the slider, not the stage alone", () => {
+    const ssf: Profile = { ...DEFAULT_PROFILE, economy: "ssf" };
+    expect(keptInSsf({ ...ssf, lootShift: 1 })).toBeNull();
+    expect(keptInSsf({ ...ssf, lootShift: 2 })).toBe("shards");
+    expect(
+      keptInSsf({ ...ssf, stage: "maps-tier-1-to-5", lootShift: -1 }),
+    ).toBeNull();
   });
 });

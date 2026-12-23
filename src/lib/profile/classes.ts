@@ -8,8 +8,10 @@ import {
   CLASSES,
   DEFENCES,
   WEAPONS,
+  withAnswer,
   type CharacterClass,
   type Defence,
+  type Profile,
   type Weapon,
 } from "./profile";
 
@@ -65,5 +67,40 @@ export function gearOf(classes: readonly CharacterClass[]): ClassGear {
   return {
     weapons: WEAPONS.filter((weapon) => weapons.has(weapon)),
     defences: DEFENCES.filter((defence) => defences.has(defence)),
+  };
+}
+
+/** The answers of questions 2 to 4: what a click on a class changes. */
+export type Build = Pick<Profile, "classes" | "weapons" | "defences">;
+
+/**
+ * The build once a class is ticked or unticked (specs.md, What each class fills in). Ticked, it
+ * adds its gear; unticked, it takes back only the gear no class left ticked fills in. Whatever
+ * else the player changed by hand stays as it is: a weapon ticked again behind their back, or
+ * taken off, would change what the filter hides without them seeing it.
+ */
+export function withClass(
+  build: Build,
+  name: CharacterClass,
+  ticked: boolean,
+): Build {
+  const classes = withAnswer(CLASSES, build.classes, name, ticked);
+  const gear = CLASS_GEAR[name];
+  const left = gearOf(classes);
+  const changed = <Answer extends string>(
+    answers: readonly Answer[],
+    now: readonly Answer[],
+    own: readonly Answer[],
+    others: readonly Answer[],
+  ): Answer[] =>
+    answers.filter((answer) =>
+      own.includes(answer) && (ticked || !others.includes(answer))
+        ? ticked
+        : now.includes(answer),
+    );
+  return {
+    classes,
+    weapons: changed(WEAPONS, build.weapons, gear.weapons, left.weapons),
+    defences: changed(DEFENCES, build.defences, gear.defences, left.defences),
   };
 }
