@@ -1,8 +1,7 @@
 ---
 // The not-found page, written as 404.html, which GitHub Pages serves for every path without a
-// page: no canonical link and noindex. A huge 404 stands behind the words, and the page asked for
-// is drawn as a drop that the filter hides, as on the preview (docs/branding.md, Principles). Its
-// texts are in src/content/not-found.json.
+// page: no canonical link and noindex. A huge 404 stands behind the words, as on Exile Market
+// (docs/branding.md, Principles). Its texts are in src/content/not-found.json.
 import OutlineButton from "../components/outline-button.astro";
 import page from "../content/not-found.json";
 import SiteLayout from "../layouts/site-layout.astro";
@@ -15,10 +14,6 @@ import { href } from "../lib/url";
       404
     </p>
     <div class="words">
-      <p class="drop" aria-hidden="true">
-        <span class="label">{page.drop}</span>
-        <span>{page.hidden}</span>
-      </p>
       <h1>{page.heading}</h1>
       <p class="lead">{page.lead}</p>
       <OutlineButton href={href("/")}>{page.home}</OutlineButton>
@@ -46,7 +41,7 @@ import { href } from "../lib/url";
     font-weight: 800;
     letter-spacing: var(--tracking-title);
     line-height: 1;
-    opacity: 0.13;
+    opacity: 0.09;
     transform: translateX(-50%);
     user-select: none;
   }
@@ -57,30 +52,15 @@ import { href } from "../lib/url";
     width: 100%;
   }
 
-  /* 45, the size the filter writes for the best drops (docs/branding.md, Typography). */
-  .drop {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    margin-bottom: var(--space-6);
-    color: var(--color-hidden);
-    font-size: var(--size-caption);
-  }
-
-  .label {
-    padding: 0.08em 0.5em 0.16em;
-    border: 1.5px dashed var(--color-hidden-line);
-    background: color-mix(in srgb, var(--color-background) 60%, transparent);
-    font-family: var(--font-drop);
-    font-size: calc(45px * var(--drop-scale));
-    font-weight: 500;
-    line-height: var(--line-title);
-    white-space: nowrap;
+  h1,
+  .lead {
+    text-shadow: 0 2px 18px var(--color-background);
   }
 
   .lead {
-    margin: var(--space-2) 0 var(--space-6);
+    margin: var(--space-1) 0 var(--space-6);
     color: var(--color-text-weak);
+    line-height: var(--line-heading);
     text-wrap: balance;
   }
 

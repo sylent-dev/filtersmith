@@ -71,7 +71,8 @@ const { href } = Astro.props;
 
   /* The colours forced by the system don't reach the stroke of an SVG. */
   @media (forced-colors: active) {
-    rect {
+    rect,
+    .line {
       stroke: LinkText;
     }
   }

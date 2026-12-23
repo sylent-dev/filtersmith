@@ -47,10 +47,11 @@ export default defineConfig({
     redirectPage: true,
   },
   // Self-hosted fonts (docs/branding.md, Typography), downloaded at build time and served by the
-  // site itself; src/styles/tokens.css names each one after its role.
+  // site itself. Fontsource, since the Google provider of Astro gets files without hinting, whose
+  // letters are spaced unevenly on some screens. src/styles/tokens.css names each one after its role.
   fonts: [
     {
-      provider: fontProviders.google(),
+      provider: fontProviders.fontsource(),
       name: "Manrope",
       cssVariable: "--font-manrope",
       weights: ["200 800"],
@@ -59,7 +60,7 @@ export default defineConfig({
       fallbacks: ["system-ui", "sans-serif"],
     },
     {
-      provider: fontProviders.google(),
+      provider: fontProviders.fontsource(),
       name: "Alegreya SC",
       cssVariable: "--font-alegreya-sc",
       weights: [500],

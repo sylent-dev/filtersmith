@@ -37,4 +37,11 @@ import { currentOf, href } from "../lib/url";
     width: 26px;
     height: 26px;
   }
+
+  /* The white of the logo would vanish on a light theme of the system. */
+  @media (forced-colors: active) {
+    a :global(path) {
+      fill: LinkText;
+    }
+  }
 </style>

@@ -39,9 +39,11 @@
   const frames = [document.getElementById("desktop"), document.getElementById("phone")];
   const params = new URLSearchParams(location.search);
   const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en", state: params.get("state") in STATES ? params.get("state") : "answers" };
+  // The strength of the 404 of the not-found page, tuned by eye by the owner, in %.
+  let code = Number(params.get("code") ?? 9);
   const draw = () => {
-    document.getElementById("tabs").innerHTML = `<label class="group"><span>State of the page</span><select id="state">${Object.entries(STATES).map(([key, { label }]) => `<option value="${key}"${key === chosen.state ? " selected" : ""}>${label}</option>`).join("")}</select></label><a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">The page alone, full screen</a><a href="brand.html">The icon and the preview card</a>`;
-    history.replaceState(null, "", "?" + new URLSearchParams(chosen));
+    document.getElementById("tabs").innerHTML = `<label class="group"><span>State of the page</span><select id="state">${Object.entries(STATES).map(([key, { label }]) => `<option value="${key}"${key === chosen.state ? " selected" : ""}>${label}</option>`).join("")}</select></label>${chosen.state === "notFound" ? `<label class="group"><span>The 404</span><input type="range" id="code" min="2" max="16" step="0.5" value="${code}"><output id="code-value">${code} %</output></label>` : ""}<a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">The page alone, full screen</a><a href="brand.html">The icon and the preview card</a>`;
+    history.replaceState(null, "", "?" + new URLSearchParams({ ...chosen, ...(chosen.state === "notFound" && { code }) }));
   };
   // The page calls this when its own EN / FR is used, so that the two frames change together.
   window.setVariant = (_, value) => {
@@ -55,12 +57,20 @@
     for (const frame of frames) frame.contentWindow.setState("state", value);
     draw();
   };
+  document.addEventListener("input", ({ target }) => {
+    if (target.id !== "code") return;
+    code = Number(target.value);
+    document.getElementById("code-value").textContent = `${code} %`;
+    for (const frame of frames) frame.contentWindow.setCode(code);
+  });
   document.addEventListener("change", ({ target }) => {
+    // Only the address: drawn again, the slider would lose the focus.
+    if (target.id === "code") history.replaceState(null, "", "?" + new URLSearchParams({ ...chosen, code }));
     if (target.id !== "state") return;
     window.showState(target.value);
     document.getElementById("state").focus();
   });
-  for (const frame of frames) frame.src = "home-site.html?" + new URLSearchParams(chosen);
+  for (const frame of frames) frame.src = "home-site.html?" + new URLSearchParams({ ...chosen, code });
   draw();
 </script>
 </body>

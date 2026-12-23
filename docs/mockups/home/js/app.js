@@ -91,11 +91,11 @@ const homeLink = (words) => moment.legal || moment.notFound ? `<a class="fs-logo
 // (js/not-found.js), is the same.
 const page = () => `
 <aside class="fs-donation" aria-label="${text.support}"><p><span>${text.free}</span> <a href="#top">${text.supportIt}</a></p></aside>
-<div class="fs-top" id="top">${hexagons("hexagons-top")}
+<div class="fs-top${moment.notFound ? " is-header" : ""}" id="top">${hexagons("hexagons-top")}
   <header class="fs-header fs-wrap">${homeLink(`${logo()}Filtersmith`)}
     <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
-  ${moment.notFound ? notFoundPage() : moment.legal ? legalTitle() : homeTitle()}</div>
-${moment.notFound ? "" : moment.legal ? legalPage() : homePage()}
+  ${moment.notFound ? "" : moment.legal ? legalTitle() : homeTitle()}</div>
+${moment.notFound ? notFoundPage() : moment.legal ? legalPage() : homePage()}
 <footer class="fs-footer">${hexagons("hexagons-footer")}<div class="fs-wrap">
   <div class="fs-footer-columns">
     <div><h2>${text.legal}</h2><ul><li><a href="${pageOf("legal")}" data-state="legal"${moment.legal ? ` aria-current="page"` : ""}>${text.legalNotice}</a></li></ul></div>
@@ -104,7 +104,7 @@ ${moment.notFound ? "" : moment.legal ? legalPage() : homePage()}
     <div><h2>${text.tools}</h2><ul><li><a href="https://exile-market.sylent.tools/${lang === "fr" ? "fr/" : ""}" target="_blank" rel="noopener">Exile Market</a></li><li><a href="https://pathweaver.sylent.tools" target="_blank" rel="noopener">Pathweaver</a></li></ul></div>
   </div>
   <div class="fs-footer-notes"><p>${text.built}</p><p>${text.affiliation}</p></div>
-  <p class="fs-brand">${homeLink("Filtersmith")}<br>${text.by} <a href="https://sylent.art" target="_blank" rel="noopener">Sylent</a></p>
+  <p class="fs-brand"><span class="fs-watermark" aria-hidden="true">${logo(320)}</span>${homeLink("Filtersmith")}<br>${text.by} <a href="https://sylent.art" target="_blank" rel="noopener">Sylent</a></p>
 </div></footer>`;
 
 
