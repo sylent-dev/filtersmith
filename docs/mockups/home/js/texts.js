@@ -35,7 +35,7 @@ const TEXTS = {
     theme: "Theme", themeHint: "How the drops look in the game.", themes: { "dark-fantasy": "Dark fantasy", "ink-and-vellum": "Ink and vellum", grimoire: "Grimoire" },
     chips: ["Divine Orb", "Unique", "Gem", "Waystone"],
     paste: "Make an item stand out", pasteHint: "Copy an item in the game with <kbd>Ctrl+C</kbd> and paste it here: every item of its base and rarity stands out in every filter, whatever the loot level.", pasteHere: "Paste an item here with",
-    reset: "Reset to defaults", resetDone: "Back to the defaults", undo: "Undo",
+    reset: "Reset to defaults",
     // One line each, on a phone too (js/states.js shows them one by one).
     refused: {
       notItem: "This isn’t an item copied in the game",
@@ -120,7 +120,7 @@ const TEXTS = {
     theme: "Thème", themeHint: "L’apparence des drops dans le jeu.", themes: { "dark-fantasy": "Dark fantasy", "ink-and-vellum": "Encre et vélin", grimoire: "Grimoire" },
     chips: ["Orbe divin", "Unique", "Gemme", "Palier 15"],
     paste: "Faire ressortir un objet", pasteHint: "Copie un objet dans le jeu avec <kbd>Ctrl+C</kbd> et colle-le ici : tous les objets de même base et de même rareté ressortent dans chaque filtre, quel que soit le niveau de loot.", pasteHere: "Colle un objet ici avec",
-    reset: "Revenir aux réglages par défaut", resetDone: "Réglages par défaut remis", undo: "Annuler",
+    reset: "Revenir aux réglages par défaut",
     refused: {
       notItem: "Ce n’est pas un objet copié dans le jeu",
       language: "Clients anglais et français seulement",

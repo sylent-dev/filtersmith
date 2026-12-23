@@ -59,7 +59,7 @@ class Tool {
     this.slider = page.locator(`input[name="${SLIDER}"]`);
     this.levelCard = page.locator("[aria-live]", { hasText: "Hides" });
     this.resetButton = page.getByRole("button", {
-      name: /^(Reset to defaults|Undo)$/,
+      name: "Reset to defaults",
     });
     this.scriptNeeded = page.getByText("with JavaScript, which is off");
   }
@@ -198,13 +198,12 @@ describe("the answers", () => {
       assert.deepEqual(await tool.chosen("craft"), ["no"]);
     }));
 
-  it("come back at the next visit, are reset, and undone until another is given", () =>
+  it("come back at the next visit, until they are reset", () =>
     withTool(COMPUTER, async (tool) => {
       const welcome = tool.page.getByText("Welcome back");
       await tool.pick("place", "maps");
       await tool.pick("weapons", "bow");
       await tool.pick("theme", "grimoire");
-      const kept = await tool.kept();
       await tool.reload();
       await welcome.waitFor();
       assert.deepEqual(await tool.chosen("stage"), ["maps-tier-1-to-5"]);
@@ -213,17 +212,15 @@ describe("the answers", () => {
 
       // With the keyboard, which stays on the button.
       await tool.resetButton.press("Enter");
-      assert.equal(await tool.resetButton.innerText(), "Undo");
+      assert.deepEqual(await tool.chosen("stage"), ["acts-1-to-3"]);
       assert.deepEqual(await tool.chosen("weapons"), []);
+      assert.deepEqual(await tool.chosen("theme"), ["dark-fantasy"]);
       assert.equal(await tool.kept(), null);
       assert.equal(await welcome.isVisible(), false);
-      await tool.page.keyboard.press("Enter");
-      assert.deepEqual(await tool.chosen("weapons"), ["bow"]);
-      assert.deepEqual(await tool.kept(), kept);
-
-      await tool.resetButton.click();
-      await tool.pick("scrolls", "hide");
-      assert.equal(await tool.resetButton.innerText(), "Reset to defaults");
+      assert.equal(
+        await tool.resetButton.evaluate((button) => button.matches(":focus")),
+        true,
+      );
     }));
 
   it("hold for the visit when the browser refuses its storage", () =>

@@ -176,11 +176,7 @@
         "waystone": "Waystone"
       }
     },
-    "reset": {
-      "reset": "Reset to defaults",
-      "undo": "Undo",
-      "done": "Back to the defaults"
-    }
+    "reset": "Reset to defaults"
   },
   "noScript": {
     "message": "Filtersmith builds your filters in your browser, with JavaScript, which is off or failed to load. Turn it on, or try another browser.",

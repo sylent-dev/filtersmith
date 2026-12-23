@@ -29,8 +29,6 @@
   let ready = $state(false);
   /** Whether the answers come from the last visit. */
   let restored = $state(false);
-  /** The answers before « Reset to defaults », which « Undo » brings back until the next answer. */
-  let beforeReset = $state.raw<Profile | null>(null);
 
   onMount(() => {
     ready = true;
@@ -42,20 +40,13 @@
 
   function answer(answers: Partial<Profile>) {
     profile = { ...profile, ...answers };
-    beforeReset = null;
     saveProfile(storageOf, profile);
   }
 
   function reset() {
-    beforeReset = profile;
     profile = DEFAULT_PROFILE;
     restored = false;
     clearProfile(storageOf);
-  }
-
-  function resetOrUndo() {
-    if (beforeReset) answer(beforeReset);
-    else reset();
   }
 </script>
 
@@ -68,13 +59,7 @@
     <p class="welcome">{texts.welcome}</p>
   {/if}
   <Questionnaire {texts} {profile} onanswer={answer} />
-  <!-- One button for both, so that the keyboard stays on it. -->
-  <p class="reset">
-    <button type="button" onclick={resetOrUndo}>
-      {beforeReset ? texts.reset.undo : texts.reset.reset}
-    </button>
-    <span role="status">{beforeReset ? texts.reset.done : ""}</span>
-  </p>
+  <button class="reset" type="button" onclick={reset}>{texts.reset}</button>
 </form>
 
 <style>
@@ -85,15 +70,8 @@
   }
 
   .reset {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
+    display: block;
     margin-block: var(--space-8) var(--space-12);
-    color: var(--color-text-weak);
-    font-size: var(--size-label);
-  }
-
-  .reset button {
     min-height: var(--height-choice);
     padding-inline: var(--space-4);
     border: 1px solid var(--color-line);
@@ -104,7 +82,7 @@
     transition: border-color var(--time-hover);
   }
 
-  .reset button:hover {
+  .reset:hover {
     border-color: var(--color-text);
   }
 </style>

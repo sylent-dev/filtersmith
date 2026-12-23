@@ -175,7 +175,7 @@ kbd { font: 700 .95em/1 var(--font-code); color: var(--color-text); }
 .fs-list li { display: flex; justify-content: space-between; gap: var(--space-4); padding: var(--space-3) var(--space-4); font-size: var(--size-answer); }
 .fs-list li:nth-child(odd) { background: var(--color-row); }
 .fs-list li:nth-child(even) { background: var(--color-row-alt); }
-.fs-reset { display: flex; align-items: center; gap: var(--space-3); margin-top: var(--space-8); color: var(--color-text-weak); font-size: var(--size-label); }
+.fs-reset { margin-top: var(--space-8); }
 
 /* On a phone, the page is one column, and the button of the download stays at the foot of the screen
    down to the end of the install guide. */
