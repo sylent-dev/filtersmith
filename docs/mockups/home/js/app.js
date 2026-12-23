@@ -4,7 +4,6 @@ const params = new URLSearchParams(location.search);
 // The open decisions of the viewer: what is a tab goes to the attributes, what is a slider to HEXAGONS.
 const LOOK = { ground: "theme", button: "full", reach: "top" };
 for (const [key, fallback] of Object.entries(LOOK)) root.dataset[key] = params.get(key) ?? fallback;
-const HEXAGONS = { turn: 15, side: 32, line: 9 };
 for (const key of Object.keys(HEXAGONS)) if (params.has(key)) HEXAGONS[key] = Number(params.get(key));
 let lang = params.get("lang") === "fr" ? "fr" : "en";
 let text = TEXTS[lang];
@@ -27,21 +26,6 @@ const named = (keys, labels) => keys.map((key) => [key, labels[key]]);
 const choices = (type, name, entries) => `<div class="fs-choices">${entries.map(([value, label]) => choice(type, name, value, label)).join("")}</div>`;
 const stagesOf = (place) => named(STAGES.filter((stage) => stage.place === place).map((stage) => stage.id), text.stages);
 
-// A honeycomb of thin lines, turned: one SVG pattern, no image to load.
-const hexagons = (id) => `<svg class="fs-hexagons" aria-hidden="true"><defs><pattern id="${id}" patternUnits="userSpaceOnUse"><path fill="none" stroke="#fff"></path></pattern></defs><rect width="100%" height="100%" fill="url(#${id})"></rect></svg>`;
-function drawHexagons() {
-  const { turn, side, line } = HEXAGONS;
-  const width = side * Math.sqrt(3);
-  for (const pattern of $$(".fs-hexagons pattern")) {
-    pattern.setAttribute("width", width);
-    pattern.setAttribute("height", side * 3);
-    pattern.setAttribute("patternTransform", `rotate(${turn})`);
-    // The hexagon in the middle of the pattern and the edge under it; its neighbours draw the rest.
-    pattern.firstChild.setAttribute("d", `M${width / 2} ${side * 3}V${side * 2}L0 ${side * 1.5}V${side / 2}L${width / 2} 0L${width} ${side / 2}V${side * 1.5}L${width / 2} ${side * 2}`);
-    pattern.firstChild.setAttribute("stroke-opacity", line / 100);
-  }
-}
-
 const themeTile = (id) => {
   const rows = FILTER_THEMES[id].rows;
   const chip = (row, label) => `<i class="fs-chip" style="font-style:normal;color:${rows[row].text};background:${rows[row].background};border-color:${rows[row].border}">${label}</i>`;
@@ -50,10 +34,11 @@ const themeTile = (id) => {
 };
 
 const page = () => `
+<aside class="fs-donation" aria-label="${text.support}"><p><span>${text.free}</span> <a href="#top">${text.supportIt}</a></p></aside>
 <div class="fs-top" id="top">${hexagons("hexagons-top")}
   <header class="fs-header fs-wrap"><a class="fs-logo" href="#top">Filtersmith</a>
     <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
-  <section class="fs-hero fs-wrap"><h1>${text.title}</h1><p>${text.lead}</p><p class="fs-phone-note">${text.phoneNote}</p></section></div>
+  <section class="fs-hero fs-wrap"><h1><span class="fs-game">Path of Exile 2</span> ${text.title}</h1><p>${text.lead}</p><p class="fs-phone-note">${text.phoneNote}</p></section></div>
 <main>
   <div class="fs-columns fs-wrap">
     <form class="fs-questions" onsubmit="return false">
@@ -92,17 +77,16 @@ const page = () => `
         <p><a href="#install" id="one">${text.one}</a><br><span class="fs-file" id="one-file"></span></p></section>
     </aside>
   </div>
-  <div class="fs-band" id="install"><div class="fs-after fs-wrap">
+  <div class="fs-band" id="install"><div class="fs-wrap">
     <section class="fs-install"><h2>${text.install}</h2>
       <div role="radiogroup" aria-label="${text.system}">${choices("radio", "system", Object.entries(SYSTEMS))}</div><ol id="steps"></ol>
       <p>${text.next}</p><p class="fs-weak">${text.clientLanguage}</p><p class="fs-callout">${text.updates}</p></section>
-    <section class="fs-support"><p>${text.coffee}</p><p>${text.patreon}</p></section>
   </div></div>
 </main>
 <footer class="fs-footer">${hexagons("hexagons-footer")}<div class="fs-wrap">
   <div class="fs-footer-columns">
     <div><h2>${text.legal}</h2><ul><li><a href="#top">${text.legalNotice}</a></li></ul></div>
-    <div><h2>${text.project}</h2><ul><li><a href="#top">${text.report}</a></li><li><a href="#top">${text.neversink}</a></li></ul></div>
+    <div><h2>${text.project}</h2><ul><li><a href="#top">${text.report}</a></li><li><a href="#top">${text.neversink}</a></li><li><a href="#top">${text.patreon}</a></li></ul></div>
   </div>
   <div class="fs-footer-notes"><p>${text.built}</p><p>${text.affiliation}</p></div>
   <p class="fs-brand"><a class="fs-logo" href="#top">Filtersmith</a><br>${text.by}</p>

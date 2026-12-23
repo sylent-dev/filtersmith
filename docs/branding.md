@@ -37,10 +37,12 @@ The look of [exile-market.sylent.tools](https://exile-market.sylent.tools), the 
 Decided by the owner on 2026-12-23:
 
 - **The beige is Cream**, `#ece0c8`.
-- **A background of hexagons, turned by 15°**, in place of the grid of Exile Market.
+- **A background of small hexagons, turned by 15°**, in place of the grid of Exile Market, with its fluid: under a mouse, the beige runs along the edges and fades out in about a second (`docs/mockups/home/js/hexagons.js`); never with reduced motion.
+- **The title**: « Your loot filter in a minute », without a full stop, under « Path of Exile 2 » written in full, in small spaced capitals, as on the first page of Pathweaver; its subtitle « The easiest path to loot: pick up what matters. » (the words of the owner, tightened by Claude Code).
+- **The Ko-fi link is the thin line above the header**, as on Exile Market, « Filtersmith is free. Support it on Ko-fi », still shown only once the professional legal notice is written; the line supporting NeverSink is a link of the footer.
 - **No shards** behind the first screen.
 - **The questions carry no number.** The steps of the install guide keep theirs, since their order matters.
-- **The header holds EN and FR**, on the right; the language shown is on a beige plate.
+- **The header holds EN and FR**, on the right; the language shown is written in beige and in a heavier weight, without a background.
 - « Endgame » rather than « Maps (atlas) »; « ACTS » in capitals on the tiles of the campaign.
 - **Manrope** for every text of the site. The labels of the drops alone keep a face close to the one of the game.
 - **A link is never underlined**: it is told by its beige and its weight.
@@ -105,6 +107,7 @@ Decided with the owner on 2026-12-18:
 
 - **Four styles of the site** (2026-12-23): Labels (sober, verdigris), Codex (light, an illuminated manuscript), Temper (tempered steel) and The floor (a dungeon floor in WebGL behind the preview). None is the art direction of the owner, who wants the look of Exile Market; their page is in the Git history of the branch of step 7a.
 - **Icons drawn for the tiles** (2026-12-23): the owner wants the real images of the game, which make the page alive.
+- **The box « Enjoying Filtersmith? »** beside the install guide, and the first title « Forge your PoE2 loot filter in a minute. » with its line on the nine questions (2026-12-23).
 - **« Forget my answers »** (2026-12-23): a player doesn't know what it does. **« Reset to defaults » beside the first title**, shown once an answer has changed, with « Undo » after it: taken off the same day, its wording liked, its place to find.
 - **The beiges Sand** `#e0c9a6`, **Gold** `#d8b67e` **and Clay** `#cfae92`, **the shards of Exile Market and its square grid** (2026-12-23).
 - **Ten themes of the filter** (2026-12-19), kept on the page of the themes and in the backlog for later: slate, moss (normal); ember, frost, royal velvet (high); neon, inferno, signal (explosive); abyss, phosphor (fun). The owner preferred dark fantasy, ink and vellum and grimoire; each theme kept costs its test in the game.

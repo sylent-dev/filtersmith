@@ -33,8 +33,12 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-link { padding: 0; border: 0; background: none; font: 600 var(--size-small)/1.4 var(--font-text); cursor: pointer; }
 
 /* The honeycomb, turned, fades out under the first screen, or runs behind the whole page. */
+/* The donation banner of Exile Market: one thin line above the header. */
+.fs-donation { position: relative; z-index: 2; display: grid; place-items: center; min-height: 37px; padding: 0 var(--space-4); border-bottom: 1px solid var(--color-border); background: var(--color-background); color: var(--color-faint); font-size: 14px; line-height: 1.2; }
+.fs-donation a { display: inline-block; padding: 9px 0; font-weight: 700; }
 .fs-top { position: relative; isolation: isolate; }
 .fs-hexagons { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fs-hexagons svg, .fs-hexagons canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fs-top .fs-hexagons { height: calc(100% + 120px); mask-image: linear-gradient(#000 45%, transparent); }
 :root[data-reach="page"] .fs-top { isolation: auto; }
 :root[data-reach="page"] body { isolation: isolate; }
@@ -42,12 +46,15 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 :root[data-reach="page"] .fs-footer .fs-hexagons { display: none; }
 .fs-header { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .fs-logo { color: #fff; font: 800 17px/1 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
-.fs-languages { display: flex; gap: var(--space-1); }
+.fs-languages { display: flex; margin-right: -10px; }
 .fs-languages a { display: grid; place-items: center; min-width: 40px; min-height: 32px; color: var(--color-weak); font-size: var(--size-label); font-weight: 700; letter-spacing: .04em; }
 .fs-languages a:hover { color: #fff; }
-.fs-languages [aria-current], .fs-languages [aria-current]:hover { background: var(--color-accent); color: var(--color-on-accent); font-weight: 800; }
+.fs-languages [aria-current], .fs-languages [aria-current]:hover { color: var(--color-accent); font-weight: 800; }
 .fs-hero { padding: var(--space-6) 0 var(--space-10); text-align: center; }
 .fs-hero h1 { font: 800 var(--size-display)/1.15 var(--font-text); letter-spacing: var(--tracking-title); text-wrap: balance; text-shadow: 0 2px 18px #000; }
+/* The game over the title, as on the first page of Pathweaver: small, spaced, rising to its place. */
+.fs-game { display: block; margin-bottom: var(--space-3); color: var(--color-weak); font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; animation: fs-rise 1.4s cubic-bezier(.22, 1, .36, 1) .35s both; }
+@keyframes fs-rise { from { opacity: 0; transform: translateY(34px); filter: blur(3px); } }
 .fs-hero h1 em { color: var(--color-accent); font-style: normal; }
 .fs-hero p { max-width: 60ch; margin: var(--space-3) auto 0; color: var(--color-weak); text-shadow: 0 1px 10px #000, 0 0 3px #000; text-wrap: balance; }
 .fs-phone-note { padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--size-label); }
@@ -151,6 +158,7 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-done:empty { display: none; }
 
 .fs-band { margin-top: var(--space-12); padding: var(--space-12) 0; background: var(--color-band); border-top: 1px solid var(--color-border); }
+.fs-install { max-width: 800px; }
 .fs-install ol { display: grid; gap: var(--space-3); margin: var(--space-6) 0; list-style: none; counter-reset: step; }
 .fs-install li { position: relative; padding-left: 34px; counter-increment: step; }
 .fs-install li::before { content: counter(step); position: absolute; left: 0; color: var(--color-accent); font-weight: 800; }
@@ -160,8 +168,6 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-install p { max-width: 70ch; margin-top: var(--space-3); }
 .fs-weak { color: var(--color-weak); font-size: var(--size-label); }
 .fs-install .fs-callout { padding-left: var(--space-4); border-left: 2px solid var(--color-line); }
-.fs-support { margin-top: var(--space-8); padding: var(--space-5); border: 1px solid #ffffff17; background: #ffffff09; color: var(--color-weak); font-size: 15px; align-self: start; }
-.fs-support p + p { margin-top: var(--space-2); }
 
 /* The footer of Exile Market: its headings on a blade with a cut corner. */
 .fs-footer { position: relative; isolation: isolate; padding: var(--space-10) 0 var(--space-8); border-top: 1px solid var(--color-border); color: var(--color-weak); font-size: var(--size-label); }
@@ -186,15 +192,14 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
   .fs-phone-note { display: none; }
   .fs-hero { padding: var(--space-10) 0 var(--space-12); }
   .fs-hero p { font-size: 18px; }
+  .fs-game { font-size: 16px; }
   .fs-gear .fs-tile-art { height: 112px; }
   .fs-gear img { height: 96px; }
   .fs-waystones .fs-tile-art { height: 104px; }
   .fs-waystones img { height: 84px; }
   .fs-columns { display: grid; grid-template-columns: minmax(0, 660px) minmax(0, 1fr); gap: var(--space-12); align-items: start; }
   .fs-side { position: sticky; top: var(--space-4); margin-top: var(--space-8); }
-  .fs-after { display: grid; grid-template-columns: minmax(0, 660px) minmax(0, 1fr); gap: var(--space-12); }
-  .fs-support { margin-top: 0; }
-}
+  }
 /* A laptop: the preview and the download stay whole on the screen while the questions scroll. */
 @media (min-width: 1000px) and (max-height: 800px) {
   :root { --drop-scale: .43; }
