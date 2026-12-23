@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filtersmith · proposals of the logo</title>
+<!-- The proposals of the logo (home/js/logos.js): large, in the header, as the icon of a tab in dark
+     and in light, and beside the two other tools of the owner. -->
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@200;400;600;700;800&display=block">
+<link rel="stylesheet" href="home/css/page.css">
+<style>
+  .sheet { width: min(100% - 40px, 1180px); margin: 0 auto; padding: 48px 0 96px; }
+  .sheet h1 { font: 800 38px/1.15 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
+  .sheet > p { margin-top: 8px; color: var(--color-weak); }
+  .all { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; margin-top: 32px; }
+  .one { display: flex; flex-direction: column; border: 1px solid #ffffff17; background: #ffffff09; --ink: #fff; --accent: var(--color-accent); }
+  .large { display: grid; place-items: center; height: 230px; background: #0a0a0a; }
+  .words { display: flex; align-items: center; justify-content: center; gap: 10px; height: 60px; background: #0d0d0d; border-block: 1px solid #ffffff12; font: 800 17px/1 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; }
+  .tab { display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 14px; font-size: 12px; }
+  .tab.dark { background: #2b2b2f; color: #ddd; }
+  .tab.light { background: #f1f1f4; color: #333; --ink: #1a1a1a; --accent: #8c7446; }
+  .tab .fs-mark:last-child { margin-left: auto; }
+  .about { padding: 16px 18px 20px; font-size: 15px; color: var(--color-weak); }
+  .about b { display: block; color: #fff; font-size: 17px; }
+  .family { display: flex; align-items: center; gap: 18px; margin-top: auto; padding: 12px 18px; border-top: 1px solid #ffffff12; }
+  .family .fs-mark, .family svg { width: 34px; height: 34px; }
+  .family span { margin-left: auto; color: var(--color-faint); font-size: 12px; }
+</style>
+</head>
+<body>
+<main class="sheet"><h1>The logo</h1><p>Each one large, in the header, in the tab of a browser (16 and 32 px), then beside Exile Market and Pathweaver. <a href="home.html">Back to the page</a></p><div class="all" id="all"></div></main>
+<script src="home/js/logos.js"></script>
+<script>
+  // The emblems of the two other tools of the owner, for the family only.
+  const blade = "M50 13 L54.6 21 L50 31 L45.4 21 Z";
+  const exileMarket = `<svg viewBox="12 12 76 76" fill="#e5383b" aria-hidden="true"><circle cx="50" cy="50" r="28" fill="none" stroke="#e5383b" stroke-width="5"/><circle cx="50" cy="50" r="21.5" fill="none" stroke="#e5383b" stroke-width="1.5" opacity=".55"/>${[0, 90, 180, 270].map((turn) => `<path d="${blade}" transform="rotate(${turn} 50 50)"/><path d="M50 14 L53 22 L50 28 L47 22 Z" transform="rotate(${turn + 45} 50 50)"/>`).join("")}<path d="M50 39 L58 50 L50 61 L42 50 Z"/></svg>`;
+  const pathweaver = `<svg viewBox="-119.22 -113.97 238.45 238.45" aria-hidden="true"><path fill="#60a5fa" d="M68.70 -98.00L84.87 -70.00L-84.87 -70.00L-68.70 -98.00ZM-119.22 -10.50L-50.52 108.50L-18.19 108.50L-103.06 -38.50ZM119.22 -10.50L56.58 98.00L40.41 70.00L103.06 -38.50Z"/><path fill="#fff" d="M-84.87 -49.00L6.06 108.50L38.39 108.50L-36.37 -21.00L36.37 -21.00L12.12 21.00L28.29 49.00L84.87 -49.00Z"/></svg>`;
+  document.getElementById("all").innerHTML = Object.entries(LOGOS).map(([key, { name, about }], index) => `<section class="one">
+    <div class="large">${logo(key, 140)}</div><div class="words">${logo(key, 26)}Filtersmith</div>
+    <div class="tabs"><div class="tab dark">${logo(key, 16)}Filtersmith${logo(key, 32)}</div><div class="tab light">${logo(key, 16)}Filtersmith${logo(key, 32)}</div></div>
+    <p class="about"><b>${index + 1} · ${name}</b>${about} <a href="home.html?logo=${key}">In the page</a></p>
+    <div class="family">${exileMarket}${pathweaver}${logo(key, 34)}<span>the family</span></div></section>`).join("");
+</script>
+</body>
+</html>

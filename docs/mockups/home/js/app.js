@@ -1,8 +1,9 @@
 // The page itself: drawn once, then only what an answer changes is updated, so that the focus stays.
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
-// The open decision of the viewer: how the titles of the groups and their weapons come in.
-let headingVariant = params.get("heading") in HEADINGS ? params.get("heading") : "glide";
+// The open decisions of the viewer: the layout of the steps, and the logo of the header.
+let stepsLayout = params.get("steps") in STEPS ? params.get("steps") : "timeline";
+let logoShown = params.get("logo") in LOGOS ? params.get("logo") : "cell";
 let lang = params.get("lang") === "fr" ? "fr" : "en";
 let text = TEXTS[lang];
 let state = structuredClone(params.get("answers") === "suggested" ? SUGGESTED : SAMPLE);
@@ -35,7 +36,7 @@ const themeTile = (id) => {
 const page = () => `
 <aside class="fs-donation" aria-label="${text.support}"><p><span>${text.free}</span> <a href="#top">${text.supportIt}</a></p></aside>
 <div class="fs-top" id="top">${hexagons("hexagons-top")}
-  <header class="fs-header fs-wrap"><a class="fs-logo" href="#top">Filtersmith</a>
+  <header class="fs-header fs-wrap"><a class="fs-logo" href="#top">${logo(logoShown)}Filtersmith</a>
     <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
   <section class="fs-hero fs-wrap"><h1><span class="fs-game">Path of Exile 2</span> ${text.title}</h1><p>${text.lead}</p><p class="fs-phone-note">${text.phoneNote}</p></section></div>
 <main>
@@ -62,7 +63,7 @@ const page = () => `
       <section class="fs-group">${heading(text.groups.look, WEAPONS.look)}
         ${question("theme", text.theme, text.themeHint, `<div class="fs-tiles fs-themes" style="--columns:3;--phone:3">${THEMES.map(themeTile).join("")}</div>`)}
       </section>
-      <section class="fs-group fs-items">${heading(text.groups.items, WEAPONS.items, headingVariant, text.optional)}
+      <section class="fs-group fs-items">${heading(text.groups.items, WEAPONS.items)}
         <div class="fs-question"><h3 id="paste-title"><span class="fs-title">${text.paste}</span></h3><p class="fs-hint">${text.pasteHint}</p>
           <div class="fs-paste-zone"><textarea class="fs-paste" rows="2" aria-labelledby="paste-title" aria-describedby="paste-how" placeholder=" "></textarea>
             <p class="fs-paste-how" id="paste-how">${text.pasteHere} <kbd>${/Mac/.test(agent) ? "⌘V" : "Ctrl+V"}</kbd></p></div>
@@ -79,8 +80,7 @@ const page = () => `
   </div>
   <div class="fs-band" id="install"><div class="fs-wrap">
     <section class="fs-install">${heading(text.install, WEAPONS.install)}
-      <div role="radiogroup" aria-label="${text.system}">${choices("radio", "system", Object.entries(SYSTEMS))}</div><ol id="steps"></ol>
-      <p>${text.next}</p><p class="fs-weak">${text.clientLanguage}</p><p class="fs-callout">${text.updates}</p></section>
+      <div role="radiogroup" aria-label="${text.system}">${choices("radio", "system", Object.entries(SYSTEMS))}</div><div id="steps"></div></section>
   </div></div>
 </main>
 <footer class="fs-footer">${hexagons("hexagons-footer")}<div class="fs-wrap">
@@ -97,11 +97,7 @@ let system = params.get("system") ?? (/Mac/.test(agent) ? "mac" : /Linux|X11/.te
 const showSystem = (chosen) => {
   system = chosen;
   $(`input[name=system][value=${system}]`).checked = true;
-  const { steps } = text;
-  const path = FOLDERS[system] ? `<code>${FOLDERS[system]}</code>` : "";
-  const help = `<small>${steps[system]}</small>`;
-  const drop = system === "linux" ? steps.linuxDrop + path + help : steps.drop + help + path;
-  $("#steps").innerHTML = [steps.unzip, steps.open, drop, steps.pick].map((step) => `<li>${step}</li>`).join("");
+  $("#steps").innerHTML = drawSteps(system, stepsLayout);
 };
 
 function syncInputs() {
@@ -175,7 +171,7 @@ function draw() {
 draw();
 document.addEventListener("change", ({ target }) => {
   const { name, value, checked } = target;
-  if (name === "system") return showSystem(value);
+  if (name === "system") { stepShown = 0; return showSystem(value); }
   if (name === "place") state.stage = STAGES.find((stage) => stage.place === value).id;
   else if (name === "classes" || name === "weapons" || name === "defences") {
     state[name] = $$(`input[name=${name}]:checked`).map((input) => input.value);
@@ -202,6 +198,17 @@ document.addEventListener("click", (event) => {
     $(`[data-lang=${lang}]`).focus({ preventScroll: true });
     return;
   }
+  const step = target.closest?.("[data-step]");
+  if (step) {
+    stepShown = Number(step.dataset.step);
+    showSystem(system);
+    $(`.fs-step-tabs [data-step="${stepShown}"]`).focus({ preventScroll: true });
+  }
+  const path = target.closest?.("[data-copy]");
+  if (path) navigator.clipboard?.writeText(path.dataset.copy).then(() => {
+    path.lastChild.textContent = text.copied;
+    setTimeout(() => { path.lastChild.textContent = text.copy; }, 1600);
+  });
   const { clear, remove } = target.dataset ?? {};
   if (clear) { state[clear] = []; update(); }
   if (remove) { state.items.splice(Number(remove), 1); update(); }
@@ -219,14 +226,8 @@ document.addEventListener("click", (event) => {
     }, 900);
   }
 });
-// The viewer changes the variant without reloading, shows it at once, and plays it again on demand.
-window.setHeading = (_, value) => {
-  headingVariant = value;
-  for (const host of $$(".fs-heading")) { clearHeading(host); host.dataset.heading = value; }
-  drawHeadings();
-  const shown = $$(".fs-heading[data-weapon]").some((host) => { const { top } = host.getBoundingClientRect(); return top > 60 && top < innerHeight * 0.75; });
-  if (!shown) scrollTo({ top: $(".fs-heading[data-weapon]").getBoundingClientRect().top + scrollY - innerHeight * 0.35, behavior: "instant" });
-};
-window.replay = () => drawHeadings();
+// The viewer changes a variant without reloading, and shows what it changes.
+window.setSteps = (_, value) => { stepsLayout = value; showSystem(system); $("#install").scrollIntoView({ block: "start", behavior: "instant" }); };
+window.setLogo = (_, value) => { logoShown = value; $(".fs-header .fs-mark").outerHTML = logo(value); scrollTo({ top: 0, behavior: "instant" }); };
 window.setLang = (_, value) => { lang = value; draw(); };
 window.setAnswers = (_, which) => { state = structuredClone(which === "suggested" ? SUGGESTED : SAMPLE); update(); };

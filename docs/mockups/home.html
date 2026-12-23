@@ -6,7 +6,7 @@
 <title>Filtersmith · mock-up of the home page</title>
 <!--
   The viewer of the home page: home-site.html in a phone frame (360 px) and a desktop frame
-  (1280 px) side by side, with the twelve ways to bring in the titles of the groups (home/js/headings.js). The address keeps the choice.
+  (1280 px) side by side, with one group of tabs per open decision. The address keeps the choices.
   Serve the repository root without cache, on the port of the project (docs/technical-choices.md):
     python3 docs/mockups/serve.py 8747
   then open http://127.0.0.1:8747/docs/mockups/home.html
@@ -20,7 +20,6 @@
   button[aria-pressed="true"] { background: #e9ecef; color: #1b1d20; }
   button:focus-visible, a:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
   a { color: #cfe2ff; }
-  nav p { flex-basis: 100%; order: 1; margin: 0; color: #ced4da; }
   .frames { display: flex; gap: 24px; padding: 10px 16px 24px; align-items: flex-start; overflow-x: auto; }
   figure { margin: 0; flex: none; }
   figcaption { margin-bottom: 6px; color: #adb5bd; font-size: 12px; }
@@ -33,36 +32,38 @@
   <figure><figcaption>Desktop, 1280 px</figcaption><iframe id="desktop" title="Desktop" width="1280"></iframe></figure>
   <figure><figcaption>Phone, 360 px</figcaption><iframe id="phone" title="Phone" width="360"></iframe></figure>
 </div>
-<script src="home/js/headings.js"></script>
+<script src="home/js/steps.js"></script>
+<script src="home/js/logos.js"></script>
 <script>
   const frames = [document.getElementById("desktop"), document.getElementById("phone")];
   const params = new URLSearchParams(location.search);
-  let chosen = params.get("heading") in HEADINGS ? params.get("heading") : "glide";
-  let lang = params.get("lang") === "fr" ? "fr" : "en";
-  const address = () => new URLSearchParams({ heading: chosen, lang });
+  const VARIANTS = {
+    steps: { label: "Installation steps", options: STEPS, apply: "setSteps" },
+    logo: { label: "Logo", options: Object.fromEntries(Object.entries(LOGOS).map(([key, { name }]) => [key, name])), apply: "setLogo" },
+  };
+  const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en" };
+  for (const [key, { options }] of Object.entries(VARIANTS)) chosen[key] = params.get(key) in options ? params.get(key) : Object.keys(options)[0];
   const tabs = document.getElementById("tabs");
   const draw = () => {
-    const heats = [...new Set(Object.values(HEADINGS).map(({ heat }) => heat))];
-    tabs.innerHTML = heats.map((heat) => `<div class="group"><span>${heat}</span>${Object.entries(HEADINGS).filter(([, entry]) => entry.heat === heat).map(([key, { name }]) =>
-      `<button type="button" data-heading="${key}" aria-pressed="${chosen === key}">${Object.keys(HEADINGS).indexOf(key) + 1} · ${name}</button>`).join("")}</div>`).join("") +
-      `<div class="group"><button type="button" id="replay">↻ Play again</button></div><p>${HEADINGS[chosen].about}</p>
-      <a href="home-headings.html">The twelve on one page</a><a href="home-site.html?${address()}" target="_blank">This one, full screen</a>`;
-    history.replaceState(null, "", "?" + address());
+    tabs.innerHTML = Object.entries(VARIANTS).map(([key, { label, options }]) => `<div class="group"><span>${label}</span>${Object.entries(options).map(([value, name], index) =>
+      `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${index + 1} · ${name}</button>`).join("")}</div>`).join("") +
+      `<a href="logo.html">The logos side by side</a><a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">The page alone, full screen</a>`;
+    history.replaceState(null, "", "?" + new URLSearchParams(chosen));
   };
   // The page calls this when its own EN / FR is used, so that the two frames change together.
   window.setVariant = (_, value) => {
-    lang = value;
+    chosen.lang = value;
     for (const frame of frames) frame.contentWindow.setLang("lang", value);
     draw();
   };
   tabs.addEventListener("click", ({ target }) => {
-    if (target.id === "replay") for (const frame of frames) frame.contentWindow.replay();
-    if (!target.dataset.heading) return;
-    chosen = target.dataset.heading;
-    for (const frame of frames) frame.contentWindow.setHeading("heading", chosen);
+    const { variant, value } = target.dataset;
+    if (!variant) return;
+    chosen[variant] = value;
+    for (const frame of frames) frame.contentWindow[VARIANTS[variant].apply](variant, value);
     draw();
   });
-  for (const frame of frames) frame.src = "home-site.html?" + address();
+  for (const frame of frames) frame.src = "home-site.html?" + new URLSearchParams(chosen);
   draw();
 </script>
 </body>
