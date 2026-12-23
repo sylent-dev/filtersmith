@@ -4,7 +4,7 @@ What Filtersmith says and does, from the owner's brief of 2026-12-18 and the dec
 
 ## Goal
 
-> “Forge your PoE2 loot filter in a minute.”
+> “Your loot filter in a minute”
 
 A static website that generates a personalised **loot filter for Path of Exile 2** from a short questionnaire, with **muted visual themes** close to the mood of the game (« dark fantasy » by default) instead of the bright default colours. The player answers a few questions, sees a live preview, then downloads their filters: one `.filter` file for each stage of the game.
 
@@ -42,9 +42,9 @@ Decided by the owner on 2026-12-18 (open question 1), checked some weeks after t
 
 Answer the questionnaire, look at the preview, **download the filters** (the pack, or the one `.filter` of the stage where the player plays: [The pack of filters](#the-pack-of-filters)), then install them in the game following the instructions shown on the site ([Player install text](#player-install-text)). The answers are never sent: the files are generated in the browser.
 
-Local filter files **do not update by themselves**: the site says they must be generated again after some patches.
+Local filter files **do not update by themselves**: they must be generated again after some patches. The page no longer says so (decided by the owner on 2026-12-23: the install guide holds its steps and nothing else).
 
-**The answers are kept between visits** (decided by the owner on 2026-12-18, open question 16): the `Profile` is saved in the browser (`localStorage`, on this device only, never sent), so that a player who comes back after a patch finds their answers and downloads their filters again at once. A « Forget my answers » button clears them and brings back the suggested answers. A saved profile that no longer matches the questionnaire (a question added or changed) is read as far as it can be, and the rest takes the suggested answers.
+**The answers are kept between visits** (decided by the owner on 2026-12-18, open question 16): the `Profile` is saved in the browser (`localStorage`, on this device only, never sent), so that a player who comes back after a patch finds their answers and downloads their filters again at once. A small link after the questions, « Reset to defaults », clears them, the items pasted included, and brings back the suggested answers; it becomes « Undo » until the next answer (decided by the owner on 2026-12-23, in place of « Forget my answers », whose name didn’t say what it does). A saved profile that no longer matches the questionnaire (a question added or changed) is read as far as it can be, and the rest takes the suggested answers.
 
 **The phone visitor** (decided by the owner on 2026-12-18, open question 13): the page stays fully usable at phone width, the download included, but a short note says that the filter is installed on a PC and invites the visitor to open the page on their computer. Since the answers stay on the device, they must be given again there; the profile shareable by link (backlog) would carry them.
 
@@ -54,27 +54,27 @@ The V1 is one page that does the job, plus the legal notice. The content pages (
 
 ## Pages
 
-The layout of each page is agreed on the wireframes, then the mock-up is the reference (roadmap.md).
+The layout of each page is agreed on the wireframes, then the mock-up is the reference (roadmap.md): for the home page, [docs/mockups/home.html](docs/mockups/home.html), approved by the owner on 2026-12-23, its look in [docs/branding.md](docs/branding.md).
 
 ### Home page (`/`)
 
-The layout was agreed on the wireframes ([docs/wireframes/home.excalidraw](docs/wireframes/home.excalidraw), layout A, approved by the owner on 2026-12-19, with the layouts set aside, B « preview first » and C « quick start », at the bottom of the file; the group « Your items » drawn in version 5, approved on 2026-12-22). Its blocks, in order:
+The layout was agreed on the wireframes ([docs/wireframes/home.excalidraw](docs/wireframes/home.excalidraw), layout A, approved by the owner on 2026-12-19, with the layouts set aside, B « preview first » and C « quick start », at the bottom of the file; the group of the items drawn in version 5, approved on 2026-12-22), then changed on the mock-up, which the wireframes don’t follow. Its blocks, in order:
 
-1. **The header**: the logo and the name; on a computer, « for Path of Exile 2 · PC » on the right.
-2. **The promise** in one sentence (“Forge your PoE2 loot filter in a minute.”) and one line on what the tool does (“Answer nine questions, download your filters built on NeverSink’s. Nothing leaves your browser.”). At phone width, the note that the filter is installed on a PC follows it ([Main action](#main-action)).
-3. **The questionnaire** ([The questionnaire](#the-questionnaire)), in three groups with a title each: « Your character » (questions 1 to 4), « Your loot » (5 to 8), « The look » (9); then the optional group « Your items », the field where the player pastes an item copied in the game, and the list of the items added ([Your items](#your-items)).
+1. **The Ko-fi line**, thin, above the header (“Filtersmith is free. Support it on Ko-fi”), once the legal notice allows it ([Contact details and legal information](#contact-details-and-legal-information)); then **the header**: the logo and the name, and on the right the two languages, « EN » and « FR », once the French version exists (cycle 2).
+2. **The promise**: « Path of Exile 2 », the title “Your loot filter in a minute”, and one line, “Pick up what matters”. At phone width, the note that the filter is installed on a PC follows it ([Main action](#main-action)).
+3. **The questionnaire** ([The questionnaire](#the-questionnaire)), in three groups with a title each: « Your character » (questions 1 to 4), « Your loot » (5 to 8), « The look » (9), without numbers in front of the questions; then the optional group « Add your items », the field where the player pastes an item copied in the game, and the list of the items added ([Your items](#your-items)); then the link « Reset to defaults » ([Main action](#main-action)).
 4. **The live preview**: a set of example drops shown with the theme, the loot level and the profile, updated at each answer; the drops the chosen level hides are drawn dashed and marked « hidden »; the player’s items come first, with their look ([Your items](#your-items)). It is indicative: the exact font and frame come from the game.
-5. **The download** ([The pack of filters](#the-pack-of-filters)): the button « Download your filters », under it the name of the archive, « 6 filters » and its size, then the link “Only the filter for where I play now” with the name of that file, then « Forget my answers ».
-6. **The install instructions** ([Player install text](#player-install-text)) and the reminder to download the file again after a patch; next to them, once the legal notice allows it, the Ko-fi link and the line supporting NeverSink ([Contact details and legal information](#contact-details-and-legal-information)).
-7. The credit to NeverSink’s filter and its MIT licence (“Built on NeverSink’s loot filter for PoE2 (MIT licence). Filtersmith adds a theme and the rules of your answers; everything else the filter shows and hides is NeverSink’s work.”; reworded at step 6b-2, when the rules of a build began to hide gear: the wireframe keeps the first wording), then **the footer**: the legal notice, « Report a problem » (the issues of the repository), NeverSink’s filter, and the statement that Filtersmith is not official.
+5. **The download** ([The pack of filters](#the-pack-of-filters)): the button « Download your filters », attached under the preview, then the name of the archive, « 6 filters » and its size, then the link “Only the filter for where I play now” with the name of that file.
+6. **The install instructions** ([Player install text](#player-install-text)): one guide per system, Windows, Linux and Mac, the one of the visitor shown first, in four steps and nothing else.
+7. **The footer**, in three columns: « Legal » (the legal notice), « Project » (« Report a problem », the issues of the repository; NeverSink’s filter; « Support NeverSink », once the legal notice allows it) and « Other tools » (Exile Market and Pathweaver, the owner’s two other tools for the game); then the credit, “Built on NeverSink’s loot filter for PoE2 – MIT licence”, and the statement that Filtersmith is not official, with the trademark on a line of its own. The sentence on what Filtersmith adds to the filter is gone from the page (decided by the owner on 2026-12-23).
 
-**On a computer**, two columns: the questionnaire on the left, and on the right the preview and the download, which stay on screen while the questions scroll, so that each answer shows at once; the install instructions and the support line side by side below them. **At phone width**, every block stacked in the order above. The width at which the layout changes is settled in the mock-up.
+**On a computer** (from 1000 px), two columns: the questionnaire then the install instructions on the left, and on the right the preview and the download, which follow the whole page, held at the middle of the screen, so that each answer shows at once and the button is always at hand. **At phone width**, every block stacked in the order above, the download button alone staying at the foot of the screen down to the footer.
 
 **Its states** (drawn on the wireframes):
 
-- **Welcome back**: a visitor whose answers are saved finds them, with a line above the questions (“Welcome back: your answers are restored from this device.”) and « Forget my answers ».
+- **Welcome back**: a visitor whose answers are saved finds them, with a line above the questions (“Welcome back: your answers are restored from this device.”); « Reset to defaults » clears them.
 - **Loot level changed by hand**: the card of question 8 says « changed by you », with a link back to the suggestion, which clears the shift; the preview follows, and every file of the pack moves by as many notches ([The pack of filters](#the-pack-of-filters)). The card says so for any shift, even when an end of the scale holds the slider at the suggestion of the stage (a player who softened their filter in the maps, back at « Acts 1–3 »: the slider stands on Soft, and the other files are still moved).
-- **Your items**: an item added (“✓ Added: …”, its line marked in the list); a unique added, with the line that every unique of its base stands out; a text not recognised, which stays in the field with its reason; 20 items, the field turned off ([Your items](#your-items)).
+- **Your items**: an item added (“**Recurve Bow** pasted” in the field, for a moment, and its line first in the list); a unique added, with the line that every unique of its base stands out; a text not recognised, with its reason under the field; 20 items, the field turned off ([Your items](#your-items)).
 - **Building the files**: the button is turned off and says “Building your filters…”.
 - **Downloaded**: “✓ Downloaded: <file name>”, then a link that stands out, “Now install them: 4 steps, just below ↓”; the button becomes « Download again ». After the link of one filter alone, the name is the one of that file, and the link says “Now install it: steps 2 to 4, just below ↓”.
 - **A base file didn’t load**: a message (“The filters couldn’t be built: NeverSink’s base files didn’t load. Check your connection, then try again.”), « Try again » and « Report a problem »; the button stays off.
@@ -90,8 +90,10 @@ Acceptance criteria:
 - The header of the downloaded file names Filtersmith and its version, NeverSink's version, the credit and the whole MIT license, the disclaimer ([Contact details and legal information](#contact-details-and-legal-information)), the date and the summary of the profile ([Generation pipeline](#generation-pipeline)).
 - The questionnaire is usable with the keyboard only, every field has a visible label, and the focus is visible.
 - No answer is sent to a server: the site works with the network cut once the page and the base files are loaded (the visit counter then counts nothing, without an error).
-- A visitor who comes back finds their answers; « Forget my answers » brings back the suggested answers.
-- An item copied in an English or a French client and pasted in the field is added to the list at once, and every item of its base and rarity stands out in every file of the pack; a text the field can’t read stays there with the reason; an item is removed with one click.
+- A visitor who comes back finds their answers; « Reset to defaults » brings back the suggested answers, and « Undo » the former ones.
+- On a computer, the download button is on the screen from the first scroll to the end of the page; at phone width, at all times down to the footer.
+- The last step of the install guide names the file of the stage chosen in question 1, and the path of the folder is copied with one click.
+- An item copied in an English or a French client and pasted in the field is added to the list at once, and every item of its base and rarity stands out in every file of the pack; a text the field can’t read is refused with the reason on one line; an item is removed with one click.
 - At phone width, the page is readable and usable and a note says that the filter is installed on a PC ([Main action](#main-action)).
 
 ### Legal notice (`/legal-notice/`)
@@ -108,7 +110,7 @@ The answers are stored in a typed `Profile` object, serialisable to JSON (so tha
 
 | # | Question | Answers |
 |---|---|---|
-| 1 | **Where you play** | Campaign or maps (atlas) first, then the stage: « Acts 1–3 » or « Acts 4–6 » in the campaign; the waystone tier in the maps, in four ranges (« Tier 1–5 », « Tier 6–10 », « Tier 11–14 », « Tier 15+ »). One answer: one of the six stages of [the pack](#the-pack-of-filters). Suggested: « Acts 1–3 ». |
+| 1 | **Where you play** | « Campaign » or « Endgame » first, then the stage: « Acts 1–3 » or « Acts 4–6 » in the campaign; the waystone tier in the endgame, in four ranges (« Tier 1–5 », « Tier 6–10 », « Tier 11–14 », « Tier 15+ »). One answer: one of the six stages of [the pack](#the-pack-of-filters). Suggested: « Acts 1–3 ». |
 | 2 | **Class** | One or more of the 10 classes (Warrior, Ranger, Witch, Sorceress, Mercenary, Monk, Huntress, Druid, and the two that came with the 1.0, Shadow and Duelist); the ascendancy isn’t asked (decided by the owner on 2026-12-19). The classes fill in the weapons and the defence (several classes: all of theirs, [What each class fills in](#what-each-class-fills-in)), which the player then changes; they change nothing else in the filter. |
 | 3 | **Weapons you use** | One or more, main hand (crossbow, bow, spear, quarterstaff, one-hand mace, two-hand mace, one-hand sword, two-hand sword, dagger, sceptre, wand, staff, talisman, trap) and off hand (shield, buckler, quiver, focus). Both hands are one answer: with one weapon ticked, every weapon left unticked counts as not used, the off hand included ([The rules of the build](#the-rules-of-the-build)). Its line says what the answer does: “Pick one or more: their rares stand out, and the other weapons are hidden from act 2 (rare ones in maps only). Pick none and nothing is hidden.” |
 | 4 | **Defence of your armour** | One or more of the six families of armour bases: armour, evasion, energy shield, armour / evasion, armour / energy shield, evasion / energy shield. It is about the four pieces of armour (body armour, boots, gloves, helmet), not about the shields, which are weapons of question 3. Its line: “Pick one or more: their rares stand out, and armour of the other families is hidden from act 2 (rare pieces in maps only). Pick none and nothing is hidden.” (the two lines were approved by the owner on 2026-12-21). |
@@ -118,9 +120,9 @@ The answers are stored in a typed `Profile` object, serialisable to JSON (so tha
 | 8 | **How much loot to show** | NeverSink’s 7 severities on a slider, from « Show more » (Soft) to « Show less » (Uber Plus Strict), suggested from where the player plays; a card under it gives the name of the level, what it hides and for whom, in two lines ([The loot levels](#the-loot-levels)), and says « suggested » or « changed by you ». |
 | 9 | **Theme** | Dark fantasy (default), ink and vellum or grimoire, seen on the live preview ([The themes](#the-themes)). |
 
-The classes, the stages of question 1 and the weapons are tiles with an image, chosen in the mock-up (step 7); the other answers are buttons. The questions with several answers (2, 3, 4) are check boxes, the others take one answer (radio buttons, the slider for question 8), each usable with the keyboard. Every answer has a suggestion, so that a visitor can download at once.
+The classes, the stages of question 1 and the weapons are tiles with an image of the game (accepted by the owner on 2026-12-23: [docs/external-services.md](docs/external-services.md#path-of-exile-2-grinding-gear-games)), the themes too, on the ground of the game; the other answers are buttons. The questions with several answers (2, 3, 4) are check boxes, the others take one answer (radio buttons, the slider for question 8), each usable with the keyboard. Every answer has a suggestion, so that a visitor can download at once.
 
-After the questions, the optional group « Your items » ([Your items](#your-items)) lets the player paste items copied in the game: it isn’t a question, and the promise keeps its nine. Empty, it adds nothing to the filter.
+After the questions, the optional group « Add your items » ([Your items](#your-items)) lets the player paste items copied in the game: it isn’t a question. Empty, it adds nothing to the filter.
 
 **The level of the character isn’t asked** (decided by the owner on 2026-12-20, open question 6). NeverSink’s file already follows the progression by itself, through the level of the area (273 `AreaLevel` lines in each file, 112 to 235 of them in blocks turned on), so a rule tied to the player’s level would make the file go out of date as they progress; and where the player plays is enough to suggest the loot level. The class only fills in the weapons and the defence.
 
@@ -423,7 +425,7 @@ Built at the second pull request of step 6b; decided by the owner on 2026-12-20.
 
 ## Your items
 
-Decided by the owner on 2026-12-22 (open question 21); the field and its states drawn on the wireframe (version 5, approved on 2026-12-22). The player copies an item in the game (Ctrl+C over it) and pastes its text in the field « Make an item stand out », in the optional group « Your items » after the questions: **every item of the same base and the same rarity stands out, in every file of the pack, whatever the loot level**. Built in two pull requests: the table of the names of the bases (step 6d-2), then the reading of the text and the rule (step 6d-3); the field itself at step 10e.
+Decided by the owner on 2026-12-22 (open question 21); the field and its states drawn on the wireframe (version 5, approved on 2026-12-22). The player copies an item in the game (Ctrl+C over it) and pastes its text in the field « Make an item stand out », in the optional group « Add your items » after the questions: **every item of the same base and the same rarity stands out, in every file of the pack, whatever the loot level**. Built in two pull requests: the table of the names of the bases (step 6d-2), then the reading of the text and the rule (step 6d-3); the field itself at step 10e.
 
 ### What the field reads
 
@@ -434,14 +436,14 @@ Decided by the owner on 2026-12-22 (open question 21); the field and its states 
   - a **stackable** item (currency, omens, runes, soul cores, fragments…), a gem (`Rarity: Gem`) and a quest item (`Rarity: Quest`) write their base alone.
 - **The name the filter needs is the English one** ([The filter language](#the-filter-language)): a French name is turned into it through the table of the bases. The list shows the English name, the one the filter reads.
 - **Accepted**: the weapons, the armour, the jewellery, the jewels, the flasks, the charms, what stacks, the other items a filter names by their base (relics, quest items, keys, Wombgifts, Prospero’s Coin), and the skill gems NeverSink names, which drop (decided by the owner on 2026-12-22, measured at step 6d-2: 121 gems in his 7 files, his lineage supports and his « special » gems; a gem copied writes `Rarity: Gem`). **Refused, with the reason**: the other skill gems, which don't drop as they are; the uncut gems, the waystones, the tablets, the logbooks of the Expeditions and the Inscribed Ultimatums, whose level or tier matters (in the backlog).
-- **The item is added as soon as it is pasted**, and the field empties, with “✓ Added: Rare · Gothic Quarterstaff”; no button « Add »: pasting is already done with the keyboard. A text not recognised **stays in the field** with one reason, the first that holds:
-  - “This isn’t the text of an item copied in the game: hover the item, press Ctrl+C, then paste it here.”
+- **The item is added as soon as it is pasted**; no button « Add »: pasting is already done with the keyboard. **The field never shows the copied text** (decided by the owner on 2026-12-23: thirty lines and a scroll bar): the name of the item for a moment, “**Gothic Quarterstaff** pasted”, then its hint again. A text not recognised is refused under the field with one reason, the first that holds, **on one line, on a phone too**; the first one is worded, the others are shortened on the mock-up (step 7b):
+  - “This isn’t an item copied in the game”
   - “Only the English and French clients are read for now.”
   - “This gem doesn’t drop as it is: there’s nothing to make stand out.”
   - “Uncut gems, waystones, tablets, logbooks and ultimatums can’t be added yet: their level or tier matters.”
   - “This base isn’t known yet (a patch?): try again after the next update of Filtersmith.”
   - “Already in your items.”
-- **The list**: one line per item, its rarity and its base (« Rare · Gothic Quarterstaff », « Normal or magic · Gemini Bow », « Unique · Gothic Quarterstaff » with “every unique of this base”, « Currency · Omen of Chance », « Gem · Amanamu’s Tithe »; the two bases of a French name of two, « Rare · Chain Vestments or Mail Vestments »), each with « Remove », and the count (« 4 of 20 items »). **20 items at most**: at 20, the field is turned off and says “20 items at most: remove one to add another.”
+- **The list**: one line per item, its rarity and its base (« Rare · Gothic Quarterstaff », « Normal or magic · Gemini Bow », « Unique · Gothic Quarterstaff » with “every unique of this base”, « Currency · Omen of Chance », « Gem · Amanamu’s Tithe »; the two bases of a French name of two, « Rare · Chain Vestments or Mail Vestments »), each with « Remove », without a count. **20 items at most**: at 20, the field is turned off and says “20 items at most: remove one to add another.”
 - The `Profile` keeps, for each item, its English base (or the two of a French name of two) and its rarity (normal or magic, rare, unique, or the currency, gem or quest item, which stand out whatever their rarity), never the pasted text; the list is kept on the device with the other answers ([Main action](#main-action)).
 - **After a patch, a kept item is checked again when the files are generated** (decided by the owner on 2026-12-22, step 6d-3): the table of the bases is loaded then, when the player has items, and an item whose base the table no longer has is left out of the files, the page saying so next to the download, as a name left out of a rule ([Generation pipeline](#generation-pipeline), step 6); an item of two bases keeps the one the table still has. Built at step 6d-3b: the generator is given the table when the profile holds items, and refuses to run without it; the header says the items left out under the answers. Whether the game refuses a file that names a base it doesn't know, which makes it necessary, is measured by test 12 of [the guide of the second test](docs/tests/filter-rules-in-game.md), with two small files of its own, an unknown base with a known one and an unknown base alone (it doesn't block).
 
@@ -577,24 +579,20 @@ The filter can't be tested in the game automatically. **Generating a first `.fil
 
 ## Player install text
 
-To show on the site, in English (content of `src/content/`):
+To show on the site, in English (content of `src/content/`): one guide per system, in four steps, each a short order and one line (rewritten on the mock-up, approved by the owner on 2026-12-23). The system of the visitor is shown first; the two others stay one click away.
 
-> **Install your filters (PC)**
->
-> 1. Unzip `filtersmith-filters.zip`: it holds six `.filter` files, one for each stage of the game.
-> 2. In the game, open **Options > Game > Item Filter** and click the folder button.
-> 3. Drop the six files into that folder (usually `%userprofile%\Documents\My Games\Path of Exile 2`).
-> 4. Press the reload button, then pick the filter of where you play in the list (`filtersmith-1-acts-1-to-3` to start).
->
-> As you progress, pick the next one in the same list: no need to come back here.
->
-> One filter only? Start at step 2.
->
-> Client in another language? The menus have other names; the folder is the same.
->
-> Local filters don’t update by themselves: come back and download them again after a patch. Your answers are kept on this device.
+| Step | Windows | Linux | Mac |
+|---|---|---|---|
+| 1. **Unzip** | Right-click `filtersmith-filters.zip`, then Extract All | Right-click `filtersmith-filters.zip`, then Extract | Double-click `filtersmith-filters.zip` |
+| 2. **Open the folder** | In the game: **Options > Game > Item Filter**, then the folder button | In your Steam library, on Steam Deck too: `steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2` | In the game: **Options > Game > Item Filter**, then the folder button |
+| 3. **Drop the six files** | Into the folder that opens. It didn’t? Paste this path in the file explorer: `%userprofile%\Documents\My Games\Path of Exile 2` | Into that folder, next to the settings of the game | Into the folder that opens |
+| 4. **Pick your filter** | Press reload, then choose the file of the stage to start | In the game: **Options > Game > Item Filter**, press reload, then choose the file of the stage to start | Press reload, then choose the file of the stage to start |
 
-**The language of the game client** (decided by the owner on 2026-12-18, open question 12): the text names the menus in English, gives the path of the folder, which doesn't depend on the language, and says in one line that the menus have other names in a client in another language. The exact words above were written on the wireframes (step 5), then changed for the pack (step 6a); the French page of cycle 2 may name the menus of the French client. To check in the game at step 4e: that the filter reads the English names of the items whatever the language of the client.
+- **The file of the stage** is the one of the stage chosen in question 1 (`filtersmith-3-maps-tier-1-to-5` for « Tier 1–5 »), and follows the answer.
+- A path is copied with one click. No path is given for the Mac: Grinding Gear Games writes it nowhere ([docs/external-services.md](docs/external-services.md#path-of-exile-2-grinding-gear-games)).
+- **Left out by the owner on 2026-12-23**, to lighten the guide: the next filter as the player progresses, the start at step 2 for one filter alone, the other names of the menus in another language, and the reminder to download the files again after a patch.
+
+**The language of the game client** (decided by the owner on 2026-12-18, open question 12): the text names the menus in English and gives the path of the folder, which doesn't depend on the language. The French page of cycle 2 names the menus of the French client, « Options > Jeu > Filtre d’objets », read in a French guide on 2026-12-23 and to check in the game. To check in the game at step 4e: that the filter reads the English names of the items whatever the language of the client.
 
 ## URLs and redirects
 
@@ -618,15 +616,15 @@ The site lives at **`https://filtersmith.sylent.tools`** (decided by the owner o
 ## Brand assets
 
 - Name: **Filtersmith** (one word).
-- Colours: the rows of [The themes](#the-themes) give the palettes of the filter; the colours and fonts of the site itself are chosen in the mock-up, in the same mood.
-- Missing: a logo and an icon (placeholders of the template for now), the fonts of the site (with a license that allows self-hosting). Designed in the mock-up step unless the owner provides them.
+- Colours: the rows of [The themes](#the-themes) give the palettes of the filter; the site has the look of the owner’s other site, exile-market.sylent.tools, with a cream accent ([docs/branding.md](docs/branding.md)).
+- Logo: « The labels », an F made of loot labels; font: Manrope (SIL Open Font License), the labels of the preview in Alegreya SC (the same licence). Missing: the icon and the preview card, drawn at step 7b.
 
 ## Contact details and legal information
 
 Decided by the owner on 2026-12-18 (open question 14): « as on exile-market.sylent.tools », the owner's other site ([docs/external-services.md](docs/external-services.md#legal-notice)), with the same donation link, which makes the publisher professional.
 
 - **Publisher**: a professional publisher (LCEN, article 1-1, I), since the donations are revenue of the owner's individual business: « Sylent », with the items of I, the domiciliation address in place of the owner's home address, and the director of publication; never the home address. The domiciliation address is expected the week of 2026-12-21; the exact items are written from Légifrance and exile-market's step 5e when it comes. **Contact**: the issues of the repository on GitHub, where the players also report a filter broken by a patch.
-- **Donations** (decided by the owner on 2026-12-18): a link to the same Ko-fi page as exile-market, [ko-fi.com/sylentdev](https://ko-fi.com/sylentdev), a plain link without a Ko-fi script, image or widget, so that the site loads nothing from Ko-fi before the click. The donations are free gifts: nothing is paid, nothing is unlocked, no image or logo of Grinding Gear Games stands near the link, and no text says or implies that Grinding Gear Games or NeverSink approves or supports them. Its place on the page is drawn on the wireframes (step 5). **NeverSink is supported too** (decided by the owner on 2026-12-18, open question 19): next to the Ko-fi link, a short line invites the players to support NeverSink as well, whose filter Filtersmith rests on, with a plain link to [NeverSink's Patreon](https://www.patreon.com/Neversink), the support link of the filter's README; shown with the Ko-fi link, never alone before it. **The link is shown only once the legal notice follows article 1-1, I with the domiciliation address** (owner, 2026-12-18), never before.
+- **Donations** (decided by the owner on 2026-12-18): a link to the same Ko-fi page as exile-market, [ko-fi.com/sylentdev](https://ko-fi.com/sylentdev), a plain link without a Ko-fi script, image or widget, so that the site loads nothing from Ko-fi before the click. The donations are free gifts: nothing is paid, nothing is unlocked, no image or logo of Grinding Gear Games stands near the link, and no text says or implies that Grinding Gear Games or NeverSink approves or supports them. Its place is the thin line above the header (mock-up, 2026-12-23). **NeverSink is supported too** (decided by the owner on 2026-12-18, open question 19): a link of the footer, « Support NeverSink », invites the players to support NeverSink as well, whose filter Filtersmith rests on; it goes to [NeverSink's Patreon](https://www.patreon.com/Neversink), the support link of the filter's README; shown with the Ko-fi link, never alone before it. **The link is shown only once the legal notice follows article 1-1, I with the domiciliation address** (owner, 2026-12-18), never before.
 - **Host**: GitHub, Inc. (GitHub Pages), 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States, +1 877 448 4820.
 - **Credits**: NeverSink's filter for PoE2, its copyright and MIT license, linked; the fonts of the site and their licenses (chosen in the mock-up).
 - **Disclaimer**, in the footer of every page and in the header of every generated `.filter`: « Filtersmith isn’t affiliated with or endorsed by Grinding Gear Games or NeverSink in any way. Path of Exile is a trademark of Grinding Gear Games. » In the file, the apostrophe is a straight one: its header is plain ASCII ([Generation pipeline](#generation-pipeline)).
