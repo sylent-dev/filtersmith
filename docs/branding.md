@@ -72,6 +72,7 @@ Decided by the owner on 2026-12-23, on the states of the page (step 7b-1; the li
 - **« Welcome back » is one line in cream above the first title**, without a box.
 - **Without JavaScript, the message takes the place of the questions**, on `--color-surface`, with a cream line on its left.
 - The reasons of a refused item are 14 px high on a phone, one line even at 320 px, without a full stop.
+- **Checked on the owner’s phone** (a Poco, Firefox, 2026-12-23): nothing to change.
 - **An image is loaded when the page comes near it** (`docs/mockups/home/js/images.js`; the weight: [specs.md, Constraints](../specs.md#constraints)); the acts and the grounds are WebP at the quality 60.
 
 ## Logo
