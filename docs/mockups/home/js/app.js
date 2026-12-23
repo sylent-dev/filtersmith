@@ -1,12 +1,6 @@
 // The page itself: drawn once, then only what an answer changes is updated, so that the focus stays.
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
-// The open decision of the viewer: the watermark of the install steps.
-let watermark = params.get("watermark") in WATERMARKS ? params.get("watermark") : "left";
-// How far down the text of the cards and of the button is moved, in pixels, to sit at the middle by eye.
-const NUDGES = { cards: "--nudge-cards", button: "--nudge-button" };
-const nudge = (name, value) => root.style.setProperty(NUDGES[name], `${value}px`);
-for (const name of Object.keys(NUDGES)) if (params.has(name) && Number.isFinite(Number(params.get(name)))) nudge(name, Number(params.get(name)));
 let lang = params.get("lang") === "fr" ? "fr" : "en";
 let text = TEXTS[lang];
 let state = structuredClone(params.get("answers") === "suggested" ? SUGGESTED : SAMPLE);
@@ -103,7 +97,6 @@ const showSystem = (chosen) => {
   system = chosen;
   $(`input[name=system][value=${system}]`).checked = true;
   $("#steps").innerHTML = drawSteps(system);
-  $("#steps").dataset.watermark = watermark;
   nameFile();
 };
 
@@ -258,8 +251,6 @@ document.addEventListener("click", (event) => {
     }, 900);
   }
 });
-// The viewer changes a variant without reloading, and shows what it changes.
-window.setWatermark = (_, value) => { watermark = value; showSystem(system); $("#install").scrollIntoView({ block: "start", behavior: "instant" }); };
-window.setNudge = nudge;
+// The viewer changes the language of its two frames together.
 window.setLang = (_, value) => { lang = value; draw(); };
 window.setAnswers = (_, which) => { state = structuredClone(which === "suggested" ? SUGGESTED : SAMPLE); update(); };

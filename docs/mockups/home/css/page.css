@@ -102,7 +102,7 @@ kbd { font: 700 .95em/1 ui-monospace, "Cascadia Code", Consolas, monospace; colo
 .fs-tiles:has(:checked) .fs-tile:not(:has(:checked), :hover) img { filter: saturate(.55) brightness(.78); }
 /* Chosen: the outline and its glow, and, never by the colour alone, the name on a full plate, in bold. */
 .fs-tile:has(:checked) { z-index: 1; border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent), 0 0 20px var(--glow); }
-.fs-tile-name > span { transform: translateY(var(--nudge-cards, .5px)); }
+.fs-tile-name > span { transform: translateY(1.25px); }
 .fs-tile:has(:checked) .fs-tile-name { background: var(--color-accent); color: var(--color-on-accent); font-weight: 800; }
 
 .fs-portraits img { width: 100%; aspect-ratio: 1; object-fit: cover; }
@@ -183,7 +183,7 @@ html { scroll-padding-bottom: 90px; }
 .fs-one { padding-top: var(--space-4); }
 .fs-download > * + * { margin-top: var(--space-2); }
 .fs-cta { display: grid; place-items: center; width: 100%; min-height: 54px; padding: 0 var(--space-5); border: 0; background: var(--color-accent); color: var(--color-on-accent); font: 800 17px/1.2 var(--font-text); letter-spacing: .01em; cursor: pointer; transition: background .2s, box-shadow .2s; }
-.fs-cta > span { transform: translateY(var(--nudge-button, .5px)); }
+.fs-cta > span { transform: translateY(2px); }
 .fs-cta:hover { background: #fff; box-shadow: 0 0 28px var(--glow); }
 .fs-cta:disabled { opacity: .55; cursor: progress; }
 .fs-file { color: var(--color-weak); font-size: 12px; overflow-wrap: anywhere; }
@@ -192,19 +192,15 @@ html { scroll-padding-bottom: 90px; }
 /* The band runs from one edge of the screen to the other, behind the two columns. */
 .fs-band { position: relative; isolation: isolate; margin-top: var(--space-12); padding: var(--space-12) 0; }
 .fs-band::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vw; background: var(--color-band); }
-/* The steps (js/steps.js): everything on the left edge, an arrow down from one to the next, and the
-   number in cream as a watermark. */
-.fs-steps { margin: var(--space-12) 0 0; padding: 0; list-style: none; }
+/* The steps (js/steps.js): everything on the left edge, one faint arrow behind the four of them, and
+   the number in cream as a watermark on the right. */
+.fs-steps { --arrow-x: 22px; position: relative; isolation: isolate; display: grid; gap: var(--space-10); margin: var(--space-8) 0 0; padding: 0 0 44px; list-style: none; }
+.fs-steps::before { content: ""; position: absolute; z-index: -1; inset: 0 auto 0 calc(var(--arrow-x) - 7px); width: 15px; background: linear-gradient(transparent, var(--color-accent) 35%); opacity: .34; mask: linear-gradient(#000, #000) 7px 0 / 1px calc(100% - 1px) no-repeat, url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 15 9'%3E%3Cpath d='M.7.700l6.800 7 6.800-7' fill='none' stroke='%23000' stroke-width='1.200'/%3E%3C/svg%3E") 0 100% / 15px 9px no-repeat; }
 .fs-steps li { position: relative; isolation: isolate; }
-.fs-steps li:not(:last-child) { padding-bottom: 156px; }
 .fs-steps h3 { font: 700 25px/1.3 var(--font-text); letter-spacing: var(--tracking-title); }
-.fs-steps p { max-width: 56ch; margin-top: var(--space-2); color: #b9b6af; }
+.fs-steps p { max-width: 56ch; margin-top: var(--space-1); color: #b9b6af; }
 .fs-steps b { color: #fff; font-weight: 600; overflow-wrap: anywhere; }
-.fs-steps li:not(:last-child)::after { content: ""; position: absolute; bottom: 64px; left: 0; width: 11px; height: 56px; background: linear-gradient(transparent, var(--color-accent) 70%); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 56'%3E%3Cpath d='M5.500 0V54.500M1 50l4.500 4.500L10 50' fill='none' stroke='%23000' stroke-width='1.400'/%3E%3C/svg%3E") no-repeat; }
-.fs-steps li::before { content: attr(data-number); position: absolute; z-index: -1; color: var(--color-accent); font: 800 var(--size-watermark, 124px)/1 var(--font-text); letter-spacing: 0; font-variant-numeric: lining-nums; pointer-events: none; }
-[data-watermark="left"] li::before { top: -.36em; left: -.06em; opacity: .15; }
-[data-watermark="right"] li::before { top: -.3em; right: 0; opacity: .13; }
-[data-watermark="outline"] li::before { top: -.3em; right: 0; color: transparent; -webkit-text-stroke: 1.5px var(--color-accent); opacity: .34; }
+.fs-steps li::before { content: attr(data-number); position: absolute; z-index: -1; top: -.12em; right: 0; color: var(--color-accent); font: 800 var(--size-watermark, 68px)/1 var(--font-text); font-variant-numeric: lining-nums; opacity: .13; pointer-events: none; }
 .fs-path { display: flex; align-items: stretch; width: 100%; max-width: 640px; margin-top: var(--space-3); padding: 0; border: 1px solid var(--color-border); background: #0a0a0a; color: var(--color-accent); text-align: left; cursor: pointer; transition: border-color .2s; }
 .fs-path:hover { border-color: var(--color-accent); }
 .fs-path code { flex: 1; padding: 10px 12px; font: 500 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; }
@@ -234,7 +230,7 @@ html { scroll-padding-bottom: 90px; }
   .fs-footer-columns { grid-template-columns: repeat(3, max-content); }
 }
 @media (min-width: 1000px) {
-  :root { --size-watermark: 150px; --size-display: 54px; --size-group: 44px; --size-question: 20px; --size-label: 15px; --size-tile: 13px; --drop-scale: .52; }
+  :root { --size-watermark: 84px; --size-display: 54px; --size-group: 44px; --size-question: 20px; --size-label: 15px; --size-tile: 13px; --drop-scale: .52; }
   .fs-phone-note { display: none; }
   .fs-hero { padding: var(--space-10) 0 var(--space-12); }
   .fs-hero p { font-size: 18px; }

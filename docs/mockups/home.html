@@ -6,7 +6,7 @@
 <title>Filtersmith · mock-up of the home page</title>
 <!--
   The viewer of the home page: home-site.html in a phone frame (360 px) and a desktop frame
-  (1280 px) side by side, with one group of tabs per open decision. The address keeps the choices.
+  (1280 px) side by side, with one control per open decision (none now). The address keeps the language.
   Serve the repository root without cache, on the port of the project (docs/technical-choices.md):
     python3 docs/mockups/serve.py 8747
   then open http://127.0.0.1:8747/docs/mockups/home.html
@@ -32,24 +32,12 @@
   <figure><figcaption>Desktop, 1280 px</figcaption><iframe id="desktop" title="Desktop" width="1280"></iframe></figure>
   <figure><figcaption>Phone, 360 px</figcaption><iframe id="phone" title="Phone" width="360"></iframe></figure>
 </div>
-<script src="home/js/steps.js"></script>
 <script>
   const frames = [document.getElementById("desktop"), document.getElementById("phone")];
   const params = new URLSearchParams(location.search);
-  const VARIANTS = {
-    watermark: { label: "Numbers of the install steps", options: WATERMARKS, apply: "setWatermark" },
-  };
   const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en" };
-  for (const [key, { options }] of Object.entries(VARIANTS)) chosen[key] = params.get(key) in options ? params.get(key) : Object.keys(options)[0];
-  // The height of a text in its card or its button, tuned by eye: in pixels, down when positive.
-  const NUDGES = { cards: ["Text of the cards", 0.5], button: ["Text of the download button", 0.5] };
-  for (const [key, [, start]] of Object.entries(NUDGES)) chosen[key] = params.has(key) && Number.isFinite(Number(params.get(key))) ? Number(params.get(key)) : start;
-  const tabs = document.getElementById("tabs");
   const draw = () => {
-    tabs.innerHTML = Object.entries(VARIANTS).map(([key, { label, options }]) => `<div class="group"><span>${label}</span>${Object.entries(options).map(([value, name], index) =>
-      `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${index + 1} · ${name}</button>`).join("")}</div>`).join("") +
-      Object.entries(NUDGES).map(([key, [label]]) => `<label class="group"><span>${label}</span><input type="range" name="${key}" min="-2" max="4" step="0.25" value="${chosen[key]}"><output>${chosen[key]} px</output></label>`).join("") +
-      `<a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">The page alone, full screen</a>`;
+    document.getElementById("tabs").innerHTML = `<span>No decision open on the page</span><a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">The page alone, full screen</a>`;
     history.replaceState(null, "", "?" + new URLSearchParams(chosen));
   };
   // The page calls this when its own EN / FR is used, so that the two frames change together.
@@ -58,21 +46,6 @@
     for (const frame of frames) frame.contentWindow.setLang("lang", value);
     draw();
   };
-  tabs.addEventListener("click", ({ target }) => {
-    const { variant, value } = target.dataset;
-    if (!variant) return;
-    chosen[variant] = value;
-    for (const frame of frames) frame.contentWindow[VARIANTS[variant].apply](variant, value);
-    draw();
-  });
-  tabs.addEventListener("input", ({ target }) => {
-    if (!(target.name in NUDGES)) return;
-    chosen[target.name] = Number(target.value);
-    target.nextElementSibling.textContent = `${target.value} px`;
-    for (const frame of frames) frame.contentWindow.setNudge(target.name, target.value);
-    history.replaceState(null, "", "?" + new URLSearchParams(chosen));
-    tabs.querySelector("a").href = "home-site.html?" + new URLSearchParams(chosen);
-  });
   for (const frame of frames) frame.src = "home-site.html?" + new URLSearchParams(chosen);
   draw();
 </script>
