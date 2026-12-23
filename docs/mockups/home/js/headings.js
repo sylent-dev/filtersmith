@@ -1,6 +1,6 @@
 // The titles of the groups, each with a unique weapon of the game behind it. The scroll of the page
 // brings the weapon in from the right, up to its place; its tip is a torch, which lights the letters
-// as it goes by: dark, then warm, then white. Under a mouse, the letters near it warm up again.
+// as it goes by: dark, then warm, then white.
 // Without motion (prefers-reduced-motion), everything is in its place, lit.
 const WEAPONS = { loot: "fire", look: "frost", items: "vine", install: "star" };
 const stillness = matchMedia("(prefers-reduced-motion: reduce)");
@@ -68,12 +68,3 @@ const ask = () => { if (!running) { running = true; requestAnimationFrame(follow
 addEventListener("scroll", ask, { passive: true });
 addEventListener("resize", () => drawHeadings());
 document.fonts.ready.then(() => drawHeadings());
-
-addEventListener("pointermove", (event) => {
-  if (event.pointerType !== "mouse" || stillness.matches) return;
-  for (const { host, letters } of headings) {
-    const box = host.getBoundingClientRect();
-    const away = Math.max(0, box.top - event.clientY, event.clientY - box.bottom);
-    for (const { letter, x } of letters) letter.style.setProperty("--near", away > 90 ? 0 : Math.max(0, 1 - Math.hypot(box.left + x - event.clientX, away * 1.4) / 120).toFixed(3));
-  }
-}, { passive: true });

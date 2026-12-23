@@ -66,9 +66,8 @@ main { overflow-x: clip; }
 .fs-heading h2 { font: 800 var(--size-group)/1.15 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
 .fs-letters { display: inline-block; }
 .fs-word { display: inline-block; white-space: nowrap; }
-/* --lit: from the dark to the white; --warm and --near: the light of the torch, and of the mouse. */
-@property --near { syntax: "<number>"; inherits: true; initial-value: 0; }
-.fs-letters i { --glow-now: max(var(--warm, 0), var(--near)); display: inline-block; color: color-mix(in srgb, #ffdca6 calc(var(--glow-now) * 100%), color-mix(in srgb, #fff calc(var(--lit, 1) * 100%), #26231e)); text-shadow: 0 0 calc(4px + var(--glow-now) * 22px) color-mix(in srgb, #ffb25c calc(var(--glow-now) * 85%), #0a0a0a), 0 2px 14px #0a0a0a; font-style: normal; transition: --near .35s ease-out; }
+/* --lit: from the dark to the white; --warm: the light of the torch. */
+.fs-letters i { --glow-now: var(--warm, 0); display: inline-block; color: color-mix(in srgb, #ffdca6 calc(var(--glow-now) * 100%), color-mix(in srgb, #fff calc(var(--lit, 1) * 100%), #26231e)); text-shadow: 0 0 calc(4px + var(--glow-now) * 22px) color-mix(in srgb, #ffb25c calc(var(--glow-now) * 85%), #0a0a0a), 0 2px 14px #0a0a0a; font-style: normal; }
 .fs-unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .fs-weapon { position: absolute; z-index: -1; inset: -130px 0 -130px calc(-1 * var(--bleed)); overflow: hidden; pointer-events: none; mask-image: linear-gradient(90deg, transparent, rgb(0 0 0 / var(--dim)) var(--bleed), rgb(0 0 0 / var(--dim)) calc(var(--bleed) + var(--title-width) - 20px), #000 calc(var(--bleed) + var(--title-width) + 60px)), linear-gradient(90deg, #000 72%, transparent); mask-composite: intersect; }
 .fs-weapon img { position: absolute; top: calc(130px + var(--half-line)); left: var(--bleed); width: 145%; max-width: 690px; height: auto; opacity: .62; filter: brightness(1.2); transform: translateY(-50%); }
