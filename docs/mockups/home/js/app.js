@@ -85,16 +85,17 @@ const homePage = () => `<main>
   </div>
 </main>`;
 // The logo leads to the home page: from the home page itself, to its top.
-const homeLink = (words) => moment.legal ? `<a class="fs-logo" href="${pageOf(HOME)}" data-state="${HOME}">${words}</a>` : `<a class="fs-logo" href="#top">${words}</a>`;
+const homeLink = (words) => moment.legal || moment.notFound ? `<a class="fs-logo" href="${pageOf(HOME)}" data-state="${HOME}">${words}</a>` : `<a class="fs-logo" href="#top">${words}</a>`;
 
-// What surrounds the two pages, the home page and the legal notice (js/legal.js), is the same.
+// What surrounds the pages, the home page, the legal notice (js/legal.js) and the not-found page
+// (js/not-found.js), is the same.
 const page = () => `
 <aside class="fs-donation" aria-label="${text.support}"><p><span>${text.free}</span> <a href="#top">${text.supportIt}</a></p></aside>
 <div class="fs-top" id="top">${hexagons("hexagons-top")}
   <header class="fs-header fs-wrap">${homeLink(`${logo()}Filtersmith`)}
     <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
-  ${moment.legal ? legalTitle() : homeTitle()}</div>
-${moment.legal ? legalPage() : homePage()}
+  ${moment.notFound ? notFoundPage() : moment.legal ? legalTitle() : homeTitle()}</div>
+${moment.notFound ? "" : moment.legal ? legalPage() : homePage()}
 <footer class="fs-footer">${hexagons("hexagons-footer")}<div class="fs-wrap">
   <div class="fs-footer-columns">
     <div><h2>${text.legal}</h2><ul><li><a href="${pageOf("legal")}" data-state="legal"${moment.legal ? ` aria-current="page"` : ""}>${text.legalNotice}</a></li></ul></div>
@@ -161,7 +162,7 @@ const itemLine = (item, index) => `<li><span>${text.rarities[item.rarity] ?? ite
   item.rarity === "Unique" ? `<small>${text.everyUnique}</small>` : ""}</span><button type="button" class="fs-link" data-remove="${index}" aria-label="${text.remove} ${item.base}">${text.remove}</button></li>`;
 
 function update() {
-  if (moment.noScript || moment.legal) return;
+  if (moment.noScript || moment.legal || moment.notFound) return;
   if (!resetting && !redrawing) beforeReset = null;
   drawReset();
   syncInputs();

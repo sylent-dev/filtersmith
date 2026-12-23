@@ -4,6 +4,7 @@ const TWENTY = ["Gemini Bow", "Obliterator Bow", "Warmonger Bow", "Gothic Quarte
   .map((base) => ({ rarity: base.startsWith("Omen of") ? "Currency" : "Rare", base }));
 const refusal = (refused) => ({ label: `Item refused: ${refused}`, moment: { refused }, at: ".fs-paste-zone" });
 const STATES = {
+  notFound: { label: "The not-found page (to decide)", moment: { notFound: true } },
   legal: { label: "The legal notice (the other page)", moment: { legal: true } },
   first: { label: "First visit", answers: () => SUGGESTED },
   answers: { label: "Answers given" },
