@@ -12,6 +12,6 @@ Items copied in Path of Exile 2, read by the tests of the pasted items (`../past
 | `en-*.txt`, except `en-owner-*` and `en-plain-*`                 | The test items of [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) (`renderer/specs/Parser/items.ts`, MIT license, the licence in `../exiled-exchange-2/LICENSE`), copied in the English game client. |
 | `en-plain-*.txt`                                                 | Written by hand: the format without the advanced descriptions, and cases not met yet (an unidentified jewel, a large stack).                                                                                         |
 
-No copy holds yet a rune, an omen, a soul core, a fragment, a relic, a key or a quest item, nor gold or an unidentified jewel copied in the game, nor an item the character can’t use: the tests write these cases by hand, from the copies here, until the owner copies them in the game.
+No copy holds yet a rune, an omen, a soul core, a fragment, a relic, a key or a quest item, nor gold or an unidentified jewel copied in the game, nor an unidentified unique with some quality or an unidentified rare with some in English, nor an item the character can’t use: the tests write these cases by hand, from the copies here, until the owner copies them in the game.
 
 The texts of the items belong to Grinding Gear Games.

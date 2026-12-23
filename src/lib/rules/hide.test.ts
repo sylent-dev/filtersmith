@@ -619,6 +619,10 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     expect(tiers).toBeGreaterThan(0);
     expect(rares).toBeGreaterThan(tiers);
     expect(campaign).toBeGreaterThan(rares);
+    // The maps: every craft base of the wands comes before, whatever it asks for.
+    const extra = /\$type->endgame->normalcraft->extra /;
+    expect(first(extra)).toBeGreaterThan(0);
+    expect(last(extra)).toBeLessThan(tiers);
     // The campaign: the items with a socket or some quality, the uniques, the rares, the
     // jewellery and the magic boots of the first acts come before.
     for (const before of [

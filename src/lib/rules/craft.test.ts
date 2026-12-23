@@ -10,7 +10,7 @@ import { readNames } from "../parser/names";
 import { parseFilter } from "../parser/parse";
 import type { Block, FilterFile } from "../parser/syntax";
 import { writeFilter } from "../parser/write";
-import { DEFAULT_PROFILE } from "../profile/profile";
+import { DEFAULT_PROFILE, WEAPONS } from "../profile/profile";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
 import {
   blocksOf,
@@ -26,6 +26,7 @@ import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { THEMES } from "../themes/themes";
 import { CRAFT_TYPES, hideCraftBases } from "./craft";
+import { ARMOUR_CLASSES, weaponClassesOf } from "./gear";
 import { isOwnBlock } from "./own";
 
 /** NeverSink's blocks of the craft bases, as he orders them: decorator, high levels, ordinary. */
@@ -235,12 +236,17 @@ const VARIANTS: readonly Partial<Item>[] = [
   { identified: true, explicitMods: ["Merciless", "Hellion's", "Runic"] },
 ];
 
+/** The item classes of the weapons and of the armour. */
+const GEAR_CLASSES: ReadonlySet<string> = new Set([
+  ...weaponClassesOf(WEAPONS),
+  ...ARMOUR_CLASSES,
+]);
+
 /**
  * The craft bases shown to a file: two bases of the first of his tiers of item level 82 and one
  * of the second, that no economy block names, an economy base, the three wands, a ring and a
- * base he doesn't name; and, for each of his blocks of sought modifiers but the one of the amulets, which
- * no craft category holds, an identified item of its class with these modifiers, on a base of the
- * first tier. Of each rarity, in the maps, at
+ * base he doesn't name; and, for each of his blocks of sought modifiers on weapons or armour, which the craft
+ * bases are, an identified item of its class with these modifiers, on a base of the first tier. Of each rarity, in the maps, at
  * the item levels around his limits, plain or with one thing more.
  */
 function samplesOf(file: FilterFile): Item[] {
@@ -266,7 +272,7 @@ function samplesOf(file: FilterFile): Item[] {
     ["Rings", "Ruby Ring", {}],
     ["Bows", PLAIN.baseType, {}],
     ...soughtModifiersOf(file)
-      .filter(({ classes }) => !classes.includes("Amulets"))
+      .filter(({ classes }) => GEAR_CLASSES.has(classes[0]))
       .map(
         ({ classes, modifiers }) =>
           [

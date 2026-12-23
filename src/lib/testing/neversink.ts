@@ -13,8 +13,9 @@ import { readValues } from "../parser/values";
 /**
  * The categories (`$type`) NeverSink writes before any gear he sorts by its base alone, in the
  * order of his file, the same in the 7 files (1.0.1a): the bases, the modifiers, the states and
- * the item levels he shows for their value, and the decorators of the maps. A category an update
- * adds, moves or renames fails the tests until it is read and sorted here.
+ * the item levels he shows for their value, the decorators of the maps, and his blocks that hide
+ * by weapon and by family (`conditionalhiders`), turned off in every file. A category an update
+ * adds, moves or renames there fails the tests until it is read and sorted here.
  */
 export const VALUE_CATEGORIES: readonly string[] = [
   "gold",
@@ -87,12 +88,15 @@ export interface SoughtModifiers {
 }
 
 /**
- * The modifiers NeverSink shows an identified item for, block by block (`exoticmods`), so that
- * the sample items reach each of these blocks, whatever an update writes in them.
+ * The modifiers NeverSink shows an identified item for, block by block, so that the sample items
+ * reach each of these blocks. They are told by their condition, not by their category
+ * (`exoticmods` for the gear in 1.0.1a), which an update may rename, or write a second of.
  */
 export function soughtModifiersOf(file: FilterFile): SoughtModifiers[] {
   return blocksOf(file)
-    .filter((block) => typeOf(block) === "exoticmods")
+    .filter((block) =>
+      block.lines.some((line) => line.keyword === "HasExplicitMod"),
+    )
     .map((block) => ({
       classes: quotedOf(block, "Class"),
       modifiers: quotedOf(block, "HasExplicitMod"),
