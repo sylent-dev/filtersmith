@@ -79,6 +79,14 @@ describe("honeycomb", () => {
     expect(Math.abs(inside.length / expected - 1)).toBeLessThan(0.05);
   });
 
+  it("spreads from each corner to the other end of its edges", () => {
+    const ends = edges.flatMap(([a, b]) => [`${a},${b}`, `${b},${a}`]);
+    const spreads = corners.flatMap(({ near }, a) =>
+      near.map((b) => `${a},${b}`),
+    );
+    expect(spreads.toSorted()).toEqual(ends.toSorted());
+  });
+
   it("holds nothing far from an empty zone", () => {
     expect(
       honeycomb(0, 0).corners.every(({ x, y }) => Math.hypot(x, y) < SIDE * 2),

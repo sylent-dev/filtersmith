@@ -138,6 +138,13 @@ const { server, join } = ui.discord;
     animation: discord-unread 0.4s var(--ease-settle) 3.1s both;
   }
 
+  /* The forced colours would hide the dot, and leave a hole in the corner of the message. */
+  @media (forced-colors: active) {
+    .unread {
+      display: none;
+    }
+  }
+
   @keyframes discord-dots {
     from {
       opacity: 1;

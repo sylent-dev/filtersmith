@@ -11,6 +11,9 @@ const REACH = PATTERN.width * 1.6;
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
+/** The pixels of the canvas for each one of the page, twice as many at most. */
+const pixelRatio = () => Math.min(devicePixelRatio, 2);
+
 const startFluid = (canvas: HTMLCanvasElement, colour: string) => {
   const context = canvas.getContext("2d");
   if (!context) return;
@@ -19,8 +22,12 @@ const startFluid = (canvas: HTMLCanvasElement, colour: string) => {
   let next = new Float32Array(0);
   let running = false;
   let last: { x: number; y: number } | undefined;
+  let ratio = 0;
+  // The build may shorten a colour (#ffffff to #fff): the canvas gives its six digits back.
+  context.fillStyle = colour;
+  const opaque = String(context.fillStyle);
   const channels = [1, 3, 5].map((start) =>
-    parseInt(colour.slice(start, start + 2), 16),
+    parseInt(opaque.slice(start, start + 2), 16),
   );
   /** The cream at the strength of a corner. */
   const cream = (index: number) =>
@@ -34,7 +41,7 @@ const startFluid = (canvas: HTMLCanvasElement, colour: string) => {
   }).observe(canvas);
 
   const build = () => {
-    const ratio = Math.min(devicePixelRatio, 2);
+    ratio = pixelRatio();
     const { clientWidth, clientHeight } = canvas;
     canvas.width = Math.round(clientWidth * ratio);
     canvas.height = Math.round(clientHeight * ratio);
@@ -110,7 +117,9 @@ const startFluid = (canvas: HTMLCanvasElement, colour: string) => {
     const moved = last ? Math.hypot(x - last.x, y - last.y) : 0;
     last = { x, y };
     const amount = Math.min(0.9, 0.12 + moved / 60);
-    (drawing ?? build()).corners.forEach((corner, index) => {
+    // The window may have moved to a screen of another density, at the same size.
+    const current = drawing && ratio === pixelRatio() ? drawing : build();
+    current.corners.forEach((corner, index) => {
       const distance = Math.hypot(corner.x - x, corner.y - y);
       if (distance < REACH) {
         energy[index] = Math.min(
