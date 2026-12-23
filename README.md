@@ -48,7 +48,7 @@ npx playwright install --only-shell chromium   # once, for the width check
 npm run dev            # http://localhost:4321
 npm test               # unit tests of src/lib/ (Vitest)
 npm run lint           # astro check, svelte-check, ESLint, Stylelint
-npm run check          # format, lint, tests, build, links and addresses, width on a phone
+npm run check          # format, lint, tests, build, links and addresses, width on a phone, the tool in a browser
 npm run brand:images   # favicon and preview card, from src/assets/brand/
 npm run update:neversink -- latest   # NeverSink's base at its latest release (or a tag, a commit)
 npm run update:bases -- latest       # the names of the bases, English and French, from Exiled Exchange 2 (or a commit), checked against the affixes of the RePoE fork
