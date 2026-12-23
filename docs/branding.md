@@ -39,7 +39,8 @@ Decided by the owner on 2026-12-23:
 - **The beige is Cream**, `#ece0c8`.
 - **A background of small hexagons, turned by 15°**, in place of the grid of Exile Market, with its fluid: under a mouse, the beige runs along the edges and fades out in about a second (`docs/mockups/home/js/hexagons.js`); never with reduced motion.
 - **The title**: « Your loot filter in a minute », without a full stop, under « Path of Exile 2 » written in full, in small spaced capitals, as on the first page of Pathweaver; its subtitle « Pick up what matters », without a full stop. « Path of Exile 2 » is in the thinnest Manrope (200).
-- **The groups are separated by unique weapons of the game**, laid flat, long and thin, the grip cut off, in place of a line; they all come from the right, their tip passing behind the title that follows.
+- **The groups are separated by unique weapons of the game**, in place of a line: laid flat behind the title of the group and on its very line, coming from the right, transparent, and dimmer still under the letters, so that the title stays easy to read (9:1 at worst). The four: Saitha's Spear (« Your loot »), Riptide (« The look »), Splinter of Lorrata (« Your items »), The Ordained (« Install your filters »).
+- The titles of the groups are 44 px high on a computer, 35 px on a phone.
 - **The download button is attached under the preview**, as its lower edge, without a gap.
 - The field of « Your items » can't be resized by the visitor.
 - **The footer** has no line above it, and its honeycomb fades in from the top, as the one of the header fades out.
@@ -57,7 +58,7 @@ Decided by the owner on 2026-12-23:
 - « Your items »: « Optional » is a small grey line under the title; the shortcuts are in a bold monospace, without brackets (« Paste an item here with **Ctrl+V** »); the items added are rows of two backgrounds barely apart, with some padding, without lines between them, and without a counter (the limit of 20 is only said once reached).
 - **The install guide has one version per system**: Windows, Linux, Mac.
 
-Open, tuned by sliders on the page: the separators (which four weapons, how low they go, sliding in or still, length, cut, fade, opacity, tilt, line), the size of the titles of the groups, the spacing around the title and the line height of the texts, the size and the strength of the hexagons. Open, not on the page: how to put the answers back to the defaults (the owner took the button off on 2026-12-23 until its place is found).
+Open, compared on the page: how the titles of the groups and their weapons come in, twelve variants in four degrees, from calm to explosive, then explorations (`docs/mockups/home/js/headings.js`; all of them on [docs/mockups/home-headings.html](mockups/home-headings.html)). Open, not on the page: how to put the answers back to the defaults (the owner took the button off on 2026-12-23 until its place is found).
 
 ## Logo
 
@@ -114,7 +115,7 @@ Decided with the owner on 2026-12-18:
 
 - **Four styles of the site** (2026-12-23): Labels (sober, verdigris), Codex (light, an illuminated manuscript), Temper (tempered steel) and The floor (a dungeon floor in WebGL behind the preview). None is the art direction of the owner, who wants the look of Exile Market; their page is in the Git history of the branch of step 7a.
 - **Icons drawn for the tiles** (2026-12-23): the owner wants the real images of the game, which make the page alive.
-- **The swords, the common spears and the mixed set** as separators, the weapons coming from the left or from both sides, « Optional » as a tag beside the title, the outlined download button, the plain preview, the honeycomb behind the whole page (2026-12-23).
+- **The swords, the common spears and the mixed set** as separators, the weapons coming from the left or from both sides, a weapon higher than its title, Atziri's Contempt on « Your items », « Optional » as a tag beside the title, the outlined download button, the plain preview, the honeycomb behind the whole page (2026-12-23).
 - **The box « Enjoying Filtersmith? »** beside the install guide, and the first title « Forge your PoE2 loot filter in a minute. » with its line on the nine questions (2026-12-23).
 - **« Forget my answers »** (2026-12-23): a player doesn't know what it does. **« Reset to defaults » beside the first title**, shown once an answer has changed, with « Undo » after it: taken off the same day, its wording liked, its place to find.
 - **The beiges Sand** `#e0c9a6`, **Gold** `#d8b67e` **and Clay** `#cfae92`, **the shards of Exile Market and its square grid** (2026-12-23).

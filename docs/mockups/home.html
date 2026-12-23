@@ -6,7 +6,7 @@
 <title>Filtersmith · mock-up of the home page</title>
 <!--
   The viewer of the home page: home-site.html in a phone frame (360 px) and a desktop frame
-  (1280 px) side by side, with one group of tabs per open decision. The address keeps the choices.
+  (1280 px) side by side, with the twelve ways to bring in the titles of the groups (home/js/headings.js). The address keeps the choice.
   Serve the repository root without cache, on the port of the project (docs/technical-choices.md):
     python3 docs/mockups/serve.py 8747
   then open http://127.0.0.1:8747/docs/mockups/home.html
@@ -20,12 +20,11 @@
   button[aria-pressed="true"] { background: #e9ecef; color: #1b1d20; }
   button:focus-visible, a:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
   a { color: #cfe2ff; }
-  input[type="range"] { width: 92px; accent-color: #ece0c8; }
-  output { min-width: 42px; font-variant-numeric: tabular-nums; }
+  nav p { flex-basis: 100%; order: 1; margin: 0; color: #ced4da; }
   .frames { display: flex; gap: 24px; padding: 10px 16px 24px; align-items: flex-start; overflow-x: auto; }
   figure { margin: 0; flex: none; }
   figcaption { margin-bottom: 6px; color: #adb5bd; font-size: 12px; }
-  iframe { display: block; border: 0; background: #111; box-shadow: 0 8px 30px #0006; height: max(640px, calc(100vh - 210px)); }
+  iframe { display: block; border: 0; background: #111; box-shadow: 0 8px 30px #0006; height: max(640px, calc(100vh - 170px)); }
 </style>
 </head>
 <body>
@@ -34,59 +33,36 @@
   <figure><figcaption>Desktop, 1280 px</figcaption><iframe id="desktop" title="Desktop" width="1280"></iframe></figure>
   <figure><figcaption>Phone, 360 px</figcaption><iframe id="phone" title="Phone" width="360"></iframe></figure>
 </div>
+<script src="home/js/headings.js"></script>
 <script>
-  // A slider when `range` is given (its lowest and highest values, its unit), tabs otherwise.
-  const VARIANTS = {
-    "blade-drop": { label: "Separators: lower", range: [-20, 120, " px"], fallback: "34" },
-    "group-size": { label: "Group titles: size", range: [20, 90, " px"], fallback: "44" },
-    blades: { label: "Weapons", options: { first: "1 · Fire, frost, blood, star", second: "2 · Thorn, rose, vine, ivory" }, fallback: "first" },
-    "blade-length": { label: "length", range: [200, 1000, " px"], fallback: "640" },
-    "blade-cut": { label: "cut off", range: [0, 60, " %"], fallback: "24" },
-    "blade-fade": { label: "fade", range: [0, 100, " %"], fallback: "30" },
-    "blade-opacity": { label: "opacity", range: [10, 100, " %"], fallback: "75" },
-    "blade-tilt": { label: "tilt", range: [-8, 8, "°"], fallback: "0" },
-    "blade-line": { label: "line", range: [0, 100, " %"], fallback: "25" },
-    motion: { label: "motion", options: { slide: "Slides in", still: "Still" }, fallback: "slide" },
-    "gap-over": { label: "Spacing: over the title", range: [0, 60, " px"], fallback: "10" },
-    "title-line": { label: "title on two lines", range: [90, 160, " %"], fallback: "115" },
-    "gap-under": { label: "under the title", range: [0, 60, " px"], fallback: "12" },
-    "text-line": { label: "texts", range: [120, 200, " %"], fallback: "155" },
-    lang: { label: "Language", options: { en: "EN", fr: "FR" }, fallback: "en", apply: "setLang" },
-    size: { label: "Hexagons: size", range: [8, 40, " px"], fallback: "18", apply: "setHexagons" },
-    strength: { label: "strength", range: [2, 25, " %"], fallback: "9", apply: "setHexagons" },
-    answers: { label: "Answers", options: { sample: "A bow and crossbow player in maps", suggested: "First visit" }, fallback: "sample", apply: "setAnswers" },
-  };
-  const params = new URLSearchParams(location.search);
-  const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) => [key, (variant.range ? Number(params.get(key)) >= variant.range[0] && Number(params.get(key)) <= variant.range[1] && params.has(key) : params.get(key) in variant.options) ? params.get(key) : variant.fallback]));
   const frames = [document.getElementById("desktop"), document.getElementById("phone")];
-  const draw = () => {
-    document.getElementById("tabs").innerHTML = Object.entries(VARIANTS).map(([key, variant]) => variant.range
-      ? `<label class="group"><span>${variant.label}</span><input type="range" data-variant="${key}" min="${variant.range[0]}" max="${variant.range[1]}" value="${chosen[key]}"><output>${chosen[key]}${variant.range[2]}</output></label>`
-      : `<div class="group"><span>${variant.label}</span>${Object.entries(variant.options).map(([value, label]) =>
-        `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${label}</button>`).join("")}</div>`).join("") + `<button type="button" id="see">Show a separator</button><a id="alone" target="_blank">Open the page alone, full screen</a>`;
-    keep();
-  };
-  const keep = () => {
-    document.getElementById("alone").href = "home-site.html?" + new URLSearchParams(chosen);
-    history.replaceState(null, "", "?" + new URLSearchParams(chosen));
-  };
-  const send = (variant, value) => {
-    chosen[variant] = value;
-    for (const frame of frames) frame.contentWindow[VARIANTS[variant].apply ?? (VARIANTS[variant].range ? "setToken" : "setLook")](variant, value);
-  };
-  window.setVariant = (variant, value) => { send(variant, value); draw(); };
+  const params = new URLSearchParams(location.search);
+  let chosen = params.get("heading") in HEADINGS ? params.get("heading") : "glide";
+  let lang = params.get("lang") === "fr" ? "fr" : "en";
+  const address = () => new URLSearchParams({ heading: chosen, lang });
   const tabs = document.getElementById("tabs");
+  const draw = () => {
+    const heats = [...new Set(Object.values(HEADINGS).map(({ heat }) => heat))];
+    tabs.innerHTML = heats.map((heat) => `<div class="group"><span>${heat}</span>${Object.entries(HEADINGS).filter(([, entry]) => entry.heat === heat).map(([key, { name }]) =>
+      `<button type="button" data-heading="${key}" aria-pressed="${chosen === key}">${Object.keys(HEADINGS).indexOf(key) + 1} · ${name}</button>`).join("")}</div>`).join("") +
+      `<div class="group"><button type="button" id="replay">↻ Play again</button></div><p>${HEADINGS[chosen].about}</p>
+      <a href="home-headings.html">The twelve on one page</a><a href="home-site.html?${address()}" target="_blank">This one, full screen</a>`;
+    history.replaceState(null, "", "?" + address());
+  };
+  // The page calls this when its own EN / FR is used, so that the two frames change together.
+  window.setVariant = (_, value) => {
+    lang = value;
+    for (const frame of frames) frame.contentWindow.setLang("lang", value);
+    draw();
+  };
   tabs.addEventListener("click", ({ target }) => {
-    if (target.id === "see") for (const frame of frames) frame.contentWindow.showBlades();
-    if (target.dataset.value) setVariant(target.dataset.variant, target.dataset.value);
+    if (target.id === "replay") for (const frame of frames) frame.contentWindow.replay();
+    if (!target.dataset.heading) return;
+    chosen = target.dataset.heading;
+    for (const frame of frames) frame.contentWindow.setHeading("heading", chosen);
+    draw();
   });
-  // A slider applies at once, and stays in the hand: the tabs aren't drawn again.
-  tabs.addEventListener("input", ({ target }) => {
-    send(target.dataset.variant, target.value);
-    target.nextElementSibling.textContent = target.value + VARIANTS[target.dataset.variant].range[2];
-    keep();
-  });
-  for (const frame of frames) frame.src = "home-site.html?" + new URLSearchParams(chosen);
+  for (const frame of frames) frame.src = "home-site.html?" + address();
   draw();
 </script>
 </body>

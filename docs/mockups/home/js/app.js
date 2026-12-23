@@ -1,16 +1,8 @@
 // The page itself: drawn once, then only what an answer changes is updated, so that the focus stays.
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
-// The open decisions of the viewer: what is a tab goes to the attributes, what is a slider to HEXAGONS.
-const LOOK = { blades: "first", motion: "slide" };
-for (const [key, fallback] of Object.entries(LOOK)) root.dataset[key] = params.get(key) ?? fallback;
-// The sliders that are plain tokens of css/page.css.
-const TOKENS = {
-  "blade-drop": 34, "blade-length": 640, "blade-cut": 24, "blade-fade": 30, "blade-opacity": 75, "blade-tilt": 0, "blade-line": 25,
-  "group-size": 44, "gap-over": 10, "title-line": 115, "gap-under": 12, "text-line": 155,
-};
-for (const [key, fallback] of Object.entries(TOKENS)) root.style.setProperty(`--${key}`, params.get(key) ?? fallback);
-for (const key of Object.keys(HEXAGONS)) if (params.has(key)) HEXAGONS[key] = Number(params.get(key));
+// The open decision of the viewer: how the titles of the groups and their weapons come in.
+let headingVariant = params.get("heading") in HEADINGS ? params.get("heading") : "glide";
 let lang = params.get("lang") === "fr" ? "fr" : "en";
 let text = TEXTS[lang];
 let state = structuredClone(params.get("answers") === "suggested" ? SUGGESTED : SAMPLE);
@@ -49,7 +41,7 @@ const page = () => `
 <main>
   <div class="fs-columns fs-wrap">
     <form class="fs-questions" onsubmit="return false">
-      <section class="fs-group"><h2>${text.groups.character}</h2>
+      <section class="fs-group">${heading(text.groups.character)}
         ${question("where", text.where, "", `${choices("radio", "place", [["campaign", text.campaign], ["maps", text.endgame]])}
           <div data-place="campaign">${tiles("acts", "radio", "stage", stagesOf("campaign"), 2, 1)}</div>
           <div data-place="maps">${tiles("waystones", "radio", "stage", stagesOf("maps"), 4)}</div>
@@ -59,8 +51,7 @@ const page = () => `
           <h4>${text.offHand}</h4>${tiles("gear", "checkbox", "weapons", named(Object.keys(OFF_HAND), text.weapons), 7)}`, "weapons")}
         ${question("defence", text.defence, text.defenceHint, choices("checkbox", "defences", named(DEFENCES, text.defences)), "defences")}
       </section>
-      ${blade()}
-      <section class="fs-group"><h2>${text.groups.loot}</h2>
+      <section class="fs-group">${heading(text.groups.loot, WEAPONS.loot)}
         ${question("league", text.league, text.leagueHint, choices("radio", "league", [["trade", text.trade], ["ssf", text.ssf]]))}
         ${question("craft", text.craft, `<span id="craft-hint"></span>`, choices("radio", "craft", [["yes", text.yes], ["no", text.no]]))}
         ${question("scrolls", text.scrolls, text.scrollsHint, choices("radio", "scrolls", [["show", text.show], ["discreet", text.discreet], ["hide", text.hide]]))}
@@ -68,12 +59,10 @@ const page = () => `
           <div class="fs-slider"><input type="range" name="level" min="0" max="6" step="1" aria-labelledby="amount"><div class="fs-ticks" aria-hidden="true">${LEVELS.map(() => "<i></i>").join("")}</div>
           <div class="fs-ends"><span>${text.more}</span><span>${text.less}</span></div></div><div class="fs-level" id="level" aria-live="polite"></div>`)}
       </section>
-      ${blade()}
-      <section class="fs-group"><h2>${text.groups.look}</h2>
+      <section class="fs-group">${heading(text.groups.look, WEAPONS.look)}
         ${question("theme", text.theme, text.themeHint, `<div class="fs-tiles fs-themes" style="--columns:3;--phone:3">${THEMES.map(themeTile).join("")}</div>`)}
       </section>
-      ${blade()}
-      <section class="fs-group fs-items"><h2>${text.groups.items}</h2><p class="fs-optional">${text.optional}</p>
+      <section class="fs-group fs-items">${heading(text.groups.items, WEAPONS.items)}<p class="fs-optional">${text.optional}</p>
         <div class="fs-question"><h3 id="paste-title"><span class="fs-title">${text.paste}</span></h3><p class="fs-hint">${text.pasteHint}</p>
           <div class="fs-paste-zone"><textarea class="fs-paste" rows="2" aria-labelledby="paste-title" aria-describedby="paste-how" placeholder=" "></textarea>
             <p class="fs-paste-how" id="paste-how">${text.pasteHere} <kbd>${/Mac/.test(agent) ? "⌘V" : "Ctrl+V"}</kbd></p></div>
@@ -88,9 +77,8 @@ const page = () => `
       <p class="fs-one"><a href="#install" id="one">${text.one}</a><br><span class="fs-file" id="one-file"></span></p>
     </aside>
   </div>
-  <div class="fs-wrap fs-blade-wide">${blade()}</div>
   <div class="fs-band" id="install"><div class="fs-wrap">
-    <section class="fs-install"><h2>${text.install}</h2>
+    <section class="fs-install">${heading(text.install, WEAPONS.install)}
       <div role="radiogroup" aria-label="${text.system}">${choices("radio", "system", Object.entries(SYSTEMS))}</div><ol id="steps"></ol>
       <p>${text.next}</p><p class="fs-weak">${text.clientLanguage}</p><p class="fs-callout">${text.updates}</p></section>
   </div></div>
@@ -179,10 +167,10 @@ function draw() {
   root.lang = text.htmlLang;
   document.body.innerHTML = page();
   drawHexagons();
-  drawBlades();
   update();
   showSystem(system);
   scrollTo({ top: place, behavior: "instant" });
+  drawHeadings();
 }
 draw();
 document.addEventListener("change", ({ target }) => {
@@ -231,10 +219,14 @@ document.addEventListener("click", (event) => {
     }, 900);
   }
 });
-// The viewer changes the look and the answers without reloading, so that a comparison keeps its place.
-window.setLook = (key, value) => { root.dataset[key] = value; if (key === "blades") drawBlades(); };
-window.setToken = (key, value) => root.style.setProperty(`--${key}`, value);
-window.showBlades = () => $(".fs-blade").scrollIntoView({ block: "center" });
-window.setHexagons = (key, value) => { HEXAGONS[key] = Number(value); drawHexagons(); };
+// The viewer changes the variant without reloading, shows it at once, and plays it again on demand.
+window.setHeading = (_, value) => {
+  headingVariant = value;
+  for (const host of $$(".fs-heading")) { clearHeading(host); host.dataset.heading = value; }
+  drawHeadings();
+  const shown = $$(".fs-heading[data-weapon]").some((host) => { const { top } = host.getBoundingClientRect(); return top > 60 && top < innerHeight * 0.75; });
+  if (!shown) scrollTo({ top: $(".fs-heading[data-weapon]").getBoundingClientRect().top + scrollY - innerHeight * 0.35, behavior: "instant" });
+};
+window.replay = () => drawHeadings();
 window.setLang = (_, value) => { lang = value; draw(); };
 window.setAnswers = (_, which) => { state = structuredClone(which === "suggested" ? SUGGESTED : SAMPLE); update(); };
