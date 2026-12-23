@@ -55,7 +55,7 @@ Decided by the owner on 2026-12-23:
 - **The text of a card is moved down by 1.25 px, the one of the download button by 2 px**, tuned by eye by the owner on 2026-12-23: Manrope looks too high when it is centred by its line box. The band of a card is 35 px high, an odd number as its capitals.
 - **« Reset to defaults » is a button after « Add your items »**, on the left edge, drawn as an answer not chosen; the last thing of the questions (owner, 2026-12-23, after a small grey link too faint to be seen). It puts back every answer, the items too, and becomes « Undo » until the next answer.
 - **No counter and no « Clear »** beside the classes, the weapons and the defences: a second click on an answer takes it off (owner, 2026-12-23).
-- **The title of the preview is centred**, as the drops, in white; over the first 100 px, the ground of the game and the border come out of the black of the page, tuned by the owner; the note under the drops says only that the preview is indicative, since « hidden » is written beside each hidden drop (owner, 2026-12-23).
+- **The title of the preview is centred**, as the drops, in white, « Preview » on a line of its own (17 px), the theme and the loot level under it (15 px); behind them, the black of the page, out of which the ground of the game and the border come between 55 and 122 px (the fade tuned by the owner, moved down by the line added); the note under the drops says only that the preview is indicative, since « hidden » is written beside each hidden drop (owner, 2026-12-23).
 - **« by Sylent » in the footer** is in the weight of the text, in cream, white under the pointer (owner, 2026-12-23).
 - **The Discord link under the title is the message of Exile Market** (owner, 2026-12-23): a square box of 51 px on `--color-surface`, the logo of Discord on a cream square of 30 px, « Sylent », then « Join us on Discord » typed letter by letter once when the page opens, and the cream dot of an unread message; at rest at once with reduced motion. The logo is black and whole: Discord allows it in colour, in black or in white, never recoloured, and white on cream can’t be read.
 - **The questions carry no number.** The steps of the install guide keep theirs, since their order matters.
@@ -133,7 +133,7 @@ The colours of the drops themselves are the ones of the themes of the filter ([T
 | `--size-page` | 25 px | 38 px | 800, capitals | The title of a page of text (the legal notice) |
 | `--size-step` | 25 px | 25 px | 700 | A step of the install guide |
 | `--size-question` | 18 px | 20 px | 700 | A question, a heading of the legal notice |
-| `--size-action` | 17 px | 17 px | 800 | The download, the name in the header |
+| `--size-action` | 17 px | 17 px | 800, 700 for the preview | The download, the name in the header, the title of the preview |
 | `--size-lead` | 16 px | 18 px | 400, 200 for the game | Around the first title: the game over it, the sentence under it |
 | `--size-body` | 16 px | 16 px | 400 | A text |
 | `--size-answer` | 15 px | 15 px | 600, 700 chosen | An answer in words, an item added, the loot level |

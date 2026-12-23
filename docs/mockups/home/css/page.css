@@ -182,9 +182,9 @@ kbd { font: 700 .95em/1 var(--font-code); color: var(--color-text); }
 #zip, .fs-done-file { display: none; }
 html { scroll-padding-bottom: 90px; }
 /* The ground and the border fade into the page at the top, so that the title stands out. */
-.fs-preview { --fade: 100px; --veil: color-mix(in srgb, var(--color-background) 30%, transparent); position: relative; padding: var(--space-4); border: 1px solid; border-image: linear-gradient(transparent calc(var(--fade) / 3), var(--color-border) var(--fade)) 1; background: linear-gradient(var(--color-background) calc(var(--fade) / 3), var(--veil) var(--fade), var(--veil) 78%, color-mix(in srgb, var(--color-background) 80%, transparent)), center / cover var(--ground-image); background-origin: border-box; transition: background var(--time-hover); }
-.fs-preview h2 { font: 700 var(--size-answer)/var(--line-heading) var(--font-text); text-align: center; }
-.fs-preview h2 span { font-weight: 400; }
+.fs-preview { --black: 55px; --fade: 122px; --veil: color-mix(in srgb, var(--color-background) 30%, transparent); position: relative; padding: var(--space-4); border: 1px solid; border-image: linear-gradient(transparent var(--black), var(--color-border) var(--fade)) 1; background: linear-gradient(var(--color-background) var(--black), var(--veil) var(--fade), var(--veil) 78%, color-mix(in srgb, var(--color-background) 80%, transparent)), center / cover var(--ground-image); background-origin: border-box; transition: background var(--time-hover); }
+.fs-preview h2 { font: 700 var(--size-action)/var(--line-heading) var(--font-text); text-align: center; }
+.fs-preview h2 span { display: block; font-size: var(--size-answer); font-weight: 400; }
 /* The longest names, the French ones above all, shrink rather than leave the preview. */
 .fs-drops { container-type: inline-size; display: grid; gap: var(--space-2); justify-items: center; padding: var(--space-5) 0; }
 .fs-drop { display: flex; align-items: center; gap: var(--space-2); max-width: 100%; }
