@@ -1,14 +1,20 @@
 <!doctype html>
 <!--
-  The card that LinkedIn, Facebook and the messaging apps show for a link to the site, drawn at
-  1200 × 630 px by `npm run brand:images` into social-card.png. Design it in the style of the site
-  (docs/branding.md): the logo, the name and the address, large enough to read on a phone. Keep
-  the important part away from the edges: some apps crop the card to a square.
+  The card that LinkedIn, Facebook and the messaging apps show for a link to the site, « The loot »
+  (docs/branding.md, Logo), drawn at 1200 × 630 px by `npm run brand:images` into social-card.png.
+  One image for both languages: the name and the address, no sentence. What matters stays in the
+  square of 630 px at the middle, which some apps keep alone. The colours of the drops are those of
+  src/lib/themes/dark-fantasy.ts, copied: a picture, drawn once. The fonts come from Google Fonts,
+  only while the image is made.
 -->
 <html lang="en-GB">
   <head>
     <meta charset="utf-8" />
     <title>Preview card</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Alegreya+SC:wght@500&family=Manrope:wght@400;800&display=block"
+    />
     <style>
       html,
       body {
@@ -18,34 +24,119 @@
       }
 
       body {
+        position: relative;
         display: grid;
         place-content: center;
         justify-items: center;
-        gap: 32px;
-        background: #18181b;
+        gap: 22px;
+        overflow: hidden;
+        background:
+          radial-gradient(ellipse 48% 62% at center, #0a0a0af2 42%, #0a0a0a30),
+          url("../../../docs/mockups/home/images/ground-dark-fantasy.webp")
+            center / cover;
         color: #ffffff;
-        font-family: system-ui, sans-serif;
+        font-family: Manrope, sans-serif;
       }
 
       img {
-        width: 160px;
-        height: 160px;
+        width: 140px;
+        height: 140px;
       }
 
       p {
         margin: 0;
-        font-size: 64px;
-        font-weight: 700;
+        font-size: 84px;
+        font-weight: 800;
+        letter-spacing: -0.045em;
+        line-height: 1.1;
+        text-transform: uppercase;
       }
 
       small {
-        font-size: 32px;
-        opacity: 0.7;
+        color: #b5b5b5;
+        font-size: 30px;
+        line-height: 1.3;
+      }
+
+      span {
+        position: absolute;
+        padding: 0.08em 0.5em 0.16em;
+        border: 2px solid;
+        font-family: "Alegreya SC", serif;
+        font-weight: 500;
+        line-height: 1.15;
+        white-space: nowrap;
+      }
+
+      .major {
+        border-color: #c9a45c;
+        background: #4a1a16;
+        color: #f0dfb4;
+      }
+
+      .useful {
+        border-color: #8f7240;
+        background: #2b2114;
+        color: #d9bd82;
+      }
+
+      .common {
+        border-color: #4a4030;
+        background: #1c1814;
+        color: #ab9a78;
+      }
+
+      .rare {
+        border-color: #857a4e;
+        background: #24211a;
+        color: #d6c78f;
+      }
+
+      .craft {
+        border-color: #6f7f86;
+        background: #20262a;
+        color: #c9cdc6;
+      }
+
+      .gem {
+        border-color: #476b63;
+        background: #14211f;
+        color: #8fb0a6;
+      }
+
+      .waystone {
+        border-color: #7d6b58;
+        background: #2a2420;
+        color: #c8bba6;
       }
     </style>
   </head>
   <body>
-    <img src="icon.svg" alt="" />
+    <span class="major" style="left: 70px; top: 84px; font-size: 44px"
+      >Divine Orb</span
+    >
+    <span class="useful" style="left: 905px; top: 70px; font-size: 38px"
+      >Exalted Orb</span
+    >
+    <span class="rare" style="left: 40px; top: 262px; font-size: 38px"
+      >Cavalry Bow</span
+    >
+    <span class="waystone" style="left: 836px; top: 236px; font-size: 36px"
+      >Waystone (Tier 15)</span
+    >
+    <span class="gem" style="left: 66px; top: 430px; font-size: 36px"
+      >Uncut Skill Gem</span
+    >
+    <span class="common" style="left: 968px; top: 400px; font-size: 30px"
+      >Regal Shard</span
+    >
+    <span class="common" style="left: 104px; top: 556px; font-size: 26px"
+      >Scroll of Wisdom</span
+    >
+    <span class="craft" style="left: 896px; top: 530px; font-size: 34px"
+      >Gothic Sword</span
+    >
+    <img src="logo.svg" alt="" />
     <p>Filtersmith</p>
     <small>filtersmith.sylent.tools</small>
   </body>
