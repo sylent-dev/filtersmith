@@ -62,7 +62,7 @@ const page = () => `
       <section class="fs-group">${heading(text.groups.look, WEAPONS.look)}
         ${question("theme", text.theme, text.themeHint, `<div class="fs-tiles fs-themes" style="--columns:3;--phone:3">${THEMES.map(themeTile).join("")}</div>`)}
       </section>
-      <section class="fs-group fs-items">${heading(text.groups.items, WEAPONS.items)}<p class="fs-optional">${text.optional}</p>
+      <section class="fs-group fs-items">${heading(text.groups.items, WEAPONS.items, headingVariant, text.optional)}
         <div class="fs-question"><h3 id="paste-title"><span class="fs-title">${text.paste}</span></h3><p class="fs-hint">${text.pasteHint}</p>
           <div class="fs-paste-zone"><textarea class="fs-paste" rows="2" aria-labelledby="paste-title" aria-describedby="paste-how" placeholder=" "></textarea>
             <p class="fs-paste-how" id="paste-how">${text.pasteHere} <kbd>${/Mac/.test(agent) ? "⌘V" : "Ctrl+V"}</kbd></p></div>

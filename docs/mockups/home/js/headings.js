@@ -8,7 +8,7 @@ const HEADINGS = {
   engraving: { heat: "Normal", name: "Engraving", about: "The weapon is engraved in beige by a line that crosses the title; the words rise from their baseline." },
   unsheathed: { heat: "High", name: "Unsheathed", about: "The blade is drawn and uncovers the title as its tip goes by, then a glint runs along it." },
   echoes: { heat: "High", name: "Echoes", about: "The weapon arrives with its own ghosts, the letters fall one after the other." },
-  scroll: { heat: "High", name: "Scroll", about: "The weapon crosses behind the title with the scroll of the page: your hand moves it." },
+  scroll: { heat: "High", name: "Scroll", about: "The weapon comes in behind the title with the scroll of the page: your hand moves it." },
   impact: { heat: "Explosive", name: "Impact", about: "Thrown, it hits the title: sparks, a shock wave, the letters blown away then back." },
   slash: { heat: "Explosive", name: "Slash", about: "One cut goes through the title, whose two halves slide apart then close." },
   forge: { heat: "Explosive", name: "Forge", about: "Three blows of the hammer: the title comes out white-hot, cools down, embers rise." },
@@ -22,10 +22,12 @@ const LIGHTS = { fire: "255 140 60", frost: "110 215 205", vine: "160 205 110", 
 
 const stillness = matchMedia("(prefers-reduced-motion: reduce)");
 
-/** The title of a group: read whole by a screen reader, its letters drawn apart for the motion. */
-const heading = (title, weapon = "", variant = headingVariant, tag = "h2") => `<div class="fs-heading" data-heading="${variant}"${weapon ? ` data-weapon="${weapon}" style="--light:${LIGHTS[weapon]};--weapon-image:url(${new URL(`home/images/blade-${weapon}.webp`, location.href)})"` : ""}>
+const lettersOf = (words) => words.split(" ").map((word) => `<span class="fs-word"><span>${[...word].map((letter) => `<i>${letter}</i>`).join("")}</span></span>`).join(" ");
+/** The title of a group: read whole by a screen reader, its letters drawn apart for the motion.
+ * `aside` follows it in the same letters, in grey. */
+const heading = (title, weapon = "", variant = headingVariant, aside = "") => `<div class="fs-heading" data-heading="${variant}"${weapon ? ` data-weapon="${weapon}" style="--light:${LIGHTS[weapon]};--weapon-image:url(${new URL(`home/images/blade-${weapon}.webp`, location.href)})"` : ""}>
   ${weapon ? `<div class="fs-weapon" aria-hidden="true"><img src="home/images/blade-${weapon}.webp" alt=""></div>` : ""}<div class="fs-fx" aria-hidden="true"></div>
-  <${tag}><span class="fs-unseen">${title}</span><span class="fs-letters" aria-hidden="true">${title.split(" ").map((word) => `<span class="fs-word"><span>${[...word].map((letter) => `<i>${letter}</i>`).join("")}</span></span>`).join(" ")}</span></${tag}></div>`;
+  <h2><span class="fs-unseen">${title}${aside && ` (${aside})`}</span><span class="fs-letters" aria-hidden="true">${lettersOf(title)}${aside && ` <span class="fs-aside">${lettersOf(aside)}</span>`}</span></h2></div>`;
 
 const EASE = { out: "cubic-bezier(.16, 1, .3, 1)", soft: "cubic-bezier(.22, .8, .3, 1)", back: "cubic-bezier(.3, 1.6, .5, 1)" };
 
@@ -206,7 +208,7 @@ const PLAY = {
     const hot = (glow, colour) => ({ color: colour, textShadow: `0 0 ${glow}px rgb(255 120 30 / .95), 0 0 ${glow * 2.4}px rgb(255 80 10 / .6)` });
     letters.forEach((letter, index) => {
       move(letter, [{ scale: "1 .2", opacity: 0, transformOrigin: "50% 80%" }, { scale: "1.1 .5", opacity: 1, offset: 0.1 }, { scale: "1.1 .5", offset: 0.4 }, { scale: "1.05 .78", offset: 0.48 }, { scale: "1.05 .78", offset: 0.78 }, { scale: "1 1.06", offset: 0.88 }, {}], { duration: 1080, easing: "ease-out" });
-      move(letter, [hot(18, "#fff6dc"), { ...hot(22, "#fff0c4"), offset: 0.34 }, { ...hot(14, "#ffb35c"), offset: 0.58 }, { ...hot(6, "#ffd9ae"), offset: 0.8 }, { color: "#fff", textShadow: "0 0 3px #0a0a0a, 0 2px 14px #0a0a0a" }], { duration: 2700 + index * 60, easing: "linear" });
+      move(letter, [hot(18, "#fff6dc"), { ...hot(22, "#fff0c4"), offset: 0.34 }, { ...hot(14, "#ffb35c"), offset: 0.58 }, { ...hot(6, "#ffd9ae"), offset: 0.8 }, {}], { duration: 2700 + index * 60, easing: "linear" });
     });
     move(weapon, [{ filter: "brightness(0) blur(4px)", opacity: 0 }, { filter: "sepia(1) saturate(7) hue-rotate(-18deg) brightness(2.6) blur(1px)", opacity: 0.95, offset: 0.3 }, { filter: "sepia(.8) saturate(4) hue-rotate(-14deg) brightness(1.6)", offset: 0.6 }, {}], { duration: 3200, easing: "linear" });
     for (const blow of blows) move(host, [{ transform: "translateY(0)" }, { transform: "translateY(5px)", offset: 0.25 }, { transform: "translateY(-2px)", offset: 0.6 }, { transform: "translateY(0)" }], { duration: 190, delay: blow * 1000, fill: "none", easing: "ease-out" });
@@ -310,7 +312,7 @@ function playHeading(host) {
   if (!stillness.matches) PLAY[host.dataset.heading](stage(host));
 }
 
-// The scroll moves the weapon across, and brings the title in during the first third.
+// The scroll brings the weapon and the title in, up to their place, which they reach at mid-screen.
 function followScroll() {
   for (const host of document.querySelectorAll('.fs-heading[data-heading="scroll"]')) {
     const { top, height } = host.getBoundingClientRect();

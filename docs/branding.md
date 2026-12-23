@@ -55,7 +55,7 @@ Decided by the owner on 2026-12-23:
 - **Manrope** for every text of the site. The labels of the drops alone keep a face close to the one of the game.
 - **A link is never underlined**: it is told by its beige and its weight.
 - **Real images of the game**: the acts, the classes (the portraits of Pathweaver), an example of each weapon, the waystones, and a different ground of the game behind each of the three themes.
-- « Your items »: « Optional » is a small grey line under the title; the shortcuts are in a bold monospace, without brackets (« Paste an item here with **Ctrl+V** »); the items added are rows of two backgrounds barely apart, with some padding, without lines between them, and without a counter (the limit of 20 is only said once reached).
+- « Your items »: « Optional » follows the title on the same line, in the same letters, in grey; the shortcuts are in a bold monospace, without brackets (« Paste an item here with **Ctrl+V** »); the items added are rows of two backgrounds barely apart, with some padding, without lines between them, and without a counter (the limit of 20 is only said once reached).
 - **The install guide has one version per system**: Windows, Linux, Mac.
 
 Open, compared on the page: how the titles of the groups and their weapons come in, twelve variants in four degrees, from calm to explosive, then explorations (`docs/mockups/home/js/headings.js`; all of them on [docs/mockups/home-headings.html](mockups/home-headings.html)). Open, not on the page: how to put the answers back to the defaults (the owner took the button off on 2026-12-23 until its place is found).
@@ -115,7 +115,7 @@ Decided with the owner on 2026-12-18:
 
 - **Four styles of the site** (2026-12-23): Labels (sober, verdigris), Codex (light, an illuminated manuscript), Temper (tempered steel) and The floor (a dungeon floor in WebGL behind the preview). None is the art direction of the owner, who wants the look of Exile Market; their page is in the Git history of the branch of step 7a.
 - **Icons drawn for the tiles** (2026-12-23): the owner wants the real images of the game, which make the page alive.
-- **The swords, the common spears and the mixed set** as separators, the weapons coming from the left or from both sides, a weapon higher than its title, Atziri's Contempt on « Your items », « Optional » as a tag beside the title, the outlined download button, the plain preview, the honeycomb behind the whole page (2026-12-23).
+- **The swords, the common spears and the mixed set** as separators, the weapons coming from the left or from both sides, a weapon higher than its title, Atziri's Contempt on « Your items », « Optional » as a tag beside the title or as a small line under it, the outlined download button, the plain preview, the honeycomb behind the whole page (2026-12-23).
 - **The box « Enjoying Filtersmith? »** beside the install guide, and the first title « Forge your PoE2 loot filter in a minute. » with its line on the nine questions (2026-12-23).
 - **« Forget my answers »** (2026-12-23): a player doesn't know what it does. **« Reset to defaults » beside the first title**, shown once an answer has changed, with « Undo » after it: taken off the same day, its wording liked, its place to find.
 - **The beiges Sand** `#e0c9a6`, **Gold** `#d8b67e` **and Clay** `#cfae92`, **the shards of Exile Market and its square grid** (2026-12-23).
