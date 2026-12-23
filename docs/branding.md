@@ -209,8 +209,8 @@ Decided with the owner on 2026-12-18:
 
 ## Icons and images
 
-- **The images of the game** make the page alive: the acts, the classes, the weapons, the waystones, a ground for each theme. They belong to Grinding Gear Games; their sources are in [NOTICE.md](mockups/home/images/NOTICE.md), the risk accepted by the owner in [external-services.md](external-services.md#path-of-exile-2-grinding-gear-games).
-- WebP, at the size they are shown, the large ones at the quality 60; loaded when the page comes near them (`docs/mockups/home/js/images.js`).
+- **The images of the game** make the page alive: the acts, the classes, the weapons, the waystones, a ground for each theme. They belong to Grinding Gear Games; their sources are in [NOTICE.md](../src/assets/game/NOTICE.md), the risk accepted by the owner in [external-services.md](external-services.md#path-of-exile-2-grinding-gear-games).
+- WebP, at the size they are shown, the large ones at the quality 60; loaded when the page comes near them (`src/scripts/near-screen.ts`, and `docs/mockups/home/js/images.js` on the mock-up).
 - **No drawn icon**, but for the logo of Discord, black and whole.
 - The honeycomb, the spear of the install guide and the thread of the slider are drawn by the code; their measures stay with their drawing.
 

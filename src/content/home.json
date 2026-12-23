@@ -1,5 +1,5 @@
 {
-  "$comment": "The texts of the home page. The game stands over the title, whose end is in cream.",
+  "$comment": "The texts of the home page. The game stands over the title, whose end is in cream. A name in braces, as {stage}, is replaced by the page (src/lib/text.ts). The answers are named after the ids of src/lib/profile/.",
   "title": "Filtersmith – Path of Exile 2 loot filter generator",
   "description": "Your personalised Path of Exile 2 loot filter in a minute, built on NeverSink’s: answer a few questions, see your drops, download it for free.",
   "game": "Path of Exile 2",
@@ -8,7 +8,182 @@
   "lead": "Pick up what matters",
   "phoneNote": "The filter is installed on a computer: open this page there, on Windows, Linux or Mac.",
   "forge": {
-    "waiting": "Loading the form…",
-    "ready": "The form is coming soon."
+    "welcome": "Welcome back: your answers are restored from this device.",
+    "groups": {
+      "character": "Your character",
+      "loot": "Your loot",
+      "look": "The look"
+    },
+    "stage": {
+      "title": "Where you play",
+      "places": {
+        "campaign": "Campaign",
+        "maps": "Endgame"
+      },
+      "answers": {
+        "acts-1-to-3": "ACTS 1–3",
+        "acts-4-to-6": "ACTS 4–6",
+        "maps-tier-1-to-5": "Tier 1–5",
+        "maps-tier-6-to-10": "Tier 6–10",
+        "maps-tier-11-to-14": "Tier 11–14",
+        "maps-tier-15-up": "Tier 15+"
+      },
+      "note": "One filter for each of the six stages: you get them all."
+    },
+    "classes": {
+      "title": "Class",
+      "hint": "Pick one or more: fills in the weapons and the defence.",
+      "answers": {
+        "warrior": "Warrior",
+        "ranger": "Ranger",
+        "witch": "Witch",
+        "sorceress": "Sorceress",
+        "mercenary": "Mercenary",
+        "monk": "Monk",
+        "huntress": "Huntress",
+        "druid": "Druid",
+        "shadow": "Shadow",
+        "duelist": "Duelist"
+      }
+    },
+    "weapons": {
+      "title": "Weapons you use",
+      "hint": "Pick one or more: their rares stand out, and the other weapons are hidden from act 2 (rare ones in maps only). Pick none and nothing is hidden.",
+      "mainHand": "Main hand",
+      "offHand": "Off hand",
+      "answers": {
+        "crossbow": "Crossbow",
+        "bow": "Bow",
+        "spear": "Spear",
+        "quarterstaff": "Quarterstaff",
+        "one-hand-mace": "One-hand mace",
+        "two-hand-mace": "Two-hand mace",
+        "one-hand-sword": "One-hand sword",
+        "two-hand-sword": "Two-hand sword",
+        "dagger": "Dagger",
+        "sceptre": "Sceptre",
+        "wand": "Wand",
+        "staff": "Staff",
+        "talisman": "Talisman",
+        "trap": "Trap",
+        "shield": "Shield",
+        "buckler": "Buckler",
+        "quiver": "Quiver",
+        "focus": "Focus"
+      }
+    },
+    "defences": {
+      "title": "Defence of your armour",
+      "hint": "Pick one or more: their rares stand out, and armour of the other families is hidden from act 2 (rare pieces in maps only). Pick none and nothing is hidden.",
+      "answers": {
+        "armour": "Armour",
+        "evasion": "Evasion",
+        "energy-shield": "Energy shield",
+        "armour-evasion": "Armour / evasion",
+        "armour-energy-shield": "Armour / energy shield",
+        "evasion-energy-shield": "Evasion / energy shield"
+      }
+    },
+    "economy": {
+      "title": "Trade or SSF",
+      "hint": "SSF shows more: the small shards, the rares of your build, the craft bases.",
+      "answers": {
+        "trade": "Trade",
+        "ssf": "SSF (solo self-found)"
+      }
+    },
+    "craft": {
+      "title": "Do you craft?",
+      "hint": "Yes shows the bases worth crafting on (high item level, the best types). No hides them: fewer drops to sort.",
+      "hintSsf": "In SSF, you craft your own gear: the bases stay shown.",
+      "answers": {
+        "yes": "Yes",
+        "no": "No"
+      }
+    },
+    "scrolls": {
+      "title": "Scrolls of Wisdom",
+      "hint": "Your choice holds everywhere, at every loot level.",
+      "answers": {
+        "show": "Show",
+        "discreet": "Discreet",
+        "hide": "Hide"
+      }
+    },
+    "lootLevel": {
+      "title": "How much loot to show",
+      "hint": "Suggested from where you play; the preview shows what it hides.",
+      "more": "Show more",
+      "less": "Show less",
+      "suggested": "suggested for {stage}",
+      "changed": "changed by you",
+      "allMove": "Your six filters all move by as many notches.",
+      "back": "Back to the suggestion ({level})",
+      "ssf": {
+        "shards": "In SSF, the currency shards stay shown.",
+        "shards-and-rares": "In SSF, the currency shards stay shown, and so do your build’s rares in maps."
+      },
+      "levels": {
+        "soft": {
+          "name": "Soft",
+          "hides": "Hides almost nothing: every flask still shows.",
+          "forWhom": "For your first acts, when any drop can be an upgrade."
+        },
+        "regular": {
+          "name": "Regular",
+          "hides": "Hides the flasks you have outgrown; in maps, the gear no rule singles out.",
+          "forWhom": "For the rest of the campaign."
+        },
+        "semi-strict": {
+          "name": "Semi-Strict",
+          "hides": "Hides the smallest currency shards; in maps, the lowest tiers of rare gear.",
+          "forWhom": "For your first maps: NeverSink’s pick for beginners."
+        },
+        "strict": {
+          "name": "Strict",
+          "hides": "Hides more normal and magic gear, plain charms, more low-tier rares.",
+          "forWhom": "For maps from tier 6."
+        },
+        "very-strict": {
+          "name": "Very Strict",
+          "hides": "Hides small piles of gold and most gear under the top tiers; in maps, common runes.",
+          "forWhom": "For maps from tier 11. Not for the campaign."
+        },
+        "uber-strict": {
+          "name": "Uber Strict",
+          "hides": "Hides most rare gear, the levelling gear, waystones under tier 14.",
+          "forWhom": "For maps from tier 15."
+        },
+        "uber-plus-strict": {
+          "name": "Uber Plus Strict",
+          "hides": "Hides nearly all gear, most gems, low currency, most piles of gold.",
+          "forWhom": "For fast farming at the very top."
+        }
+      }
+    },
+    "theme": {
+      "title": "Theme",
+      "hint": "How the drops look in the game.",
+      "answers": {
+        "dark-fantasy": "Dark fantasy",
+        "ink-and-vellum": "Ink and vellum",
+        "grimoire": "Grimoire"
+      },
+      "drops": {
+        "majorCurrency": "Divine Orb",
+        "unique": "Unique",
+        "gem": "Gem",
+        "waystone": "Waystone"
+      }
+    },
+    "reset": {
+      "reset": "Reset to defaults",
+      "undo": "Undo",
+      "done": "Back to the defaults"
+    }
+  },
+  "noScript": {
+    "message": "Filtersmith builds your filters in your browser, with JavaScript, which is off or failed to load. Turn it on, or try another browser.",
+    "neversink": "Or take NeverSink’s filter as it is, on GitHub"
   }
 }
