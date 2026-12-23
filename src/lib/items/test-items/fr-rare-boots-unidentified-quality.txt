@@ -1,0 +1,13 @@
+Classe d'objet: Bottes
+Rareté: Rare
+Jambières de tisserand supérieures
+--------
+Qualité: +7% (augmented)
+Armure: 103 (augmented)
+Bouclier d'énergie: 30 (augmented)
+--------
+Prérequis : 34 Force, 34 Int
+--------
+Niveau de l'objet: 51
+--------
+Non identifié

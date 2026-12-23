@@ -31,7 +31,7 @@ const said = (reading: ItemReading) =>
 const read = (text: string) => said(readItem(table, text));
 
 /**
- * What each copy of the folder reads as (test-items/README.md): 76 copied in the game, and the 5
+ * What each copy of the folder reads as (test-items/README.md): 77 copied in the game, and the 5
  * `en-plain-*` written by hand; every file of the folder is here, so that a copy added is read too.
  */
 const EXPECTED: Readonly<Record<string, string>> = {
@@ -92,6 +92,7 @@ const EXPECTED: Readonly<Record<string, string>> = {
     "normal-magic: Skullcrusher Quarterstaff",
   "fr-normal-quarterstaff-rune.txt": "normal-magic: Skullcrusher Quarterstaff",
   "fr-rare-amulet-catalyst.txt": "rare: Gloam Amulet",
+  "fr-rare-boots-unidentified-quality.txt": "rare: Weaver Leggings",
   "fr-rare-body-armour-two-hybrids.txt": "rare: Dastard Armour",
   "fr-rare-body-armour.txt": "rare: Flowing Raiment",
   "fr-rare-focus-kurgal.txt": "rare: Sacred Focus",
@@ -311,6 +312,27 @@ describe("the text of a copy", () => {
       ).toBe(`normal-magic: ${base}`);
   });
 
+  it("takes the word of quality off a rare or unique item while it is unidentified", () => {
+    for (const [itemClass, rarity, name, expected] of [
+      ["Rings", "Rare", "Superior Iron Ring", "rare: Iron Ring"],
+      ["Rings", "Unique", "Superior Iron Ring", "unique: Iron Ring"],
+      ["Shields", "Rare", "Exceptional Mammoth Targe", "rare: Mammoth Targe"],
+    ])
+      expect(
+        read(plate(`Item Class: ${itemClass}`, `Rarity: ${rarity}`, name)),
+        name,
+      ).toBe(expected);
+    expect(
+      read(
+        plate(
+          "Classe d'objet: Casques",
+          "Rareté: Unique",
+          "Couronne divine supérieure",
+        ),
+      ),
+    ).toBe("unique: Divine Crown");
+  });
+
   it("reads a French magic item with its capitals first, as the check of the update does", () => {
     // A French prefix comes after the base with a capital; the adjective of a base has none. In
     // lower case, each of these names is another base whole (review of step 6d-3a).
@@ -470,6 +492,15 @@ describe("a text refused", () => {
       ),
       plate("Item Class: Rings", "Rarity: Magic", "Sanguine of the Fox"),
       plate("Item Class: Rings", "Rarity: Normal", "Superior Patched Ring"),
+      plate("Item Class: Rings", "Rarity: Rare", "Superior Patched Ring"),
+      // Identified, the word of quality isn't written: the base stands alone under the name.
+      plate("Item Class: Rings", "Rarity: Rare", "Doom", "Superior Iron Ring"),
+      // What stacks has no quality.
+      plate(
+        "Item Class: Stackable Currency",
+        "Rarity: Currency",
+        "Superior Chaos Orb",
+      ),
       plate(
         "Item Class: Quarterstaves",
         "Rarity: Normal",
