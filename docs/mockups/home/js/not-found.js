@@ -20,7 +20,3 @@ const notFoundPage = () => {
   <div class="fs-not-found-words">
     <h1>${title}</h1><p class="fs-not-found-lead">${lead}</p>${outlineButton(HOME, back)}</div></main>`;
 };
-
-// The strength of the 404, tuned with the slider of the viewer.
-window.setCode = (percent) => document.documentElement.style.setProperty("--code-opacity", percent / 100);
-window.setCode(new URLSearchParams(location.search).get("code") ?? 9);

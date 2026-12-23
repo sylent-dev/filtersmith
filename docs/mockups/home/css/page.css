@@ -245,7 +245,7 @@ html { scroll-padding-bottom: 90px; }
 .fs-brand { position: relative; margin-top: var(--space-6); text-align: right; }
 /* The logo as a watermark, as on Exile Market: 320 px, its lower 35 % cut by the bottom of the page.
    Held by the name rather than by the page, so that it always runs a little under it. */
-.fs-watermark { position: absolute; z-index: -1; right: -30px; bottom: calc(-112px - var(--space-8)); --ink: var(--color-text); --accent: var(--color-accent); opacity: .06; pointer-events: none; }
+.fs-watermark { position: absolute; z-index: -1; right: -50px; bottom: calc(-112px - var(--space-8)); --ink: var(--color-text); --accent: var(--color-accent); opacity: .12; pointer-events: none; }
 .fs-brand a:not(.fs-logo) { font-weight: 400; }
 
 /* The legal notice (js/legal.js), in the layout of the one of Exile Market. */
@@ -265,7 +265,7 @@ html { scroll-padding-bottom: 90px; }
 
 /* The not-found page (js/not-found.js), in the layout of the one of Exile Market. */
 .fs-not-found { position: relative; display: flex; align-items: center; min-height: 460px; padding-block: var(--space-16); }
-.fs-not-found-code { position: absolute; z-index: -1; top: var(--space-6); left: 50%; color: var(--color-accent); font: 800 clamp(170px, 34vw, 440px)/1 var(--font-text); letter-spacing: var(--tracking-title); opacity: var(--code-opacity, .09); transform: translateX(-50%); user-select: none; }
+.fs-not-found-code { position: absolute; z-index: -1; top: var(--space-6); left: 50%; color: var(--color-accent); font: 800 clamp(170px, 34vw, 440px)/1 var(--font-text); letter-spacing: var(--tracking-title); opacity: .05; transform: translateX(-50%); user-select: none; }
 .fs-not-found-words { display: grid; justify-items: start; width: 100%; }
 .fs-not-found h1 { font: 800 var(--size-page)/var(--line-tight) var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; text-shadow: 0 2px 18px var(--color-background); }
 .fs-not-found-lead { text-wrap: balance; margin: var(--space-1) 0 var(--space-6); line-height: var(--line-heading); color: var(--color-text-weak); text-shadow: 0 2px 18px var(--color-background); }
