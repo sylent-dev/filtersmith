@@ -32,14 +32,16 @@
   <figure><figcaption>Desktop, 1280 px</figcaption><iframe id="desktop" title="Desktop" width="1280"></iframe></figure>
   <figure><figcaption>Phone, 360 px</figcaption><iframe id="phone" title="Phone" width="360"></iframe></figure>
 </div>
+<script src="home/js/sliders.js"></script>
 <script src="home/js/steps.js"></script>
 <script src="home/js/logos.js"></script>
 <script>
   const frames = [document.getElementById("desktop"), document.getElementById("phone")];
   const params = new URLSearchParams(location.search);
   const VARIANTS = {
-    steps: { label: "Installation steps", options: STEPS, apply: "setSteps" },
+    slider: { label: "Loot slider", options: SLIDERS, apply: "setSlider" },
     logo: { label: "Logo", options: Object.fromEntries(Object.entries(LOGOS).map(([key, { name }]) => [key, name])), apply: "setLogo" },
+    steps: { label: "Installation steps", options: STEPS, apply: "setSteps" },
   };
   const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en" };
   for (const [key, { options }] of Object.entries(VARIANTS)) chosen[key] = params.get(key) in options ? params.get(key) : Object.keys(options)[0];

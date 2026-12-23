@@ -1,28 +1,26 @@
-// The proposals of the logo, in a square of 100, in two inks: --ink, the colour of the text, and
-// --accent. The family: Exile Market is a ring, Pathweaver a triangle; Filtersmith is a hexagon, the
-// cell of its background.
-const corners = (radius, x = 50, y = 50) => Array.from({ length: 6 }, (_, index) => [x + radius * Math.sin((index * Math.PI) / 3), y - radius * Math.cos((index * Math.PI) / 3)]);
-const shape = (points) => `M${points.map((point) => point.map((value) => value.toFixed(2)).join(" ")).join("L")}Z`;
+// The logo, from « The labels » (chosen by the owner on 2026-12-23 among nine): an F made of loot
+// labels, its variants compared. In a square of 100, in two inks: --ink, the colour of the text, and
+// --accent. Every end is cut at the same angle, the one of the tags of the footer.
 const A = 'fill="var(--accent)"', I = 'fill="var(--ink)"';
-const F = (x, y, k = 1) => `M${x} ${y}h${36 * k}l${-5.8 * k} ${10 * k}h${-19.2 * k}v${8 * k}h${15 * k}l${-5.8 * k} ${10 * k}h${-9.2 * k}v${20 * k}h${-11 * k}z`;
+const label = (y, width, height, ink, x = 34) => `<path ${ink} d="M${x} ${y}h${width}l${-0.55 * height} ${height}H${x}z"/>`;
 const LOGOS = {
-  cell: { name: "The cell", about: "The F in a cell of the background, its ends cut at the angle of the hexagon. The closest to Pathweaver.",
-    draw: `<path ${A} fill-rule="evenodd" d="${shape(corners(48))}${shape(corners(38))}"/><path ${I} d="${F(33.5, 27)}"/>` },
-  stamp: { name: "The stamp", about: "The same F, struck out of a full cell, as a maker’s mark in metal. The strongest at a small size.",
-    draw: `<path ${A} fill-rule="evenodd" d="${shape(corners(49))}${F(32, 25, 1.06)}"/>` },
-  labels: { name: "The labels", about: "An F made of loot labels: the one that matters shines, the next is plain, the last fades, hidden by the filter.",
-    draw: `<path ${I} d="M16 12h12v76H16z"/><path ${A} d="M34 12h54l-11 20H34z"/><path ${I} d="M34 40h38l-11 20H34z"/><path ${I} opacity=".3" d="M34 68h22L45 88H34z"/>` },
-  comb: { name: "The one that matters", about: "Seven cells, one is lit: « Pick up what matters », drawn.",
-    draw: corners(31).map((_, index) => { const angle = (index * Math.PI) / 3 + Math.PI / 6; return `<path ${I} opacity=".42" fill-rule="evenodd" d="${shape(corners(16.2, 50 + 31 * Math.sin(angle), 50 - 31 * Math.cos(angle)))}${shape(corners(10.6, 50 + 31 * Math.sin(angle), 50 - 31 * Math.cos(angle)))}"/>`; }).join("") + `<path ${A} d="${shape(corners(16.2))}"/>` },
-  sieve: { name: "The sieve", about: "The sign of a filter, known by all, whose last line is the gem that went through.",
-    draw: `<path ${I} d="M6 12h88l-8 14H14zM20 34h60l-8 14H28z"/><path ${I} d="M34 56h32l-8 14H42z" opacity=".6"/><path ${A} d="M50 74l9 11.5L50 97l-9-11.5z"/>` },
-  blade: { name: "The filter blade", about: "A sword, point down, whose guards are the three lines of a filter.",
-    draw: `<path ${A} d="M43 4h14v76l-7 17-7-17z"/><path ${I} d="M8 16h30v13H15.500zM92 16H62v13h22.500zM19 36h19v13H26.500zM81 36H62v13h11.500zM30 56h8v13h-.5zM70 56h-8v13h.5z"/>` },
-  hammer: { name: "The hammer", about: "The F is a smith’s hammer: its head the upper arm, its handle the stem, a spark the middle arm.",
-    draw: `<path ${I} d="M12 10h56l22 14-22 14H12zM28 44h14v50H28z"/><path ${A} d="M49 49h26l-8.700 15H49z"/>` },
-  anvil: { name: "The anvil", about: "The most literal: the smith’s anvil, and the gem being forged on it.",
-    draw: `<path ${I} d="M4 42h20v-5h70v13H76c-9 0-14 5-14 12s6 11 16 13v13H26V75c10-2 16-6 16-13 0-8-9-11-18-12C14 49 7 47 4 42z"/><path ${A} d="M58 4l11 14-11 14-11-14z"/>` },
-  beam: { name: "The drop", about: "The gem on the ground and its beam of light, inside the cell: the second every player waits for.",
-    draw: `<path ${I} fill-rule="evenodd" d="M38 8.900L8.400 26v48L50 98l41.600-24V26L62 8.900v11.600L81.600 31.800v36.400L50 86.500 18.400 68.200V31.800L38 20.500z"/><path ${A} d="M46 0h8l2 36H44zM50 41l13 16.500L50 74 37 57.500z"/>` },
+  labels: { name: "The labels", about: "The one you chose: the first label shines, the second is plain, the last fades, hidden by the filter.",
+    draw: `<path ${I} d="M16 12h12v76H16z"/>${label(12, 54, 20, A)}${label(40, 38, 20, I)}<g opacity=".3">${label(68, 22, 20, I)}</g>` },
+  two: { name: "Two labels", about: "Without the last one: a plain F, thicker. The most readable in a tab.",
+    draw: `<path ${I} d="M14 10h15v80H14z"/>${label(10, 53, 24, A, 36)}${label(43, 38, 24, I, 36)}` },
+  dashed: { name: "The hidden label", about: "The last label is dashed, exactly as the preview of the page draws a hidden item.",
+    draw: `<path ${I} d="M16 12h12v76H16z"/>${label(12, 54, 20, A)}${label(40, 38, 20, I)}<path fill="none" stroke="var(--ink)" stroke-opacity=".7" stroke-width="3" stroke-dasharray="6 4" d="M35.500 69.500h18.500l-9.350 17H35.500z"/>` },
+  tempered: { name: "Tempered", about: "The three labels cool down as metal does out of the forge: white-hot, amber, ember. The smith of the name, without a hammer.",
+    draw: `<path ${A} d="M16 12h12v76H16z"/>${label(12, 54, 20, A)}${label(40, 38, 20, 'fill="#d99a4e"')}${label(68, 22, 20, 'fill="#a4502c"')}` },
+  piece: { name: "One piece", about: "The stem and its labels in one piece, one colour: the easiest to engrave, print or draw in a corner.",
+    draw: `<path ${A} d="M14 10h76l-12.100 22H32v9h41L60.900 63H32v27H14z"/>` },
+  cell: { name: "In the cell", about: "The same F, cut to the shape of a hexagon of the background: a badge, beside the ring and the triangle of the two others.",
+    draw: `<path ${I} d="M7.600 25.500L22 17.200V82.800L7.600 74.500z"/><path ${A} d="M28 13.700L50 1 92.400 25.500V28.700L89.500 34H28z"/><path ${I} d="M28 42h46L63 62H28z"/><path ${I} opacity=".3" d="M28 70h26L40.900 93.800 28 86.300z"/>` },
+  leaning: { name: "Leaning", about: "Leaning forward, every cut parallel: faster, more like a game.",
+    draw: `<g transform="translate(18 0) skewX(-14)"><path ${I} d="M16 12h12v76H16z"/><path ${A} d="M34 12h50v20H34z"/><path ${I} d="M34 40h34v20H34z"/><path ${I} opacity=".3" d="M34 68h18v20H34z"/></g>` },
+  list: { name: "The list", about: "No stem: five drops one under the other, as on the ground, draw the F by their length.",
+    draw: `${label(8, 78, 14, A, 12)}${label(25.5, 26, 14, I, 12)}${label(43, 56, 14, A, 12)}${label(60.5, 26, 14, I, 12)}<g opacity=".4">${label(78, 26, 14, I, 12)}</g>` },
+  beam: { name: "The beam", about: "The stem is the beam of light of a great drop, and the labels lie at its side.",
+    draw: `<path ${A} d="M20 0h6l5 88-8 10-8-10z"/>${label(16, 50, 20, I, 37)}${label(44, 35, 20, I, 38.5)}<g opacity=".3">${label(72, 20, 16, I, 40)}</g>` },
 };
 const logo = (key, size = 26) => `<svg class="fs-mark" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${LOGOS[key].draw}</svg>`;

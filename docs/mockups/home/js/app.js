@@ -1,9 +1,10 @@
 // The page itself: drawn once, then only what an answer changes is updated, so that the focus stays.
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
-// The open decisions of the viewer: the layout of the steps, and the logo of the header.
+// The open decisions of the viewer: the slider, the logo of the header and the layout of the steps.
+let sliderShown = params.get("slider") in SLIDERS ? params.get("slider") : "thread";
 let stepsLayout = params.get("steps") in STEPS ? params.get("steps") : "timeline";
-let logoShown = params.get("logo") in LOGOS ? params.get("logo") : "cell";
+let logoShown = params.get("logo") in LOGOS ? params.get("logo") : "labels";
 let lang = params.get("lang") === "fr" ? "fr" : "en";
 let text = TEXTS[lang];
 let state = structuredClone(params.get("answers") === "suggested" ? SUGGESTED : SAMPLE);
@@ -33,6 +34,8 @@ const themeTile = (id) => {
     .replace('class="fs-tile-art"', `class="fs-tile-art" style="--ground-image:${groundOf(id)}"`);
 };
 
+const pasteHow = () => `${text.pasteHere} <kbd>${/Mac/.test(agent) ? "⌘V" : "Ctrl+V"}</kbd>`;
+
 const page = () => `
 <aside class="fs-donation" aria-label="${text.support}"><p><span>${text.free}</span> <a href="#top">${text.supportIt}</a></p></aside>
 <div class="fs-top" id="top">${hexagons("hexagons-top")}
@@ -57,8 +60,7 @@ const page = () => `
         ${question("craft", text.craft, `<span id="craft-hint"></span>`, choices("radio", "craft", [["yes", text.yes], ["no", text.no]]))}
         ${question("scrolls", text.scrolls, text.scrollsHint, choices("radio", "scrolls", [["show", text.show], ["discreet", text.discreet], ["hide", text.hide]]))}
         ${question("amount", text.level, text.levelHint, `
-          <div class="fs-slider"><input type="range" name="level" min="0" max="6" step="1" aria-labelledby="amount"><div class="fs-ticks" aria-hidden="true">${LEVELS.map(() => "<i></i>").join("")}</div>
-          <div class="fs-ends"><span>${text.more}</span><span>${text.less}</span></div></div><div class="fs-level" id="level" aria-live="polite"></div>`)}
+          ${slider(sliderShown)}<div class="fs-level" id="level" aria-live="polite"></div>`)}
       </section>
       <section class="fs-group">${heading(text.groups.look, WEAPONS.look)}
         ${question("theme", text.theme, text.themeHint, `<div class="fs-tiles fs-themes" style="--columns:3;--phone:3">${THEMES.map(themeTile).join("")}</div>`)}
@@ -66,7 +68,7 @@ const page = () => `
       <section class="fs-group fs-items">${heading(text.groups.items, WEAPONS.items)}
         <div class="fs-question"><h3 id="paste-title"><span class="fs-title">${text.paste}</span></h3><p class="fs-hint">${text.pasteHint}</p>
           <div class="fs-paste-zone"><textarea class="fs-paste" rows="2" aria-labelledby="paste-title" aria-describedby="paste-how" placeholder=" "></textarea>
-            <p class="fs-paste-how" id="paste-how">${text.pasteHere} <kbd>${/Mac/.test(agent) ? "⌘V" : "Ctrl+V"}</kbd></p></div>
+            <p class="fs-paste-how" id="paste-how">${pasteHow()}</p></div>
           <p class="fs-paste-result" id="paste-result" aria-live="polite"></p><ul class="fs-list" id="items"></ul></div>
       </section>
     </form>
@@ -77,11 +79,9 @@ const page = () => `
         <p class="fs-file" id="zip">${text.downloadFile}</p><p class="fs-done" id="done" aria-live="polite"></p></section>
       <p class="fs-one"><a href="#install" id="one">${text.one}</a><br><span class="fs-file" id="one-file"></span></p>
     </aside>
+    <section class="fs-band" id="install"><div class="fs-install">${heading(text.install, WEAPONS.install)}
+      <div role="radiogroup" aria-label="${text.system}">${choices("radio", "system", Object.entries(SYSTEMS))}</div><div id="steps"></div></div></section>
   </div>
-  <div class="fs-band" id="install"><div class="fs-wrap">
-    <section class="fs-install">${heading(text.install, WEAPONS.install)}
-      <div role="radiogroup" aria-label="${text.system}">${choices("radio", "system", Object.entries(SYSTEMS))}</div><div id="steps"></div></section>
-  </div></div>
 </main>
 <footer class="fs-footer">${hexagons("hexagons-footer")}<div class="fs-wrap">
   <div class="fs-footer-columns">
@@ -120,10 +120,10 @@ function update() {
   const stage = STAGES[stageIndex(state)];
   const name = LEVELS[level];
   const [hides, forWhom] = text.levels[level];
-  const slider = $("input[name=level]");
-  slider.value = level;
-  slider.setAttribute("aria-valuetext", name);
-  root.style.setProperty("--level", level);
+  const range = $("input[name=level]");
+  range.value = level;
+  moveSlider(level);
+  range.setAttribute("aria-valuetext", name);
   $("#level").innerHTML = `<strong>${name}</strong> <em>${state.shift ? text.changed : text.suggestedFor(text.stages[stage.id])}</em><p>${hides}<br>${forWhom}</p>${
     state.shift ? `<p>${text.allMove}</p><button type="button" class="fs-link" id="reset-level">${text.backTo(LEVELS[stageIndex(state)])}</button>` : ""}`;
   $("#craft-hint").textContent = state.league === "ssf" ? text.craftSsf : text.craftHint;
@@ -140,21 +140,41 @@ function update() {
 }
 
 // A sample of the reading of src/lib/items/pasted.ts: the rarity and the last line of the name.
+// The field never shows the copied text, thirty lines long: only the name of the item, for a moment.
+let pasteWait;
 function pasteItem(copied) {
+  const field = $("#paste-how");
+  clearTimeout(pasteWait);
+  field.classList.remove("is-pasted");
+  field.innerHTML = pasteHow();
   const lines = copied.trim().split(/\r?\n/);
   const rarity = lines.find((line) => line.startsWith("Rarity: "))?.slice(8);
   const result = $("#paste-result");
   result.classList.toggle("is-error", !rarity);
+  result.classList.remove("fs-unseen");
   if (!rarity) return void (result.textContent = text.pasteError);
   const start = lines.findIndex((line) => line.startsWith("Rarity: ")) + 1;
   const base = rarity === "Rare" || rarity === "Unique" ? lines[start + 1] : lines[start];
   const kind = rarity === "Normal" || rarity === "Magic" ? "Normal or magic" : rarity;
   if (state.items.some((item) => item.base === base && item.rarity === kind)) return void (result.textContent = text.pasteTwice);
   state.items.unshift({ rarity: kind, base });
-  $(".fs-paste").value = "";
-  result.textContent = `${text.pasteAdded} ${text.rarities[kind] ?? kind} · ${base}`;
+  field.innerHTML = text.pasted(base);
+  field.classList.add("is-pasted");
+  pasteWait = setTimeout(() => { $("#paste-how").innerHTML = pasteHow(); $("#paste-how").classList.remove("is-pasted"); }, 2600);
+  // Said to a screen reader; the eye reads it in the field.
+  result.classList.add("fs-unseen");
+  result.innerHTML = text.pasted(base);
   update();
 }
+
+// On a computer, the preview and its button are held at the middle of the screen, whatever their
+// height, from the first question to the end of the page.
+const holdSide = () => {
+  const side = $(".fs-side");
+  side.style.setProperty("--side-top", `${Math.max(8, Math.round((innerHeight - side.offsetHeight) / 2))}px`);
+};
+const sideWatch = new ResizeObserver(holdSide);
+addEventListener("resize", holdSide);
 
 // Drawn again in the other language: the answers and the place in the page are kept.
 function draw() {
@@ -163,7 +183,10 @@ function draw() {
   root.lang = text.htmlLang;
   document.body.innerHTML = page();
   drawHexagons();
+  sliderLevel = null;
   update();
+  sideWatch.disconnect();
+  sideWatch.observe($(".fs-side"));
   showSystem(system);
   scrollTo({ top: place, behavior: "instant" });
   drawHeadings();
@@ -186,7 +209,14 @@ document.addEventListener("change", ({ target }) => {
 });
 document.addEventListener("input", ({ target }) => {
   if (target.name === "level") { state.shift = Number(target.value) - stageIndex(state); update(); }
-  if (target.classList.contains("fs-paste") && target.value.trim()) pasteItem(target.value);
+  // What comes in without a paste (typed, dropped) is read the same way, and doesn't stay either.
+  if (target.classList.contains("fs-paste") && target.value.trim()) { const typed = target.value; target.value = ""; pasteItem(typed); }
+});
+document.addEventListener("paste", (event) => {
+  if (!event.target.classList?.contains("fs-paste")) return;
+  event.preventDefault();
+  const copied = event.clipboardData.getData("text/plain");
+  if (copied.trim()) pasteItem(copied);
 });
 document.addEventListener("click", (event) => {
   const { target } = event;
@@ -229,5 +259,6 @@ document.addEventListener("click", (event) => {
 // The viewer changes a variant without reloading, and shows what it changes.
 window.setSteps = (_, value) => { stepsLayout = value; showSystem(system); $("#install").scrollIntoView({ block: "start", behavior: "instant" }); };
 window.setLogo = (_, value) => { logoShown = value; $(".fs-header .fs-mark").outerHTML = logo(value); scrollTo({ top: 0, behavior: "instant" }); };
+window.setSlider = (_, value) => { sliderShown = value; $(".fs-slider").outerHTML = slider(value); sliderLevel = null; update(); $("#amount").scrollIntoView({ block: "center", behavior: "instant" }); };
 window.setLang = (_, value) => { lang = value; draw(); };
 window.setAnswers = (_, which) => { state = structuredClone(which === "suggested" ? SUGGESTED : SAMPLE); update(); };

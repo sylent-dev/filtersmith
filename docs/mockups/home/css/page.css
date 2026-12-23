@@ -115,14 +115,80 @@ kbd { font: 700 .95em/1 ui-monospace, "Cascadia Code", Consolas, monospace; colo
 .fs-chip { padding: 1px 6px 2px; border: 1px solid; font: 500 11.5px/1.2 "Alegreya SC", Georgia, serif; white-space: nowrap; }
 .fs-tiles.fs-themes:has(:checked) .fs-tile:not(:has(:checked), :hover) .fs-tile-art { filter: brightness(.86); }
 
-.fs-slider { position: relative; margin-top: var(--space-4); }
-.fs-slider input { position: relative; z-index: 1; display: block; width: 100%; height: 32px; margin: 0; appearance: none; background: none; cursor: pointer; }
-.fs-slider input::-webkit-slider-runnable-track { height: 32px; }
-.fs-slider input::-moz-range-track { height: 32px; }
-.fs-slider input::-webkit-slider-thumb { width: 18px; height: 32px; border: 0; appearance: none; background: var(--color-accent); box-shadow: 0 0 16px var(--glow); }
-.fs-slider input::-moz-range-thumb { width: 18px; height: 32px; border: 0; border-radius: 0; background: var(--color-accent); box-shadow: 0 0 16px var(--glow); }
-.fs-ticks { position: absolute; top: 15px; left: 0; right: 0; display: flex; justify-content: space-between; height: 2px; padding: 0 8px; background: linear-gradient(90deg, var(--color-accent-deep) calc(9px + (100% - 18px) * var(--level) / 6), var(--color-line) 0); }
-.fs-ticks i { width: 2px; height: 10px; margin-top: -4px; background: var(--color-faint); }
+/* The slider of the loot level (js/sliders.js): --shown slides to the level, everything follows it. */
+@property --shown { syntax: "<number>"; inherits: true; initial-value: 0; }
+.fs-slider { --span: 1; --at: calc(var(--shown) / 6 * var(--span) * 100%); --shown: var(--level); position: relative; margin-top: var(--space-4); transition: --shown .28s cubic-bezier(.2, .8, .2, 1); }
+.fs-slider.is-dragged { transition-duration: .1s; }
+.fs-slider input { position: absolute; z-index: 1; top: 0; left: -2px; width: calc(100% * var(--span) + 4px); height: 40px; margin: 0; appearance: none; background: none; cursor: grab; }
+.fs-slider input:active { cursor: grabbing; }
+.fs-slider input:focus-visible { outline: none; }
+.fs-slider input::-webkit-slider-runnable-track { height: 40px; }
+.fs-slider input::-moz-range-track { height: 40px; }
+.fs-slider input::-webkit-slider-thumb { width: 4px; height: 40px; border: 0; appearance: none; background: none; }
+.fs-slider input::-moz-range-thumb { width: 4px; height: 40px; border: 0; background: none; }
+.fs-track { position: relative; height: 40px; }
+.fs-line { position: absolute; top: 20px; left: 0; right: 0; height: 1px; background: #ffffff3d; }
+.fs-track i { position: absolute; top: 16px; left: calc(var(--mark) / 6 * 100%); width: 1px; height: 9px; margin-left: -.5px; background: var(--color-accent); font-style: normal; }
+.fs-cursor, .fs-ghost { position: absolute; top: 9px; left: var(--at); width: 3px; height: 23px; margin-left: -1.5px; background: var(--color-accent); }
+.fs-ghost { left: calc(var(--mark) / 6 * var(--span) * 100%); background: #fff; opacity: .3; }
+.fs-tail { position: absolute; top: 9px; width: 0; height: 23px; background: linear-gradient(var(--towards, to right), transparent, color-mix(in srgb, var(--color-accent) 30%, transparent)); }
+.is-dragged .fs-cursor { transform: scaleY(1.25); }
+.is-landing .fs-cursor { animation: fs-land .26s cubic-bezier(.3, 1.6, .5, 1); }
+@keyframes fs-land { from { transform: scaleY(1.25); } }
+.fs-slider input:hover + .fs-track .fs-cursor { box-shadow: 0 0 14px var(--glow); }
+.fs-slider input:focus-visible + .fs-track .fs-cursor { background: #fff; outline: 2px solid #fff; outline-offset: 3px; }
+
+/* 2. What is passed is drawn in cream, a little thicker. */
+[data-slider="filled"] .fs-line::after { content: ""; position: absolute; top: -.5px; left: 0; width: var(--at); height: 2px; background: var(--color-accent); }
+[data-slider="filled"] i { top: 18px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #6d6d6d; }
+[data-slider="filled"] i.is-passed { background: var(--color-accent); }
+[data-slider="filled"] .fs-cursor { top: 13px; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; box-shadow: 0 0 0 4px #0a0a0a; }
+[data-slider="filled"] .fs-ghost { top: 13px; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; }
+[data-slider="filled"] .fs-tail { top: 16px; height: 9px; }
+
+/* 3. Every level has its name under the thread. */
+[data-slider="names"] .fs-track { height: 62px; }
+[data-slider="names"] input { height: 62px; }
+[data-slider="names"] i { top: 40px; width: max-content; max-width: 78px; height: auto; margin: 0; background: none; color: var(--color-weak); font: 500 13px/1.25 var(--font-text); text-align: center; transform: translateX(-50%); transition: color .2s; }
+[data-slider="names"] i::before { content: ""; position: absolute; top: -24px; left: 50%; width: 1px; height: 9px; background: var(--color-accent); }
+[data-slider="names"] i:first-of-type { text-align: left; transform: none; }
+[data-slider="names"] i:first-of-type::before { left: 0; }
+[data-slider="names"] i:last-of-type { text-align: right; transform: translateX(-100%); }
+[data-slider="names"] i:last-of-type::before { left: 100%; }
+[data-slider="names"] i.is-shown { color: var(--color-accent); font-weight: 800; }
+[data-slider="names"] .fs-ends { margin-top: var(--space-4); }
+/* On a phone, there is room for one name: the one of the level shown. */
+@media (max-width: 639px) {
+  [data-slider="names"] .fs-track, [data-slider="names"] input { height: 58px; }
+  [data-slider="names"] i { max-width: none; }
+  [data-slider="names"] i:not(.is-shown) { color: transparent; }
+  [data-slider="names"] .fs-ends { margin-top: 0; }
+}
+
+/* 4. The cells of the background: the ones passed are full, the one shown is large. */
+[data-slider="cells"] i, [data-slider="cells"] .fs-cursor, [data-slider="cells"] .fs-ghost { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
+[data-slider="cells"] i { top: 14px; width: 12px; height: 13px; margin-left: -6px; background: #4b4a47; transition: background .2s; }
+[data-slider="cells"] i.is-passed { background: var(--color-accent-deep); }
+[data-slider="cells"] .fs-cursor, [data-slider="cells"] .fs-ghost { top: 8px; width: 22px; height: 25px; margin-left: -11px; }
+[data-slider="cells"] .fs-tail { top: 14px; height: 13px; }
+[data-slider="cells"] input:focus-visible + .fs-track .fs-cursor { clip-path: none; }
+
+/* 5. The loot itself: what the level hides goes out behind the cursor, what is left stays lit. */
+[data-slider="amount"] { --span: .9; }
+[data-slider="amount"] .fs-line { display: none; }
+.fs-bars { position: absolute; inset: 2px 0 6px; background: repeating-linear-gradient(90deg, #ffffff2e 0 2px, transparent 2px calc((100% - 2px) / 72)); clip-path: polygon(0 0, 100% 74%, 100% 100%, 0 100%); }
+.fs-bars.is-lit { background: repeating-linear-gradient(90deg, var(--color-accent) 0 2px, transparent 2px calc((100% - 2px) / 72)); mask-image: linear-gradient(90deg, transparent var(--at), #000 0); }
+[data-slider="amount"] .fs-cursor, [data-slider="amount"] .fs-ghost { top: 0; height: 38px; }
+[data-slider="amount"] .fs-cursor { background: #fff; box-shadow: 0 0 0 3px #0a0a0a; }
+[data-slider="amount"] .fs-tail { top: 0; height: 38px; }
+
+/* 6. The torch of the titles, held by the cursor, over a fine rule. */
+[data-slider="torch"] .fs-line { display: none; }
+.fs-rule { position: absolute; inset: 13px 0 12px; background: repeating-linear-gradient(90deg, #ffffff33 0 1px, transparent 1px calc((100% - 1px) / 72)); }
+.fs-rule.is-lit { inset: 9px 0 8px; background: repeating-linear-gradient(90deg, #ffdca6 0 1px, transparent 1px calc((100% - 1px) / 72)); mask-image: radial-gradient(90px 60px at var(--at) 50%, #000, transparent); }
+[data-slider="torch"] .fs-cursor { box-shadow: 0 0 22px 3px #ffb25c8c; }
+[data-slider="torch"] input:hover + .fs-track .fs-cursor { box-shadow: 0 0 30px 6px #ffb25ca6; }
+[data-slider="torch"] .fs-tail { background: linear-gradient(var(--towards, to right), transparent, #ffb25c59); }
 .fs-ends { display: flex; justify-content: space-between; margin-top: var(--space-1); color: var(--color-weak); font-size: var(--size-small); }
 .fs-level { margin-top: var(--space-3); padding: var(--space-4); border-left: 2px solid var(--color-accent); background: #ffffff09; }
 .fs-level strong { font-size: var(--size-question); }
@@ -130,10 +196,11 @@ kbd { font: 700 .95em/1 ui-monospace, "Cascadia Code", Consolas, monospace; colo
 .fs-level p { margin-top: var(--space-1); font-size: 15px; }
 .fs-level .fs-link { margin-top: var(--space-2); }
 
-.fs-paste { display: block; width: 100%; margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px dashed var(--color-faint); border-radius: 0; background: var(--color-surface); color: #fff; font: inherit; resize: none; }
+.fs-paste { display: block; width: 100%; margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px dashed var(--color-faint); border-radius: 0; background: var(--color-surface); color: #fff; font: inherit; resize: none; overflow: hidden; }
 .fs-paste-zone { position: relative; }
 .fs-paste-how { position: absolute; top: calc(var(--space-3) + 1px); left: calc(var(--space-4) + 1px); color: var(--color-weak); pointer-events: none; }
-.fs-paste:not(:placeholder-shown) + .fs-paste-how { visibility: hidden; }
+.fs-paste-how.is-pasted { color: var(--color-accent); animation: fs-pasted .3s ease-out; }
+@keyframes fs-pasted { from { opacity: 0; transform: translateY(-6px); } }
 .fs-paste-result:not(:empty) { margin-top: var(--space-2); font-weight: 600; }
 .fs-paste-result.is-error { color: var(--color-error); font-weight: 400; }
 .fs-list { margin-top: var(--space-3); }
@@ -141,8 +208,15 @@ kbd { font: 700 .95em/1 ui-monospace, "Cascadia Code", Consolas, monospace; colo
 .fs-list li:nth-child(odd) { background: #ffffff0d; }
 .fs-list li:nth-child(even) { background: #ffffff05; }
 
-.fs-side { margin-top: var(--space-12); }
-.fs-preview { position: relative; padding: var(--space-4); border: 1px solid #ffffff17; border-bottom: 0; background: linear-gradient(#0a0a0ab3, #0a0a0a4d 22%, #0a0a0a4d 78%, #0a0a0acc), center / cover var(--ground-image); transition: background .3s; }
+/* On a phone, the page is one column, and the button of the download stays at the foot of the screen
+   down to the end of the install guide. */
+.fs-columns { display: flex; flex-direction: column; }
+.fs-side { display: contents; }
+.fs-preview { margin-top: var(--space-12); }
+.fs-download { position: sticky; z-index: 2; bottom: 0; order: 1; margin-inline: -20px; padding: var(--space-3) 20px; background: linear-gradient(transparent, #0a0a0ae6 var(--space-3)); }
+#zip { display: none; }
+html { scroll-padding-bottom: 90px; }
+.fs-preview { position: relative; padding: var(--space-4); border: 1px solid #ffffff17; background: linear-gradient(#0a0a0ab3, #0a0a0a4d 22%, #0a0a0a4d 78%, #0a0a0acc), center / cover var(--ground-image); transition: background .3s; }
 .fs-preview h2 { font: 700 15px/1.3 var(--font-text); }
 .fs-preview h2 span { color: #c9c9c9; font-weight: 400; }
 /* The longest names, the French ones above all, shrink rather than leave the preview. */
@@ -164,8 +238,9 @@ kbd { font: 700 .95em/1 ui-monospace, "Cascadia Code", Consolas, monospace; colo
 .fs-file { color: var(--color-weak); font-size: 12px; overflow-wrap: anywhere; }
 .fs-done:empty { display: none; }
 
-.fs-band { margin-top: var(--space-6); padding: var(--space-12) 0; background: var(--color-band); }
-.fs-install { max-width: 800px; }
+/* The band runs from one edge of the screen to the other, behind the two columns. */
+.fs-band { position: relative; isolation: isolate; margin-top: var(--space-12); padding: var(--space-12) 0; }
+.fs-band::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vw; background: var(--color-band); }
 /* The steps, in six layouts (js/steps.js). */
 .fs-steps { margin: var(--space-8) 0 0; padding: 0; list-style: none; }
 .fs-steps h3 { font: 700 var(--size-question)/1.3 var(--font-text); letter-spacing: -.015em; }
@@ -243,15 +318,11 @@ kbd { font: 700 .95em/1 ui-monospace, "Cascadia Code", Consolas, monospace; colo
 .fs-step-moves .fs-link { min-height: 32px; font-size: 15px; }
 .fs-ready { color: var(--color-accent); font-weight: 700; }
 
-/* 6. One line: four arrows that follow each other. */
-.is-strip { display: grid; gap: 3px; }
-.is-strip li { padding: var(--space-5) var(--space-5) var(--space-5) var(--space-6); background: #ffffff0b; }
-.is-strip li:nth-child(even) { background: #ffffff14; }
-.is-strip .fs-step-number { font: 800 13px/1 var(--font-text); }
-.is-strip h3 { font-size: 17px; }
-.is-strip p { font-size: 14px; }
-.is-strip .fs-path { flex-direction: column; }
-.is-strip .fs-path span { padding: 9px; }
+/* 6. Four strips whose lower edge points to the next one. */
+.is-strip li { --point: 14px; position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); padding: calc(var(--space-5) + var(--point)) var(--space-6) var(--space-6); margin-top: calc(4px - var(--point)); background: #ffffff0d; clip-path: polygon(0 0, 50% var(--point), 100% 0, 100% calc(100% - var(--point)), 50% 100%, 0 calc(100% - var(--point))); }
+.is-strip li:nth-child(even) { background: #ffffff17; }
+.is-strip li:first-child { margin-top: 0; padding-top: var(--space-6); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--point)), 50% 100%, 0 calc(100% - var(--point))); }
+.is-strip .fs-step-number { font: 800 var(--size-question)/1.3 var(--font-text); }
 
 /* The footer of Exile Market: its headings on a blade with a cut corner. */
 .fs-footer { position: relative; isolation: isolate; padding: var(--space-10) 0 var(--space-8); color: var(--color-weak); font-size: var(--size-label); }
@@ -283,10 +354,6 @@ kbd { font: 700 .95em/1 ui-monospace, "Cascadia Code", Consolas, monospace; colo
   .fs-footer-columns { grid-template-columns: repeat(2, max-content); }
 }
 @media (min-width: 1000px) {
-  .fs-install:has(.is-cards, .is-windows, .is-strip, .is-one) { max-width: none; }
-  .is-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; }
-  .is-strip li { padding: var(--space-6) var(--space-6) var(--space-6) 44px; margin-left: -18px; clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%, 24px 50%); }
-  .is-strip li:first-child { margin-left: 0; padding-left: var(--space-6); clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 50%, calc(100% - 24px) 100%, 0 100%); }
   :root { --size-display: 54px; --size-group: 44px; --size-question: 20px; --size-label: 15px; --size-tile: 13px; --drop-scale: .52; }
   .fs-phone-note { display: none; }
   .fs-hero { padding: var(--space-10) 0 var(--space-12); }
@@ -296,13 +363,20 @@ kbd { font: 700 .95em/1 ui-monospace, "Cascadia Code", Consolas, monospace; colo
   .fs-gear img { height: 96px; }
   .fs-waystones .fs-tile-art { height: 104px; }
   .fs-waystones img { height: 84px; }
-  .fs-columns { display: grid; grid-template-columns: minmax(0, 660px) minmax(0, 1fr); gap: var(--space-12); align-items: start; }
-  .fs-side { position: sticky; top: var(--space-4); margin-top: var(--space-8); }
-  }
+  .fs-columns { display: grid; grid-template-columns: minmax(0, 660px) minmax(0, 1fr); column-gap: var(--space-12); align-items: start; }
+  /* The preview and its button follow from the first question to the footer, held at the middle of
+     the screen (--side-top, measured in js/app.js). */
+  .fs-side { display: block; position: sticky; z-index: 1; top: var(--side-top, 16px); grid-area: 1 / 2 / 3 / 3; margin: var(--space-8) 0 var(--space-12); }
+  .fs-band { grid-area: 2 / 1; }
+  .fs-preview { margin-top: 0; border-bottom: 0; }
+  .fs-download { position: static; margin-inline: 0; padding: 0; background: none; }
+  #zip { display: block; }
+  #zip[hidden] { display: none; }
+  html { scroll-padding-bottom: 0; }
+}
 /* A laptop: the preview and the download stay whole on the screen while the questions scroll. */
 @media (min-width: 1000px) and (max-height: 800px) {
   :root { --drop-scale: .43; }
-  .fs-side { top: var(--space-2); }
   .fs-preview { padding-block: var(--space-2); }
   .fs-drops { gap: 4px; padding-block: var(--space-2); }
   .fs-one { padding-top: var(--space-2); }
