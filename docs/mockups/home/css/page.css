@@ -95,13 +95,14 @@ kbd { font: 700 .95em/1 ui-monospace, "Cascadia Code", Consolas, monospace; colo
 .fs-tile { position: relative; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--color-border); background: var(--color-surface); text-align: center; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
 .fs-tile-art { position: relative; flex: 1; overflow: hidden; }
 .fs-tile-art img { transition: transform .45s var(--ease-draw), filter .3s; }
-.fs-tile-name { position: relative; display: grid; place-items: center; min-height: 34px; padding: 4px 2px 5px; background: #111; font-size: var(--size-tile); font-weight: 600; line-height: 1.15; }
+.fs-tile-name { position: relative; display: grid; place-items: center; min-height: 35px; padding: 4px 2px; background: #111; font-size: var(--size-tile); font-weight: 600; line-height: 1.15; }
 .fs-tile:hover { border-color: #fff; }
 .fs-tile:hover img { transform: scale(1.06); }
 /* Once an answer is given, the others step back, so that the chosen ones stand out. */
 .fs-tiles:has(:checked) .fs-tile:not(:has(:checked), :hover) img { filter: saturate(.55) brightness(.78); }
 /* Chosen: the outline and its glow, and, never by the colour alone, the name on a full plate, in bold. */
 .fs-tile:has(:checked) { z-index: 1; border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent), 0 0 20px var(--glow); }
+.fs-tile-name > span { transform: translateY(var(--nudge-cards, .5px)); }
 .fs-tile:has(:checked) .fs-tile-name { background: var(--color-accent); color: var(--color-on-accent); font-weight: 800; }
 
 .fs-portraits img { width: 100%; aspect-ratio: 1; object-fit: cover; }
@@ -117,9 +118,9 @@ kbd { font: 700 .95em/1 ui-monospace, "Cascadia Code", Consolas, monospace; colo
 
 /* The slider of the loot level (js/sliders.js): --shown slides to the level, everything follows it. */
 @property --shown { syntax: "<number>"; inherits: true; initial-value: 0; }
-.fs-slider { --span: 1; --at: calc(var(--shown) / 6 * var(--span) * 100%); --shown: var(--level); position: relative; margin-top: var(--space-4); transition: --shown .28s cubic-bezier(.2, .8, .2, 1); }
+.fs-slider { --at: calc(var(--shown) / 6 * 100%); --shown: var(--level); position: relative; margin-top: var(--space-4); transition: --shown .28s cubic-bezier(.2, .8, .2, 1); }
 .fs-slider.is-dragged { transition-duration: .1s; }
-.fs-slider input { position: absolute; z-index: 1; top: 0; left: -2px; width: calc(100% * var(--span) + 4px); height: 40px; margin: 0; appearance: none; background: none; cursor: grab; }
+.fs-slider input { position: absolute; z-index: 1; top: 0; left: -2px; width: calc(100% + 4px); height: 40px; margin: 0; appearance: none; background: none; cursor: grab; }
 .fs-slider input:active { cursor: grabbing; }
 .fs-slider input:focus-visible { outline: none; }
 .fs-slider input::-webkit-slider-runnable-track { height: 40px; }
@@ -130,65 +131,14 @@ kbd { font: 700 .95em/1 ui-monospace, "Cascadia Code", Consolas, monospace; colo
 .fs-line { position: absolute; top: 20px; left: 0; right: 0; height: 1px; background: #ffffff3d; }
 .fs-track i { position: absolute; top: 16px; left: calc(var(--mark) / 6 * 100%); width: 1px; height: 9px; margin-left: -.5px; background: var(--color-accent); font-style: normal; }
 .fs-cursor, .fs-ghost { position: absolute; top: 9px; left: var(--at); width: 3px; height: 23px; margin-left: -1.5px; background: var(--color-accent); }
-.fs-ghost { left: calc(var(--mark) / 6 * var(--span) * 100%); background: #fff; opacity: .3; }
+.fs-ghost { left: calc(var(--mark) / 6 * 100%); background: #fff; opacity: .3; }
 .fs-tail { position: absolute; top: 9px; width: 0; height: 23px; background: linear-gradient(var(--towards, to right), transparent, color-mix(in srgb, var(--color-accent) 30%, transparent)); }
 .is-dragged .fs-cursor { transform: scaleY(1.25); }
 .is-landing .fs-cursor { animation: fs-land .26s cubic-bezier(.3, 1.6, .5, 1); }
 @keyframes fs-land { from { transform: scaleY(1.25); } }
 .fs-slider input:hover + .fs-track .fs-cursor { box-shadow: 0 0 14px var(--glow); }
 .fs-slider input:focus-visible + .fs-track .fs-cursor { background: #fff; outline: 2px solid #fff; outline-offset: 3px; }
-
-/* 2. What is passed is drawn in cream, a little thicker. */
-[data-slider="filled"] .fs-line::after { content: ""; position: absolute; top: -.5px; left: 0; width: var(--at); height: 2px; background: var(--color-accent); }
-[data-slider="filled"] i { top: 18px; width: 5px; height: 5px; margin-left: -2.5px; border-radius: 50%; background: #6d6d6d; }
-[data-slider="filled"] i.is-passed { background: var(--color-accent); }
-[data-slider="filled"] .fs-cursor { top: 13px; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; box-shadow: 0 0 0 4px #0a0a0a; }
-[data-slider="filled"] .fs-ghost { top: 13px; width: 15px; height: 15px; margin-left: -7.5px; border-radius: 50%; }
-[data-slider="filled"] .fs-tail { top: 16px; height: 9px; }
-
-/* 3. Every level has its name under the thread. */
-[data-slider="names"] .fs-track { height: 62px; }
-[data-slider="names"] input { height: 62px; }
-[data-slider="names"] i { top: 40px; width: max-content; max-width: 78px; height: auto; margin: 0; background: none; color: var(--color-weak); font: 500 13px/1.25 var(--font-text); text-align: center; transform: translateX(-50%); transition: color .2s; }
-[data-slider="names"] i::before { content: ""; position: absolute; top: -24px; left: 50%; width: 1px; height: 9px; background: var(--color-accent); }
-[data-slider="names"] i:first-of-type { text-align: left; transform: none; }
-[data-slider="names"] i:first-of-type::before { left: 0; }
-[data-slider="names"] i:last-of-type { text-align: right; transform: translateX(-100%); }
-[data-slider="names"] i:last-of-type::before { left: 100%; }
-[data-slider="names"] i.is-shown { color: var(--color-accent); font-weight: 800; }
-[data-slider="names"] .fs-ends { margin-top: var(--space-4); }
-/* On a phone, there is room for one name: the one of the level shown. */
-@media (max-width: 639px) {
-  [data-slider="names"] .fs-track, [data-slider="names"] input { height: 58px; }
-  [data-slider="names"] i { max-width: none; }
-  [data-slider="names"] i:not(.is-shown) { color: transparent; }
-  [data-slider="names"] .fs-ends { margin-top: 0; }
-}
-
-/* 4. The cells of the background: the ones passed are full, the one shown is large. */
-[data-slider="cells"] i, [data-slider="cells"] .fs-cursor, [data-slider="cells"] .fs-ghost { clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
-[data-slider="cells"] i { top: 14px; width: 12px; height: 13px; margin-left: -6px; background: #4b4a47; transition: background .2s; }
-[data-slider="cells"] i.is-passed { background: var(--color-accent-deep); }
-[data-slider="cells"] .fs-cursor, [data-slider="cells"] .fs-ghost { top: 8px; width: 22px; height: 25px; margin-left: -11px; }
-[data-slider="cells"] .fs-tail { top: 14px; height: 13px; }
-[data-slider="cells"] input:focus-visible + .fs-track .fs-cursor { clip-path: none; }
-
-/* 5. The loot itself: what the level hides goes out behind the cursor, what is left stays lit. */
-[data-slider="amount"] { --span: .9; }
-[data-slider="amount"] .fs-line { display: none; }
-.fs-bars { position: absolute; inset: 2px 0 6px; background: repeating-linear-gradient(90deg, #ffffff2e 0 2px, transparent 2px calc((100% - 2px) / 72)); clip-path: polygon(0 0, 100% 74%, 100% 100%, 0 100%); }
-.fs-bars.is-lit { background: repeating-linear-gradient(90deg, var(--color-accent) 0 2px, transparent 2px calc((100% - 2px) / 72)); mask-image: linear-gradient(90deg, transparent var(--at), #000 0); }
-[data-slider="amount"] .fs-cursor, [data-slider="amount"] .fs-ghost { top: 0; height: 38px; }
-[data-slider="amount"] .fs-cursor { background: #fff; box-shadow: 0 0 0 3px #0a0a0a; }
-[data-slider="amount"] .fs-tail { top: 0; height: 38px; }
-
-/* 6. The torch of the titles, held by the cursor, over a fine rule. */
-[data-slider="torch"] .fs-line { display: none; }
-.fs-rule { position: absolute; inset: 13px 0 12px; background: repeating-linear-gradient(90deg, #ffffff33 0 1px, transparent 1px calc((100% - 1px) / 72)); }
-.fs-rule.is-lit { inset: 9px 0 8px; background: repeating-linear-gradient(90deg, #ffdca6 0 1px, transparent 1px calc((100% - 1px) / 72)); mask-image: radial-gradient(90px 60px at var(--at) 50%, #000, transparent); }
-[data-slider="torch"] .fs-cursor { box-shadow: 0 0 22px 3px #ffb25c8c; }
-[data-slider="torch"] input:hover + .fs-track .fs-cursor { box-shadow: 0 0 30px 6px #ffb25ca6; }
-[data-slider="torch"] .fs-tail { background: linear-gradient(var(--towards, to right), transparent, #ffb25c59); }
+.fs-ends { margin-top: var(--space-4); }
 .fs-ends { display: flex; justify-content: space-between; margin-top: var(--space-1); color: var(--color-weak); font-size: var(--size-small); }
 .fs-level { margin-top: var(--space-3); padding: var(--space-4); border-left: 2px solid var(--color-accent); background: #ffffff09; }
 .fs-level strong { font-size: var(--size-question); }
@@ -233,6 +183,7 @@ html { scroll-padding-bottom: 90px; }
 .fs-one { padding-top: var(--space-4); }
 .fs-download > * + * { margin-top: var(--space-2); }
 .fs-cta { display: grid; place-items: center; width: 100%; min-height: 54px; padding: 0 var(--space-5); border: 0; background: var(--color-accent); color: var(--color-on-accent); font: 800 17px/1.2 var(--font-text); letter-spacing: .01em; cursor: pointer; transition: background .2s, box-shadow .2s; }
+.fs-cta > span { transform: translateY(var(--nudge-button, .5px)); }
 .fs-cta:hover { background: #fff; box-shadow: 0 0 28px var(--glow); }
 .fs-cta:disabled { opacity: .55; cursor: progress; }
 .fs-file { color: var(--color-weak); font-size: 12px; overflow-wrap: anywhere; }
@@ -241,88 +192,23 @@ html { scroll-padding-bottom: 90px; }
 /* The band runs from one edge of the screen to the other, behind the two columns. */
 .fs-band { position: relative; isolation: isolate; margin-top: var(--space-12); padding: var(--space-12) 0; }
 .fs-band::before { content: ""; position: absolute; z-index: -1; inset: 0 -100vw; background: var(--color-band); }
-/* The steps, in six layouts (js/steps.js). */
-.fs-steps { margin: var(--space-8) 0 0; padding: 0; list-style: none; }
-.fs-steps h3 { font: 700 var(--size-question)/1.3 var(--font-text); letter-spacing: -.015em; }
-.fs-steps p { max-width: 56ch; margin-top: var(--space-1); color: var(--color-weak); font-size: 15px; }
+/* The steps (js/steps.js): everything on the left edge, an arrow down from one to the next, and the
+   number in cream as a watermark. */
+.fs-steps { margin: var(--space-12) 0 0; padding: 0; list-style: none; }
+.fs-steps li { position: relative; isolation: isolate; }
+.fs-steps li:not(:last-child) { padding-bottom: 156px; }
+.fs-steps h3 { font: 700 25px/1.3 var(--font-text); letter-spacing: var(--tracking-title); }
+.fs-steps p { max-width: 56ch; margin-top: var(--space-2); color: #b9b6af; }
 .fs-steps b { color: #fff; font-weight: 600; overflow-wrap: anywhere; }
-.fs-step-number { color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.fs-steps li:not(:last-child)::after { content: ""; position: absolute; bottom: 64px; left: 0; width: 11px; height: 56px; background: linear-gradient(transparent, var(--color-accent) 70%); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 11 56'%3E%3Cpath d='M5.500 0V54.500M1 50l4.500 4.500L10 50' fill='none' stroke='%23000' stroke-width='1.400'/%3E%3C/svg%3E") no-repeat; }
+.fs-steps li::before { content: attr(data-number); position: absolute; z-index: -1; color: var(--color-accent); font: 800 var(--size-watermark, 124px)/1 var(--font-text); letter-spacing: 0; font-variant-numeric: lining-nums; pointer-events: none; }
+[data-watermark="left"] li::before { top: -.36em; left: -.06em; opacity: .15; }
+[data-watermark="right"] li::before { top: -.3em; right: 0; opacity: .13; }
+[data-watermark="outline"] li::before { top: -.3em; right: 0; color: transparent; -webkit-text-stroke: 1.5px var(--color-accent); opacity: .34; }
 .fs-path { display: flex; align-items: stretch; width: 100%; max-width: 640px; margin-top: var(--space-3); padding: 0; border: 1px solid var(--color-border); background: #0a0a0a; color: var(--color-accent); text-align: left; cursor: pointer; transition: border-color .2s; }
 .fs-path:hover { border-color: var(--color-accent); }
 .fs-path code { flex: 1; padding: 10px 12px; font: 500 13px/1.5 ui-monospace, "Cascadia Code", Consolas, monospace; }
 .fs-path span { display: grid; place-items: center; min-width: 74px; padding: 0 12px; background: var(--color-surface); color: #fff; font: 700 13px/1 var(--font-text); }
-
-/* 1. A thread links the four steps. */
-.is-timeline li { position: relative; padding: 0 0 var(--space-8) 62px; }
-.is-timeline li::before { content: ""; position: absolute; top: 20px; bottom: -20px; left: 19px; width: 1px; background: linear-gradient(var(--color-accent), var(--color-line)); }
-.is-timeline li:last-child { padding-bottom: 0; }
-.is-timeline li:last-child::before { display: none; }
-.is-timeline .fs-step-number { position: absolute; left: 0; top: -6px; display: grid; place-items: center; width: 39px; height: 43px; background: var(--color-accent); color: var(--color-on-accent); font-weight: 800; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); }
-
-/* 2. Four cards, a large thin number in the back. */
-.is-cards { display: grid; gap: var(--space-3); }
-.is-cards li { position: relative; overflow: hidden; padding: var(--space-6); border: 1px solid #ffffff17; background: #ffffff09; transition: border-color .25s, background .25s; }
-.is-cards li:hover { border-color: var(--color-accent); background: #ffffff0f; }
-.is-cards .fs-step-number { position: absolute; right: 14px; top: -14px; color: #ffffff1f; font: 200 104px/1 var(--font-text); letter-spacing: -.06em; transition: color .25s; }
-.is-cards li:hover .fs-step-number { color: color-mix(in srgb, var(--color-accent) 45%, transparent); }
-.is-cards li > div { position: relative; }
-.is-cards p { padding-right: 20%; }
-
-/* 3. Almost nothing but the orders, large. */
-.is-numbers li { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: start; padding: var(--space-6) 0; }
-.is-numbers li + li { border-top: 1px solid var(--color-border); }
-.is-numbers .fs-step-number { font: 200 58px/.9 var(--font-text); letter-spacing: -.06em; }
-.is-numbers h3 { font-size: 25px; font-weight: 800; letter-spacing: var(--tracking-title); }
-
-/* 4 and 5. What the player sees, drawn: the window of their system, or the menu of the game. */
-.fs-screen { position: relative; overflow: hidden; height: 186px; border: 1px solid #ffffff1c; background: #141414; color: #cfcfcf; font: 500 12px/1.3 var(--font-text); }
-.fs-bar { display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; background: #222; color: #b5b5b5; font-size: 11.5px; }
-.fs-bar span { flex: 1; }
-.fs-bar.is-on-mac span { text-align: center; padding-right: 42px; }
-.fs-bar.is-on-linux span { text-align: center; padding-left: 14px; }
-.fs-bar b { width: 9px; height: 9px; border-radius: 50%; background: #5a5a5a; }
-.fs-bar u { width: 18px; text-align: center; text-decoration: none; }
-.fs-bar.is-on-linux u { width: 16px; height: 16px; border-radius: 50%; background: #3a3a3a; line-height: 15px; }
-.fs-inside { display: grid; gap: 3px; padding: 9px 10px; }
-.fs-doc { display: flex; align-items: center; gap: 7px; padding: 1px 6px; white-space: nowrap; }
-.fs-doc svg, .fs-knob svg { width: 15px; height: 15px; fill: none; stroke: var(--color-accent); stroke-width: 1.6; }
-.fs-inside .is-chosen, .fs-options .is-chosen { background: color-mix(in srgb, var(--color-accent) 24%, transparent); color: #fff; }
-.is-zip .fs-doc { margin-top: 12px; padding: 6px 8px; }
-.fs-menu { display: grid; width: 150px; margin: -4px 0 0 90px; border: 1px solid #3a3a3a; background: #262626; box-shadow: 0 8px 20px #000a; }
-.fs-menu span { padding: 7px 12px; }
-.fs-menu .is-chosen { background: var(--color-accent); color: var(--color-on-accent); font-weight: 700; }
-.fs-tree { display: grid; gap: 2px; }
-.fs-tree span { padding: 3px 8px; }
-.fs-tree span::before { content: "▸ "; color: var(--color-accent); }
-.fs-tree span:nth-child(2) { margin-left: 14px; } .fs-tree span:nth-child(3) { margin-left: 28px; } .fs-tree span:nth-child(4) { margin-left: 42px; } .fs-tree span:nth-child(5) { margin-left: 56px; }
-.fs-game-screen { height: 100%; padding: 22px 18px; background: radial-gradient(circle at 50% 0, #2a241b, #0d0c0a 75%); }
-.fs-game-title { color: var(--color-accent); font: 500 17px/1 "Alegreya SC", Georgia, serif; }
-.fs-game-row { display: flex; gap: 6px; margin-top: 14px; }
-.fs-select { flex: 1; overflow: hidden; padding: 7px 10px; border: 1px solid #4a4235; background: #0a0908; white-space: nowrap; text-overflow: ellipsis; }
-.fs-knob { display: grid; place-items: center; width: 32px; border: 1px solid #4a4235; background: #0a0908; color: var(--color-accent); font-size: 15px; }
-.fs-knob.is-chosen { border-color: var(--color-accent); box-shadow: 0 0 14px var(--glow); animation: fs-pulse 1.8s infinite alternate ease-in-out; }
-@keyframes fs-pulse { from { box-shadow: 0 0 4px var(--glow); } to { box-shadow: 0 0 20px var(--glow); } }
-.fs-options { display: grid; margin-right: 76px; border: 1px solid #4a4235; border-top: 0; background: #0a0908; }
-.fs-options span { overflow: hidden; padding: 6px 10px; white-space: nowrap; text-overflow: ellipsis; }
-.is-windows { display: grid; gap: var(--space-8) var(--space-6); }
-.is-windows li > div:last-child { position: relative; margin-top: var(--space-4); padding-left: 30px; }
-.is-windows .fs-step-number { position: absolute; left: 0; font: 800 var(--size-question)/1.3 var(--font-text); }
-.fs-step-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
-.fs-step-tabs button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 6px; border: 0; border-top: 2px solid var(--color-border); background: none; color: var(--color-weak); font: 600 14px/1.2 var(--font-text); cursor: pointer; }
-.fs-step-tabs button > span:last-child { display: none; }
-.fs-step-tabs button:hover { color: #fff; }
-.fs-step-tabs [aria-selected="true"] { border-color: var(--color-accent); background: #ffffff09; color: #fff; }
-.fs-step-panel { display: grid; gap: var(--space-6); align-items: center; padding: var(--space-6); border: 1px solid #ffffff17; border-top: 0; background: #ffffff09; }
-.fs-step-panel h3 { font-size: 25px; font-weight: 800; letter-spacing: var(--tracking-title); }
-.fs-step-moves { display: flex; justify-content: space-between; margin-top: var(--space-6); }
-.fs-step-moves .fs-link { min-height: 32px; font-size: 15px; }
-.fs-ready { color: var(--color-accent); font-weight: 700; }
-
-/* 6. Four strips whose lower edge points to the next one. */
-.is-strip li { --point: 14px; position: relative; display: grid; grid-template-columns: 34px minmax(0, 1fr); padding: calc(var(--space-5) + var(--point)) var(--space-6) var(--space-6); margin-top: calc(4px - var(--point)); background: #ffffff0d; clip-path: polygon(0 0, 50% var(--point), 100% 0, 100% calc(100% - var(--point)), 50% 100%, 0 calc(100% - var(--point))); }
-.is-strip li:nth-child(even) { background: #ffffff17; }
-.is-strip li:first-child { margin-top: 0; padding-top: var(--space-6); clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--point)), 50% 100%, 0 calc(100% - var(--point))); }
-.is-strip .fs-step-number { font: 800 var(--size-question)/1.3 var(--font-text); }
 
 /* The footer of Exile Market: its headings on a blade with a cut corner. */
 .fs-footer { position: relative; isolation: isolate; padding: var(--space-10) 0 var(--space-8); color: var(--color-weak); font-size: var(--size-label); }
@@ -339,22 +225,16 @@ html { scroll-padding-bottom: 90px; }
 @media (min-width: 640px) {
   .fs-tiles { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
   .fs-heading { --bleed: 70px; }
-  .is-cards, .is-windows { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .is-numbers li { grid-template-columns: 120px minmax(0, 1fr); }
-  .is-numbers .fs-step-number { font-size: 92px; }
-  .is-numbers h3 { font-size: 32px; }
-  .fs-step-tabs button > span:last-child { display: inline; }
-  .fs-step-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); padding: var(--space-8); }
   .fs-weapon img { width: calc(100% - var(--bleed)); }
   .fs-chip { font-size: 15px; }
   .fs-themes .fs-tile-name { font-size: var(--size-tile); }
   .fs-acts img { aspect-ratio: 20 / 11; }
   .fs-gear .fs-tile-name { letter-spacing: 0; }
   .fs-themes .fs-tile-art { min-height: 150px; }
-  .fs-footer-columns { grid-template-columns: repeat(2, max-content); }
+  .fs-footer-columns { grid-template-columns: repeat(3, max-content); }
 }
 @media (min-width: 1000px) {
-  :root { --size-display: 54px; --size-group: 44px; --size-question: 20px; --size-label: 15px; --size-tile: 13px; --drop-scale: .52; }
+  :root { --size-watermark: 150px; --size-display: 54px; --size-group: 44px; --size-question: 20px; --size-label: 15px; --size-tile: 13px; --drop-scale: .52; }
   .fs-phone-note { display: none; }
   .fs-hero { padding: var(--space-10) 0 var(--space-12); }
   .fs-hero p { font-size: 18px; }

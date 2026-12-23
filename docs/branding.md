@@ -44,13 +44,14 @@ Decided by the owner on 2026-12-23:
 - The titles of the groups are 44 px high on a computer, 35 px on a phone.
 - **The download button is attached under the preview**, as its lower edge, without a gap.
 - The field of « Your items » can't be resized by the visitor.
-- **The footer** has no line above it, and its honeycomb fades in from the top, as the one of the header fades out. Its texts are short: no name of a service in brackets after a link, one line for the base (« Built on NeverSink’s loot filter for PoE2 – MIT licence »), then the affiliation and the trademark on a line each, no full stop at the end of a line.
+- **The footer** has three headings with their links, « Legal », « Project » and « Other tools » (Exile Market and Pathweaver, their names alone, in the words of the footer of Exile Market; owner, 2026-12-23). It has no line above it, and its honeycomb fades in from the top, as the one of the header fades out. Its texts are short: no name of a service in brackets after a link, one line for the base (« Built on NeverSink’s loot filter for PoE2 – MIT licence »), then the affiliation and the trademark on a line each, no full stop at the end of a line.
 - The band of the install guide keeps its background for now.
 - **The full beige download button, the ground of the theme behind the preview, the honeycomb at the top and in the footer only**: recommended by Claude Code, shown twice, taken without a remark of the owner.
 - The names of the themes are in capitals on their tiles.
 - **The Ko-fi link is the thin line above the header**, as on Exile Market, « Filtersmith is free. Support it on Ko-fi », still shown only once the professional legal notice is written; the line supporting NeverSink is a link of the footer.
 - **No shards** behind the first screen.
 - **The preview and its download button follow the whole page** (owner, 2026-12-23): on a computer, held at the middle of the screen from the first question to the end of the install guide, which stays in the left column; on a phone, the button alone stays at the foot of the screen, and the preview keeps its place after the questions.
+- **The slider of the loot level is a thread**: a line of 1 px, seven cream marks and a bar of 3 × 23 px, with the hand of the level slider of Pathweaver (it lifts, leaves its ghost and a short trail, then settles) (owner, 2026-12-23).
 - **The questions carry no number.** The steps of the install guide keep theirs, since their order matters.
 - **The header holds EN and FR**, on the right; the language shown is written in beige and in a heavier weight, without a background.
 - « Endgame » rather than « Maps (atlas) »; « ACTS » in capitals on the tiles of the campaign.
@@ -58,11 +59,13 @@ Decided by the owner on 2026-12-23:
 - **A link is never underlined**: it is told by its beige and its weight.
 - **Real images of the game**: the acts, the classes (the portraits of Pathweaver), an example of each weapon, the waystones, and a different ground of the game behind each of the three themes.
 - « Add your items »: the title alone says that it is a choice, without « Optional »; the shortcuts are in a bold monospace, without brackets (« Paste an item here with **Ctrl+V** »); the items added are rows of two backgrounds barely apart, with some padding, without lines between them, and without a counter (the limit of 20 is only said once reached). The field never shows the copied text, nor a scroll bar: only the name of the item, « **Recurve Bow** pasted », for a moment, then its hint again; what isn’t an item is refused in one short line, on a phone too (owner, 2026-12-23).
-- **The install guide has one version per system**: Windows, Linux, Mac; the four steps and nothing else, each a short order and one line, the path copied with a click.
+- **The install guide has one version per system**: Windows, Linux, Mac; the four steps and nothing else, each a short order and one line, the path copied with a click. Everything stands on the left edge, with room between the steps, a thin arrow pointing down from one to the next, and the number in cream as a watermark; the last step names the file of the stage chosen in the first question (owner, 2026-12-23).
 
-Open, compared on the page: the slider of the loot level, six drawings with the hand of the level slider of Pathweaver, finer and in cream (`docs/mockups/home/js/sliders.js`); the logo, nine variants of « The labels », an F made of loot labels chosen by the owner (`docs/mockups/home/js/logos.js`, side by side on [docs/mockups/logo.html](mockups/logo.html)); the layout of the four steps of the install guide, six variants (`docs/mockups/home/js/steps.js`). Open, not on the page: how to put the answers back to the defaults (the owner took the button off on 2026-12-23 until its place is found).
+Open, compared on the page: where the number of an install step stands as a watermark, three ways (`docs/mockups/home/js/steps.js`), and the height of the texts in the cards and in the download button, tuned by eye with two sliders from the measured middle (as much room above the capitals as below: 13 px in a card, 21 px in the button). Open, not on the page: how to put the answers back to the defaults (the owner took the button off on 2026-12-23 until its place is found).
 
 ## Logo
+
+The logo is « The labels » (owner, 2026-12-23): an F made of loot labels, a white stem, the first label in Cream, the second in white, the last at 30 %, hidden by the filter; every end is cut at the angle of the tags of the footer (`docs/mockups/home/js/logo.js`). In the header, 26 px beside the name in capitals.
 
 <!-- Which variant where (header, footer, favicon, card), the minimum size, the clear space. -->
 
@@ -119,6 +122,7 @@ Decided with the owner on 2026-12-18:
 - **Icons drawn for the tiles** (2026-12-23): the owner wants the real images of the game, which make the page alive.
 - **The swords, the common spears and the mixed set** as separators, the weapons coming from the left or from both sides, a weapon higher than its title, Atziri's Contempt on « Your items », « Optional » in every form (a tag, a small line, after the title in grey), the ten other ways to bring in the titles (Glide, Mist, Engraving, Unsheathed, Echoes, Impact, Slash, Forge, Honeycomb, Loot drop), the notes under the install guide (one filter only, the next filter, no update by themselves), the outlined download button, the plain preview, the honeycomb behind the whole page (2026-12-23).
 - **The eight other logos of the first round** (the cell, the stamp, the one that matters, the sieve, the filter blade, the hammer, the anvil, the drop), the owner keeping « The labels »; the filter blade was liked, but it recalls FilterBlade, the site of NeverSink (2026-12-23).
+- **The eight variants of « The labels »** (two labels, the hidden label, tempered, one piece, in the cell, leaning, the list, the beam), **the five other sliders** (filled thread, named levels, cells, the loot left, torch) and **the other layouts of the install steps** (cards, big numbers, small screens, one at a time, strip), and the numbers in hexagons (2026-12-23).
 - **The box « Enjoying Filtersmith? »** beside the install guide, and the first title « Forge your PoE2 loot filter in a minute. » with its line on the nine questions (2026-12-23).
 - **« Forget my answers »** (2026-12-23): a player doesn't know what it does. **« Reset to defaults » beside the first title**, shown once an answer has changed, with « Undo » after it: taken off the same day, its wording liked, its place to find.
 - **The beiges Sand** `#e0c9a6`, **Gold** `#d8b67e` **and Clay** `#cfae92`, **the shards of Exile Market and its square grid** (2026-12-23).

@@ -1,10 +1,12 @@
 // The page itself: drawn once, then only what an answer changes is updated, so that the focus stays.
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
-// The open decisions of the viewer: the slider, the logo of the header and the layout of the steps.
-let sliderShown = params.get("slider") in SLIDERS ? params.get("slider") : "thread";
-let stepsLayout = params.get("steps") in STEPS ? params.get("steps") : "timeline";
-let logoShown = params.get("logo") in LOGOS ? params.get("logo") : "labels";
+// The open decision of the viewer: the watermark of the install steps.
+let watermark = params.get("watermark") in WATERMARKS ? params.get("watermark") : "left";
+// How far down the text of the cards and of the button is moved, in pixels, to sit at the middle by eye.
+const NUDGES = { cards: "--nudge-cards", button: "--nudge-button" };
+const nudge = (name, value) => root.style.setProperty(NUDGES[name], `${value}px`);
+for (const name of Object.keys(NUDGES)) if (params.has(name) && Number.isFinite(Number(params.get(name)))) nudge(name, Number(params.get(name)));
 let lang = params.get("lang") === "fr" ? "fr" : "en";
 let text = TEXTS[lang];
 let state = structuredClone(params.get("answers") === "suggested" ? SUGGESTED : SAMPLE);
@@ -14,7 +16,7 @@ const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
 const tile = (type, name, value, label, art) => `<label class="fs-tile"><input type="${type}" name="${name}" value="${value}">
-  <span class="fs-tile-art">${art}</span><span class="fs-tile-name">${label}</span></label>`;
+  <span class="fs-tile-art">${art}</span><span class="fs-tile-name"><span>${label}</span></span></label>`;
 const choice = (type, name, value, label) => `<label class="fs-choice"><input type="${type}" name="${name}" value="${value}"><span>${label}</span></label>`;
 const image = (file) => `<img src="home/images/${file}.webp" alt="" loading="lazy" decoding="async">`;
 // `kind`: portraits, acts, waystones or gear; `phone`: the columns at phone width.
@@ -39,7 +41,7 @@ const pasteHow = () => `${text.pasteHere} <kbd>${/Mac/.test(agent) ? "⌘V" : "C
 const page = () => `
 <aside class="fs-donation" aria-label="${text.support}"><p><span>${text.free}</span> <a href="#top">${text.supportIt}</a></p></aside>
 <div class="fs-top" id="top">${hexagons("hexagons-top")}
-  <header class="fs-header fs-wrap"><a class="fs-logo" href="#top">${logo(logoShown)}Filtersmith</a>
+  <header class="fs-header fs-wrap"><a class="fs-logo" href="#top">${logo()}Filtersmith</a>
     <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
   <section class="fs-hero fs-wrap"><h1><span class="fs-game">Path of Exile 2</span> ${text.title}</h1><p>${text.lead}</p><p class="fs-phone-note">${text.phoneNote}</p></section></div>
 <main>
@@ -60,7 +62,7 @@ const page = () => `
         ${question("craft", text.craft, `<span id="craft-hint"></span>`, choices("radio", "craft", [["yes", text.yes], ["no", text.no]]))}
         ${question("scrolls", text.scrolls, text.scrollsHint, choices("radio", "scrolls", [["show", text.show], ["discreet", text.discreet], ["hide", text.hide]]))}
         ${question("amount", text.level, text.levelHint, `
-          ${slider(sliderShown)}<div class="fs-level" id="level" aria-live="polite"></div>`)}
+          ${slider()}<div class="fs-level" id="level" aria-live="polite"></div>`)}
       </section>
       <section class="fs-group">${heading(text.groups.look, WEAPONS.look)}
         ${question("theme", text.theme, text.themeHint, `<div class="fs-tiles fs-themes" style="--columns:3;--phone:3">${THEMES.map(themeTile).join("")}</div>`)}
@@ -87,17 +89,22 @@ const page = () => `
   <div class="fs-footer-columns">
     <div><h2>${text.legal}</h2><ul><li><a href="#top">${text.legalNotice}</a></li></ul></div>
     <div><h2>${text.project}</h2><ul><li><a href="#top">${text.report}</a></li><li><a href="#top">${text.neversink}</a></li><li><a href="#top">${text.patreon}</a></li></ul></div>
+    <div><h2>${text.tools}</h2><ul><li><a href="https://exile-market.sylent.tools/${lang === "fr" ? "fr/" : ""}" target="_blank" rel="noopener">Exile Market</a></li><li><a href="https://pathweaver.sylent.tools" target="_blank" rel="noopener">Pathweaver</a></li></ul></div>
   </div>
   <div class="fs-footer-notes"><p>${text.built}</p><p>${text.affiliation}</p></div>
   <p class="fs-brand"><a class="fs-logo" href="#top">Filtersmith</a><br>${text.by}</p>
 </div></footer>`;
 
 let system = params.get("system") ?? (/Mac/.test(agent) ? "mac" : /Linux|X11/.test(agent) && !/Android/.test(agent) ? "linux" : "windows");
+// The last step names the file of the stage chosen in the first question.
+const nameFile = () => { $("#steps [data-file]").textContent = STAGES[stageIndex(state)].file.replace(".filter", ""); };
 // The system of the visitor is chosen for them; the guide of the two others stays one click away.
 const showSystem = (chosen) => {
   system = chosen;
   $(`input[name=system][value=${system}]`).checked = true;
-  $("#steps").innerHTML = drawSteps(system, stepsLayout);
+  $("#steps").innerHTML = drawSteps(system);
+  $("#steps").dataset.watermark = watermark;
+  nameFile();
 };
 
 function syncInputs() {
@@ -135,6 +142,7 @@ function update() {
   root.style.setProperty("--ground-image", groundOf(state.theme));
   $("#preview-title").innerHTML = `${text.preview} <span>${text.themes[state.theme]} · ${name}</span>`;
   $("#drops").innerHTML = exampleDrops(state).map((drop) => dropLabel(drop, theme)).join("");
+  if ($("#steps [data-file]")) nameFile();
   $("#one-file").textContent = `${stage.file} · 290 ${text.kb}`;
   $("#items").innerHTML = state.items.map((item, index) => `<li><span>${text.rarities[item.rarity] ?? item.rarity} · <b>${item.base}</b></span><button type="button" class="fs-link" data-remove="${index}" aria-label="${text.remove} ${item.base}">${text.remove}</button></li>`).join("");
 }
@@ -194,7 +202,7 @@ function draw() {
 draw();
 document.addEventListener("change", ({ target }) => {
   const { name, value, checked } = target;
-  if (name === "system") { stepShown = 0; return showSystem(value); }
+  if (name === "system") return showSystem(value);
   if (name === "place") state.stage = STAGES.find((stage) => stage.place === value).id;
   else if (name === "classes" || name === "weapons" || name === "defences") {
     state[name] = $$(`input[name=${name}]:checked`).map((input) => input.value);
@@ -228,12 +236,6 @@ document.addEventListener("click", (event) => {
     $(`[data-lang=${lang}]`).focus({ preventScroll: true });
     return;
   }
-  const step = target.closest?.("[data-step]");
-  if (step) {
-    stepShown = Number(step.dataset.step);
-    showSystem(system);
-    $(`.fs-step-tabs [data-step="${stepShown}"]`).focus({ preventScroll: true });
-  }
   const path = target.closest?.("[data-copy]");
   if (path) navigator.clipboard?.writeText(path.dataset.copy).then(() => {
     path.lastChild.textContent = text.copied;
@@ -257,8 +259,7 @@ document.addEventListener("click", (event) => {
   }
 });
 // The viewer changes a variant without reloading, and shows what it changes.
-window.setSteps = (_, value) => { stepsLayout = value; showSystem(system); $("#install").scrollIntoView({ block: "start", behavior: "instant" }); };
-window.setLogo = (_, value) => { logoShown = value; $(".fs-header .fs-mark").outerHTML = logo(value); scrollTo({ top: 0, behavior: "instant" }); };
-window.setSlider = (_, value) => { sliderShown = value; $(".fs-slider").outerHTML = slider(value); sliderLevel = null; update(); $("#amount").scrollIntoView({ block: "center", behavior: "instant" }); };
+window.setWatermark = (_, value) => { watermark = value; showSystem(system); $("#install").scrollIntoView({ block: "start", behavior: "instant" }); };
+window.setNudge = nudge;
 window.setLang = (_, value) => { lang = value; draw(); };
 window.setAnswers = (_, which) => { state = structuredClone(which === "suggested" ? SUGGESTED : SAMPLE); update(); };
