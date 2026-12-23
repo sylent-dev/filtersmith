@@ -17,8 +17,8 @@ const choice = (type, name, value, label) => `<label class="fs-choice"><input ty
 const image = (file) => `<img data-image="${file}" alt="" decoding="async">`;
 // `kind`: portraits, acts, waystones or gear; `phone`: the columns at phone width.
 const tiles = (kind, type, name, entries, columns, phone = 4) => `<div class="fs-tiles fs-${kind}" style="--columns:${columns};--phone:${phone}">${entries.map(([value, label]) => tile(type, name, value, label, image(kind === "portraits" ? `class-${value}` : value))).join("")}</div>`;
-const question = (id, title, hint, body, several = "") => `<div class="fs-question" role="group" aria-labelledby="${id}">
-  <h3 id="${id}"><span class="fs-title">${title}</span>${several ? `<span class="fs-count" data-count="${several}"></span>` : ""}</h3>
+const question = (id, title, hint, body) => `<div class="fs-question" role="group" aria-labelledby="${id}">
+  <h3 id="${id}"><span class="fs-title">${title}</span></h3>
   ${hint ? `<p class="fs-hint">${hint}</p>` : ""}${body}</div>`;
 const named = (keys, labels) => keys.map((key) => [key, labels[key]]);
 const choices = (type, name, entries) => `<div class="fs-choices">${entries.map(([value, label]) => choice(type, name, value, label)).join("")}</div>`;
@@ -41,10 +41,10 @@ const tool = () => `<form class="fs-questions" onsubmit="return false">
           <div data-place="campaign">${tiles("acts", "radio", "stage", stagesOf("campaign"), 2, 1)}</div>
           <div data-place="maps">${tiles("waystones", "radio", "stage", stagesOf("maps"), 4)}</div>
           <p class="fs-note">${text.allStages}</p>`)}
-        ${question("class", text.class, text.classHint, tiles("portraits", "checkbox", "classes", named(Object.keys(CLASSES), text.classes), 5, 3), "classes")}
+        ${question("class", text.class, text.classHint, tiles("portraits", "checkbox", "classes", named(Object.keys(CLASSES), text.classes), 5, 3))}
         ${question("weapon", text.weapon, text.weaponHint, `<h4>${text.mainHand}</h4>${tiles("gear", "checkbox", "weapons", named(Object.keys(MAIN_HAND), text.weapons), 7)}
-          <h4>${text.offHand}</h4>${tiles("gear", "checkbox", "weapons", named(Object.keys(OFF_HAND), text.weapons), 7)}`, "weapons")}
-        ${question("defence", text.defence, text.defenceHint, choices("checkbox", "defences", named(DEFENCES, text.defences)), "defences")}
+          <h4>${text.offHand}</h4>${tiles("gear", "checkbox", "weapons", named(Object.keys(OFF_HAND), text.weapons), 7)}`)}
+        ${question("defence", text.defence, text.defenceHint, choices("checkbox", "defences", named(DEFENCES, text.defences)))}
       </section>
       <section class="fs-group">${heading(text.groups.loot, WEAPONS.loot)}
         ${question("league", text.league, text.leagueHint, choices("radio", "league", [["trade", text.trade], ["ssf", text.ssf]]))}
@@ -76,7 +76,7 @@ const tool = () => `<form class="fs-questions" onsubmit="return false">
 const pageOf = (name) => `home-site.html?${new URLSearchParams({ lang, state: name })}`;
 const HOME = "answers";
 
-const homeTitle = () => `<section class="fs-hero fs-wrap"><h1><span class="fs-game">Path of Exile 2</span> ${text.title}</h1><p>${text.lead}</p>${discordMessage()}<p class="fs-phone-note">${text.phoneNote}</p></section>`;
+const homeTitle = () => `<section class="fs-hero fs-wrap"><h1><span class="fs-game${discordTyped ? "" : " is-arriving"}">Path of Exile 2</span> ${text.title}</h1><p>${text.lead}</p>${discordMessage()}<p class="fs-phone-note">${text.phoneNote}</p></section>`;
 const homePage = () => `<main>
   <div class="fs-columns fs-wrap">
     ${moment.noScript ? `<section class="fs-no-script"><p>${text.noScript}</p><p><a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">${text.noScriptTake}</a></p></section>` : tool()}
@@ -176,10 +176,6 @@ function update() {
   $("#level").innerHTML = `<strong>${name}</strong> <em>${state.shift ? text.changed : text.suggestedFor(text.stages[stage.id])}</em><p>${hides}<br>${forWhom}</p>${
     state.shift ? `<p>${text.allMove}</p><button type="button" class="fs-link" id="reset-level">${text.backTo(LEVELS[stageIndex(state)])}</button>` : ""}`;
   $("#craft-hint").textContent = state.league === "ssf" ? text.craftSsf : text.craftHint;
-  for (const counter of $$("[data-count]")) {
-    const count = state[counter.dataset.count].length;
-    counter.innerHTML = count ? `${text.chosen(count)} <button type="button" class="fs-link" data-clear="${counter.dataset.count}">${text.clear}</button>` : "";
-  }
   const theme = FILTER_THEMES[state.theme];
   $(".fs-preview").dataset.ground = state.theme;
   watchImages();
@@ -246,8 +242,8 @@ let resetting = false;
 let redrawing = false;
 const drawReset = () => {
   $("#reset").innerHTML = beforeReset
-    ? `<span role="status">${text.resetDone}</span> <button type="button" class="fs-link" id="undo-reset">${text.undo}</button>`
-    : `<button type="button" class="fs-link" id="reset-all">${text.reset}</button>`;
+    ? `<button type="button" class="fs-button" id="undo-reset">${text.undo}</button> <span role="status">${text.resetDone}</span>`
+    : `<button type="button" class="fs-button" id="reset-all">${text.reset}</button>`;
 };
 
 // Drawn again in the other language: the answers and the place in the page are kept.
@@ -323,8 +319,7 @@ document.addEventListener("click", (event) => {
     path.lastChild.textContent = text.copied;
     setTimeout(() => { path.lastChild.textContent = text.copy; }, 1600);
   });
-  const { clear, remove } = target.dataset ?? {};
-  if (clear) { state[clear] = []; answered(); }
+  const { remove } = target.dataset ?? {};
   if (remove) { state.items.splice(Number(remove), 1); answered(); }
   if (target.id === "reset-all" || target.id === "undo-reset") {
     const undone = beforeReset;
