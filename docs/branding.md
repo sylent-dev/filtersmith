@@ -64,6 +64,17 @@ Decided by the owner on 2026-12-23:
 - « Add your items »: the title alone says that it is a choice, without « Optional »; the shortcuts are in a bold monospace, without brackets (« Paste an item here with **Ctrl+V** »); the items added are rows of two backgrounds barely apart, with some padding, without lines between them, and without a counter (the limit of 20 is only said once reached). The field never shows the copied text, nor a scroll bar: only the name of the item, « **Recurve Bow** pasted », for a moment, then its hint again; what isn’t an item is refused in one short line, on a phone too (owner, 2026-12-23).
 - **The install guide has one version per system**: Windows, Linux, Mac; the four steps and nothing else, each a short order and one line, the path copied with a click. Everything stands on the left edge; one thin spear in cream at 13 % runs behind the four steps, its shaft a line of 1 px, its point (23 × 50 px, one half in the shade) under the last one, as the weapons behind the titles; the number is a watermark on the right, the four centred on one axis, clear of the path to copy (540 px wide at most), in cream at 13 %, 84 px high on a computer and 68 px on a phone; the last step names the file of the stage chosen in the first question (owner, 2026-12-23).
 
+Decided by the owner on 2026-12-23, on the states of the page (step 7b-1; the list « State of the page » of the mock-up; what each one says: [specs.md, Home page](../specs.md#home-page-)):
+
+- **What happens to the download is said under its button**, never between it and the preview: white for what is done, cream and bold for what comes next, `--color-error` for a failure; the names left out in a box of small text with a cream line on its left, as the card of the loot level.
+- **A failure turns the big button into « Try again »**, rather than a second button beside one turned off.
+- **At the foot of a phone, the messages are short**: no name of a file, one line each, on a full background, so that the page doesn’t show through.
+- **« Welcome back » is one line in cream above the first title**, without a box.
+- **Without JavaScript, the message takes the place of the questions**, on `--color-surface`, with a cream line on its left.
+- The reasons of a refused item are 14 px high on a phone, one line even at 320 px, without a full stop.
+- **Checked on the owner’s phone** (a Poco, Firefox, 2026-12-23): nothing to change.
+- **An image is loaded when the page comes near it** (`docs/mockups/home/js/images.js`; the weight: [specs.md, Constraints](../specs.md#constraints)); the acts and the grounds are WebP at the quality 60.
+
 ## Logo
 
 The logo is « The labels » (owner, 2026-12-23): an F made of loot labels, a white stem, the first label in Cream, the second in white, the last at 30 %, hidden by the filter; every end is cut at the angle of the tags of the footer (`docs/mockups/home/js/logo.js`). In the header, 26 px beside the name in capitals.
@@ -127,6 +138,7 @@ Decided with the owner on 2026-12-18:
 - **The box « Enjoying Filtersmith? »** beside the install guide, and the first title « Forge your PoE2 loot filter in a minute. » with its line on the nine questions (2026-12-23).
 - **« Forget my answers »** (2026-12-23): a player doesn't know what it does. **« Reset to defaults » beside the first title**, shown once an answer has changed, with « Undo » after it: taken off the same day, its wording liked; it went after the items.
 - **The beiges Sand** `#e0c9a6`, **Gold** `#d8b67e` **and Clay** `#cfae92`, **the shards of Exile Market and its square grid** (2026-12-23).
+- **« Try again » beside the download button turned off**, “Now install them: 4 steps, just below ↓” and the name of the file at the foot of a phone (2026-12-23): one dead button, and a foot that took a third of the screen.
 - **Ten themes of the filter** (2026-12-19), kept on the page of the themes and in the backlog for later: slate, moss (normal); ember, frost, royal velvet (high); neon, inferno, signal (explosive); abyss, phosphor (fun). The owner preferred dark fantasy, ink and vellum and grimoire; each theme kept costs its test in the game.
 - **NeverSink's font sizes as they are**, and the « strong » scale (2026-12-19): NeverSink's sizes are almost all at 40 or 42, so the size barely tells the rarity; the strong scale risks unreadable common drops at 1080p.
 - **NeverSink's beams as they are**, and the beams for the red tier only (2026-12-19): the brief keeps the beams for the very large drops, and a `Temp` beam still signals the drop.

@@ -3,7 +3,9 @@ const root = document.documentElement;
 const params = new URLSearchParams(location.search);
 let lang = params.get("lang") === "fr" ? "fr" : "en";
 let text = TEXTS[lang];
-let state = structuredClone(params.get("answers") === "suggested" ? SUGGESTED : SAMPLE);
+// The state of the page the viewer asks for (js/states.js): the answers, and what happened.
+let shown = params.get("state") in STATES ? params.get("state") : "answers";
+let { answers: state, moment } = stateOf(shown);
 
 const agent = navigator.userAgent;
 const $ = (selector) => document.querySelector(selector);
@@ -12,10 +14,9 @@ const $$ = (selector) => [...document.querySelectorAll(selector)];
 const tile = (type, name, value, label, art) => `<label class="fs-tile"><input type="${type}" name="${name}" value="${value}">
   <span class="fs-tile-art">${art}</span><span class="fs-tile-name"><span>${label}</span></span></label>`;
 const choice = (type, name, value, label) => `<label class="fs-choice"><input type="${type}" name="${name}" value="${value}"><span>${label}</span></label>`;
-const image = (file) => `<img src="home/images/${file}.webp" alt="" loading="lazy" decoding="async">`;
+const image = (file) => `<img data-image="${file}" alt="" decoding="async">`;
 // `kind`: portraits, acts, waystones or gear; `phone`: the columns at phone width.
 const tiles = (kind, type, name, entries, columns, phone = 4) => `<div class="fs-tiles fs-${kind}" style="--columns:${columns};--phone:${phone}">${entries.map(([value, label]) => tile(type, name, value, label, image(kind === "portraits" ? `class-${value}` : value))).join("")}</div>`;
-const groundOf = (theme) => `url(${new URL(`home/images/ground-${theme}.webp`, location.href)})`;
 const question = (id, title, hint, body, several = "") => `<div class="fs-question" role="group" aria-labelledby="${id}">
   <h3 id="${id}"><span class="fs-title">${title}</span>${several ? `<span class="fs-count" data-count="${several}"></span>` : ""}</h3>
   ${hint ? `<p class="fs-hint">${hint}</p>` : ""}${body}</div>`;
@@ -27,20 +28,14 @@ const themeTile = (id) => {
   const rows = FILTER_THEMES[id].rows;
   const chip = (row, label) => `<i class="fs-chip" style="font-style:normal;color:${rows[row].text};background:${rows[row].background};border-color:${rows[row].border}">${label}</i>`;
   return tile("radio", "theme", id, text.themes[id], ["majorCurrency", "unique", "gem", "waystone"].map((row, index) => chip(row, text.chips[index])).join(""))
-    .replace('class="fs-tile-art"', `class="fs-tile-art" style="--ground-image:${groundOf(id)}"`);
+    .replace('class="fs-tile-art"', `class="fs-tile-art" data-ground="${id}"`);
 };
 
-const pasteHow = () => `${text.pasteHere} <kbd>${/Mac/.test(agent) ? "⌘V" : "Ctrl+V"}</kbd>`;
+const pasteHow = () => full() ? text.full : `${text.pasteHere} <kbd>${/Mac/.test(agent) ? "⌘V" : "Ctrl+V"}</kbd>`;
 
-const page = () => `
-<aside class="fs-donation" aria-label="${text.support}"><p><span>${text.free}</span> <a href="#top">${text.supportIt}</a></p></aside>
-<div class="fs-top" id="top">${hexagons("hexagons-top")}
-  <header class="fs-header fs-wrap"><a class="fs-logo" href="#top">${logo()}Filtersmith</a>
-    <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
-  <section class="fs-hero fs-wrap"><h1><span class="fs-game">Path of Exile 2</span> ${text.title}</h1><p>${text.lead}</p>${discordMessage()}<p class="fs-phone-note">${text.phoneNote}</p></section></div>
-<main>
-  <div class="fs-columns fs-wrap">
-    <form class="fs-questions" onsubmit="return false">
+// What needs JavaScript: the questions, the preview and the download.
+const tool = () => `<form class="fs-questions" onsubmit="return false">
+      ${moment.welcome ? `<p class="fs-welcome">${text.welcome}</p>` : ""}
       <section class="fs-group">${heading(text.groups.character)}
         ${question("where", text.where, "", `${choices("radio", "place", [["campaign", text.campaign], ["maps", text.endgame]])}
           <div data-place="campaign">${tiles("acts", "radio", "stage", stagesOf("campaign"), 2, 1)}</div>
@@ -70,12 +65,22 @@ const page = () => `
       </section>
     </form>
     <aside class="fs-side">
-      <section class="fs-preview" aria-labelledby="preview-title"><h2 id="preview-title"></h2><ul class="fs-drops" id="drops"></ul><p class="fs-legend">${text.legend}</p></section>
+      <section class="fs-preview" aria-labelledby="preview-title" data-ground><h2 id="preview-title"></h2><ul class="fs-drops" id="drops"></ul><p class="fs-legend">${text.legend}</p></section>
       <section class="fs-download" aria-labelledby="download">
         <button type="button" class="fs-cta" id="download"><span>${text.download}</span></button>
-        <p class="fs-file" id="zip">${text.downloadFile}</p><p class="fs-done" id="done" aria-live="polite"></p></section>
-      <p class="fs-one"><a href="#install" id="one">${text.one}</a><br><span class="fs-file" id="one-file"></span></p>
-    </aside>
+        <div class="fs-result" id="result" aria-live="polite"></div><p class="fs-file" id="zip">${text.downloadFile}</p></section>
+      <p class="fs-one"><button type="button" class="fs-link" id="one">${text.one}</button><br><span class="fs-file" id="one-file"></span></p>
+    </aside>`;
+
+const page = () => `
+<aside class="fs-donation" aria-label="${text.support}"><p><span>${text.free}</span> <a href="#top">${text.supportIt}</a></p></aside>
+<div class="fs-top" id="top">${hexagons("hexagons-top")}
+  <header class="fs-header fs-wrap"><a class="fs-logo" href="#top">${logo()}Filtersmith</a>
+    <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
+  <section class="fs-hero fs-wrap"><h1><span class="fs-game">Path of Exile 2</span> ${text.title}</h1><p>${text.lead}</p>${discordMessage()}<p class="fs-phone-note">${text.phoneNote}</p></section></div>
+<main>
+  <div class="fs-columns fs-wrap">
+    ${moment.noScript ? `<section class="fs-no-script"><p>${text.noScript}</p><p><a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">${text.noScriptTake}</a></p></section>` : tool()}
     <section class="fs-band" id="install"><div class="fs-install">${heading(text.install, WEAPONS.install)}
       <div role="radiogroup" aria-label="${text.system}">${choices("radio", "system", Object.entries(SYSTEMS))}</div><div id="steps"></div></div></section>
   </div>
@@ -91,6 +96,7 @@ const page = () => `
   <p class="fs-brand"><a class="fs-logo" href="#top">Filtersmith</a><br>${text.by}</p>
 </div></footer>`;
 
+
 let system = params.get("system") ?? (/Mac/.test(agent) ? "mac" : /Linux|X11/.test(agent) && !/Android/.test(agent) ? "linux" : "windows");
 // The last step names the file of the stage chosen in the first question.
 const nameFile = () => { $("#steps [data-file]").textContent = STAGES[stageIndex(state)].file.replace(".filter", ""); };
@@ -98,7 +104,7 @@ const nameFile = () => { $("#steps [data-file]").textContent = STAGES[stageIndex
 const showSystem = (chosen) => {
   system = chosen;
   $(`input[name=system][value=${system}]`).checked = true;
-  $("#steps").innerHTML = drawSteps(system);
+  $("#steps").innerHTML = drawSteps(system, moment.alone);
   nameFile();
 };
 
@@ -116,7 +122,35 @@ function syncInputs() {
   for (const block of $$("[data-place]")) block.hidden = block.dataset.place !== place;
 }
 
+// The button and what is said under it: nothing yet, the files being built, downloaded (with what was
+// left out of them), or not built. The button of the failure is the big one, which tries again.
+const report = () => `<a href="https://github.com/sylent-dev/filtersmith/issues" target="_blank" rel="noopener">${text.report}</a>`;
+function drawDownload() {
+  const { download, alone, leftOut } = moment;
+  $("#download").disabled = download === "building";
+  $("#download span").textContent = { building: text.building, done: text.again, notLoaded: text.tryAgain }[download] ?? text.download;
+  $("#zip").hidden = Boolean(download);
+  const file = alone ? STAGES[stageIndex(state)].file : "filtersmith-filters.zip";
+  const warnings = leftOut ? [text.leftOutRule(text.leftOutRuleName), text.leftOutItem("Patched Ring")] : [];
+  $("#result").innerHTML = {
+    done: `<p>${text.done}<span class="fs-done-file"> · ${file}</span></p><p><a class="fs-next" href="#install">${alone ? text.doneOneNext : text.doneNext}</a></p>${
+      warnings.length ? `<ul class="fs-warnings">${warnings.map((warning) => `<li>${warning}</li>`).join("")}</ul>` : ""}`,
+    notLoaded: `<p class="is-error">${text.notLoaded}</p><p>${report()}</p>`,
+    notBuilt: `<p class="is-error">${text.notBuilt}</p><p>${report()}</p>`,
+  }[download] ?? "";
+}
+function download(alone) {
+  moment = { ...moment, download: "building", alone, leftOut: false };
+  drawDownload();
+  setTimeout(() => { moment.download = "done"; drawDownload(); showSystem(system); }, 900);
+}
+
+const full = () => state.items.length >= 20;
+const itemLine = (item, index) => `<li><span>${text.rarities[item.rarity] ?? item.rarity} · <b>${item.base}</b>${
+  item.rarity === "Unique" ? `<small>${text.everyUnique}</small>` : ""}</span><button type="button" class="fs-link" data-remove="${index}" aria-label="${text.remove} ${item.base}">${text.remove}</button></li>`;
+
 function update() {
+  if (moment.noScript) return;
   if (!resetting && !redrawing) beforeReset = null;
   drawReset();
   syncInputs();
@@ -136,46 +170,60 @@ function update() {
     counter.innerHTML = count ? `${text.chosen(count)} <button type="button" class="fs-link" data-clear="${counter.dataset.count}">${text.clear}</button>` : "";
   }
   const theme = FILTER_THEMES[state.theme];
-  root.style.setProperty("--ground-image", groundOf(state.theme));
+  $(".fs-preview").dataset.ground = state.theme;
+  watchImages();
   $("#preview-title").innerHTML = `${text.preview} <span>${text.themes[state.theme]} · ${name}</span>`;
   $("#drops").innerHTML = exampleDrops(state).map((drop) => dropLabel(drop, theme)).join("");
   if ($("#steps [data-file]")) nameFile();
   $("#one-file").textContent = `${stage.file} · 290 ${text.kb}`;
-  $("#items").innerHTML = state.items.map((item, index) => `<li><span>${text.rarities[item.rarity] ?? item.rarity} · <b>${item.base}</b></span><button type="button" class="fs-link" data-remove="${index}" aria-label="${text.remove} ${item.base}">${text.remove}</button></li>`).join("");
+  $("#items").innerHTML = state.items.map(itemLine).join("");
+  $(".fs-paste").disabled = full();
+  if (!$("#paste-how").classList.contains("is-pasted")) $("#paste-how").innerHTML = pasteHow();
+  drawDownload();
 }
 
 // A sample of the reading of src/lib/items/pasted.ts: the rarity and the last line of the name.
 // The field never shows the copied text, thirty lines long: only the name of the item, for a moment.
 let pasteWait;
+const refuse = (reason) => {
+  const result = $("#paste-result");
+  result.classList.add("is-error");
+  result.classList.remove("fs-unseen");
+  result.textContent = text.refused[reason];
+};
 function pasteItem(copied) {
   const field = $("#paste-how");
   clearTimeout(pasteWait);
   field.classList.remove("is-pasted");
   field.innerHTML = pasteHow();
   const lines = copied.trim().split(/\r?\n/);
-  const rarity = lines.find((line) => line.startsWith("Rarity: "))?.slice(8);
-  const result = $("#paste-result");
-  result.classList.toggle("is-error", !rarity);
-  result.classList.remove("fs-unseen");
-  if (!rarity) return void (result.textContent = text.pasteError);
-  const start = lines.findIndex((line) => line.startsWith("Rarity: ")) + 1;
+  const start = lines.findIndex((line) => /^(Rarity|Rareté)\s?: /.test(line)) + 1;
+  if (!start) return refuse(/^\S.*: .*\r?\n\S.*: /.test(copied.trim()) ? "language" : "notItem");
+  const french = { Normal: "Normal", Magique: "Magic", Rare: "Rare", Unique: "Unique", Monnaie: "Currency", Gemme: "Gem" };
+  const written = lines[start - 1].split(": ")[1].trim();
+  const rarity = french[written] ?? written;
   const base = rarity === "Rare" || rarity === "Unique" ? lines[start + 1] : lines[start];
+  if (/Waystone|Uncut|Tablet|Logbook|Ultimatum|Pierre de téléportation|brute/.test(base)) return refuse("tier");
+  if (rarity === "Gem") return refuse("gem");
   const kind = rarity === "Normal" || rarity === "Magic" ? "Normal or magic" : rarity;
-  if (state.items.some((item) => item.base === base && item.rarity === kind)) return void (result.textContent = text.pasteTwice);
+  if (state.items.some((item) => item.base === base && item.rarity === kind)) return refuse("twice");
   state.items.unshift({ rarity: kind, base });
   field.innerHTML = text.pasted(base);
   field.classList.add("is-pasted");
-  pasteWait = setTimeout(() => { $("#paste-how").innerHTML = pasteHow(); $("#paste-how").classList.remove("is-pasted"); }, 2600);
+  pasteWait = setTimeout(() => { $("#paste-how").classList.remove("is-pasted"); $("#paste-how").innerHTML = pasteHow(); }, 2600);
   // Said to a screen reader; the eye reads it in the field.
+  const result = $("#paste-result");
+  result.classList.remove("is-error");
   result.classList.add("fs-unseen");
   result.innerHTML = text.pasted(base);
-  update();
+  answered();
 }
 
 // On a computer, the preview and its button are held at the middle of the screen, whatever their
 // height, from the first question to the end of the page.
 const holdSide = () => {
   const side = $(".fs-side");
+  if (!side) return;
   side.style.setProperty("--side-top", `${Math.max(8, Math.round((innerHeight - side.offsetHeight) / 2))}px`);
 };
 const sideWatch = new ResizeObserver(holdSide);
@@ -203,10 +251,16 @@ function draw() {
   update();
   redrawing = false;
   sideWatch.disconnect();
-  sideWatch.observe($(".fs-side"));
+  if ($(".fs-side")) sideWatch.observe($(".fs-side"));
   showSystem(system);
   scrollTo({ top: place, behavior: "instant" });
   drawHeadings();
+  watchImages();
+}
+// An answer changed after a download: the files no longer hold it, so the button offers them again.
+function answered() {
+  if (moment.download !== "building") moment = { ...moment, download: null, leftOut: false };
+  update();
 }
 draw();
 document.addEventListener("change", ({ target }) => {
@@ -222,10 +276,10 @@ document.addEventListener("change", ({ target }) => {
     }
   } else if (name in state && checked) state[name] = value;
   else return;
-  update();
+  answered();
 });
 document.addEventListener("input", ({ target }) => {
-  if (target.name === "level") { state.shift = Number(target.value) - stageIndex(state); update(); }
+  if (target.name === "level") { state.shift = Number(target.value) - stageIndex(state); answered(); }
   // What comes in without a paste (typed, dropped) is read the same way, and doesn't stay either.
   if (target.classList.contains("fs-paste") && target.value.trim()) { const typed = target.value; target.value = ""; pasteItem(typed); }
 });
@@ -251,31 +305,25 @@ document.addEventListener("click", (event) => {
     setTimeout(() => { path.lastChild.textContent = text.copy; }, 1600);
   });
   const { clear, remove } = target.dataset ?? {};
-  if (clear) { state[clear] = []; update(); }
-  if (remove) { state.items.splice(Number(remove), 1); update(); }
+  if (clear) { state[clear] = []; answered(); }
+  if (remove) { state.items.splice(Number(remove), 1); answered(); }
   if (target.id === "reset-all" || target.id === "undo-reset") {
     const undone = beforeReset;
     beforeReset = undone ? null : state;
     state = undone ?? structuredClone(SUGGESTED);
     resetting = true;
-    update();
+    answered();
     resetting = false;
     $("#reset button").focus({ preventScroll: true });
   }
-  if (target.id === "reset-level") { state.shift = 0; update(); }
-  const button = target.closest?.("#download");
-  if (button) {
-    const label = button.querySelector("span");
-    button.disabled = true;
-    label.textContent = text.building;
-    setTimeout(() => {
-      button.disabled = false;
-      label.textContent = text.again;
-      $("#zip").hidden = true;
-      $("#done").innerHTML = `${text.done}<br><a href="#install">${text.doneNext}</a>`;
-    }, 900);
-  }
+  if (target.id === "reset-level") { state.shift = 0; answered(); }
+  if (target.closest?.("#download")) download(false);
+  if (target.id === "one") download(true);
 });
-// The viewer changes the language of its two frames together.
+// The viewer changes the language and the state of its two frames together.
 window.setLang = (_, value) => { lang = value; draw(); };
-window.setAnswers = (_, which) => { state = structuredClone(which === "suggested" ? SUGGESTED : SAMPLE); update(); };
+// Each state is shown at the place it changes.
+const goToState = () => { showMoment(shown); const place = $(STATES[shown].at ?? "body"); place.scrollIntoView({ block: STATES[shown].at ? "center" : "start", behavior: "instant" }); };
+window.setState = (_, value) => { shown = value; ({ answers: state, moment } = stateOf(shown)); draw(); goToState(); };
+if (STATES[shown].at) document.fonts.ready.then(goToState);
+showMoment(shown);

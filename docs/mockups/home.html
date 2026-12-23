@@ -6,7 +6,8 @@
 <title>Filtersmith · mock-up of the home page</title>
 <!--
   The viewer of the home page: home-site.html in a phone frame (360 px) and a desktop frame
-  (1280 px) side by side, with one control per open decision (none now). The address keeps the language.
+  (1280 px) side by side, with the list of the states of the page, and one control per open decision (none
+  now). The address keeps the language and the state.
   Serve the repository root without cache, on the port of the project (docs/technical-choices.md):
     python3 docs/mockups/serve.py 8747
   then open http://127.0.0.1:8747/docs/mockups/home.html
@@ -18,7 +19,8 @@
   .group > span { margin-right: 4px; color: #adb5bd; }
   button { padding: 5px 11px; border: 1px solid #3a3f45; border-radius: 4px; background: #24272b; color: #dee2e6; font: inherit; cursor: pointer; }
   button[aria-pressed="true"] { background: #e9ecef; color: #1b1d20; }
-  button:focus-visible, a:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
+  select { padding: 5px 8px; border: 1px solid #3a3f45; border-radius: 4px; background: #24272b; color: #dee2e6; font: inherit; }
+  button:focus-visible, select:focus-visible, a:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
   a { color: #cfe2ff; }
   .frames { display: flex; gap: 24px; padding: 10px 16px 24px; align-items: flex-start; overflow-x: auto; }
   figure { margin: 0; flex: none; }
@@ -32,12 +34,13 @@
   <figure><figcaption>Desktop, 1280 px</figcaption><iframe id="desktop" title="Desktop" width="1280"></iframe></figure>
   <figure><figcaption>Phone, 360 px</figcaption><iframe id="phone" title="Phone" width="360"></iframe></figure>
 </div>
+<script src="home/js/states.js"></script>
 <script>
   const frames = [document.getElementById("desktop"), document.getElementById("phone")];
   const params = new URLSearchParams(location.search);
-  const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en" };
+  const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en", state: params.get("state") in STATES ? params.get("state") : "answers" };
   const draw = () => {
-    document.getElementById("tabs").innerHTML = `<span>No decision open on the page</span><a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">The page alone, full screen</a>`;
+    document.getElementById("tabs").innerHTML = `<label class="group"><span>State of the page</span><select id="state">${Object.entries(STATES).map(([key, { label }]) => `<option value="${key}"${key === chosen.state ? " selected" : ""}>${label}</option>`).join("")}</select></label><a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">The page alone, full screen</a>`;
     history.replaceState(null, "", "?" + new URLSearchParams(chosen));
   };
   // The page calls this when its own EN / FR is used, so that the two frames change together.
@@ -46,6 +49,13 @@
     for (const frame of frames) frame.contentWindow.setLang("lang", value);
     draw();
   };
+  document.addEventListener("change", ({ target }) => {
+    if (target.id !== "state") return;
+    chosen.state = target.value;
+    for (const frame of frames) frame.contentWindow.setState("state", target.value);
+    draw();
+    document.getElementById("state").focus();
+  });
   for (const frame of frames) frame.src = "home-site.html?" + new URLSearchParams(chosen);
   draw();
 </script>

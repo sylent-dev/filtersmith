@@ -8,7 +8,7 @@ const stillness = matchMedia("(prefers-reduced-motion: reduce)");
 const lettersOf = (words) => words.split(" ").map((word) => `<span class="fs-word">${[...word].map((letter) => `<i>${letter}</i>`).join("")}</span>`).join(" ");
 /** The title of a group: read whole by a screen reader, its letters drawn apart for the light. */
 const heading = (title, weapon = "") => `<div class="fs-heading"${weapon ? ` data-weapon="${weapon}"` : ""}>
-  ${weapon ? `<div class="fs-weapon" aria-hidden="true"><img src="home/images/blade-${weapon}.webp" alt=""></div>` : ""}
+  ${weapon ? `<div class="fs-weapon" aria-hidden="true"><img data-image="blade-${weapon}" alt=""></div>` : ""}
   <h2><span class="fs-unseen">${title}</span><span class="fs-letters" aria-hidden="true">${lettersOf(title)}</span></h2></div>`;
 
 // The place of a heading on the screen, from 0 at the bottom to 1 at the top: the weapon and the
