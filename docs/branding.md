@@ -11,14 +11,14 @@ What the owner provides (process.md, Specifications), where it is kept, and what
 | Logo for a light background | SVG (or PNG at least 512 px) | `src/assets/brand/logo.svg` | Placeholder |
 | Logo for a dark background | SVG (or PNG at least 512 px) | | To ask |
 | Wordmark (the name, if apart from the symbol) | SVG | | To ask |
-| Square icon, readable at 16 px | SVG | `src/assets/brand/icon.svg` | Placeholder |
+| Square icon, readable at 16 px | SVG | `src/assets/brand/icon.svg` | Chosen (`docs/mockups/home/js/brand.js`); the file is a placeholder until step 9 |
 | Favicon (SVG, ICO 16/32/48 px) and iPhone icon (180 px) | Made from the icon | `public/` | Made by the script |
-| Preview card of the links (1200 × 630 px) | HTML drawn to PNG, converted to JPEG by the build | `src/assets/brand/social-card.html` | Placeholder |
+| Preview card of the links (1200 × 630 px) | HTML drawn to PNG, converted to JPEG by the build | `src/assets/brand/social-card.html` | Chosen (`docs/mockups/brand.html`); the file is a placeholder until step 9 |
 | Colors of an existing charter | Hex values | | To ask |
 | Fonts, with their license (self-hosting allowed) | Name, or files | | To ask |
 | Photos of the owner or the team, with their rights | JPEG or PNG, large | | To ask |
 | Logos of the partners or clients, with the permission to show them | SVG | | To ask |
-| Public contact details and legal information | Text | `src/i18n/en.json`, `src/content/legal.json` | Given: « Sylent » and the GitHub issues (specs.md, Contact details and legal information); written in the files at step 10c |
+| Public contact details and legal information | Text | `src/i18n/en.json`, `src/content/legal.json` | Written on the mock-up (`docs/mockups/home/js/legal.js`), but the SIRET, to ask; written in the files at step 10c |
 
 ## Themes of the filter
 
@@ -75,9 +75,19 @@ Decided by the owner on 2026-12-23, on the states of the page (step 7b-1; the li
 - **Checked on the owner’s phone** (a Poco, Firefox, 2026-12-23): nothing to change.
 - **An image is loaded when the page comes near it** (`docs/mockups/home/js/images.js`; the weight: [specs.md, Constraints](../specs.md#constraints)); the acts and the grounds are WebP at the quality 60.
 
+Decided by the owner on 2026-12-23, on the legal notice (step 7b-2; the state « The legal notice » of the mock-up):
+
+- **The legal notice has the look of the one of Exile Market, in cream**: the header and the footer of the home page, the title in capitals on the honeycomb (38 px and centred on a computer, 25 px on the left on a phone), one column of 720 px, white headings (they can't be clicked), cream links, white under the pointer.
+- **The button back to the home page is outlined**: 46 px high, a line of `--color-line`, over which a cream line draws itself clockwise in 0.7 s under the pointer or the keyboard focus; at once with reduced motion.
+- **« Sylent » is the only name shown**, on the notice as in the footer, where « by Sylent » leads to sylent.art.
+
 ## Logo
 
 The logo is « The labels » (owner, 2026-12-23): an F made of loot labels, a white stem, the first label in Cream, the second in white, the last at 30 %, hidden by the filter; every end is cut at the angle of the tags of the footer (`docs/mockups/home/js/logo.js`). In the header, 26 px beside the name in capitals.
+
+**The icon is « Two labels »** (owner, 2026-12-23): the logo without its hidden label, a thicker white stem, the first label in Cream and the second in white, on a square of `#0a0a0a`, drawn on a grid of 16 so that its edges fall on whole pixels in a browser tab. For the icon only: the logo keeps its three labels.
+
+**The preview card is « The loot »** (owner, 2026-12-23): the logo, the name in capitals and the address, on the ground of the dark fantasy theme darkened at the middle, among eight drops drawn with the colours of that theme. No sentence, so that one image serves both languages; the name stays whole when an application crops the card to a square. It shows an image of the game, with the risk accepted for the site ([external-services.md](external-services.md#path-of-exile-2-grinding-gear-games)). Both: [docs/mockups/brand.html](mockups/brand.html).
 
 <!-- Which variant where (header, footer, favicon, card), the minimum size, the clear space. -->
 
@@ -139,6 +149,8 @@ Decided with the owner on 2026-12-18:
 - **« Forget my answers »** (2026-12-23): a player doesn't know what it does. **« Reset to defaults » beside the first title**, shown once an answer has changed, with « Undo » after it: taken off the same day, its wording liked; it went after the items.
 - **The beiges Sand** `#e0c9a6`, **Gold** `#d8b67e` **and Clay** `#cfae92`, **the shards of Exile Market and its square grid** (2026-12-23).
 - **« Try again » beside the download button turned off**, “Now install them: 4 steps, just below ↓” and the name of the file at the foot of a phone (2026-12-23): one dead button, and a foot that took a third of the screen.
+- **Three icons** (2026-12-23): the logo as it is (its edges fall between two pixels at 16 px), its three labels tuned to the grid (the hidden one is a grey spot at 16 px), and the same in black on cream.
+- **Two preview cards** (2026-12-23): the one of Exile Market with the logo and the honeycomb, which doesn't say what the tool does, and the name with Saitha's Spear behind it.
 - **Ten themes of the filter** (2026-12-19), kept on the page of the themes and in the backlog for later: slate, moss (normal); ember, frost, royal velvet (high); neon, inferno, signal (explosive); abyss, phosphor (fun). The owner preferred dark fantasy, ink and vellum and grimoire; each theme kept costs its test in the game.
 - **NeverSink's font sizes as they are**, and the « strong » scale (2026-12-19): NeverSink's sizes are almost all at 40 or 42, so the size barely tells the rarity; the strong scale risks unreadable common drops at 1080p.
 - **NeverSink's beams as they are**, and the beams for the red tier only (2026-12-19): the brief keeps the beams for the very large drops, and a `Temp` beam still signals the drop.
