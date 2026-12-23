@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 import { describe, expect, it } from "vitest";
 import { parseFilter } from "../parser/parse";
-import { listNames } from "../parser/names";
+import { listNamesRead } from "../parser/names";
 import baseVersion from "../base/version.json";
 import data from "./exiled-exchange-2/bases.json";
 import {
@@ -32,10 +32,10 @@ const englishIn = (language: Language, name: string) =>
   baseInName(table, language, name)?.bases.map((base) => base.english);
 
 describe("the table of the bases", () => {
-  it("holds every base type NeverSink names in his 7 files, as he writes it", () => {
+  it("holds every base type the game reads in NeverSink's 7 files, as he writes it", () => {
     const missing = new Set<string>();
     for (const file of Object.keys(baseVersion.files)) {
-      const names = listNames(parseFilter(read(`../base/${file}`)));
+      const names = listNamesRead(parseFilter(read(`../base/${file}`)));
       for (const name of names.baseTypes)
         if (!englishOf("en", name).includes(name)) missing.add(name);
     }
@@ -101,6 +101,13 @@ describe("the table of the bases", () => {
 });
 
 describe("basesNamed", () => {
+  it("reads a name the table has in English alone from an English client, never a French one", () => {
+    // Added from NeverSink: the data don't say how a French client writes it.
+    expect(TABLE_DATA.bases).toContainEqual(["Gold", null]);
+    expect(englishOf("en", "Gold")).toEqual(["Gold"]);
+    expect(englishOf("fr", "Gold")).toEqual([]);
+  });
+
   it("turns a French name into the English one", () => {
     expect(englishOf("fr", "Targe de mammouth")).toEqual(["Mammoth Targe"]);
     expect(englishOf("fr", "Couronne divine runeforgée")).toEqual([

@@ -5,12 +5,13 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import version from "../base/version.json";
 import { readMarkers } from "../parser/markers";
-import { listNames, readNames } from "../parser/names";
+import { listNamesRead, readNames } from "../parser/names";
 import { parseFilter } from "../parser/parse";
 import type { Block, FilterFile } from "../parser/syntax";
 import { writeFilter } from "../parser/write";
 import { SCROLLS, type Scrolls } from "../profile/profile";
 import { seeIn, type Item } from "../testing/evaluator";
+import { shapeOf, shapesReadIn } from "../testing/neversink";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { grimoire } from "../themes/grimoire";
@@ -50,12 +51,7 @@ function scrolls(
 ) {
   const file = parseFilter(lines.join("\n"));
   // The names the game reads: those of the blocks turned on (rules.ts).
-  const names = listNames({
-    ...file,
-    entries: file.entries.filter(
-      (entry) => entry.kind !== "block" || !entry.disabled,
-    ),
-  });
+  const names = listNamesRead(file);
   const ruled = showScrolls(file, answer, theme.rows.commonCurrency, names);
   return {
     lines: writeFilter(ruled.file).split("\n"),
@@ -268,7 +264,7 @@ describe("showScrolls", () => {
 
   it("leaves the file it was given as it was", () => {
     const file = parseFilter(NEVERSINK.join("\n"));
-    const names = listNames(file);
+    const names = listNamesRead(file);
     showScrolls(file, "hide", darkFantasy.rows.commonCurrency, names);
     expect(writeFilter(file)).toBe(NEVERSINK.join("\n"));
   });
@@ -370,12 +366,7 @@ describe.each(Object.keys(version.files))("the scrolls on %s", (name) => {
   );
   const base = parseFilter(text);
   const themed = applyTheme(base, darkFantasy);
-  const names = listNames({
-    ...themed,
-    entries: themed.entries.filter(
-      (entry) => entry.kind !== "block" || !entry.disabled,
-    ),
-  });
+  const names = listNamesRead(themed);
   const rule = (answer: Scrolls) =>
     showScrolls(themed, answer, darkFantasy.rows.commonCurrency, names);
 
@@ -440,23 +431,12 @@ describe.each(Object.keys(version.files))("the scrolls on %s", (name) => {
   it("writes no line the game doesn't read in a block of his turned on", () => {
     // By keyword and by shape: a name between quotes after `==`, a size, a colour of three or
     // four numbers, `DisableDropSound True`.
-    const shape = (keyword: string, tail: string) =>
-      `${keyword}${tail
-        .replace(/"[^"]*"/g, '"…"')
-        .replace(/("…" )+/g, "")
-        .replace(/\d+/g, "0")}`;
-    const read = new Set(
-      blocksOf(base)
-        .filter((block) => !block.disabled)
-        .flatMap((block) =>
-          block.lines.map((line) => shape(line.keyword, line.tail)),
-        ),
-    );
+    const read = shapesReadIn([base]);
     for (const answer of SCROLLS) {
       const [own] = blocksOf(rule(answer).file).filter(isOwnBlock);
       for (const line of own.lines)
         expect(read, `${answer}: ${line.keyword}${line.tail}`).toContain(
-          shape(line.keyword, line.tail),
+          shapeOf(line),
         );
     }
   });

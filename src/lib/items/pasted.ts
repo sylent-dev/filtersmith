@@ -62,8 +62,8 @@ type CopiedRarity = "normal" | "magic" | ItemRarity;
  * commit of the table (`renderer/public/data/<language>/client_strings.js`): `ITEM_CLASS`,
  * `RARITY` and the `RARITY_…` values; `CANNOT_USE_ITEM`, the line the game writes under the
  * rarity when the character can't use the item, which then moves the name to the next section;
- * and `ITEM_SUPERIOR` and `ITEM_EXCEPTIONAL`, the words of quality of a normal item, with the
- * base they leave.
+ * and `ITEM_SUPERIOR` and `ITEM_EXCEPTIONAL`, the words of quality of a base written alone,
+ * with the base they leave.
  * Written as `normalise` gives them; the rarity of a divination card, which Path of Exile 2
  * hasn't, is left out.
  */
@@ -217,9 +217,11 @@ function namePlateOf(text: string): NamePlate | "language" | undefined {
  *
  * - a rare or unique item writes its name, then its base on the next line, or its base alone
  *   while it is unidentified;
- * - a normal item writes its base alone, or with a word of quality (`Superior Iron Ring`,
- *   `Habits en mailles supérieurs`), taken off: never a base found inside a longer name, which
- *   would read a base a patch brought (`Superior Patched Ring`) as a shorter one (`Ring`);
+ * - a normal item writes its base alone;
+ * - a base written alone, of a normal item or of a rare or unique one not identified yet, may
+ *   have a word of quality (`Superior Iron Ring`, `Jambières de tisserand supérieures`), taken
+ *   off: never a base found inside a longer name, which would read a base a patch brought
+ *   (`Superior Patched Ring`) as a shorter one (`Ring`);
  * - a magic item writes its base inside its name, or alone while unidentified: read by
  *   `baseInName` alone, which `npm run update:bases` checks on every magic name of the game,
  *   with its capitals first (`Cotte de mailles Funeste` is a Chain Mail with a prefix, where the
@@ -239,7 +241,9 @@ function basesOf(
   const name = names[names.length - 1];
   if (rarity === "magic") return baseInName(table, language, name)?.bases ?? [];
   const whole = basesNamed(table, language, name);
-  if (whole.length > 0 || rarity !== "normal") return whole;
+  const mayWriteQuality =
+    rarity === "normal" || (twoLines && names.length === 1);
+  if (whole.length > 0 || !mayWriteQuality) return whole;
   for (const quality of CLIENTS[language].quality) {
     const base = quality.exec(name)?.[1];
     if (base !== undefined) return basesNamed(table, language, base);

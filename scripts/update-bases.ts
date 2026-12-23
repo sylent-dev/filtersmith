@@ -85,7 +85,7 @@ async function main(): Promise<void> {
     const { parseFilter } = (await vite.ssrLoadModule(
       "/src/lib/parser/parse.ts",
     )) as typeof import("../src/lib/parser/parse.ts");
-    const { listNames } = (await vite.ssrLoadModule(
+    const { listNamesRead } = (await vite.ssrLoadModule(
       "/src/lib/parser/names.ts",
     )) as typeof import("../src/lib/parser/names.ts");
     const { buildBaseTable, writeBaseTable } = (await vite.ssrLoadModule(
@@ -102,7 +102,7 @@ async function main(): Promise<void> {
     const neverSinkNames = new Set<string>();
     for (const name of Object.keys(version.files)) {
       const base = await readFile(new URL(name, BASE_DIRECTORY), "utf8");
-      for (const baseType of listNames(parseFilter(base)).baseTypes)
+      for (const baseType of listNamesRead(parseFilter(base)).baseTypes)
         neverSinkNames.add(baseType);
     }
     const built = buildBaseTable({

@@ -85,3 +85,17 @@ export function listNames(file: FilterFile): FileNames {
   }
   return { classes, baseTypes };
 }
+
+/**
+ * The exact names the game reads in a file: those of its blocks turned on. A block turned off is a
+ * comment to it, where a name the game dropped could stay without the file failing to load: only a
+ * line the game reads proves that it accepts a name.
+ */
+export function listNamesRead(file: FilterFile): FileNames {
+  return listNames({
+    ...file,
+    entries: file.entries.filter(
+      (entry) => entry.kind !== "block" || !entry.disabled,
+    ),
+  });
+}
