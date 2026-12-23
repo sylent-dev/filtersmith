@@ -67,10 +67,17 @@ const LEVELS = [
 
 const THEME_NAMES = { "dark-fantasy": "Dark fantasy", "ink-and-vellum": "Ink and vellum", grimoire: "Grimoire" };
 
-const INSTALL_STEPS = [
+// The install guide, one per system: only the third step changes. The folder of the Mac client is
+// written nowhere by Grinding Gear Games (searched on 2026-12-23), so the guide gives no path for it.
+const FILTER_FOLDERS = {
+  windows: ["Windows", "Drop the six files into the folder that opens.", "%userprofile%\\Documents\\My Games\\Path of Exile 2", "The folder didn’t open? Paste this path in the address bar of the file explorer:"],
+  linux: ["Linux", "Drop the six files into the folder of the game. With Steam (Proton), Steam Deck included, it is inside your Steam library:", "steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2", "Your Steam library is usually ~/.local/share/Steam, or the drive where you installed the game."],
+  mac: ["Mac", "Drop the six files into the folder that opens.", "", "Use the folder button of the game: it opens the right place, so there is no path to look for."],
+};
+const installSteps = (system) => [
   "Unzip <b>filtersmith-filters.zip</b>: it holds six .filter files, one for each stage of the game.",
   "In the game, open <b>Options &gt; Game &gt; Item Filter</b> and click the folder button.",
-  "Drop the six files into that folder (usually <b>%userprofile%\\Documents\\My Games\\Path of Exile 2</b>).",
+  `${FILTER_FOLDERS[system][1]}${system === "linux" ? `<code>${FILTER_FOLDERS.linux[2]}</code>` : ""}<small>${FILTER_FOLDERS[system][3]}</small>${system === "windows" ? `<code>${FILTER_FOLDERS.windows[2]}</code>` : ""}`,
   "Press the reload button, then pick the filter of where you play in the list (<b>filtersmith-1-acts-1-to-3</b> to start).",
 ];
 

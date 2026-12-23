@@ -20,29 +20,23 @@
   button[aria-pressed="true"] { background: #e9ecef; color: #1b1d20; }
   button:focus-visible, a:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
   a { color: #cfe2ff; }
-  #about { margin: 14px 16px 4px; max-width: 900px; color: #ced4da; }
   .frames { display: flex; gap: 24px; padding: 10px 16px 24px; align-items: flex-start; overflow-x: auto; }
   figure { margin: 0; flex: none; }
   figcaption { margin-bottom: 6px; color: #adb5bd; font-size: 12px; }
-  iframe { display: block; border: 0; background: #111; box-shadow: 0 8px 30px #0006; height: max(640px, calc(100vh - 150px)); }
+  iframe { display: block; border: 0; background: #111; box-shadow: 0 8px 30px #0006; height: max(640px, calc(100vh - 110px)); }
 </style>
 </head>
 <body>
 <nav id="tabs"></nav>
-<p id="about"></p>
 <div class="frames">
   <figure><figcaption>Desktop, 1280 px</figcaption><iframe id="desktop" title="Desktop" width="1280"></iframe></figure>
   <figure><figcaption>Phone, 360 px</figcaption><iframe id="phone" title="Phone" width="360"></iframe></figure>
 </div>
 <script>
-  const STYLES = {
-    labels: ["A · Labels", "Sober. Each answer is drawn as the game draws a drop on the ground: a flat rectangle, a thin line. Verdigris and bone on dark moss, one humanist face (Alegreya Sans)."],
-    codex: ["B · Codex", "Light. A page of an illuminated manuscript: vellum, numbers in rubric red, what you choose in lapis and gold, the preview as a miniature. Grenze Gotisch and Grenze."],
-    temper: ["C · Temper", "Bold. Tempered steel: the slider of the loot reads on the colours the metal takes as it is heated, from straw to blue; a choice is struck hot. Big Shoulders and Sofia Sans."],
-    floor: ["D · The floor", "Spectacular. The preview is a dungeon floor drawn live: each drop lights the stones, your items and the Divine Orb raise a beam, what a loot level hides goes dark, and the light follows the pointer. IM Fell Double Pica and Piazzolla."],
-  };
   const VARIANTS = {
-    style: { label: "Style", options: Object.fromEntries(Object.entries(STYLES).map(([key, [title]]) => [key, title])), fallback: "labels", apply: "setStyle" },
+    accent: { label: "Beige", options: { sand: "1 · Sand", cream: "2 · Cream", gold: "3 · Gold", clay: "4 · Clay" }, fallback: "sand" },
+    ground: { label: "Preview", options: { plain: "Plain, as before", theme: "On the ground of the theme" }, fallback: "plain" },
+    button: { label: "Download button", options: { outline: "Outlined, as Exile Market", full: "Full beige" }, fallback: "outline" },
     answers: { label: "Answers", options: { sample: "A bow and crossbow player in maps", suggested: "First visit" }, fallback: "sample", apply: "setAnswers" },
   };
   const params = new URLSearchParams(location.search);
@@ -52,14 +46,13 @@
     document.getElementById("tabs").innerHTML = Object.entries(VARIANTS).map(([key, variant]) => `<div class="group"><span>${variant.label}</span>${Object.entries(variant.options).map(([value, label]) =>
       `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${label}</button>`).join("")}</div>`).join("") +
       `<a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">Open the page alone, full screen</a>`;
-    document.getElementById("about").textContent = STYLES[chosen.style][1];
     history.replaceState(null, "", "?" + new URLSearchParams(chosen));
   };
   document.getElementById("tabs").addEventListener("click", ({ target }) => {
     const { variant, value } = target.dataset;
     if (!variant) return;
     chosen[variant] = value;
-    for (const frame of frames) frame.contentWindow[VARIANTS[variant].apply](value);
+    for (const frame of frames) frame.contentWindow[VARIANTS[variant].apply ?? "setLook"](variant, value);
     draw();
   });
   for (const frame of frames) frame.src = "home-site.html?" + new URLSearchParams(chosen);

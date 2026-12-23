@@ -32,7 +32,17 @@ The colours the generated `.filter` draws in the game, apart from the colours of
 
 ## Principles
 
-<!-- Three to five sentences: what the site must convey, for whom, and the main rule of the style. -->
+The look of [exile-market.sylent.tools](https://exile-market.sylent.tools), the owner's other tool for the same players, with a **beige accent in place of its red** (owner, 2026-12-23): neutral blacks and white, a thin grid, a burst of shards on the first screen, one in five in beige, sharp corners, headings in tight capitals. The page is made alive by the images of the game, not by drawn icons. The mock-up is [docs/mockups/home.html](mockups/home.html); the tokens are written here once the open decisions are settled (step 7b).
+
+Decided by the owner on 2026-12-23:
+
+- **Manrope** for every text of the site. The labels of the drops alone keep a face close to the one of the game.
+- **A link is never underlined**: it is told by its beige and its weight.
+- **Real images of the game**: the acts, the classes (the portraits of Pathweaver), an example of each weapon, the waystones, and a different ground of the game behind each of the three themes.
+- « Your items » stays as drawn, with « Optional » as a grey tag.
+- **The install guide has one version per system**: Windows, Linux, Mac.
+
+Open, compared on the page: the beige (four), the ground behind the preview, the download button outlined or full.
 
 ## Logo
 
@@ -87,6 +97,9 @@ Decided with the owner on 2026-12-18:
 
 <!-- The options compared and not kept, with the reason, so that they are not proposed again. -->
 
+- **Four styles of the site** (2026-12-23): Labels (sober, verdigris), Codex (light, an illuminated manuscript), Temper (tempered steel) and The floor (a dungeon floor in WebGL behind the preview). None is the art direction of the owner, who wants the look of Exile Market; their page is in the Git history of the branch of step 7a.
+- **Icons drawn for the tiles** (2026-12-23): the owner wants the real images of the game, which make the page alive.
+- **« Forget my answers »** (2026-12-23): a player doesn't know what it does; « Reset to defaults » says it, shown beside the first title only once an answer has changed, with « Undo » after it (proposed by Claude Code from the owner's wording).
 - **Ten themes of the filter** (2026-12-19), kept on the page of the themes and in the backlog for later: slate, moss (normal); ember, frost, royal velvet (high); neon, inferno, signal (explosive); abyss, phosphor (fun). The owner preferred dark fantasy, ink and vellum and grimoire; each theme kept costs its test in the game.
 - **NeverSink's font sizes as they are**, and the « strong » scale (2026-12-19): NeverSink's sizes are almost all at 40 or 42, so the size barely tells the rarity; the strong scale risks unreadable common drops at 1080p.
 - **NeverSink's beams as they are**, and the beams for the red tier only (2026-12-19): the brief keeps the beams for the very large drops, and a `Temp` beam still signals the drop.
