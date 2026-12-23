@@ -52,7 +52,7 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-game { display: block; margin-bottom: 10px; color: #d4d4d4; font-size: 15px; font-weight: 200; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; animation: fs-rise 1.4s cubic-bezier(.22, 1, .36, 1) .35s both; }
 @keyframes fs-rise { from { opacity: 0; transform: translateY(34px); filter: blur(3px); } }
 .fs-hero h1 em { color: var(--color-accent); font-style: normal; }
-.fs-hero p { max-width: 60ch; margin: var(--space-3) auto 0; color: var(--color-weak); text-shadow: 0 1px 10px #000, 0 0 3px #000; text-wrap: balance; }
+.fs-hero p { max-width: 60ch; margin: calc(var(--space-3) - 2px) auto 0; color: var(--color-weak); text-shadow: 0 1px 10px #000, 0 0 3px #000; text-wrap: balance; }
 .fs-hero .fs-phone-note { margin-top: var(--space-5); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--size-label); }
 
 /* The Discord message of Exile Market, in cream (js/discord.js). */
