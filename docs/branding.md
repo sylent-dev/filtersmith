@@ -44,7 +44,7 @@ Decided by the owner on 2026-12-23:
 - The titles of the groups are 44 px high on a computer, 35 px on a phone.
 - **The download button is attached under the preview**, as its lower edge, without a gap.
 - The field of « Your items » can't be resized by the visitor.
-- **The footer** has three headings with their links, « Legal », « Project » and « Other tools » (Exile Market and Pathweaver, their names alone, in the words of the footer of Exile Market; owner, 2026-12-23). It has no line above it, and its honeycomb fades in from the top, as the one of the header fades out. Its texts are short: no name of a service in brackets after a link, one line for the base (« Built on NeverSink’s loot filter for PoE2 – MIT licence »), then the affiliation and the trademark on a line each, no full stop at the end of a line.
+- **The footer** has four headings with their links, « Legal », « Project », « Community » (Discord, a plain link) and « Other tools » (Exile Market and Pathweaver, their names alone, in the words of the footer of Exile Market; owner, 2026-12-23). It has no line above it, and its honeycomb fades in from the top, as the one of the header fades out. Its texts are short: no name of a service in brackets after a link, one line for the base (« Built on NeverSink’s loot filter for PoE2 – MIT licence »), then the affiliation and the trademark on a line each, no full stop at the end of a line.
 - The band of the install guide keeps its background for now.
 - **The full beige download button, the ground of the theme behind the preview, the honeycomb at the top and in the footer only**: recommended by Claude Code, shown twice, taken without a remark of the owner.
 - The names of the themes are in capitals on their tiles.
@@ -54,6 +54,7 @@ Decided by the owner on 2026-12-23:
 - **The slider of the loot level is a thread**: a line of 1 px, seven cream marks and a bar of 3 × 23 px, with the hand of the level slider of Pathweaver (it lifts, leaves its ghost and a short trail, then settles) (owner, 2026-12-23).
 - **The text of a card is moved down by 1.25 px, the one of the download button by 2 px**, tuned by eye by the owner on 2026-12-23: Manrope looks too high when it is centred by its line box. The band of a card is 35 px high, an odd number as its capitals.
 - **« Reset to defaults » is a small grey link after « Add your items »**, the last thing of the questions (owner, 2026-12-23); it puts back every answer, the items too, and becomes « Undo » until the next answer.
+- **The Discord link under the title is the message of Exile Market** (owner, 2026-12-23): a square box of 51 px on `--color-surface`, the logo of Discord on a cream square of 30 px, « Sylent », then « Join us on Discord » typed letter by letter once when the page opens, and the cream dot of an unread message; at rest at once with reduced motion. The logo is black and whole: Discord allows it in colour, in black or in white, never recoloured, and white on cream can’t be read.
 - **The questions carry no number.** The steps of the install guide keep theirs, since their order matters.
 - **The header holds EN and FR**, on the right; the language shown is written in beige and in a heavier weight, without a background.
 - « Endgame » rather than « Maps (atlas) »; « ACTS » in capitals on the tiles of the campaign.

@@ -37,7 +37,7 @@ const page = () => `
 <div class="fs-top" id="top">${hexagons("hexagons-top")}
   <header class="fs-header fs-wrap"><a class="fs-logo" href="#top">${logo()}Filtersmith</a>
     <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
-  <section class="fs-hero fs-wrap"><h1><span class="fs-game">Path of Exile 2</span> ${text.title}</h1><p>${text.lead}</p><p class="fs-phone-note">${text.phoneNote}</p></section></div>
+  <section class="fs-hero fs-wrap"><h1><span class="fs-game">Path of Exile 2</span> ${text.title}</h1><p>${text.lead}</p>${discordMessage()}<p class="fs-phone-note">${text.phoneNote}</p></section></div>
 <main>
   <div class="fs-columns fs-wrap">
     <form class="fs-questions" onsubmit="return false">
@@ -84,6 +84,7 @@ const page = () => `
   <div class="fs-footer-columns">
     <div><h2>${text.legal}</h2><ul><li><a href="#top">${text.legalNotice}</a></li></ul></div>
     <div><h2>${text.project}</h2><ul><li><a href="#top">${text.report}</a></li><li><a href="#top">${text.neversink}</a></li><li><a href="#top">${text.patreon}</a></li></ul></div>
+    <div><h2>${text.community}</h2><ul><li><a href="${DISCORD}" target="_blank" rel="noopener">${text.discord}</a></li></ul></div>
     <div><h2>${text.tools}</h2><ul><li><a href="https://exile-market.sylent.tools/${lang === "fr" ? "fr/" : ""}" target="_blank" rel="noopener">Exile Market</a></li><li><a href="https://pathweaver.sylent.tools" target="_blank" rel="noopener">Pathweaver</a></li></ul></div>
   </div>
   <div class="fs-footer-notes"><p>${text.built}</p><p>${text.affiliation}</p></div>

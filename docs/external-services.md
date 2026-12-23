@@ -76,6 +76,14 @@ The owner's page [ko-fi.com/sylentdev](https://ko-fi.com/sylentdev), shared with
 - **For this site**: a plain link, without a Ko-fi script, button image or widget, so the site loads nothing from Ko-fi and sends it nothing before the click; the notice of the visit counter stays true.
 - NeverSink's MIT license allows a use that brings revenue; the risk is one of image, not of law (specs.md, open question 19).
 
+## Discord (the community)
+
+The server « Sylent », the owner's server for their tools of Path of Exile 2, the same as on exile-market.sylent.tools, whose `docs/external-services.md` (Discord) reads its [brand guidelines](https://discord.com/branding) on 2026-11-28.
+
+- **The invite** `https://discord.gg/nYRxbNankS` never expires and opens the channel `#em-help`, the one of Exile Market: to replace by an invite to a channel of Filtersmith if the owner makes one. If it is deleted, the two links of the page lead nowhere, and no check sees it (linkinator skips the links to other sites).
+- **The logo**: « Feel free to use our logo in color, black or white », and « Please do not edit, change, distort, recolor, or reconfigure the Discord logo »: black and whole on a cream square of the site. Its drawing comes from Simple Icons (CC0).
+- **For this site**: a plain link, without a widget nor a call to its API: nothing is loaded from Discord nor sent to it before the click.
+
 ## GoatCounter (visit counter)
 
 Sources, read on 2026-12-18: [home page and pricing](https://www.goatcounter.com/), [terms](https://www.goatcounter.com/help/terms) (dated 2020-01-16), [privacy](https://www.goatcounter.com/help/privacy) (dated 2025-06-08), [GDPR](https://www.goatcounter.com/help/gdpr), [events](https://www.goatcounter.com/help/events); the CNIL on [audience measurement exempt from consent](https://www.cnil.fr/fr/cookies-et-autres-traceurs/regles/cookies-solutions-pour-les-outils-de-mesure-daudience) (dated 2025-07-04).
