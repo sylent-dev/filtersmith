@@ -14,22 +14,24 @@ function exampleDrops(state) {
     name: item.base, note: "yours", row: "majorCurrency", size: 45,
   }));
   drops.push({ name: "Divine Orb", row: "majorCurrency", size: 45 });
-  if (build) drops.push({ name: WEAPON_NAMES[build][1], note: "rare", row: "buildRare", size: 40, hidden: maps && level > 5 && !ssf });
+  if (build) drops.push({ name: EXAMPLE_BASES[build], note: "rare", row: "buildRare", size: 40, hidden: maps && level > 5 && !ssf });
   drops.push({ name: "Exalted Orb", row: "usefulCurrency", size: 40 });
   if (maps) drops.push({ name: `Waystone (Tier ${stage.tier})`, row: "waystone", size: 36, hidden: level >= 5 && stage.tier < 14 });
   drops.push({ name: "Uncut Skill Gem", row: "gem", size: 36, hidden: level > 5 });
   drops.push({ name: "Ruby Ring", note: "magic", row: "gear", rarity: "Magic", size: 34, hidden: maps && level >= 4 });
-  if (maps && state.craft === "yes") drops.push({ name: "Gothic Sword", note: "to craft", row: "craftBase", size: 34, hidden: level > 5 });
+  if (maps && state.craft === "yes") drops.push({ name: "Gothic Sword", note: "craft", row: "craftBase", size: 34, hidden: level > 5 });
   drops.push({ name: "Regal Shard", row: "commonCurrency", size: 30, hidden: level >= 2 && !ssf });
-  drops.push({ name: WEAPON_NAMES[other][1], note: "normal", row: "gear", rarity: "Normal", size: 30, hidden: state.weapons.length > 0 || (maps && level >= 1) });
+  drops.push({ name: EXAMPLE_BASES[other], note: "normal", row: "gear", rarity: "Normal", size: 30, hidden: state.weapons.length > 0 || (maps && level >= 1) });
   drops.push({ name: "Scroll of Wisdom", row: "commonCurrency", size: state.scrolls === "discreet" ? 26 : 30, plain: state.scrolls === "discreet", hidden: state.scrolls === "hide" });
   return drops;
 }
 
 function dropLabel(drop, theme) {
   const colours = theme.rows[drop.row];
-  const text = drop.rarity ? theme.gearText[drop.rarity] : colours.text;
-  const style = `--drop-text:${text};--drop-back:${colours.background};--drop-line:${drop.plain ? "transparent" : colours.border};--drop-size:${drop.size}`;
+  const ink = drop.rarity ? theme.gearText[drop.rarity] : colours.text;
+  const name = text.items[drop.name] ?? drop.name;
+  const note = drop.note ? text.notes[drop.note] : "";
+  const style = `--drop-chars:${name.length + note.length};--drop-text:${ink};--drop-back:${colours.background};--drop-line:${drop.plain ? "transparent" : colours.border};--drop-size:${drop.size}`;
   return `<li class="fs-drop${drop.hidden ? " is-hidden" : ""}" style="${style}">
-    <span class="fs-drop-label">${drop.name}${drop.note ? ` <small>${drop.note}</small>` : ""}</span>${drop.hidden ? `<span class="fs-drop-hidden">hidden</span>` : ""}</li>`;
+    <span class="fs-drop-label">${name}${note ? ` <small>${note}</small>` : ""}</span>${drop.hidden ? `<span class="fs-drop-hidden">${text.hidden}</span>` : ""}</li>`;
 }

@@ -1,5 +1,5 @@
 /* The look of exile-market.sylent.tools (its tokens, src/styles/tokens.css) with a beige accent
-   in place of its red: neutral blacks and white, a thin grid, Manrope alone, no underlined link. */
+   in place of its red: neutral blacks and white, a thin honeycomb in place of its grid, Manrope alone, no underlined link. */
 :root {
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px; --space-20: 80px;
   --font-text: "Manrope", sans-serif;
@@ -7,19 +7,13 @@
   --size-display: clamp(30px, 8.8vw, 37px); --size-group: 25px; --size-question: 18px; --size-body: 16px; --size-label: 14px; --size-small: 13px; --size-tile: 12px; --size-tag: 11px;
   --color-background: #0a0a0a; --color-band: #0d0d0d; --color-surface: #1a1a1a; --color-border: #262626; --color-line: #404040;
   --color-text: #ffffff; --color-weak: #a3a3a3; --color-faint: #858585;
-  /* The accent, chosen among four beiges on the viewer (home.html). */
-  --color-accent: #e0c9a6; --color-on-accent: #17120a;
+  --color-accent: #ece0c8; --color-on-accent: #17120a;
   --color-accent-deep: color-mix(in srgb, var(--color-accent) 62%, #0a0a0a);
   --glow: color-mix(in srgb, var(--color-accent) 45%, transparent);
   --color-error: #f2a08e;
   --ease-draw: cubic-bezier(.215, .61, .355, 1);
-  --grid-image: linear-gradient(#ffffff0d 1px, transparent 1px), linear-gradient(90deg, #ffffff0d 1px, transparent 1px);
   --drop-scale: .47;
 }
-:root[data-accent="sand"] { --color-accent: #e0c9a6; }
-:root[data-accent="cream"] { --color-accent: #ece0c8; }
-:root[data-accent="gold"] { --color-accent: #d8b67e; }
-:root[data-accent="clay"] { --color-accent: #cfae92; }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -38,13 +32,20 @@ a, .fs-link { color: var(--color-accent); font-weight: 600; text-decoration: non
 a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; }
 .fs-link { padding: 0; border: 0; background: none; font: 600 var(--size-small)/1.4 var(--font-text); cursor: pointer; }
 
-/* The first screen: the grid, which fades out, and the shards. */
+/* The honeycomb, turned, fades out under the first screen, or runs behind the whole page. */
 .fs-top { position: relative; isolation: isolate; }
-.fs-top::before { content: ""; position: absolute; z-index: -2; inset: 0; background-image: var(--grid-image); background-size: 32px 32px; mask-image: linear-gradient(#000 30%, transparent); }
-.fs-shards { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: .42; mask-image: linear-gradient(transparent 20px, #000 90px, #000 70%, transparent); }
+.fs-hexagons { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.fs-top .fs-hexagons { height: calc(100% + 120px); mask-image: linear-gradient(#000 45%, transparent); }
+:root[data-reach="page"] .fs-top { isolation: auto; }
+:root[data-reach="page"] body { isolation: isolate; }
+:root[data-reach="page"] .fs-top .fs-hexagons { position: fixed; height: 100%; mask-image: none; }
+:root[data-reach="page"] .fs-footer .fs-hexagons { display: none; }
 .fs-header { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .fs-logo { color: #fff; font: 800 17px/1 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
-.fs-for { display: none; color: var(--color-weak); font-size: var(--size-label); font-weight: 700; }
+.fs-languages { display: flex; gap: var(--space-1); }
+.fs-languages a { display: grid; place-items: center; min-width: 40px; min-height: 32px; color: var(--color-weak); font-size: var(--size-label); font-weight: 700; letter-spacing: .04em; }
+.fs-languages a:hover { color: #fff; }
+.fs-languages [aria-current], .fs-languages [aria-current]:hover { background: var(--color-accent); color: var(--color-on-accent); font-weight: 800; }
 .fs-hero { padding: var(--space-6) 0 var(--space-10); text-align: center; }
 .fs-hero h1 { font: 800 var(--size-display)/1.15 var(--font-text); letter-spacing: var(--tracking-title); text-wrap: balance; text-shadow: 0 2px 18px #000; }
 .fs-hero h1 em { color: var(--color-accent); font-style: normal; }
@@ -56,10 +57,8 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-group > h2, .fs-install h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font: 800 var(--size-group)/1.15 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
 /* What can be skipped is a grey tag, as the tags of the patch notes of Exile Market. */
 .fs-tag { padding: 4px 8px; border-radius: 2px; background: var(--color-border); color: var(--color-weak); font: 700 var(--size-tag)/1.2 var(--font-text); letter-spacing: .06em; }
-.fs-reset { display: flex; gap: var(--space-2); margin-left: auto; font: 400 var(--size-small)/1.4 var(--font-text); letter-spacing: 0; text-transform: none; color: var(--color-weak); }
 .fs-question { margin-top: var(--space-8); }
 .fs-question h3 { display: flex; align-items: baseline; gap: var(--space-2); font: 700 var(--size-question)/1.35 var(--font-text); letter-spacing: -.015em; }
-.fs-number { color: var(--color-accent); font-variant-numeric: tabular-nums; }
 .fs-count { margin-left: auto; color: var(--color-weak); font: 400 var(--size-small)/1.2 var(--font-text); letter-spacing: 0; white-space: nowrap; }
 .fs-count .fs-link { margin-left: var(--space-2); }
 .fs-question h4 { margin-top: var(--space-4); color: var(--color-weak); font: 600 var(--size-small)/1.2 var(--font-text); }
@@ -127,9 +126,10 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 :root[data-ground="theme"] .fs-preview { background: linear-gradient(#0a0a0ab3, #0a0a0a4d 22%, #0a0a0a4d 78%, #0a0a0acc), center / cover var(--ground-image); transition: background .3s; }
 .fs-preview h2 { font: 700 15px/1.3 var(--font-text); }
 .fs-preview h2 span { color: #c9c9c9; font-weight: 400; }
-.fs-drops { display: grid; gap: 7px; justify-items: center; padding: var(--space-5) 0; }
+/* The longest names, the French ones above all, shrink rather than leave the preview. */
+.fs-drops { container-type: inline-size; display: grid; gap: 7px; justify-items: center; padding: var(--space-5) 0; }
 .fs-drop { display: flex; align-items: center; gap: var(--space-2); max-width: 100%; }
-.fs-drop-label { padding: .08em .5em .16em; border: 1.5px solid var(--drop-line); background: var(--drop-back); color: var(--drop-text); font: 500 calc(var(--drop-size) * var(--drop-scale) * 1px)/1.15 "Alegreya SC", Georgia, serif; white-space: nowrap; }
+.fs-drop-label { padding: .08em .5em .16em; border: 1.5px solid var(--drop-line); background: var(--drop-back); color: var(--drop-text); font: 500 min(calc(var(--drop-size) * var(--drop-scale) * 1px), calc(100cqi / (var(--drop-chars) * .56 + 1)))/1.15 "Alegreya SC", Georgia, serif; white-space: nowrap; }
 .fs-drop-label small { font-size: .78em; opacity: .85; }
 .fs-drop.is-hidden .fs-drop-label { border: 1.5px dashed #8b877a; background: none; color: #a5a193; }
 :root[data-ground="theme"] .fs-drop.is-hidden .fs-drop-label { background: #0a0a0a99; color: #c4c0b2; }
@@ -163,8 +163,8 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-support { margin-top: var(--space-8); padding: var(--space-5); border: 1px solid #ffffff17; background: #ffffff09; color: var(--color-weak); font-size: 15px; align-self: start; }
 .fs-support p + p { margin-top: var(--space-2); }
 
-/* The footer of Exile Market: its larger grid, its headings on a blade with a cut corner. */
-.fs-footer { padding: var(--space-10) 0 var(--space-8); background-image: var(--grid-image); background-size: 40px 40px; border-top: 1px solid var(--color-border); color: var(--color-weak); font-size: var(--size-label); }
+/* The footer of Exile Market: its headings on a blade with a cut corner. */
+.fs-footer { position: relative; isolation: isolate; padding: var(--space-10) 0 var(--space-8); border-top: 1px solid var(--color-border); color: var(--color-weak); font-size: var(--size-label); }
 .fs-footer-columns { display: grid; gap: var(--space-8) var(--space-20); }
 .fs-footer h2 { position: relative; isolation: isolate; display: inline-block; padding: 6px 18px 6px 10px; color: var(--color-on-accent); font: 800 12px/1.2 var(--font-text); letter-spacing: .1em; text-transform: uppercase; }
 .fs-footer h2::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--color-accent); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
@@ -184,8 +184,6 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 @media (min-width: 1000px) {
   :root { --size-display: 54px; --size-group: 30px; --size-question: 20px; --size-label: 15px; --size-tile: 13px; --drop-scale: .52; }
   .fs-phone-note { display: none; }
-  .fs-for { display: block; }
-  .fs-shards { opacity: 1; }
   .fs-hero { padding: var(--space-10) 0 var(--space-12); }
   .fs-hero p { font-size: 18px; }
   .fs-gear .fs-tile-art { height: 112px; }

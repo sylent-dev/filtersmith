@@ -20,6 +20,8 @@
   button[aria-pressed="true"] { background: #e9ecef; color: #1b1d20; }
   button:focus-visible, a:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
   a { color: #cfe2ff; }
+  input[type="range"] { width: 120px; accent-color: #ece0c8; }
+  output { min-width: 42px; font-variant-numeric: tabular-nums; }
   .frames { display: flex; gap: 24px; padding: 10px 16px 24px; align-items: flex-start; overflow-x: auto; }
   figure { margin: 0; flex: none; }
   figcaption { margin-bottom: 6px; color: #adb5bd; font-size: 12px; }
@@ -33,27 +35,45 @@
   <figure><figcaption>Phone, 360 px</figcaption><iframe id="phone" title="Phone" width="360"></iframe></figure>
 </div>
 <script>
+  // A slider when `range` is given (its lowest and highest values, its unit), tabs otherwise.
   const VARIANTS = {
-    accent: { label: "Beige", options: { sand: "1 · Sand", cream: "2 · Cream", gold: "3 · Gold", clay: "4 · Clay" }, fallback: "sand" },
-    ground: { label: "Preview", options: { plain: "Plain, as before", theme: "On the ground of the theme" }, fallback: "plain" },
-    button: { label: "Download button", options: { outline: "Outlined, as Exile Market", full: "Full beige" }, fallback: "outline" },
+    lang: { label: "Language", options: { en: "EN", fr: "FR" }, fallback: "en", apply: "setLang" },
+    turn: { label: "Hexagons: turned by", range: [0, 30, "°"], fallback: "15", apply: "setHexagons" },
+    side: { label: "size", range: [14, 80, " px"], fallback: "32", apply: "setHexagons" },
+    line: { label: "strength", range: [2, 25, " %"], fallback: "9", apply: "setHexagons" },
+    reach: { label: "where", options: { top: "Top and footer", page: "Whole page" }, fallback: "top" },
+    ground: { label: "Preview", options: { theme: "On the ground of the theme", plain: "Plain, as before" }, fallback: "theme" },
+    button: { label: "Download button", options: { full: "Full beige", outline: "Outlined, as Exile Market" }, fallback: "full" },
     answers: { label: "Answers", options: { sample: "A bow and crossbow player in maps", suggested: "First visit" }, fallback: "sample", apply: "setAnswers" },
   };
   const params = new URLSearchParams(location.search);
-  const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) => [key, params.get(key) in variant.options ? params.get(key) : variant.fallback]));
+  const chosen = Object.fromEntries(Object.entries(VARIANTS).map(([key, variant]) => [key, (variant.range ? params.get(key) >= variant.range[0] && params.get(key) <= variant.range[1] && params.has(key) : params.get(key) in variant.options) ? params.get(key) : variant.fallback]));
   const frames = [document.getElementById("desktop"), document.getElementById("phone")];
   const draw = () => {
-    document.getElementById("tabs").innerHTML = Object.entries(VARIANTS).map(([key, variant]) => `<div class="group"><span>${variant.label}</span>${Object.entries(variant.options).map(([value, label]) =>
-      `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${label}</button>`).join("")}</div>`).join("") +
-      `<a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">Open the page alone, full screen</a>`;
+    document.getElementById("tabs").innerHTML = Object.entries(VARIANTS).map(([key, variant]) => variant.range
+      ? `<label class="group"><span>${variant.label}</span><input type="range" data-variant="${key}" min="${variant.range[0]}" max="${variant.range[1]}" value="${chosen[key]}"><output>${chosen[key]}${variant.range[2]}</output></label>`
+      : `<div class="group"><span>${variant.label}</span>${Object.entries(variant.options).map(([value, label]) =>
+        `<button type="button" data-variant="${key}" data-value="${value}" aria-pressed="${chosen[key] === value}">${label}</button>`).join("")}</div>`).join("") + `<a id="alone" target="_blank">Open the page alone, full screen</a>`;
+    keep();
+  };
+  const keep = () => {
+    document.getElementById("alone").href = "home-site.html?" + new URLSearchParams(chosen);
     history.replaceState(null, "", "?" + new URLSearchParams(chosen));
   };
-  document.getElementById("tabs").addEventListener("click", ({ target }) => {
-    const { variant, value } = target.dataset;
-    if (!variant) return;
+  const send = (variant, value) => {
     chosen[variant] = value;
     for (const frame of frames) frame.contentWindow[VARIANTS[variant].apply ?? "setLook"](variant, value);
-    draw();
+  };
+  window.setVariant = (variant, value) => { send(variant, value); draw(); };
+  const tabs = document.getElementById("tabs");
+  tabs.addEventListener("click", ({ target }) => {
+    if (target.dataset.value) setVariant(target.dataset.variant, target.dataset.value);
+  });
+  // A slider applies at once, and stays in the hand: the tabs aren't drawn again.
+  tabs.addEventListener("input", ({ target }) => {
+    send(target.dataset.variant, target.value);
+    target.nextElementSibling.textContent = target.value + VARIANTS[target.dataset.variant].range[2];
+    keep();
   });
   for (const frame of frames) frame.src = "home-site.html?" + new URLSearchParams(chosen);
   draw();
