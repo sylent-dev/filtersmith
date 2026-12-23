@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 8. Design system
+
+Pull request [#25](https://github.com/sylent-dev/filtersmith/pull/25), merged on 2026-12-23 (model: Opus 5.5; design system).
+
+- The values written by hand in the mock-up brought to one per role, in `tokens.css`, each with its reason in [branding.md](branding.md#colors); the mock-up rewritten to use only them, compared before and after by the computed styles of every element in every state.
+- With it, the last touches of the owner on the page (the title of the preview, the button « Reset to defaults », no counters), and the entry of [design-journal.md](../design-journal.md), here and in the template.
+- 1 pull request expected, 1 opened.
+
 ## 7b-2. The legal notice, the icon and the preview card
 
 Pull request [#24](https://github.com/sylent-dev/filtersmith/pull/24), merged on 2026-12-23 (model: Opus 5.5; mock-up).
