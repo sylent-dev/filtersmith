@@ -14,8 +14,11 @@ const heading = (title, weapon = "") => `<div class="fs-heading"${weapon ? ` dat
 // The place of a heading on the screen, from 0 at the bottom to 1 at the top: the weapon and the
 // light have arrived at ARRIVED, a little under the middle, where one starts reading.
 const ARRIVED = 0.4;
+// How late the weapon is on the scroll, in milliseconds, the same on every screen.
+const DELAY = 35;
 let headings = [];
 let running = false;
+let last = null;
 
 /** Finds the headings of the page and measures them: at each drawing, and when the width changes. */
 function drawHeadings() {
@@ -37,16 +40,19 @@ function wantedWay({ host, weapon }) {
   const { top, height } = host.getBoundingClientRect();
   // At the end of the page, what can't go higher has arrived all the same.
   const left = document.documentElement.scrollHeight - innerHeight - scrollY;
-  return Math.max(Math.min(1, Math.max(0, 1 - (top + height / 2) / innerHeight)), left < 260 && top < innerHeight ? ARRIVED * (1 - left / 260) : 0);
+  // While the keyboard is in the group, its title is lit: one doesn't choose where the page stops.
+  const keyboard = host.closest("section")?.matches(":has(:focus-visible)") ? ARRIVED : 0;
+  return Math.max(keyboard, Math.min(1, Math.max(0, 1 - (top + height / 2) / innerHeight)), left < 260 && top < innerHeight ? ARRIVED * (1 - left / 260) : 0);
 }
 
-function follow() {
+function follow(now = performance.now()) {
   running = false;
+  const share = 1 - Math.exp(-(now - (last ?? now)) / DELAY);
   let moving = false;
   for (const entry of headings) {
     const wanted = wantedWay(entry);
     // The weapon follows the scroll with a little delay, so that a wheel doesn't make it jump.
-    entry.way = entry.way === null || stillness.matches ? wanted : entry.way + (wanted - entry.way) * 0.16;
+    entry.way = entry.way === null || stillness.matches ? wanted : entry.way + (wanted - entry.way) * share;
     if (Math.abs(wanted - entry.way) > 0.0006) moving = true;
     else entry.way = wanted;
     const missing = Math.max(0, 1 - entry.way / ARRIVED);
@@ -62,9 +68,11 @@ function follow() {
       letter.style.setProperty("--warm", entry.weapon ? Math.max(0, 1 - Math.abs(passed - 0.45) / 1.1).toFixed(3) * (missing > 0 ? 1 : 0) : 0);
     }
   }
+  last = moving ? now : null;
   if (moving) ask();
 }
 const ask = () => { if (!running) { running = true; requestAnimationFrame(follow); } };
 addEventListener("scroll", ask, { passive: true });
+for (const name of ["focusin", "focusout"]) addEventListener(name, ask);
 addEventListener("resize", () => drawHeadings());
 document.fonts.ready.then(() => drawHeadings());

@@ -3,6 +3,7 @@
 import { describe, expect, it } from "vitest";
 import {
   ARRIVED,
+  follow,
   heightOnScreen,
   letterLight,
   wayLeft,
@@ -75,5 +76,35 @@ describe("the letters", () => {
     });
     expect(whiteAt).toEqual([...whiteAt].sort((a, b) => b - a));
     expect(new Set(whiteAt).size).toBe(LETTERS.length);
+  });
+});
+
+it("keeps the values tuned on the mock-up", () => {
+  // Worked out with the formulas of docs/mockups/home/js/headings.js.
+  expect(weaponShift(0.8, LINE)).toBeCloseTo(660);
+  expect(weaponShown(0.8)).toBeCloseTo(0.6);
+  const light = letterLight(180, 0.3, LINE);
+  expect(light.lit).toBeCloseTo(0.504, 3);
+  expect(light.warm).toBeCloseTo(0.951, 3);
+});
+
+describe("the delay on the scroll", () => {
+  const after = (milliseconds: number, rate: number) => {
+    let at = 0;
+    for (let frame = 0; frame < (milliseconds * rate) / 1000; frame++)
+      at = follow(at, 1, 1000 / rate);
+    return at;
+  };
+
+  it("is the same on every screen: 95 % of the way in 105 ms", () => {
+    for (const rate of [60, 120, 240])
+      expect(after(100, rate)).toBeCloseTo(after(100, 1000), 5);
+    expect(after(105, 1000)).toBeCloseTo(0.95, 2);
+  });
+
+  it("ends in its place, and starts from where it is", () => {
+    expect(follow(0, 1, 1000)).toBe(1);
+    expect(follow(1, 0, 1000)).toBe(0);
+    expect(follow(0.2, 1, 0)).toBeCloseTo(0.2);
   });
 });

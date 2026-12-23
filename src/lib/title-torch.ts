@@ -15,6 +15,12 @@ const PAST = 190;
 /** The length over which a letter is lit once the tip has reached it. */
 const FADE = 130;
 
+/** How late the weapon is on the scroll, in milliseconds, so that a wheel doesn't make it jump: it
+    makes 95 % of its way in three times that. As the owner saw it on their screen, at 165 Hz. */
+const DELAY = 35;
+/** Under this distance, the weapon is where it must be. */
+const CLOSE = 0.0006;
+
 /** Where a title is on the screen, in pixels. */
 export interface TitlePlace {
   top: number;
@@ -58,4 +64,13 @@ export function letterLight(
     // The warmth goes once the weapon is in its place.
     warm: left > 0 ? Math.max(0, 1 - Math.abs(passed - 0.45) / 1.1) : 0,
   };
+}
+
+/**
+ * Where the weapon is after `elapsed` milliseconds, on its way from a height on the screen to
+ * another: counted in time, not in frames, so that it is as late on every screen.
+ */
+export function follow(from: number, to: number, elapsed: number): number {
+  const next = to + (from - to) * Math.exp(-elapsed / DELAY);
+  return Math.abs(to - next) < CLOSE ? to : next;
 }
