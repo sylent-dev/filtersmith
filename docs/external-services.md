@@ -55,6 +55,9 @@ Source: [repoe-fork/poe2](https://github.com/repoe-fork/poe2), the data exported
 ## Path of Exile 2 (Grinding Gear Games)
 
 - Filtersmith is a fan project: it names the game and generates files for it, but uses no API, no account and no asset of the game in the V1. The site states that it is not affiliated with Grinding Gear Games, and that Path of Exile is their trademark.
+- **The images of the game on the site**: asked by the owner on 2026-12-23, as on Pathweaver, where they accepted the same risk on 2026-11-16 (its `docs/game-data.md`: no policy allows it, but the guide sites and databases use far more of this art, and Grinding Gear Games lets them). What the terms say, read on 2026-12-23: the [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) count « all graphics, logos, text, images and all other elements » among their rights (clause 4), give a licence for a « personal and non-commercial use » (clause 6), and forbid to « adapt, reproduce, store, distribute, print, display, publish » them without their prior written approval (clause 7a); the [developer documentation](https://www.pathofexile.com/developer/docs) adds: « we cannot allow our Intellectual Property to be used to generate commercial revenue ». **The point that differs here: the Ko-fi link of the page**; no image stands near it, nothing is sold or unlocked. **Accepted for Filtersmith by the owner on 2026-12-23**, the Ko-fi link included: many third-party tools use these images without a word from Grinding Gear Games, some of them selling subscriptions, while Filtersmith sells nothing and only takes donations. The way out, if Grinding Gear Games asks: the images are removed, and the icons drawn at step 7a (Git history) take their place. Sources and notice: `docs/mockups/home/images/NOTICE.md`. Read by Claude Code, not by a lawyer.
+- **The systems of the game** (read on 2026-12-23): Windows, a Mac client since the 1.0 (macOS 13 or later, Apple M1 Pro or later: the [Steam page](https://store.steampowered.com/app/2694490/Path_of_Exile_2/)), and the Steam Deck « fully supported » ([FAQ of the 1.0](https://pathofexile2.com/news/93)). The folder of the filters: known on Windows; on Linux with Steam, read on the owner's computer; **on the Mac client, written nowhere** by Grinding Gear Games, so the guide sends to the folder button of the game and gives no path.
+- The same documentation asks every public tool to show, in a visible place, a form of « This product isn't affiliated with or endorsed by Grinding Gear Games in any way. »: the footer of the site and the header of each file do.
 - The console (out of the V1) would need the OAuth of pathofexile.com, whose terms are to be read before that step (backlog.md).
 
 ## Legal notice
@@ -72,6 +75,14 @@ The owner's page [ko-fi.com/sylentdev](https://ko-fi.com/sylentdev), shared with
 - Shown under the name « Sylent », paid through Stripe alone: the donors see neither the owner's legal name nor their personal email address. Ko-fi takes no fee on one-off donations; Stripe takes its card fee.
 - **For this site**: a plain link, without a Ko-fi script, button image or widget, so the site loads nothing from Ko-fi and sends it nothing before the click; the notice of the visit counter stays true.
 - NeverSink's MIT license allows a use that brings revenue; the risk is one of image, not of law (specs.md, open question 19).
+
+## Discord (the community)
+
+The server « Sylent », the owner's server for their tools of Path of Exile 2, the same as on exile-market.sylent.tools, whose `docs/external-services.md` (Discord) reads its [brand guidelines](https://discord.com/branding) on 2026-11-28.
+
+- **The invite** `https://discord.gg/nYRxbNankS` never expires and opens the channel `#em-help`, the one of Exile Market: to replace by an invite to a channel of Filtersmith if the owner makes one. If it is deleted, the two links of the page lead nowhere, and no check sees it (linkinator skips the links to other sites).
+- **The logo**: « Feel free to use our logo in color, black or white », and « Please do not edit, change, distort, recolor, or reconfigure the Discord logo »: black and whole on a cream square of the site. Its drawing comes from Simple Icons (CC0).
+- **For this site**: a plain link, without a widget nor a call to its API: nothing is loaded from Discord nor sent to it before the click.
 
 ## GoatCounter (visit counter)
 

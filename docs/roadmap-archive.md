@@ -2,6 +2,12 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 6d-3b. The rule of the player's items
+
+Pull request [#21](https://github.com/sylent-dev/filtersmith/pull/21), merged on 2026-12-23 (model: Fable 5.2, written on Opus 5.5; build).
+
+- One block per item at the top of every file, `BaseType ==` and the rarity alone, a runeforged item with its plain base; its look (the shape of the minimap icon checked against the official reference) and the lines of the header; the items kept checked against the table when the files are generated, a base it no longer has left out and said next to the download (`readItems` keeps any name: no `BaseType ==` is written of a name the table doesn't hold); the evaluator and the snapshots; what the game does of a file that names a base it doesn't know, measured with a small file the owner loads (it doesn't block); validated like 6b, with broken versions of the code and tampered bases. The owner's copies of a rune, an omen, a soul core, a fragment, a relic, a key, a quest item, gold and an unidentified jewel, in English and in French, replace the cases written by hand when they come (asked on 2026-12-22, they don't block).
+
 ## 6d-3a. The copied text read
 
 Pull request [#20](https://github.com/sylent-dev/filtersmith/pull/20), merged on 2026-12-22 (model: Fable 5.2, written on Opus 5.5 with its review, no Fable 5.2 quota being left; build; 11 pull requests expected for step 6 since the split of 6d-3). No generated file changed: the rule that writes the block is step 6d-3b.

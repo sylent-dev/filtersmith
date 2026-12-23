@@ -32,9 +32,41 @@ The colours the generated `.filter` draws in the game, apart from the colours of
 
 ## Principles
 
-<!-- Three to five sentences: what the site must convey, for whom, and the main rule of the style. -->
+The look of [exile-market.sylent.tools](https://exile-market.sylent.tools), the owner's other tool for the same players, with a **beige accent in place of its red** (owner, 2026-12-23): neutral blacks and white, a thin honeycomb in place of its grid, sharp corners, headings in tight capitals. The page is made alive by the images of the game, not by drawn icons. The mock-up is [docs/mockups/home.html](mockups/home.html); the tokens are written here once the open decisions are settled (step 7b).
+
+Decided by the owner on 2026-12-23:
+
+- **The beige is Cream**, `#ece0c8`.
+- **A background of small hexagons, turned by 15°**, in place of the grid of Exile Market, with its fluid: under a mouse, the beige runs along the edges and fades out in about a second (`docs/mockups/home/js/hexagons.js`); never with reduced motion.
+- **The title**: « Your loot filter in a minute », without a full stop, under « Path of Exile 2 » written in full, in small spaced capitals, as on the first page of Pathweaver; its subtitle « Pick up what matters », without a full stop, 10 px under it (owner, 2026-12-23). « Path of Exile 2 » is in the thinnest Manrope (200).
+- **The groups are separated by unique weapons of the game**, in place of a line: laid flat behind the title of the group and on its very line, coming from the right, transparent, and dimmer still under the letters, so that the title stays easy to read (9:1 at worst). The four: Saitha's Spear (« Your loot »), Riptide (« The look »), Splinter of Lorrata (« Add your items »), The Ordained (« Install your filters »).
+- **The scroll brings the weapons in, and the tip of each one is a torch for the letters of its title** (owner, 2026-12-23: the variant Scroll, mixed with Torch on the letters only): the title waits in the dark, each letter turns warm as the tip goes by, then white, and stays white once the title is at 60 % of the height of the screen. Scrolling back undoes it. Nothing happens under the mouse: a title isn’t a link, and the scroll is enough (owner, 2026-12-23). With reduced motion, everything is in its place, lit.
+- The titles of the groups are 44 px high on a computer, 35 px on a phone.
+- **The download button is attached under the preview**, as its lower edge, without a gap.
+- The field of « Your items » can't be resized by the visitor.
+- **The footer** has four headings with their links, « Legal », « Project », « Community » (Discord, a plain link) and « Other tools » (Exile Market and Pathweaver, their names alone, in the words of the footer of Exile Market; owner, 2026-12-23). It has no line above it, and its honeycomb fades in from the top, as the one of the header fades out. Its texts are short: no name of a service in brackets after a link, one line for the base (« Built on NeverSink’s loot filter for PoE2 – MIT licence »), then the affiliation and the trademark on a line each, no full stop at the end of a line.
+- The band of the install guide keeps its background for now.
+- **The full beige download button, the ground of the theme behind the preview, the honeycomb at the top and in the footer only**: recommended by Claude Code, shown twice, taken without a remark of the owner.
+- The names of the themes are in capitals on their tiles.
+- **The Ko-fi link is the thin line above the header**, as on Exile Market, « Filtersmith is free. Support it on Ko-fi », still shown only once the professional legal notice is written; the line supporting NeverSink is a link of the footer.
+- **No shards** behind the first screen.
+- **The preview and its download button follow the whole page** (owner, 2026-12-23): on a computer, held at the middle of the screen from the first question to the end of the install guide, which stays in the left column; on a phone, the button alone stays at the foot of the screen, and the preview keeps its place after the questions.
+- **The slider of the loot level is a thread**: a line of 1 px, seven cream marks and a bar of 3 × 23 px, with the hand of the level slider of Pathweaver (it lifts, leaves its ghost and a short trail, then settles) (owner, 2026-12-23).
+- **The text of a card is moved down by 1.25 px, the one of the download button by 2 px**, tuned by eye by the owner on 2026-12-23: Manrope looks too high when it is centred by its line box. The band of a card is 35 px high, an odd number as its capitals.
+- **« Reset to defaults » is a small grey link after « Add your items »**, the last thing of the questions (owner, 2026-12-23); it puts back every answer, the items too, and becomes « Undo » until the next answer.
+- **The Discord link under the title is the message of Exile Market** (owner, 2026-12-23): a square box of 51 px on `--color-surface`, the logo of Discord on a cream square of 30 px, « Sylent », then « Join us on Discord » typed letter by letter once when the page opens, and the cream dot of an unread message; at rest at once with reduced motion. The logo is black and whole: Discord allows it in colour, in black or in white, never recoloured, and white on cream can’t be read.
+- **The questions carry no number.** The steps of the install guide keep theirs, since their order matters.
+- **The header holds EN and FR**, on the right; the language shown is written in beige and in a heavier weight, without a background.
+- « Endgame » rather than « Maps (atlas) »; « ACTS » in capitals on the tiles of the campaign.
+- **Manrope** for every text of the site. The labels of the drops alone keep a face close to the one of the game.
+- **A link is never underlined**: it is told by its beige and its weight.
+- **Real images of the game**: the acts, the classes (the portraits of Pathweaver), an example of each weapon, the waystones, and a different ground of the game behind each of the three themes.
+- « Add your items »: the title alone says that it is a choice, without « Optional »; the shortcuts are in a bold monospace, without brackets (« Paste an item here with **Ctrl+V** »); the items added are rows of two backgrounds barely apart, with some padding, without lines between them, and without a counter (the limit of 20 is only said once reached). The field never shows the copied text, nor a scroll bar: only the name of the item, « **Recurve Bow** pasted », for a moment, then its hint again; what isn’t an item is refused in one short line, on a phone too (owner, 2026-12-23).
+- **The install guide has one version per system**: Windows, Linux, Mac; the four steps and nothing else, each a short order and one line, the path copied with a click. Everything stands on the left edge; one thin spear in cream at 13 % runs behind the four steps, its shaft a line of 1 px, its point (23 × 50 px, one half in the shade) under the last one, as the weapons behind the titles; the number is a watermark on the right, the four centred on one axis, clear of the path to copy (540 px wide at most), in cream at 13 %, 84 px high on a computer and 68 px on a phone; the last step names the file of the stage chosen in the first question (owner, 2026-12-23).
 
 ## Logo
+
+The logo is « The labels » (owner, 2026-12-23): an F made of loot labels, a white stem, the first label in Cream, the second in white, the last at 30 %, hidden by the filter; every end is cut at the angle of the tags of the footer (`docs/mockups/home/js/logo.js`). In the header, 26 px beside the name in capitals.
 
 <!-- Which variant where (header, footer, favicon, card), the minimum size, the clear space. -->
 
@@ -87,6 +119,14 @@ Decided with the owner on 2026-12-18:
 
 <!-- The options compared and not kept, with the reason, so that they are not proposed again. -->
 
+- **Four styles of the site** (2026-12-23): Labels (sober, verdigris), Codex (light, an illuminated manuscript), Temper (tempered steel) and The floor (a dungeon floor in WebGL behind the preview). None is the art direction of the owner, who wants the look of Exile Market; their page is in the Git history of the branch of step 7a.
+- **Icons drawn for the tiles** (2026-12-23): the owner wants the real images of the game, which make the page alive.
+- **The swords, the common spears and the mixed set** as separators, the weapons coming from the left or from both sides, a weapon higher than its title, Atziri's Contempt on « Your items », « Optional » in every form (a tag, a small line, after the title in grey), the ten other ways to bring in the titles (Glide, Mist, Engraving, Unsheathed, Echoes, Impact, Slash, Forge, Honeycomb, Loot drop), the notes under the install guide (one filter only, the next filter, no update by themselves), the outlined download button, the plain preview, the honeycomb behind the whole page (2026-12-23).
+- **The eight other logos of the first round** (the cell, the stamp, the one that matters, the sieve, the filter blade, the hammer, the anvil, the drop), the owner keeping « The labels »; the filter blade was liked, but it recalls FilterBlade, the site of NeverSink (2026-12-23).
+- **The eight variants of « The labels »** (two labels, the hidden label, tempered, one piece, in the cell, leaning, the list, the beam), **the five other sliders** (filled thread, named levels, cells, the loot left, torch) and **the other layouts of the install steps** (cards, big numbers, small screens, one at a time, strip), the numbers in hexagons, behind the titles or outlined, an arrow between each step, and a plain arrowhead at the end of the line (2026-12-23).
+- **The box « Enjoying Filtersmith? »** beside the install guide, and the first title « Forge your PoE2 loot filter in a minute. » with its line on the nine questions (2026-12-23).
+- **« Forget my answers »** (2026-12-23): a player doesn't know what it does. **« Reset to defaults » beside the first title**, shown once an answer has changed, with « Undo » after it: taken off the same day, its wording liked; it went after the items.
+- **The beiges Sand** `#e0c9a6`, **Gold** `#d8b67e` **and Clay** `#cfae92`, **the shards of Exile Market and its square grid** (2026-12-23).
 - **Ten themes of the filter** (2026-12-19), kept on the page of the themes and in the backlog for later: slate, moss (normal); ember, frost, royal velvet (high); neon, inferno, signal (explosive); abyss, phosphor (fun). The owner preferred dark fantasy, ink and vellum and grimoire; each theme kept costs its test in the game.
 - **NeverSink's font sizes as they are**, and the « strong » scale (2026-12-19): NeverSink's sizes are almost all at 40 or 42, so the size barely tells the rarity; the strong scale risks unreadable common drops at 1080p.
 - **NeverSink's beams as they are**, and the beams for the red tier only (2026-12-19): the brief keeps the beams for the very large drops, and a `Temp` beam still signals the drop.
