@@ -1,34 +1,65 @@
 ---
-// The legal notice. Its texts are in src/content/legal.json.
+// The legal notice, one column in the look of the one of Exile Market (docs/branding.md,
+// Principles). Its texts are in src/content/legal.json, still placeholders: the words of the mock-up
+// (docs/mockups/home/js/legal.js) come at step 10c, with the visit counter they speak of.
+import OutlineButton from "../components/outline-button.astro";
 import page from "../content/legal.json";
 import SiteLayout from "../layouts/site-layout.astro";
+import { href } from "../lib/url";
 ---
 
 <SiteLayout title={page.title} description={page.description}>
   <div class="wrap">
     <h1>{page.title}</h1>
-    {page.sections.map(({ heading, lines }) => (
-      <section>
-        <h2>{heading}</h2>
-        {lines.map((line) => (
-          <p>{line}</p>
-        ))}
-      </section>
-    ))}
+    <div class="notice">
+      {page.sections.map(({ heading, lines }) => (
+        <section>
+          <h2>{heading}</h2>
+          {lines.map((line) => (
+            <p>{line}</p>
+          ))}
+        </section>
+      ))}
+      <OutlineButton href={href("/")}>{page.home}</OutlineButton>
+    </div>
   </div>
 </SiteLayout>
 
 <style>
-  .wrap {
-    max-width: var(--width-text);
-    padding-block: var(--space-12);
+  h1 {
+    padding-block: var(--space-16);
   }
 
-  h1 {
-    font-size: var(--size-title);
+  .notice {
+    max-width: var(--width-notice);
+    margin-inline: auto;
+    padding-bottom: var(--space-12);
+  }
+
+  section {
+    margin-bottom: var(--space-8);
+  }
+
+  h2 {
+    margin-bottom: var(--space-2);
   }
 
   p {
-    margin: 0;
+    color: var(--color-text-weak);
+    overflow-wrap: anywhere;
+  }
+
+  p + p {
+    margin-top: var(--space-1);
+  }
+
+  @media (width >= 1000px) {
+    h1 {
+      text-align: center;
+    }
+
+    .notice {
+      padding-bottom: var(--space-20);
+    }
   }
 </style>

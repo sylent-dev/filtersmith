@@ -1,6 +1,6 @@
 # Branding
 
-The visual identity of the site: the brand assets, then every design decision settled with the owner during the mock-up, with its tokens. Each decision is written here in the same commit as the change; the options set aside go to [Set aside](#set-aside). The tokens live in [docs/mockups/home/css/tokens.css](mockups/home/css/tokens.css), which becomes `src/styles/tokens.css` as it is at step 9.
+The visual identity of the site: the brand assets, then every design decision settled with the owner during the mock-up, with its tokens. Each decision is written here in the same commit as the change; the options set aside go to [Set aside](#set-aside). The tokens live in [src/styles/tokens.css](../src/styles/tokens.css), one file read by the site and by the mock-up.
 
 ## Brand assets
 
@@ -8,12 +8,11 @@ What the owner provides (process.md, Specifications), where it is kept, and what
 
 | Asset | Format | File | Status |
 |---|---|---|---|
-| Logo for a light background | SVG (or PNG at least 512 px) | `src/assets/brand/logo.svg` | Placeholder |
-| Logo for a dark background | SVG (or PNG at least 512 px) | | To ask |
+| Logo, for a dark background, the only one of the site | SVG | `src/assets/brand/logo.svg` | Chosen, « The labels » |
 | Wordmark (the name, if apart from the symbol) | SVG | | To ask |
-| Square icon, readable at 16 px | SVG | `src/assets/brand/icon.svg` | Chosen (`docs/mockups/home/js/brand.js`); the file is a placeholder until step 9 |
+| Square icon, readable at 16 px | SVG | `src/assets/brand/icon.svg` | Chosen, « Two labels » |
 | Favicon (SVG, ICO 16/32/48 px) and iPhone icon (180 px) | Made from the icon | `public/` | Made by the script |
-| Preview card of the links (1200 × 630 px) | HTML drawn to PNG, converted to JPEG by the build | `src/assets/brand/social-card.html` | Chosen (`docs/mockups/brand.html`); the file is a placeholder until step 9 |
+| Preview card of the links (1200 × 630 px) | HTML drawn to PNG, converted to JPEG by the build | `src/assets/brand/social-card.html` | Chosen, « The loot » |
 | Colors of an existing charter | Hex values | | To ask |
 | Fonts, with their license (self-hosting allowed) | Name, or files | | To ask |
 | Photos of the owner or the team, with their rights | JPEG or PNG, large | | To ask |

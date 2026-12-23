@@ -42,7 +42,7 @@ Rejected:
 - **Open Graph**: `src/layouts/base-layout.astro` gives every page the tags that LinkedIn, Facebook and the messaging apps read to show a card for a link (`og:title`, `og:description`, `og:url`, `og:site_name`, `og:locale`, `twitter:card`) and one image, `src/assets/brand/social-card.png`, converted to JPEG at 1200 × 630 (the networks read JPEG everywhere, WebP not always); its name carries a hash of its content, so that a new image gets a new URL. The URLs are absolute, built from `site` and the base.
 - **Not-found page**: `src/pages/404.astro`, written as `404.html`, which GitHub Pages serves for every path without a page, with `noindex` and no canonical link.
 - **Images**: the `astro:assets` `<Image>` component converts the images to WebP at the size they are shown and sets their width and height, which avoids layout shifts.
-- **Fonts**: Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font />` in the layout) downloads the fonts at build time and serves them from the site itself, with a fallback adjusted to their metrics so that the text doesn't move when they load. Only fonts whose license allows self-hosting (SIL Open Font License).
+- **Fonts**: Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font />` in the layout) downloads the fonts at build time and serves them from the site itself, with a fallback adjusted to their metrics so that the text doesn't move when they load. Only fonts whose license allows self-hosting (SIL Open Font License). Manrope is one variable file for every weight (24 KB), loaded first (`preload`); Alegreya SC (21 KB) is loaded only by a page that draws a label. `src/styles/tokens.css` names them after their role (`--font-text`, `--font-drop`).
 - **JavaScript**: none by default, but the Svelte island of the home page ([Svelte island](#svelte-island)). The scripts the mock-up may add (animations) are chosen after it, installed with npm and bundled by Astro, without a CDN; the content of the pages never depends on them, and nothing moves when the visitor asked to reduce motion.
 
 ## Svelte island
@@ -243,7 +243,7 @@ Built at step 6d-3b of the roadmap (2026-12-23); what it does: [specs.md, Your i
 
 ## Styles
 
-- **Design tokens** are the named values of the visual design: `--color-accent: #1d4ed8`, `--space-4: 16px`, `--size-title: 28px`. They are declared once in `src/styles/tokens.css`, and every component uses them (`color: var(--color-accent)`): changing the main color means changing one line. The values of the template are neutral placeholders, replaced by those of the mock-up.
+- **Design tokens** are the named values of the visual design: `--color-accent: #ece0c8`, `--space-4: 16px`, `--size-body: 16px`. They are declared once in `src/styles/tokens.css`, and every component uses them (`color: var(--color-accent)`): changing the main color means changing one line. The mock-up reads the same file (`docs/mockups/home/css/page.css`), so that the two never drift apart; `docs/mockups/serve.py` serves `src/styles/` for it.
 - The **breakpoints** can't be CSS variables, since a media query doesn't read them: they are written as numbers in the media queries, and listed in `docs/branding.md`.
 - Component styles live in the `<style>` block of each Astro component, which Astro scopes to that component: a class name in one component cannot break another. A component styles the inside of a child (an SVG logo) with `:global(...)` inside one of its own selectors.
 - The classes shared by every page (`.wrap`, `.visually-hidden`…) are in `src/styles/global.css`.
@@ -251,10 +251,11 @@ Built at step 6d-3b of the roadmap (2026-12-23); what it does: [specs.md, Your i
 
 ## Content
 
-- `src/i18n/en.json`: the interface texts (name of the site, navigation, footer, skip link), so that no text shown to the visitor is hard-coded in a component.
+- `src/i18n/en.json`: the interface texts (name of the site, footer, skip link), so that no text shown to the visitor is hard-coded in a component.
 - `src/content/<page>.json`: the texts of each page (`home.json`, `legal.json`, `not-found.json`, `redirect.json`), imported as JSON.
 - A list of similar entries (offers, articles, projects) becomes an Astro content collection, one Markdown file per entry, whose front matter is validated by a schema in `src/content.config.ts`: a missing field fails the build instead of publishing a broken page.
 - `src/data/urls.json`: the former addresses and their redirects.
+- `src/data/links.json`: the other sites the pages link to. A link to another site goes through `src/components/external-link.astro`: it opens in a new tab, so that the answers of the player stay on the screen, and says so to screen readers.
 - `src/lib/url.ts`: every internal link goes through `href("/legal-notice/")`, which adds the base path of the preview.
 
 ## Languages
@@ -281,7 +282,7 @@ Decided with the owner on 2026-12-18, at step 1a: the site is **in English first
 
 ## Brand images
 
-- **`scripts/brand-images.mjs`** draws, in the same Chromium, the images that come from the brand assets ([branding.md](branding.md#brand-assets)): from `src/assets/brand/icon.svg`, `public/favicon.svg`, `public/favicon.ico` (16, 32 and 48 px, the PNG images in an ICO file written by the script) and `public/apple-touch-icon.png` (180 px, on the color of the corners of the icon, since iOS shows no transparency); from `src/assets/brand/social-card.html`, a page of 1200 × 630 px designed in the style of the site, `src/assets/brand/social-card.png`. The images are committed; run `npm run brand:images` again after changing a source.
+- **`scripts/brand-images.mjs`** draws, in the same Chromium, the images that come from the brand assets ([branding.md](branding.md#brand-assets)): from `src/assets/brand/icon.svg`, `public/favicon.svg`, `public/favicon.ico` (16, 32 and 48 px, the PNG images in an ICO file written by the script) and `public/apple-touch-icon.png` (180 px, on the color of the corners of the icon, since iOS shows no transparency); from `src/assets/brand/social-card.html`, a page of 1200 × 630 px designed in the style of the site, `src/assets/brand/social-card.png`. The card takes its fonts from Google Fonts while it is drawn, and its ground from the images of the mock-up: the script fails when one is missing. The images are committed; run `npm run brand:images` again after changing a source.
 - Rejected: a favicon generator site (a manual step, to redo by hand), and an image library such as sharp (another dependency, while Playwright is already there).
 
 ## Commands

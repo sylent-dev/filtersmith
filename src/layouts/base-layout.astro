@@ -1,6 +1,6 @@
 ---
 // The document shared by every page: language, metadata, icons, preview card and base styles.
-import { getImage } from "astro:assets";
+import { Font, getImage } from "astro:assets";
 import socialCard from "../assets/brand/social-card.png";
 import ui from "../i18n/en.json";
 import { href } from "../lib/url";
@@ -48,6 +48,9 @@ const cardUrl = new URL(card.src, Astro.site);
     <link rel="icon" href={href("/favicon.ico")} sizes="32x32" />
     <link rel="icon" href={href("/favicon.svg")} type="image/svg+xml" />
     <link rel="apple-touch-icon" href={href("/apple-touch-icon.png")} />
+    <!-- The text of every page first; the labels of the drops load when one is drawn. -->
+    <Font cssVariable="--font-manrope" preload />
+    <Font cssVariable="--font-alegreya-sc" />
     {!noindex && <link rel="canonical" href={canonical} />}
     {(isPreview || noindex) && <meta name="robots" content="noindex" />}
     <meta property="og:type" content="website" />

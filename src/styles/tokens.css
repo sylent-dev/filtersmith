@@ -2,6 +2,7 @@
    component (`color: var(--color-accent)`), so that changing a colour or a size means changing one
    line. docs/branding.md records each one with its reason. The breakpoints can't be variables,
    since a media query doesn't read them: 640 px and 1000 px (docs/branding.md, Layout and shapes).
+   The mock-up (docs/mockups/home/css/page.css) reads this same file.
    What only one drawing uses (the thread of the slider, the spear of the install guide) stays a
    number in its component. */
 :root {
@@ -55,9 +56,10 @@
   --space-16: 64px;
   --space-20: 80px;
 
-  /* Fonts: the text of the site, the labels of the drops, what is typed or copied. */
-  --font-text: "Manrope", sans-serif;
-  --font-drop: "Alegreya SC", georgia, serif;
+  /* Fonts: the text of the site, the labels of the drops, what is typed or copied. The first two
+     come from the fonts of astro.config.mjs, with their fallbacks. */
+  --font-text: var(--font-manrope);
+  --font-drop: var(--font-alegreya-sc);
   --font-code: ui-monospace, "Cascadia Code", consolas, monospace;
 
   /* One size per role rather than a scale. */

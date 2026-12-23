@@ -1,0 +1,18 @@
+---
+// A link to another site: it opens in a new tab, so that the page and its answers stay open, and
+// says so to the screen readers only.
+import type { HTMLAttributes } from "astro/types";
+import ui from "../i18n/en.json";
+
+// target and rel are set here, never by the caller.
+interface Props extends Omit<HTMLAttributes<"a">, "target" | "rel"> {
+  href: string;
+}
+
+const attributes = Astro.props;
+---
+
+<a {...attributes} target="_blank" rel="noopener">
+  <slot />
+  <span class="visually-hidden"> ({ui.newTab})</span>
+</a>

@@ -1,7 +1,9 @@
 {
   "title": "Page not found",
   "description": "This page doesn’t exist or has moved.",
-  "heading": "Page not found",
-  "lead": "This page doesn’t exist, or it has moved.",
+  "drop": "The Lost Page",
+  "hidden": "hidden",
+  "heading": "Loot not found",
+  "lead": "This page doesn’t exist, or your filter hides it",
   "home": "Back to the home page"
 }

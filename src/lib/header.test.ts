@@ -521,6 +521,16 @@ describe("headerOf", () => {
     expect(specs).toContain(`« ${DISCLAIMER.join(" ")} »`);
   });
 
+  it("says what the footer of the site says", () => {
+    // There, a typographic apostrophe, and no full stop at the end of a line.
+    const { footer } = JSON.parse(read("../i18n/en.json")) as {
+      footer: { disclaimer: string[] };
+    };
+    expect(
+      footer.disclaimer.map((line) => `${line.replaceAll("’", "'")}.`),
+    ).toEqual(DISCLAIMER);
+  });
+
   it.each(THEMES)("names the theme $id", (theme) => {
     expect(linesOf(theme)[5]).toBe(`# THEME:     ${theme.id}`);
   });

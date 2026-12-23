@@ -1,6 +1,9 @@
 ---
 // The not-found page, written as 404.html, which GitHub Pages serves for every path without a
-// page: no canonical link and noindex. Its texts are in src/content/not-found.json.
+// page: no canonical link and noindex. A huge 404 stands behind the words, and the page asked for
+// is drawn as a drop that the filter hides, as on the preview (docs/branding.md, Principles). Its
+// texts are in src/content/not-found.json.
+import OutlineButton from "../components/outline-button.astro";
 import page from "../content/not-found.json";
 import SiteLayout from "../layouts/site-layout.astro";
 import { href } from "../lib/url";
@@ -8,18 +11,93 @@ import { href } from "../lib/url";
 
 <SiteLayout title={page.title} description={page.description} noindex>
   <div class="wrap">
-    <h1>{page.heading}</h1>
-    <p>{page.lead}</p>
-    <a href={href("/")}>{page.home}</a>
+    <p class="code" aria-hidden="true">
+      404
+    </p>
+    <div class="words">
+      <p class="drop" aria-hidden="true">
+        <span class="label">{page.drop}</span>
+        <span>{page.hidden}</span>
+      </p>
+      <h1>{page.heading}</h1>
+      <p class="lead">{page.lead}</p>
+      <OutlineButton href={href("/")}>{page.home}</OutlineButton>
+    </div>
   </div>
 </SiteLayout>
 
 <style>
   .wrap {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+    min-height: 460px;
     padding-block: var(--space-16);
   }
 
-  h1 {
-    font-size: var(--size-title);
+  .code {
+    position: absolute;
+    z-index: -1;
+    top: var(--space-6);
+    left: 50%;
+    color: var(--color-accent);
+    font-size: clamp(170px, 34vw, 440px);
+    font-weight: 800;
+    letter-spacing: var(--tracking-title);
+    line-height: 1;
+    opacity: 0.13;
+    transform: translateX(-50%);
+    user-select: none;
+  }
+
+  .words {
+    display: grid;
+    justify-items: start;
+    width: 100%;
+  }
+
+  /* 45, the size the filter writes for the best drops (docs/branding.md, Typography). */
+  .drop {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    margin-bottom: var(--space-6);
+    color: var(--color-hidden);
+    font-size: var(--size-caption);
+  }
+
+  .label {
+    padding: 0.08em 0.5em 0.16em;
+    border: 1.5px dashed var(--color-hidden-line);
+    background: color-mix(in srgb, var(--color-background) 60%, transparent);
+    font-family: var(--font-drop);
+    font-size: calc(45px * var(--drop-scale));
+    font-weight: 500;
+    line-height: var(--line-title);
+    white-space: nowrap;
+  }
+
+  .lead {
+    margin: var(--space-2) 0 var(--space-6);
+    color: var(--color-text-weak);
+    text-wrap: balance;
+  }
+
+  @media (width >= 1000px) {
+    .wrap {
+      justify-content: flex-end;
+      min-height: 560px;
+    }
+
+    .code {
+      top: 50%;
+      left: 0;
+      transform: translateY(-50%);
+    }
+
+    .words {
+      width: 50%;
+    }
   }
 </style>

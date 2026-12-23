@@ -1,7 +1,7 @@
 // @ts-check
 import { rmSync } from "node:fs";
 import svelte from "@astrojs/svelte";
-import { defineConfig } from "astro/config";
+import { defineConfig, fontProviders } from "astro/config";
 import sitemap from "./scripts/sitemap.mjs";
 import urls from "./src/data/urls.json" with { type: "json" };
 
@@ -46,18 +46,26 @@ export default defineConfig({
     // (docs/technical-choices.md, Astro).
     redirectPage: true,
   },
-  // Self-hosted fonts, downloaded at build time once the mock-up has chosen them
-  // (docs/branding.md, Typography), for example:
-  // fonts: [
-  //   {
-  //     provider: fontProviders.google(),
-  //     name: "Manrope",
-  //     cssVariable: "--font-title",
-  //     weights: ["600 800"],
-  //     styles: ["normal"],
-  //     display: "block",
-  //     fallbacks: ["system-ui", "sans-serif"],
-  //   },
-  // ],
-  // then `<Font cssVariable="--font-title" preload />` in src/layouts/base-layout.astro.
+  // Self-hosted fonts (docs/branding.md, Typography), downloaded at build time and served by the
+  // site itself; src/styles/tokens.css names each one after its role.
+  fonts: [
+    {
+      provider: fontProviders.google(),
+      name: "Manrope",
+      cssVariable: "--font-manrope",
+      weights: ["200 800"],
+      styles: ["normal"],
+      display: "swap",
+      fallbacks: ["system-ui", "sans-serif"],
+    },
+    {
+      provider: fontProviders.google(),
+      name: "Alegreya SC",
+      cssVariable: "--font-alegreya-sc",
+      weights: [500],
+      styles: ["normal"],
+      display: "swap",
+      fallbacks: ["georgia", "serif"],
+    },
+  ],
 });

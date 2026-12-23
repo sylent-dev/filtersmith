@@ -1,4 +1,7 @@
-@import url("./tokens.css");
+@import url("../../../../src/styles/tokens.css");
+
+/* The fonts that Astro gives the site (astro.config.mjs), here from Google Fonts. */
+:root { --font-manrope: "Manrope", sans-serif; --font-alegreya-sc: "Alegreya SC", georgia, serif; }
 
 /* The look of exile-market.sylent.tools (its tokens, src/styles/tokens.css) with a beige accent
    in place of its red: neutral blacks and white, a thin honeycomb in place of its grid, Manrope alone, no underlined link. */
@@ -255,6 +258,15 @@ html { scroll-padding-bottom: 90px; }
 .fs-outline rect + rect { stroke: var(--color-accent); stroke-width: 2px; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 6px var(--color-glow)); transition: stroke-dashoffset .25s ease-out, opacity 0s linear .25s; }
 .fs-outline:hover rect + rect, .fs-outline:focus-visible rect + rect { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset var(--time-draw) var(--ease-draw), opacity 0s; }
 
+/* The not-found page (js/not-found.js), in the layout of the one of Exile Market. */
+.fs-not-found { position: relative; display: flex; align-items: center; min-height: 460px; padding-block: var(--space-16); }
+.fs-not-found-code { position: absolute; z-index: -1; top: var(--space-6); left: 50%; color: var(--color-accent); font: 800 clamp(170px, 34vw, 440px)/1 var(--font-text); letter-spacing: var(--tracking-title); opacity: .13; transform: translateX(-50%); user-select: none; }
+.fs-not-found-words { display: grid; justify-items: start; width: 100%; }
+.fs-not-found .fs-drop { --drop-size: 45; --drop-chars: 15; container-type: normal; margin-bottom: var(--space-6); }
+.fs-not-found .fs-drop-label { font-size: calc(var(--drop-size) * var(--drop-scale) * 1px); }
+.fs-not-found h1 { font: 800 var(--size-page)/var(--line-tight) var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; text-shadow: 0 2px 18px #000; }
+.fs-not-found-lead { text-wrap: balance; margin: var(--space-2) 0 var(--space-6); color: var(--color-text-weak); text-shadow: 0 1px 10px #000, 0 0 3px #000; }
+
 @media (width >= 640px) {
   .fs-tiles { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
   .fs-heading { --bleed: 70px; }
@@ -272,6 +284,9 @@ html { scroll-padding-bottom: 90px; }
   .fs-hero { padding: var(--space-10) 0 var(--space-12); }
   .fs-legal-head h1 { text-align: center; }
   .fs-legal { padding-bottom: var(--space-20); }
+  .fs-not-found { justify-content: flex-end; min-height: 560px; }
+  .fs-not-found-code { top: 50%; left: 0; transform: translateY(-50%); }
+  .fs-not-found-words { width: 50%; }
   .fs-gear .fs-tile-art { height: 112px; }
   .fs-gear img { height: 96px; }
   .fs-waystones .fs-tile-art { height: 104px; }
