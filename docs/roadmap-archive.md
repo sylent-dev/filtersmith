@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 7b-2. The legal notice, the icon and the preview card
+
+Pull request [#24](https://github.com/sylent-dev/filtersmith/pull/24), merged on 2026-12-23 (model: Opus 5.5; mock-up).
+
+- The legal notice in the look of the one of Exile Market, in cream, its words in English and in French (`docs/mockups/home/js/legal.js`), a state of the viewer of the home page.
+- The icon « Two labels » and the preview card « The loot », chosen among four icons and three cards, on [docs/mockups/brand.html](mockups/brand.html); every decision: [branding.md](branding.md#logo).
+- The end of step 7, split with the owner on 2026-12-23: 2 pull requests expected, 3 opened with the split of 7b.
+
 ## 7b-1. The states of the home page
 
 Pull request [#23](https://github.com/sylent-dev/filtersmith/pull/23), merged on 2026-12-23 (model: Opus 5.5; mock-up).

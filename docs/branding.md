@@ -1,6 +1,6 @@
 # Branding
 
-The visual identity of the site: the brand assets, then every design decision settled with the owner during the mock-up, with its tokens. Each decision is written here in the same commit as the change; the options set aside go to [Set aside](#set-aside). The tokens are applied in `src/styles/tokens.css`.
+The visual identity of the site: the brand assets, then every design decision settled with the owner during the mock-up, with its tokens. Each decision is written here in the same commit as the change; the options set aside go to [Set aside](#set-aside). The tokens live in [docs/mockups/home/css/tokens.css](mockups/home/css/tokens.css), which becomes `src/styles/tokens.css` as it is at step 9.
 
 ## Brand assets
 
@@ -32,13 +32,13 @@ The colours the generated `.filter` draws in the game, apart from the colours of
 
 ## Principles
 
-The look of [exile-market.sylent.tools](https://exile-market.sylent.tools), the owner's other tool for the same players, with a **beige accent in place of its red** (owner, 2026-12-23): neutral blacks and white, a thin honeycomb in place of its grid, sharp corners, headings in tight capitals. The page is made alive by the images of the game, not by drawn icons. The mock-up is [docs/mockups/home.html](mockups/home.html); the tokens are written here once the open decisions are settled (step 7b).
+The look of [exile-market.sylent.tools](https://exile-market.sylent.tools), the owner's other tool for the same players, with a **beige accent in place of its red** (owner, 2026-12-23): neutral blacks and white, a thin honeycomb in place of its grid, sharp corners, headings in tight capitals. The page is made alive by the images of the game, not by drawn icons. The mock-up is [docs/mockups/home.html](mockups/home.html); its values are named in the sections below, from [Colors](#colors) to [Accessibility](#accessibility).
 
 Decided by the owner on 2026-12-23:
 
 - **The beige is Cream**, `#ece0c8`.
 - **A background of small hexagons, turned by 15°**, in place of the grid of Exile Market, with its fluid: under a mouse, the beige runs along the edges and fades out in about a second (`docs/mockups/home/js/hexagons.js`); never with reduced motion.
-- **The title**: « Your loot filter in a minute », without a full stop, under « Path of Exile 2 » written in full, in small spaced capitals, as on the first page of Pathweaver; its subtitle « Pick up what matters », without a full stop, 10 px under it (owner, 2026-12-23). « Path of Exile 2 » is in the thinnest Manrope (200).
+- **The title**: « Your loot filter in a minute », without a full stop, under « Path of Exile 2 » written in full, in small spaced capitals, as on the first page of Pathweaver; its subtitle « Pick up what matters », without a full stop, 8 px under it (owner, 2026-12-23). « Path of Exile 2 » is in the thinnest Manrope (200).
 - **The groups are separated by unique weapons of the game**, in place of a line: laid flat behind the title of the group and on its very line, coming from the right, transparent, and dimmer still under the letters, so that the title stays easy to read (9:1 at worst). The four: Saitha's Spear (« Your loot »), Riptide (« The look »), Splinter of Lorrata (« Add your items »), The Ordained (« Install your filters »).
 - **The scroll brings the weapons in, and the tip of each one is a torch for the letters of its title** (owner, 2026-12-23: the variant Scroll, mixed with Torch on the letters only): the title waits in the dark, each letter turns warm as the tip goes by, then white, and stays white once the title is at 60 % of the height of the screen. Scrolling back undoes it. Nothing happens under the mouse: a title isn’t a link, and the scroll is enough (owner, 2026-12-23). With reduced motion, everything is in its place, lit.
 - The titles of the groups are 44 px high on a computer, 35 px on a phone.
@@ -53,7 +53,10 @@ Decided by the owner on 2026-12-23:
 - **The preview and its download button follow the whole page** (owner, 2026-12-23): on a computer, held at the middle of the screen from the first question to the end of the install guide, which stays in the left column; on a phone, the button alone stays at the foot of the screen, and the preview keeps its place after the questions.
 - **The slider of the loot level is a thread**: a line of 1 px, seven cream marks and a bar of 3 × 23 px, with the hand of the level slider of Pathweaver (it lifts, leaves its ghost and a short trail, then settles) (owner, 2026-12-23).
 - **The text of a card is moved down by 1.25 px, the one of the download button by 2 px**, tuned by eye by the owner on 2026-12-23: Manrope looks too high when it is centred by its line box. The band of a card is 35 px high, an odd number as its capitals.
-- **« Reset to defaults » is a small grey link after « Add your items »**, the last thing of the questions (owner, 2026-12-23); it puts back every answer, the items too, and becomes « Undo » until the next answer.
+- **« Reset to defaults » is a button after « Add your items »**, on the left edge, drawn as an answer not chosen; the last thing of the questions (owner, 2026-12-23, after a small grey link too faint to be seen). It puts back every answer, the items too, and becomes « Undo » until the next answer.
+- **No counter and no « Clear »** beside the classes, the weapons and the defences: a second click on an answer takes it off (owner, 2026-12-23).
+- **The title of the preview is centred**, as the drops, in white, « Preview » on a line of its own (17 px), the theme and the loot level under it (15 px); behind them, the black of the page, out of which the ground of the game and the border come between 55 and 122 px (the fade tuned by the owner, moved down by the line added); the note under the drops says only that the preview is indicative, since « hidden » is written beside each hidden drop (owner, 2026-12-23).
+- **« by Sylent » in the footer** is in the weight of the text, in cream, white under the pointer (owner, 2026-12-23).
 - **The Discord link under the title is the message of Exile Market** (owner, 2026-12-23): a square box of 51 px on `--color-surface`, the logo of Discord on a cream square of 30 px, « Sylent », then « Join us on Discord » typed letter by letter once when the page opens, and the cream dot of an unread message; at rest at once with reduced motion. The logo is black and whole: Discord allows it in colour, in black or in white, never recoloured, and white on cream can’t be read.
 - **The questions carry no number.** The steps of the install guide keep theirs, since their order matters.
 - **The header holds EN and FR**, on the right; the language shown is written in beige and in a heavier weight, without a background.
@@ -89,34 +92,102 @@ The logo is « The labels » (owner, 2026-12-23): an F made of loot labels, a wh
 
 **The preview card is « The loot »** (owner, 2026-12-23): the logo, the name in capitals and the address, on the ground of the dark fantasy theme darkened at the middle, among eight drops drawn with the colours of that theme. No sentence, so that one image serves both languages; the name stays whole when an application crops the card to a square. It shows an image of the game, with the risk accepted for the site ([external-services.md](external-services.md#path-of-exile-2-grinding-gear-games)). Both: [docs/mockups/brand.html](mockups/brand.html).
 
-<!-- Which variant where (header, footer, favicon, card), the minimum size, the clear space. -->
+**Which one where**: the logo in the header (26 px, 8 px from the name) and on the card (140 px); the icon for the tab of the browser and the home screen of a phone, from 16 px up. At 16 px, the third label of the logo is a grey spot: the icon takes its place.
 
 ## Colors
 
-<!-- One line per token: name, value, use, contrast checked against WCAG AA. -->
+Neutral blacks and whites, one accent, one colour for the errors. A token is named after its role, never after its hue. The contrast is the one of a text on `--color-background`, then on `--color-surface`, its worst ground (WCAG AA asks for 4.5:1).
 
-| Token | Value | Use |
-|---|---|---|
+| Token | Value | Use | Contrast |
+|---|---|---|---|
+| `--color-background` | `#0a0a0a` | The page, an answer not chosen, the path to copy | |
+| `--color-band` | `#0d0d0d` | The band of the install guide, the name of a card | |
+| `--color-surface` | `#1a1a1a` | What stands on the page: a card, the field, a message | |
+| `--color-row`, `--color-row-alt` | White at 5 %, at 2 % | The rows of the items, one in two; the card of the loot level | |
+| `--color-border` | `#262626` | The line around a surface, under the banner | |
+| `--color-line` | `#404040` | The line around an answer or a button, the thread of the slider | |
+| `--color-text` | `#ffffff` | Titles, texts, whatever is under the pointer | 19.8, 17.4 |
+| `--color-text-soft` | `#d4d4d4` | « Path of Exile 2 » over the title, the note of the preview, the names left out | 13.4, 11.7 |
+| `--color-text-weak` | `#a3a3a3` | Hints, second lines, the legal notice, the footer | 7.9, 6.9 |
+| `--color-text-faint` | `#858585` | The banner of Ko-fi, the dashed line of the field | 5.4, 4.7 |
+| `--color-accent` | `#ece0c8` | Cream: what is chosen, a link, the download, what comes next | 15.1, 13.3 |
+| `--color-on-accent` | `#17120a` | A text on cream | 14.2 on cream |
+| `--color-accent-deep` | Cream at 62 % on the background | The line of the Discord message under the pointer | |
+| `--color-glow` | Cream at 45 % | The halo of a chosen card, of the download under the pointer | |
+| `--color-focus` | `#ffffff` | The outline of the keyboard focus | 19.8, 17.4 |
+| `--color-error` | `#f2a08e` | A refused item, a failed download | 9.6, 8.5 |
+| `--color-unlit`, `--color-torch`, `--color-torch-halo` | `#26231e`, `#ffdca6`, `#ffb25c` | The letters of a title before, then while the tip of the weapon goes by | |
+| `--color-tile-light` | `#4a453c` | The light behind the image of a weapon or of a waystone | |
+| `--color-hidden`, `--color-hidden-line` | `#c4c0b2`, `#8b877a` | A drop the filter hides, on the preview | 10.9 |
+
+The colours of the drops themselves are the ones of the themes of the filter ([Themes of the filter](#themes-of-the-filter)), read from `src/lib/themes/`, never copied into a token.
 
 ## Typography
 
-<!-- The fonts and their license, one size per role (display, title, body, label), weights, line heights. -->
+**Manrope** for the site and **Alegreya SC** for the labels of the drops, both under the SIL Open Font License, served by the site itself; the paths and the shortcuts in the monospace of the system (`--font-text`, `--font-drop`, `--font-code`). One size per role, for a phone, then from 1000 px:
+
+| Token | Phone | Computer | Weight | Use |
+|---|---|---|---|---|
+| `--size-display` | 30 to 37 px | 54 px | 800 | The first title |
+| `--size-group` | 35 px | 44 px | 800, capitals | The title of a group |
+| `--size-page` | 25 px | 38 px | 800, capitals | The title of a page of text (the legal notice) |
+| `--size-step` | 25 px | 25 px | 700 | A step of the install guide |
+| `--size-question` | 18 px | 20 px | 700 | A question, a heading of the legal notice |
+| `--size-action` | 17 px | 17 px | 800, 700 for the preview | The download, the name in the header, the title of the preview |
+| `--size-lead` | 16 px | 18 px | 400, 200 for the game | Around the first title: the game over it, the sentence under it |
+| `--size-body` | 16 px | 16 px | 400 | A text |
+| `--size-answer` | 15 px | 15 px | 600, 700 chosen | An answer in words, an item added, the loot level |
+| `--size-label` | 14 px | 15 px | 400 | A hint, the footer, the banner |
+| `--size-small` | 13 px | 13 px | 400 to 700 | A second line, a small link, the path to copy |
+| `--size-tile` | 12 px | 13 px | 600, 800 chosen | The name of a card |
+| `--size-caption` | 12 px | 12 px | 400 to 800 | A note on the preview, the name of the file, the headings of the footer |
+| `--size-tag` | 11 px | | 600 | The names of the themes and their examples, on a phone only |
+| `--size-watermark` | 68 px | 84 px | 800 | The number behind a step |
+
+Line heights: 1.15 for a title (`--line-title`), 1.2 for a line on its own (`--line-tight`), 1.35 for a heading (`--line-heading`), 1.55 for a text (`--line-body`). Letters: tight for the titles (−0.045 em, `--tracking-title`), slightly for the headings (−0.015 em, `--tracking-heading`), wide for the small capitals (0.1 em, `--tracking-wide`). A drop is drawn at 47 % of the size the filter writes on a phone, 52 % on a computer, 43 % on a laptop (`--drop-scale`).
 
 ## Spacing
 
-<!-- The scale: --space-N = N × 4 px, and where each common value is used. -->
+`--space-N` is N × 4 px: 4, 8, 12, 16, 20, 24, 32, 40, 48, 64 and 80 px.
+
+- **4 px**: between a title and its hint. **8 px**: between two cards, two answers, two drops. **12 px**: between a question and its answers. **16 px**: inside a surface.
+- **20 px**: the margin on each side of the screen (`--gutter`).
+- **32 px**: between two questions. **48 px**: between two blocks, between the two columns. **80 px**: over the title of a group, where the weapon goes by.
+
+Two values are outside the scale, tuned by eye by the owner on 2026-12-23: the text of a card is moved down by 1.25 px (`--nudge-tile`), the one of the download by 2 px (`--nudge-action`). And 10 px between « Path of Exile 2 » and the first title.
 
 ## Layout and shapes
 
-<!-- Content width, gutters, corner radius, the breakpoints (written as numbers in the media queries). -->
+- **The content** is 1120 px wide at most (`--width-content`): on a computer, the questions on 660 px (`--width-questions`) and the preview beside them. The legal notice is one column of 720 px (`--width-notice`), a line of text 68 characters at most (`--width-text`).
+- **Two breakpoints**, written as numbers in the media queries: from **640 px**, more cards on a line and the weapons at their full width; from **1000 px**, the two columns and the sizes of a computer. On a computer screen of 800 px high or less, the preview tightens, so that it stays whole with the download.
+- **Every corner is square**: no radius, but for the dots of the Discord message. The headings of the footer and the labels of the logo are cut at the same angle.
+- **No shadow** to lift a surface: a line, or a black a little lighter. A black shadow only behind a text over an image or over the honeycomb.
 
 ## Components
 
-<!-- Buttons, cards, form fields, navigation: their states (hover, focus, active, disabled). -->
+Every state is on [the mock-up](mockups/home.html). The keyboard focus is the same everywhere: a white line of 2 px, 3 px away.
+
+| Component | At rest | Under the pointer | Chosen or active | Off |
+|---|---|---|---|---|
+| Download (`--height-action`, 54 px; 46 px on a laptop) | Full cream | White, with a halo | | 55 %, while the files are built |
+| Button (`--height-button`, 46 px) | A line of `--color-line` | A cream line draws itself around it | | |
+| Small button, « Reset to defaults » (`--height-choice`, 44 px) | A line of `--color-line` | A white line | | |
+| Answer in words (`--height-choice`, 44 px) | A line of `--color-line` | A white line | Full cream, in bold | 45 % |
+| Card with an image | A line of `--color-border`, the name on a band of 35 px | A white line, the image grows by 6 % | A cream line and its halo, the name in bold on cream; the images not chosen step back | |
+| Slider of the loot level | A thread, seven marks, a bar of 3 × 23 px in a zone of 40 px | A halo | The bar grows while it is held | |
+| Field of the items | A dashed line of `--color-text-faint` | | The name of the item in cream, for a moment | 50 %, at 20 items |
+| Link | Cream, 600, never underlined | White | | |
+| Path to copy | A line of `--color-border` | A cream line | « Copied », for a moment | |
+| Message | A surface with a cream line of 2 px on its left | | | |
+
+What is chosen is never told by the colour alone: its name is also in a heavier weight, on a full ground.
 
 ## Motion
 
-<!-- What moves, how long, and what happens when the visitor asked to reduce motion. -->
+- **0.2 s** for whatever changes under the pointer (`--time-hover`); **0.7 s** for a line that draws itself (`--time-draw`).
+- Four curves: `--ease-draw` for a line or an image, `--ease-rise` for what comes in, `--ease-slide` for the hand of the slider, `--ease-settle`, which goes a little too far then comes back, for what lands.
+- What moves on its own does it once, when the page opens: « Path of Exile 2 » rises in 1.4 s, then lights up once, lightly, so that the visitor knows which game this is (owner, 2026-12-23), the Discord message is typed in about 3 s. The rest answers the player: the scroll (the weapons and their torch), the pointer (the honeycomb), an answer.
+- **With reduced motion**, everything is in its place at once: no honeycomb under the pointer, the titles lit, the weapons laid down, the lines drawn, the message typed.
 
 ## Tone of the texts
 
@@ -130,16 +201,25 @@ Decided with the owner on 2026-12-18:
 
 ## Icons and images
 
-<!-- Where they come from, their license, their format and sizes. -->
+- **The images of the game** make the page alive: the acts, the classes, the weapons, the waystones, a ground for each theme. They belong to Grinding Gear Games; their sources are in [NOTICE.md](mockups/home/images/NOTICE.md), the risk accepted by the owner in [external-services.md](external-services.md#path-of-exile-2-grinding-gear-games).
+- WebP, at the size they are shown, the large ones at the quality 60; loaded when the page comes near them (`docs/mockups/home/js/images.js`).
+- **No drawn icon**, but for the logo of Discord, black and whole.
+- The honeycomb, the spear of the install guide and the thread of the slider are drawn by the code; their measures stay with their drawing.
 
 ## Accessibility
 
-<!-- Contrast, focus, the minimum size of touch targets, the alternative texts. -->
+- **Contrast**: every text is at 4.5:1 or more on its ground, the weakest, the banner of Ko-fi, at 5.4:1 ([Colors](#colors)); a title over a weapon at 9:1 at worst. The line around an answer not chosen is faint (1.9:1): its white words tell it, not its line.
+- **Focus**: white, always visible, on the answer itself although its native field is hidden from the eye.
+- **To press with a finger**: 44 px high at least for an answer, the download, a button and the path to copy; 40 px for the slider, 40 × 32 px for EN and FR.
+- **Alternative texts**: the images repeat the name written under them, so theirs is empty; the logo, the weapons and the honeycomb are hidden from the screen readers.
+- The page holds from 320 px wide.
 
 ## Set aside
 
 <!-- The options compared and not kept, with the reason, so that they are not proposed again. -->
 
+- **A sweep of light over « Path of Exile 2 »** (2026-12-23), lost in letters that thin: the whole name lights up instead; and the legend of the dashed drops, « Dashed: hidden in the game at this level », which said again what « hidden » says beside each one.
+- **The values written by hand during the mock-up** (step 8): sizes a point apart (19 px for « Path of Exile 2 », 17 and 19 px for the headings of the legal notice) and greys nobody tells apart (`#c9c9c9`, `#b9b6af`, `#111111`), brought to one value per role.
 - **Four styles of the site** (2026-12-23): Labels (sober, verdigris), Codex (light, an illuminated manuscript), Temper (tempered steel) and The floor (a dungeon floor in WebGL behind the preview). None is the art direction of the owner, who wants the look of Exile Market; their page is in the Git history of the branch of step 7a.
 - **Icons drawn for the tiles** (2026-12-23): the owner wants the real images of the game, which make the page alive.
 - **The swords, the common spears and the mixed set** as separators, the weapons coming from the left or from both sides, a weapon higher than its title, Atziri's Contempt on « Your items », « Optional » in every form (a tag, a small line, after the title in grey), the ten other ways to bring in the titles (Glide, Mist, Engraving, Unsheathed, Echoes, Impact, Slash, Forge, Honeycomb, Loot drop), the notes under the install guide (one filter only, the next filter, no update by themselves), the outlined download button, the plain preview, the honeycomb behind the whole page (2026-12-23).

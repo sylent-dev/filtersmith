@@ -87,3 +87,43 @@ The static website of a freelance trainer in software development, for schools, 
 - The process names the token file `docs/design-system.md`; this project kept them in its branding note, next to the decisions they come from (the process now names it `docs/branding.md`).
 - After the build, most of the owner's remarks were about the large titles on a phone: a title that breaks on two lines or a faded word that widens the page. Each large title is now sized at build time from the metrics of its font, so that it fills one line, and a check in Chromium fails on a title on two lines. With large display titles, test them at phone width in the mock-up already.
 - The white line-art 3D scenes are what the owner liked most: playful and precise, each one tells its subject in a few elements, with the orange on what moves.
+
+## Filtersmith (2026-12)
+
+A one-page site that makes a loot filter for Path of Exile 2 from nine questions, with a live preview ([mock-up](docs/mockups/home.html), [decisions](docs/branding.md)).
+
+### Context
+
+- The same players as Exile Market, the owner's other site; the page is used for a minute or two, then the game is opened.
+- One long page: the questions on the left, the preview and the download always in sight.
+- Two looks on one page: the site, and the filter it draws, in three themes of its own.
+
+### How it went
+
+1. Three wireframes side by side; the owner chose the one with the preview beside the questions, then corrected it.
+2. Four new styles (Labels, Codex, Temper, The floor): none was kept. The owner had a reference in mind, their own site Exile Market, which nobody had asked them about.
+3. From there, rounds of one or two questions, each with its variants in the real page, settled in a day.
+4. The tokens last: the values written by hand brought to one per role, every state of the page compared before and after by its computed styles rather than by eye.
+
+### Choices kept
+
+- **Neutral blacks and one cream accent** (`#ece0c8`): cream is what is chosen or can be clicked, and nothing else.
+- **The images of the game rather than drawn icons**: acts, classes, weapons, waystones, a ground behind each theme.
+- **Unique weapons as separators**, laid flat behind the titles; the scroll brings them in, and their tip lights the letters one by one.
+- **The download attached under the preview**, which follows the whole page.
+- **A slider as a thread**, with a bar that lifts, leaves its ghost and settles.
+- **One thin spear behind the four steps of the install guide**, with the numbers as watermarks.
+- Square corners, Manrope alone, no underlined link.
+
+### Choices rejected
+
+- The four first styles; drawn icons for the answers.
+- An effect of the pointer on a title: what reacts to the mouse reads as a link.
+- A second button beside one turned off: the big button becomes « Try again ».
+- Numbers on the questions, « Optional », counters: every word that said what the page already shows.
+
+### Lessons
+
+- Ask for the reference first, and look at the other sites of the owner, before drawing any style.
+- Compare the computed styles of every element, in every state, when the CSS is rewritten: it names each value that moved, where a capture only shows that something did.
+- A one-page site full of images loads them all unless it is measured: `loading="lazy"` alone wasn't enough.
