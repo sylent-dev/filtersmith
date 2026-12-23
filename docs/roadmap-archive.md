@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 9b. The top of the home page
+
+Pull request [#27](https://github.com/sylent-dev/filtersmith/pull/27), merged on 2026-12-23 (model: Opus 5.5; build).
+
+- « Path of Exile 2 », the title, the line under it, the Discord message and the note for the phones, with the title and the description of the page.
+- The honeycomb behind the header, the footer and the title of the legal notice, never behind the body of the not-found page (owner, 2026-12-23), drawn at the build by `src/lib/honeycomb.ts`; its fluid under a mouse (`src/scripts/honeycomb-fluid.ts`), never with reduced motion.
+- Step 9: 1 pull request expected, then 2, 2 opened.
+
 ## 9a. Skeleton
 
 Pull request [#26](https://github.com/sylent-dev/filtersmith/pull/26), merged on 2026-12-23 (model: Opus 5.5; mock-up of the not-found page, build).
