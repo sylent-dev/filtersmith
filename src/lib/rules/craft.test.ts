@@ -492,6 +492,7 @@ describe("the craft through the generator, for every theme", () => {
       theme,
       profile: { ...DEFAULT_PROFILE, craft: false },
       date: new Date("2026-12-22T12:00:00Z"),
+      table: undefined,
     });
     const own = blocksOf(parseFilter(text)).filter(
       (block) => isOwnBlock(block) && block.tail.includes("crafting"),

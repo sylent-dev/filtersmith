@@ -12,6 +12,9 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { generateFilter } from "./generate";
+import { readBaseTable } from "./items/bases";
+import data from "./items/exiled-exchange-2/bases.json";
+import type { BaseTableData } from "./items/table";
 import { parseFilter } from "./parser/parse";
 import type { Block, Entry } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
@@ -27,6 +30,9 @@ import type { Theme } from "./themes/theme";
  * calendar: noon of a local date is the same day in every time zone.
  */
 const DATE = new Date(2026, 11, 22, 12);
+
+/** The table of the bases the items are checked against. */
+const table = readBaseTable(data as unknown as BaseTableData);
 
 interface Snapshot {
   /** The name of its file in src/lib/snapshots/, with no extension. */
@@ -58,7 +64,8 @@ const SNAPSHOTS: readonly Snapshot[] = [
     ],
   },
   {
-    // A ranger in trade who doesn't craft and hides the scrolls, on the largest file of a build.
+    // A ranger in trade who doesn't craft and hides the scrolls, on the largest file of a build,
+    // with items of each kind of block: a rare, a unique, a currency, a runeforged base.
     name: "ranger-trade-no-craft",
     profile: {
       ...DEFAULT_PROFILE,
@@ -68,6 +75,12 @@ const SNAPSHOTS: readonly Snapshot[] = [
       craft: false,
       scrolls: "hide",
       theme: grimoire.id,
+      items: [
+        { bases: ["Gemini Bow"], rarity: "rare" },
+        { bases: ["Gothic Quarterstaff"], rarity: "unique" },
+        { bases: ["Omen of Chance"], rarity: "currency" },
+        { bases: ["Runeforged Divine Crown"], rarity: "normal-magic" },
+      ],
     },
     theme: grimoire,
     severities: ["1-regular"],
@@ -101,13 +114,15 @@ function snapshotOf({ profile, theme, severities }: Snapshot): string {
   let header: string | undefined;
   for (const severity of severities) {
     const base = read(severity);
-    const { text, leftOut } = generateFilter({
+    const { text, leftOut, itemsLeftOut } = generateFilter({
       base,
       theme,
       profile,
       date: DATE,
+      table,
     });
     expect(leftOut, severity).toEqual([]);
+    expect(itemsLeftOut, severity).toEqual([]);
     const entries = parseFilter(text).entries;
     // The header stands before NeverSink's file, which starts with the three lines of his title.
     const title = textOf(parseFilter(base).entries.slice(0, 3));

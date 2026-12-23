@@ -31,12 +31,18 @@
 # Trade or SSF:      trade
 # Crafting:          no
 # Scrolls of Wisdom: hide
+# Your items:        rare Gemini Bow
+#                    unique Gothic Quarterstaff
+#                    Omen of Chance
+#                    normal or magic Runeforged Divine Crown
 #
 # What they change:
 # - the rares of your build are highlighted;
 # - the gear your build doesn't use is hidden from act 2 (rares in maps only);
 # - the bases worth crafting on, of a high item level, are hidden;
-# - the Scrolls of Wisdom are hidden, everywhere.
+# - the Scrolls of Wisdom are hidden, everywhere;
+# - your 4 items stand out, every item of their base and rarity, at every loot level,
+#   whatever your other answers.
 #
 #------------------------------------
 # CREDIT AND LICENCE
@@ -67,7 +73,50 @@
 # SOFTWARE.
 #
 
-#### 1-regular: blocks of Filtersmith's: 65
+#### 1-regular: blocks of Filtersmith's: 69
+Show # Filtersmith: your item (rare Gemini Bow)
+	Rarity Rare
+	BaseType == "Gemini Bow"
+	SetFontSize 45
+	SetTextColor 58 10 10
+	SetBorderColor 184 134 11
+	SetBackgroundColor 242 226 184
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Moon
+#### in front of: Show # %D7 $type->gold $tier->stack3 !gold_pilehuge
+Show # Filtersmith: your item (unique Gothic Quarterstaff)
+	Rarity Unique
+	BaseType == "Gothic Quarterstaff"
+	SetFontSize 45
+	SetTextColor 58 10 10
+	SetBorderColor 184 134 11
+	SetBackgroundColor 242 226 184
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Moon
+#### in front of: Show # %D7 $type->gold $tier->stack3 !gold_pilehuge
+Show # Filtersmith: your item (Omen of Chance)
+	BaseType == "Omen of Chance"
+	SetFontSize 45
+	SetTextColor 58 10 10
+	SetBorderColor 184 134 11
+	SetBackgroundColor 242 226 184
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Moon
+#### in front of: Show # %D7 $type->gold $tier->stack3 !gold_pilehuge
+Show # Filtersmith: your item (normal or magic Runeforged Divine Crown)
+	Rarity Normal Magic
+	BaseType == "Runeforged Divine Crown" "Divine Crown"
+	SetFontSize 45
+	SetTextColor 58 10 10
+	SetBorderColor 184 134 11
+	SetBackgroundColor 242 226 184
+	PlayAlertSound 1 300
+	PlayEffect Orange
+	MinimapIcon 0 Orange Moon
+#### in front of: Show # %D7 $type->gold $tier->stack3 !gold_pilehuge
 Show # Filtersmith: rare of the build (weapons)
 	UnidentifiedItemTier >= 2
 	Rarity Rare

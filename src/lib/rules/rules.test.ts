@@ -482,6 +482,7 @@ describe("trade or SSF, and the craft", () => {
       theme: darkFantasy,
       profile: { ...DEFAULT_PROFILE, economy: "ssf" },
       date: new Date("2026-12-22T12:00:00Z"),
+      table: undefined,
     });
     expect(leftOut).toEqual([{ keyword: "BaseType", name: "Regal Shard" }]);
     expect(text).toContain('# - BaseType "Regal Shard"\n');

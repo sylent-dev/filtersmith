@@ -706,6 +706,7 @@ describe("SSF through the generator, for every theme", () => {
         theme,
         profile: SSF,
         date: new Date("2026-12-22T12:00:00Z"),
+        table: undefined,
       });
       expect(leftOut).toEqual([]);
       const file = parseFilter(text);

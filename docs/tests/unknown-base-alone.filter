@@ -1,0 +1,17 @@
+# Filtersmith: a base the game does not know, alone in its block (docs/tests/filter-rules-in-game.md, test 12).
+# Not a filter to play with: remove it once the test is done.
+
+Show # A base the game does not know, alone
+	BaseType == "Filtersmith Unknown Base"
+	SetFontSize 45
+	SetTextColor 255 255 255
+	SetBorderColor 255 128 0
+	SetBackgroundColor 255 128 0
+	PlayEffect Orange
+	MinimapIcon 0 Orange Moon
+
+Show # Everything else, in magenta
+	SetFontSize 40
+	SetTextColor 255 0 255
+	SetBorderColor 255 0 255
+	SetBackgroundColor 0 0 0

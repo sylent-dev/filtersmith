@@ -10,6 +10,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import version from "./base/version.json";
 import { generateFilter } from "./generate";
 import { headerOf, type HeaderOptions } from "./header";
+import { readBaseTable } from "./items/bases";
+import data from "./items/exiled-exchange-2/bases.json";
+import type { PastedItem } from "./items/pasted";
+import type { BaseTableData } from "./items/table";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
@@ -45,6 +49,7 @@ const NO_RULE: OwnRules = {
   ssfShards: false,
   ssfRares: false,
   scrolls: undefined,
+  items: 0,
 };
 
 /** The file of the suggested answers on NeverSink's base: the scrolls shown small. */
@@ -62,6 +67,8 @@ function headerLines(
     date,
     profile,
     leftOut: [],
+    items: [],
+    itemsLeftOut: [],
     ...options,
   }).map((line) => line.text);
 }
@@ -160,6 +167,7 @@ describe("generateFilter", () => {
       theme: darkFantasy,
       profile,
       date,
+      table: undefined,
     });
     // The text doesn't name the scroll: its rule isn't written, and the header says so.
     expect(leftOut).toEqual(NO_SCROLL);
@@ -202,6 +210,7 @@ describe("generateFilter", () => {
       theme: darkFantasy,
       profile,
       date,
+      table: undefined,
     });
     expect(leftOut).toEqual([]);
     const { header, body } = split(text);
@@ -234,6 +243,7 @@ describe("generateFilter", () => {
       theme: darkFantasy,
       profile,
       date,
+      table: undefined,
     });
     expect(text).toBe(
       generateFilter({
@@ -241,6 +251,7 @@ describe("generateFilter", () => {
         theme: darkFantasy,
         profile,
         date,
+        table: undefined,
       }).text.replaceAll("\n", "\r\n"),
     );
     expect(text.replaceAll("\r\n", "")).not.toMatch(/[\r\n]/);
@@ -252,6 +263,7 @@ describe("generateFilter", () => {
       theme: darkFantasy,
       profile,
       date,
+      table: undefined,
     });
     expect(text.endsWith("\n\tSetFontSize 18")).toBe(true);
   });
@@ -262,6 +274,7 @@ describe("generateFilter", () => {
       theme: THEMES[2],
       profile,
       date: new Date(2027, 1, 3),
+      table: undefined,
     }).text.split("\n");
     expect(generated).toBe("# GENERATED: 2027-02-03");
     expect(theme).toBe("# THEME:     grimoire");
@@ -274,6 +287,7 @@ describe("generateFilter", () => {
         theme: { ...darkFantasy, id: "dark\nShow" },
         profile,
         date,
+        table: undefined,
       }),
     ).toThrow(RangeError);
     expect(() =>
@@ -282,8 +296,105 @@ describe("generateFilter", () => {
         theme: darkFantasy,
         profile,
         date: new Date(NaN),
+        table: undefined,
       }),
     ).toThrow(RangeError);
+  });
+});
+
+describe("generateFilter, with the player's items", () => {
+  const table = readBaseTable(data as unknown as BaseTableData);
+  const scroll = [
+    "Show # $type->currency->leveling $tier->wisdom !currency_supply4",
+    '\tClass == "Stackable Currency"',
+    '\tBaseType == "Scroll of Wisdom"',
+    "",
+  ].join("\n");
+  const staff: PastedItem = { bases: ["Gothic Quarterstaff"], rarity: "rare" };
+  const gone: PastedItem = { bases: ["Patched Ring"], rarity: "rare" };
+  const withItems: Profile = { ...DEFAULT_PROFILE, items: [staff, gone] };
+
+  it("writes the items first of every block, and says them and those left out in the header", () => {
+    const generated = generateFilter({
+      base: scroll,
+      theme: darkFantasy,
+      profile: withItems,
+      date,
+      table,
+    });
+    expect(generated.leftOut).toEqual([]);
+    expect(generated.itemsLeftOut).toEqual([gone]);
+    const { header, body } = split(generated.text);
+    expect(header).toEqual(
+      headerLines({
+        profile: withItems,
+        rules: { ...SUGGESTED, items: 1 },
+        items: [staff],
+        itemsLeftOut: [gone],
+      }),
+    );
+    expect(header.join("\n")).toContain(
+      "# Your items:        rare Gothic Quarterstaff\n#\n",
+    );
+    expect(header.join("\n")).toContain(
+      "# Left out of your items, since Filtersmith no longer knows their base:\n# - rare Patched Ring\n",
+    );
+    expect(body.filter((line) => line.startsWith("Show"))).toEqual([
+      "Show # Filtersmith: your item (rare Gothic Quarterstaff)",
+      "Show # Filtersmith: Scrolls of Wisdom (discreet)",
+      "Show # $type->currency->leveling $tier->wisdom !currency_supply4",
+    ]);
+  });
+
+  it("never throws on the names a stored profile may hold, and writes none the table hasn't", () => {
+    const stored: PastedItem[] = [
+      { bases: ["Iron\x7fRing"], rarity: "rare" },
+      { bases: ['Gold"\n\tSetFontSize 1'], rarity: "currency" },
+      { bases: ["Chain Vestments\u2028", "x".repeat(500)], rarity: "rare" },
+      { bases: ["Chain Vestments", "Mail Vestments"], rarity: "unique" },
+    ];
+    const bases = readBaseTable({
+      ...(data as unknown as BaseTableData),
+      bases: [["Iron Ring", "Anneau de fer"]],
+    });
+    const generated = generateFilter({
+      base: scroll,
+      theme: darkFantasy,
+      profile: { ...DEFAULT_PROFILE, items: stored },
+      date,
+      table: bases,
+    });
+    expect(generated.itemsLeftOut).toEqual(stored);
+    expect(generated.text).not.toContain("your item (");
+    expect(generated.text).toContain(
+      "# Left out of your items, since Filtersmith no longer knows their base:\n" +
+        "# - rare Iron?Ring\n" +
+        '# - Gold" SetFontSize 1\n',
+    );
+    expect(generated.text).toContain(
+      "# - unique Chain Vestments or Mail Vestments\n",
+    );
+  });
+
+  it("needs the table only for a profile with items", () => {
+    expect(() =>
+      generateFilter({
+        base: scroll,
+        theme: darkFantasy,
+        profile: withItems,
+        date,
+        table: undefined,
+      }),
+    ).toThrow(TypeError);
+    expect(
+      generateFilter({
+        base: scroll,
+        theme: darkFantasy,
+        profile,
+        date,
+        table: undefined,
+      }).itemsLeftOut,
+    ).toEqual([]);
   });
 });
 
@@ -304,6 +415,7 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
       theme: darkFantasy,
       profile: { ...profile, weapons: ["bow"], defences: ["evasion"] },
       date,
+      table: undefined,
     });
     // The short text names 6 of the 24 item classes of the gear: the 18 others can't be hidden.
     // It doesn't name the scroll either.
@@ -408,6 +520,7 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
       theme: darkFantasy,
       profile: { ...profile, weapons: ["bow", "quiver"] },
       date,
+      table: undefined,
     });
     // The weapon of the build the base doesn't name, then the 17 weapons to hide it doesn't
     // name either: of the 18 the build leaves, it names the wands alone; then the scroll.
@@ -460,6 +573,7 @@ describe("generateFilter, given a tree that doesn't read back", () => {
         theme: darkFantasy,
         profile,
         date,
+        table: undefined,
       }),
     ).toThrow(
       `This filter doesn't read back as it was built (entry ${last} of ${last}, "#Show everything"): the file isn't given.`,
@@ -473,7 +587,13 @@ describe.each(Object.keys(version.files))("%s", (name) => {
   const baseLines = base.split("\n");
 
   describe.each(THEMES)("with the theme $id", (theme) => {
-    const { text, leftOut } = generateFilter({ base, theme, profile, date });
+    const { text, leftOut } = generateFilter({
+      base,
+      theme,
+      profile,
+      date,
+      table: undefined,
+    });
     const { header, body } = split(text);
     // The file without its one block of Filtersmith's, the scrolls of the suggested answers.
     const { kept: themed, own } = withoutOwn(body);
@@ -509,6 +629,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         theme,
         profile: { ...profile, scrolls },
         date,
+        table: undefined,
       });
       const file = split(asked.text);
       expect(asked.leftOut).toEqual([]);
@@ -550,7 +671,13 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     });
 
     describe("and the rules of a build", () => {
-      const built = generateFilter({ base, theme, profile: BUILD, date });
+      const built = generateFilter({
+        base,
+        theme,
+        profile: BUILD,
+        date,
+        table: undefined,
+      });
       // The blocks of NeverSink that show an ordinary rare piece of gear, turned on, counted on
       // the text: none in his strictest file, where the build has nothing to highlight.
       const rareGear = baseLines.filter((line) =>

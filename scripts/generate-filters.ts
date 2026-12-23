@@ -4,12 +4,13 @@
 //
 //   npm run generate:filters
 //   npm run generate:filters -- '{"weapons":["bow","quiver"],"defences":["evasion"]}'
+//   npm run generate:filters -- '{"items":[{"bases":["Gothic Quarterstaff"],"rarity":"rare"}]}'
 //
 // With no argument, the files are those of the suggested answers: NeverSink's with a theme, but
 // for the Scrolls of Wisdom, shown small. The argument is a profile in JSON
 // (src/lib/profile/profile.ts), whose rules are added to the 21 files; an answer left out takes
-// its suggestion, and one the questionnaire doesn't have stops the run. Its theme isn't read:
-// each file is written in its own.
+// its suggestion, and one the questionnaire doesn't have stops the run, as does an item the
+// table of the bases doesn't hold. Its theme isn't read: each file is written in its own.
 //
 // The files are named `filtersmith-<theme>-<severity>.filter`, so that the list of the game
 // sorts them by theme, then by severity. The files of that name already in the folder are
@@ -62,10 +63,14 @@ function profileOf(
   const read = profile as unknown as Record<string, unknown>;
   for (const [question, answer] of Object.entries(given)) {
     const kept = read[question];
-    const same = Array.isArray(answer)
-      ? Array.isArray(kept) &&
-        answer.every((one: unknown) => kept.includes(one))
-      : kept === answer;
+    // The items are objects: compared as JSON, in the order of the list.
+    const same =
+      question === "items"
+        ? JSON.stringify(kept) === JSON.stringify(answer)
+        : Array.isArray(answer)
+          ? Array.isArray(kept) &&
+            answer.every((one: unknown) => kept.includes(one))
+          : kept === answer;
     if (!same)
       throw new Error(
         `Not an answer of the questionnaire: ${JSON.stringify({ [question]: answer })}`,
@@ -88,12 +93,17 @@ async function main(): Promise<void> {
     const { parseFilter } = (await vite.ssrLoadModule(
       "/src/lib/parser/parse.ts",
     )) as typeof import("../src/lib/parser/parse.ts");
+    const { loadBaseTable } = (await vite.ssrLoadModule(
+      "/src/lib/items/bases.ts",
+    )) as typeof import("../src/lib/items/bases.ts");
     const { countPlaces, PLACE_COUNT } = (await vite.ssrLoadModule(
       "/src/lib/rules/hide.ts",
     )) as typeof import("../src/lib/rules/hide.ts");
     // Without an argument, the suggested answers: no rule of a build, the scrolls shown small.
     const build = profileOf(process.argv[2], readProfile);
     const profile = build ?? DEFAULT_PROFILE;
+    // Loaded only for a profile with items, as the page does.
+    const table = profile.items.length > 0 ? await loadBaseTable() : undefined;
 
     const date = new Date();
     const names = await baseFiles();
@@ -113,7 +123,17 @@ async function main(): Promise<void> {
       for (const theme of THEMES) {
         const target = `filtersmith-${theme.id}-${name}`;
         try {
-          const generated = generateFilter({ base, theme, profile, date });
+          const generated = generateFilter({
+            base,
+            theme,
+            profile,
+            date,
+            table,
+          });
+          if (generated.itemsLeftOut.length > 0)
+            throw new Error(
+              `Not in the table of the bases: ${JSON.stringify(generated.itemsLeftOut)}`,
+            );
           files.push({ name: target, text: generated.text });
           for (const { keyword, name: missing } of generated.leftOut) {
             const key = `${keyword} "${missing}"`;
@@ -152,6 +172,9 @@ async function main(): Promise<void> {
       `  crafting: ${profile.economy === "ssf" ? "yes (always in SSF)" : profile.craft ? "yes" : "no"}`,
     );
     console.log(`  Scrolls of Wisdom: ${profile.scrolls}`);
+    console.log(
+      `  your items: ${profile.items.map((item) => `${item.rarity} ${item.bases.join(" or ")}`).join(", ") || "none"}`,
+    );
     // With or without a build: the rule of the scrolls is one of the suggested answers, and
     // trade or SSF and the craft are answered too.
     console.log(

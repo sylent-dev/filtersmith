@@ -1,4 +1,4 @@
-# The rules of a profile, in Path of Exile 2 on PC: the tests (step 6c-3, first run at 6c-4)
+# The rules of a profile, in Path of Exile 2 on PC: the tests (step 6c-3, first run at 6c-4; test 12 since step 6d-3b)
 
 Since the first test in the game, the filter holds the rules of the player's answers: the gear the build doesn't use hidden, the bases worth crafting on hidden for a player who doesn't craft, more shown in SSF, the Scrolls of Wisdom as the player chose. The unit tests prove what each item meets in the file; only the game says whether it reads the lines Filtersmith writes that NeverSink's files never hold (`AlwaysShow False`, `Sockets 0`), whether it loads the largest file, and how the labels look. Two profiles, one after the other: their files have the same names in the folder of the game. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
 
@@ -69,6 +69,16 @@ It ends with `trade or SSF: ssf`, `crafting: yes (always in SSF)`, `Scrolls of W
 
 11. **Your own scenarios**: whatever else you want to try (a strict file while you play, a boss, a theme kept for a whole map, the files of profile A or B with another theme).
 
+## A base the game doesn't know
+
+Since step 6d-3b, the filter names the bases of the items the player pasted, which the table of the bases checks; what the game does of a file that names a base it doesn't know (a base a patch took away, before the next update of Filtersmith) is what this test measures ([specs.md, Your items](../../specs.md#your-items)). It doesn't need a profile, and takes five minutes.
+
+12. **A base the game doesn't know**, in two files, one after the other (a file the game refuses would hide what the other measures):
+    - copy [`unknown-base.filter`](unknown-base.filter) of this folder to the folder of the game as `filtersmith-unknown-base.filter`, reload the list of the filters and pick it. Its first block names a base that doesn't exist, `Filtersmith Unknown Base`, with the Scroll of Wisdom; its second draws everything else in magenta. If the file loads, drop the Scroll of Wisdom in any area. 📷
+    - then copy [`unknown-base-alone.filter`](unknown-base-alone.filter) as `filtersmith-unknown-base-alone.filter`, reload the list and pick it: its first block names the unknown base alone, the case Filtersmith would write for an item of one base. If it loads, drop the scroll again. 📷
+
+    ✅ For each file, say which the game does: it refuses the file (the whole message, which names the line); it loads it and the scroll has a large orange label with an orange beam and an orange crescent on the minimap (the game leaves the unknown name out and keeps the block: the first file only); it loads it and the scroll is magenta (the game leaves the whole block out); or something else: note it as it is (a warning in the chat, a message when the list is reloaded). Then remove the two files and pick your own filter again.
+
 ## Results
 
 | Test | Result | Remark |
@@ -84,3 +94,4 @@ It ends with `trade or SSF: ssf`, `crafting: yes (always in SSF)`, `Scrolls of W
 | 9. The rare of the build on a light ground | | |
 | 10. A hidden scroll | | |
 | 11. Your own scenarios | | |
+| 12. A base the game doesn't know | | |
