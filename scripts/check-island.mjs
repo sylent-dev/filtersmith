@@ -370,13 +370,20 @@ describe("the titles of the groups", () => {
     }));
 
   it("are all lit at the end of the page, however tall the screen", () =>
-    withTool({ viewport: { width: 1366, height: 1400 } }, async (tool) => {
+    withTool({ viewport: { width: 1366, height: 2400 } }, async (tool) => {
       const title = tool.page.locator("h2", { hasText: LAST });
+      // Too low on this screen to arrive by its place alone.
+      const { y } = await title.boundingBox();
+      assert.ok(y > 2400 * 0.6, `the title is at ${y}`);
       assert.deepEqual(await title.evaluate(titleAt, 0), LIT);
     }));
 
   it("follow an answer that moves them without a scroll", () =>
     withTool(COMPUTER, async (tool) => {
+      // Chromium scrolls to hold what is on the screen in its place; Safari doesn't.
+      await tool.page.addStyleTag({
+        content: "html { overflow-anchor: none; }",
+      });
       const title = tool.page.locator("h2", { hasText: MIDDLE });
       const { lit } = await title.evaluate(titleAt, HALFWAY);
       const top = () => title.evaluate((h2) => h2.getBoundingClientRect().top);
