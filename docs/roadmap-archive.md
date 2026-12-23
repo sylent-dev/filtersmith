@@ -2,6 +2,17 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 9a. Skeleton
+
+Pull request [#26](https://github.com/sylent-dev/filtersmith/pull/26), merged on 2026-12-23 (model: Opus 5.5; mock-up of the not-found page, build).
+
+- The tokens of the mock-up and its fonts in `src/styles/`, read by the site and by the mock-up; Manrope and Alegreya SC served by the site, from Fontsource.
+- The brand assets drawn by `npm run brand:images`: the logo, the icon and the preview card.
+- The header and the footer, with the credit to NeverSink and the statement that the tool is not official, the same sentence as `DISCLAIMER` of `src/lib/header.ts`, compared by a test.
+- The not-found page « Loot not found », drawn on the mock-up first, and the legal notice in the look of the site, its words still the placeholder ones (step 10c).
+- The `github.io` preview checked after the merge: the fonts, the links, the not-found page, the preview card.
+- Step 9 split with the owner on 2026-12-23: 1 pull request expected, then 2.
+
 ## 8. Design system
 
 Pull request [#25](https://github.com/sylent-dev/filtersmith/pull/25), merged on 2026-12-23 (model: Opus 5.5; design system).
