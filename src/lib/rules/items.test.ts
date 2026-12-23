@@ -193,6 +193,64 @@ describe("showItems", () => {
     ]);
   });
 
+  it("writes each name once, and reads a stored name in the table alone", () => {
+    const lines = items(NEVERSINK, [
+      { bases: ["Gothic Quarterstaff", "gothic quarterstaff"], rarity: "rare" },
+      { bases: ["Runeforged Divine Crown", "Divine Crown"], rarity: "unique" },
+      { bases: ["runeforged divine crown"], rarity: "rare" },
+    ]).lines;
+    expect(lines.filter((line) => /^Show # F|BaseType/.test(line))).toEqual([
+      "Show # Filtersmith: your item (rare Gothic Quarterstaff)",
+      '\tBaseType == "Gothic Quarterstaff"',
+      "Show # Filtersmith: your item (unique Runeforged Divine Crown or Divine Crown)",
+      '\tBaseType == "Runeforged Divine Crown" "Divine Crown"',
+      "Show # Filtersmith: your item (rare Runeforged Divine Crown)",
+      '\tBaseType == "Runeforged Divine Crown" "Divine Crown"',
+      '\tBaseType == "Gold"',
+    ]);
+    // A French name is the client's, never a base of the table: the profile keeps English ones.
+    const french: PastedItem = { bases: ["Habits en mailles"], rarity: "rare" };
+    expect(items(NEVERSINK, [french]).leftOut).toEqual([french]);
+  });
+
+  it("writes no second block for an item that is one already written, in other capitals", () => {
+    const parsed = parseFilter(NEVERSINK.join("\n"));
+    const twice = showItems(
+      parsed,
+      [RARE_STAFF, { bases: ["GOTHIC quarterstaff"], rarity: "rare" }],
+      table,
+      darkFantasy.rows.majorCurrency,
+    );
+    expect(twice.written).toEqual([RARE_STAFF]);
+    expect(twice.leftOut).toEqual([]);
+    expect(ownRulesOf(twice.file).items).toBe(1);
+    // The same base of another rarity is another item.
+    const unique: PastedItem = { ...RARE_STAFF, rarity: "unique" };
+    expect(
+      showItems(
+        parsed,
+        [RARE_STAFF, unique],
+        table,
+        darkFantasy.rows.majorCurrency,
+      ).written,
+    ).toEqual([RARE_STAFF, unique]);
+  });
+
+  it("gives the items written with the names of the table, for the header", () => {
+    const stored: PastedItem = {
+      bases: ["gothic QUARTERSTAFF", "Not A Base"],
+      rarity: "rare",
+    };
+    expect(
+      showItems(
+        parseFilter(NEVERSINK.join("\n")),
+        [stored],
+        table,
+        darkFantasy.rows.majorCurrency,
+      ).written,
+    ).toEqual([RARE_STAFF]);
+  });
+
   it("leaves out an item whose bases the table no longer holds, or refuses", () => {
     const gone: PastedItem = { bases: ["Patched Ring"], rarity: "rare" };
     const levelled: PastedItem = {
@@ -289,9 +347,14 @@ describe("showItems", () => {
   });
 
   it("writes every accepted base of the table in a line that reads back as its name", () => {
-    const accepted = (data as unknown as BaseTableData).bases
-      .filter(([, , kind]) => kind === undefined)
-      .map(([english]) => english);
+    // An English base of two French names is two rows of the table: written once.
+    const accepted = [
+      ...new Set(
+        (data as unknown as BaseTableData).bases
+          .filter(([, , kind]) => kind === undefined)
+          .map(([english]) => english),
+      ),
+    ];
     expect(accepted.length).toBeGreaterThan(2000);
     const file = showItems(
       parseFilter(NEVERSINK.join("\n")),
@@ -335,14 +398,31 @@ describe("showItems", () => {
   });
 });
 
-describe("the file of the test of a base the game doesn't know", () => {
-  it("reads as two blocks the parser knows, the first naming the scroll", () => {
-    const file = parseFilter(
+describe("the files of the test of a base the game doesn't know", () => {
+  const fileOf = (name: string) =>
+    parseFilter(
       readFileSync(
-        new URL("../../../docs/tests/unknown-base.filter", import.meta.url),
+        new URL(`../../../docs/tests/${name}`, import.meta.url),
         "utf8",
       ),
     );
+
+  it("reads the file alone as two blocks the parser knows, the first naming the base alone", () => {
+    const file = fileOf("unknown-base-alone.filter");
+    expect(file.entries.filter((entry) => entry.kind === "unknown")).toEqual(
+      [],
+    );
+    const blocks = file.entries.filter(
+      (entry): entry is Block => entry.kind === "block",
+    );
+    expect(blocks).toHaveLength(2);
+    expect(readNames(blocks[0].lines[0].tail)?.names).toEqual([
+      "Filtersmith Unknown Base",
+    ]);
+  });
+
+  it("reads as two blocks the parser knows, the first naming the scroll", () => {
+    const file = fileOf("unknown-base.filter");
     expect(file.entries.filter((entry) => entry.kind === "unknown")).toEqual(
       [],
     );
@@ -369,24 +449,26 @@ describe("itemWords", () => {
     );
   });
 
-  it("writes plain ASCII on one line, no wider than an answer of the header", () => {
-    const words = itemWords({
-      bases: ["Oisín’s\u2028Oath\t" + "x".repeat(100)],
-      rarity: "normal-magic",
-    });
-    expect(words).toMatch(/^normal or magic Oisin\?s Oath x+\.\.\.$/);
-    expect(words).toHaveLength(74);
-    // Cut past 74 characters, and only then.
-    const of = (length: number) =>
-      itemWords({ bases: ["y".repeat(length - 5)], rarity: "rare" });
-    expect(of(74)).toBe(`rare ${"y".repeat(69)}`);
-    expect(of(75)).toBe(`rare ${"y".repeat(66)}...`);
+  it("writes plain ASCII on one line, whatever the profile holds", () => {
+    expect(
+      itemWords({
+        bases: ["Oisín’s\u2028Oath\t\x7fRing\u0000"],
+        rarity: "normal-magic",
+      }),
+    ).toBe("normal or magic Oisin?s Oath ?Ring?");
+    expect(itemWords({ bases: ["Iron\x7fRing"], rarity: "rare" })).toBe(
+      "rare Iron?Ring",
+    );
+  });
+
+  it("writes the longest base of the table within an answer of the header", () => {
     const longest = (data as unknown as BaseTableData).bases
       .map(([english]) => english)
       .reduce((one, other) => (other.length > one.length ? other : one));
-    expect(itemWords({ bases: [longest], rarity: "normal-magic" })).toBe(
-      `normal or magic ${longest}`,
-    );
+    const words = itemWords({ bases: [longest], rarity: "normal-magic" });
+    expect(words).toBe(`normal or magic ${longest}`);
+    // The column of an answer: 93 less the 19 of its name (header.ts).
+    expect(words.length).toBeLessThanOrEqual(74);
   });
 });
 
@@ -549,11 +631,18 @@ describe("the player's items on NeverSink's 7 files", () => {
       const seePlain = seeIn(plain);
       const look = lookOf(theme).map((line) => line.trim());
       let standing = 0;
+      // The samples of a pasted item the file without the items hides: by NeverSink, or by a
+      // rule of Filtersmith (the gear the build doesn't use, the craft bases).
+      let hiddenWithout = 0;
+      let hiddenByRule = 0;
       for (const sample of samples()) {
         const seen = see(sample);
         const item = pastedOf(sample);
         if (item) {
           standing++;
+          const had = seePlain(sample);
+          if (!had.shown) hiddenWithout++;
+          if (!had.shown && had.block && isOwnBlock(had.block)) hiddenByRule++;
           expect(seen.block?.tail, JSON.stringify(sample)).toBe(
             ` # Filtersmith: your item (${itemWords(item)})`,
           );
@@ -578,6 +667,12 @@ describe("the player's items on NeverSink's 7 files", () => {
       // 4 rarities × 4 areas × 4 states (plain, quality, sockets, corrupted) of the 8 bases the
       // items name, less the rarities their items don't take.
       expect(standing).toBe(256);
+      // The items stand out where they would be hidden, by NeverSink and by the rules.
+      // Soft hides none of these samples himself: only the rules do.
+      if (severity === "0-soft.filter")
+        expect(hiddenWithout).toBe(hiddenByRule);
+      else expect(hiddenWithout).toBeGreaterThan(hiddenByRule);
+      expect(hiddenByRule).toBeGreaterThan(0);
     },
   );
 });

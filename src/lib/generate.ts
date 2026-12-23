@@ -35,9 +35,10 @@ export interface GenerateOptions {
   /**
    * The table of the bases (items/bases.ts, `loadBaseTable`), which the player's items are
    * checked against: needed only when the profile holds some, so that the page loads it only
-   * then (specs.md, Your items).
+   * then (specs.md, Your items). Asked for all the same, `undefined` without items, so that no
+   * caller forgets it.
    */
-  readonly table?: BaseTable;
+  readonly table: BaseTable | undefined;
 }
 
 export interface GeneratedFilter {
@@ -75,10 +76,13 @@ export function generateFilter({
   const themed = applyTheme(parseFilter(base), theme);
   const ruled = applyRules(themed, profile, theme);
   // The items last, at the top: no rule places a block in front of them.
-  const { file, leftOut: itemsLeftOut } =
-    table === undefined
-      ? { file: ruled.file, leftOut: [] }
-      : showItems(ruled.file, profile.items, table, theme.rows.majorCurrency);
+  const {
+    file,
+    written: items,
+    leftOut: itemsLeftOut,
+  } = table === undefined
+    ? { file: ruled.file, written: [], leftOut: [] }
+    : showItems(ruled.file, profile.items, table, theme.rows.majorCurrency);
   const { leftOut } = ruled;
   const text = writeChecked({
     ...file,
@@ -89,6 +93,7 @@ export function generateFilter({
         profile,
         rules: ownRulesOf(file),
         leftOut,
+        items,
         itemsLeftOut,
       }),
       ...file.entries,

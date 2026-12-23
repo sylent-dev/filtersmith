@@ -58,6 +58,8 @@ export interface HeaderOptions {
   readonly rules: OwnRules;
   /** The names the rules had to leave out, since the base doesn't hold them. */
   readonly leftOut: readonly LeftOut[];
+  /** The player's items the file writes, as their blocks name them (rules/items.ts). */
+  readonly items: readonly PastedItem[];
   /** The player's items left out, since the table of the bases no longer holds their base. */
   readonly itemsLeftOut: readonly PastedItem[];
 }
@@ -145,11 +147,11 @@ function changedBy(rules: OwnRules): string[] {
   if (rules.scrolls !== undefined) changes.push(SCROLLS_CHANGE[rules.scrolls]);
   if (rules.items === 1)
     changes.push(
-      "your item stands out, every item of its base and rarity, at every loot level",
+      "your item stands out, every item of its base and rarity, at every loot level, whatever your other answers",
     );
   else if (rules.items > 1)
     changes.push(
-      `your ${rules.items} items stand out, every item of their base and rarity, at every loot level`,
+      `your ${rules.items} items stand out, every item of their base and rarity, at every loot level, whatever your other answers`,
     );
   return changes;
 }
@@ -197,27 +199,53 @@ function answer(name: string, picked: readonly string[]): string[] {
 }
 
 /**
- * The player's items, one a line on the column of the answers; no line without one, the group
- * of the items being optional (specs.md, Your items).
+ * A text no wider than `width`, cut with `...`: the name of an item the profile holds, which
+ * only a name no base has makes wider than an answer.
+ */
+function cut(text: string, width: number): string {
+  return text.length > width
+    ? `${text.slice(0, width - 3).trimEnd()}...`
+    : text;
+}
+
+/** The widest an item is written: the column of an answer. */
+const ITEM_WIDTH = ANSWER_WIDTH - ANSWER_COLUMN;
+
+/**
+ * The player's items the file writes, one a line on the column of the answers; no line without
+ * one, the group of the items being optional (specs.md, Your items).
  */
 function itemsOf(items: readonly PastedItem[]): string[] {
   return items.map(
     (item, index) =>
       (index === 0
         ? "Your items:".padEnd(ANSWER_COLUMN)
-        : " ".repeat(ANSWER_COLUMN)) + itemWords(item),
+        : " ".repeat(ANSWER_COLUMN)) + cut(itemWords(item), ITEM_WIDTH),
   );
 }
 
 /**
+ * A line of what the rules change, `- ` then the change; one wider than an answer (the line of
+ * the items) goes on the next line after its last comma that fits, under its first word.
+ */
+function changeLines(change: string): string[] {
+  const line = `- ${change}`;
+  if (line.length <= ANSWER_WIDTH) return [line];
+  const comma = line.lastIndexOf(", ", ANSWER_WIDTH - 1);
+  if (comma === -1) return [line];
+  return [line.slice(0, comma + 1), `  ${line.slice(comma + 2)}`];
+}
+
+/**
  * The answers a rule reads, in the order of the questionnaire, then what they change in this
- * file, the names a rule was written without and the items left out. An answer the questionnaire doesn't have isn't
- * one, as for the rules (rules/rules.ts).
+ * file, the names a rule was written without and the items left out. An answer the
+ * questionnaire doesn't have isn't one, as for the rules (rules/rules.ts).
  */
 function answersOf(
   profile: Profile,
   rules: OwnRules,
   leftOut: readonly LeftOut[],
+  items: readonly PastedItem[],
   itemsLeftOut: readonly PastedItem[],
 ): readonly string[] {
   const weapons = WEAPONS.filter((weapon) => profile.weapons.includes(weapon));
@@ -242,14 +270,13 @@ function answersOf(
     ),
     ...answer("Crafting", craftOf(profile, economy)),
     ...answer("Scrolls of Wisdom", scrolls),
-    ...itemsOf(profile.items),
+    ...itemsOf(items),
     "",
     ...(changes.length > 0
       ? [
           "What they change:",
-          ...changes.map(
-            (change, index) =>
-              `- ${change}${index < changes.length - 1 ? ";" : "."}`,
+          ...changes.flatMap((change, index) =>
+            changeLines(`${change}${index < changes.length - 1 ? ";" : "."}`),
           ),
         ]
       : ["They change nothing in this file."]),
@@ -264,7 +291,9 @@ function answersOf(
       ? [
           "",
           "Left out of your items, since Filtersmith no longer knows their base:",
-          ...itemsLeftOut.map((item) => `- ${itemWords(item)}`),
+          ...itemsLeftOut.map(
+            (item) => `- ${cut(itemWords(item), ITEM_WIDTH)}`,
+          ),
         ]
       : []),
   ];
@@ -281,6 +310,7 @@ export function headerOf({
   profile,
   rules,
   leftOut,
+  items,
   itemsLeftOut,
 }: HeaderOptions): readonly (CommentLine | EmptyLine)[] {
   const lines = [
@@ -312,7 +342,7 @@ export function headerOf({
     comment("YOUR ANSWERS"),
     SECTION_RULER,
     comment(""),
-    ...answersOf(profile, rules, leftOut, itemsLeftOut).map(comment),
+    ...answersOf(profile, rules, leftOut, items, itemsLeftOut).map(comment),
     comment(""),
     SECTION_RULER,
     comment("CREDIT AND LICENCE"),

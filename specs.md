@@ -443,7 +443,7 @@ Decided by the owner on 2026-12-22 (open question 21); the field and its states 
   - “Already in your items.”
 - **The list**: one line per item, its rarity and its base (« Rare · Gothic Quarterstaff », « Normal or magic · Gemini Bow », « Unique · Gothic Quarterstaff » with “every unique of this base”, « Currency · Omen of Chance », « Gem · Amanamu’s Tithe »; the two bases of a French name of two, « Rare · Chain Vestments or Mail Vestments »), each with « Remove », and the count (« 4 of 20 items »). **20 items at most**: at 20, the field is turned off and says “20 items at most: remove one to add another.”
 - The `Profile` keeps, for each item, its English base (or the two of a French name of two) and its rarity (normal or magic, rare, unique, or the currency, gem or quest item, which stand out whatever their rarity), never the pasted text; the list is kept on the device with the other answers ([Main action](#main-action)).
-- **After a patch, a kept item is checked again when the files are generated** (decided by the owner on 2026-12-22, step 6d-3): the table of the bases is loaded then, when the player has items, and an item whose base the table no longer has is left out of the files, the page saying so next to the download, as a name left out of a rule ([Generation pipeline](#generation-pipeline), step 6); an item of two bases keeps the one the table still has. Built at step 6d-3b: the generator is given the table when the profile holds items, and refuses to run without it; the header says the items left out under the answers. Whether the game refuses a file that names a base it doesn't know, which makes it necessary, is measured by test 12 of [the guide of the second test](docs/tests/filter-rules-in-game.md), with a small file of its own (it doesn't block).
+- **After a patch, a kept item is checked again when the files are generated** (decided by the owner on 2026-12-22, step 6d-3): the table of the bases is loaded then, when the player has items, and an item whose base the table no longer has is left out of the files, the page saying so next to the download, as a name left out of a rule ([Generation pipeline](#generation-pipeline), step 6); an item of two bases keeps the one the table still has. Built at step 6d-3b: the generator is given the table when the profile holds items, and refuses to run without it; the header says the items left out under the answers. Whether the game refuses a file that names a base it doesn't know, which makes it necessary, is measured by test 12 of [the guide of the second test](docs/tests/filter-rules-in-game.md), with two small files of its own, an unknown base with a known one and an unknown base alone (it doesn't block).
 
 ### What stands out
 
@@ -492,7 +492,7 @@ A block names the base with `BaseType ==` (the exact name, or the two above) and
 
 ### In the header and the preview
 
-- The section « YOUR ANSWERS » of the header ([Generation pipeline](#generation-pipeline), step 5) lists the items after the Scrolls of Wisdom, one a line, with no line when there is none (the group is optional); what they change, read from the blocks, comes last; and the items left out, since the table no longer holds their base, have a part of their own, the reason not being that of a name NeverSink no longer has (approved by the owner on 2026-12-23):
+- The section « YOUR ANSWERS » of the header ([Generation pipeline](#generation-pipeline), step 5) lists the items the file writes after the Scrolls of Wisdom, one a line, as their blocks name them (the names of the table), with no line when there is none (the group is optional); what they change, read from the blocks, comes last; and the items left out, since the table no longer holds their base, have a part of their own, the reason not being that of a name NeverSink no longer has (approved by the owner on 2026-12-23):
 
   ```
   # Scrolls of Wisdom: discreet
@@ -504,13 +504,14 @@ A block names the base with `BaseType ==` (the exact name, or the two above) and
   #
   # What they change:
   # - the Scrolls of Wisdom are shown small, everywhere;
-  # - your 5 items stand out, every item of their base and rarity, at every loot level.
+  # - your 5 items stand out, every item of their base and rarity, at every loot level,
+  #   whatever your other answers.
   #
   # Left out of your items, since Filtersmith no longer knows their base:
   # - rare Patched Ring
   ```
 
-  One item says “- your item stands out, every item of its base and rarity, at every loot level.” A name the profile holds that isn't printable ASCII is written with `?`, and one past the width of an answer is cut with `...`.
+  One item says “- your item stands out, every item of its base and rarity, at every loot level, whatever your other answers.”: an item stands out also where an answer hides its kind (the scrolls hidden, the gear the build doesn't use; the words decided by the owner on 2026-12-23, after the review of step 6d-3b). An item left out is written as the profile holds it: a name that isn't printable ASCII with `?`, and one past the width of an answer cut with `...`. Two items that are the same once read in the table (the same name in other capitals, which only a profile changed by hand holds) write one block.
 - **The live preview shows the player’s items first**, with their look (decided by the owner on 2026-12-22; built at step 10b).
 
 ## Generation pipeline

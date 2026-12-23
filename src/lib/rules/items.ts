@@ -7,7 +7,7 @@
 // patch took away, a value written by anything else) is left out and reported, so that the
 // filter never names a base that doesn't exist (decided by the owner on 2026-12-22).
 import { basesNamed, plainBase, type BaseTable } from "../items/bases";
-import type { ItemRarity, PastedItem } from "../items/pasted";
+import { sameItem, type ItemRarity, type PastedItem } from "../items/pasted";
 import { bare, buildRule, EMPTY_LINE, quoted } from "../parser/build";
 import type { Rarity } from "../parser/rarity";
 import {
@@ -66,12 +66,6 @@ const RARITY_WORDS: Readonly<Record<ItemRarity, string>> = {
 };
 
 /**
- * The widest an item is written in a comment: the column the header gives an answer (93 less its
- * 19), which the longest name of the table, 58 characters, fits with « normal or magic ».
- */
-const WORDS_WIDTH = 74;
-
-/**
  * A name in the words of a comment, plain ASCII as the header of the file (header.ts): the
  * accents taken off (`Legacy of Mjölner` → `Legacy of Mjolner`), every other character that
  * isn't printable ASCII written `?`. The profile may hold anything; the `BaseType` of the block
@@ -89,14 +83,11 @@ function asciiOf(name: string): string {
 /**
  * An item as the header of a block and the header of the file name it, in plain ASCII: `rare
  * Gothic Quarterstaff`, `normal or magic Gemini Bow`, `Omen of Chance`, `rare Chain Vestments or
- * Mail Vestments`; cut with `...` past the width of an answer of the header, which only a name
- * no base has can reach.
+ * Mail Vestments`. The header of the file cuts what is wider than an answer (header.ts), which
+ * only a name no base has can reach.
  */
 export function itemWords(item: PastedItem): string {
-  const words = `${RARITY_WORDS[item.rarity]}${item.bases.map(asciiOf).join(" or ")}`;
-  return words.length > WORDS_WIDTH
-    ? `${words.slice(0, WORDS_WIDTH - 3).trimEnd()}...`
-    : words;
+  return `${RARITY_WORDS[item.rarity]}${item.bases.map(asciiOf).join(" or ")}`;
 }
 
 /**
@@ -179,9 +170,14 @@ function placeOf(entries: readonly Entry[]): number {
   return at;
 }
 
-/** A filter with the player's items, and the items left out. */
+/** A filter with the player's items, the items written and those left out. */
 export interface ItemsRule {
   readonly file: FilterFile;
+  /**
+   * The items a block was written for, in its order, as the block names them: the bases of the
+   * table, which the header of the file lists.
+   */
+  readonly written: readonly PastedItem[];
   /** The items none of whose bases the table holds any more: no block is written for them. */
   readonly leftOut: readonly PastedItem[];
 }
@@ -190,7 +186,9 @@ export interface ItemsRule {
  * The same filter with one block per item at the top, in the order of the list, drawn in `row`
  * (the major currency of the theme). The file it is given is left as it was. An item keeps the
  * bases the table still holds (one of the two of a French name may go), and a runeforged item
- * names the base it is made from too.
+ * names the base it is made from too. An item that is one already written once its bases are
+ * read in the table (the same name in other capitals, which only a profile changed by hand
+ * holds) writes no second block, which would take nothing.
  */
 export function showItems(
   file: FilterFile,
@@ -199,6 +197,7 @@ export function showItems(
   row: RowColours,
 ): ItemsRule {
   const blocks: Entry[] = [];
+  const written: PastedItem[] = [];
   const leftOut: PastedItem[] = [];
   for (const item of items) {
     const { own, names } = namesOf(table, item);
@@ -206,14 +205,17 @@ export function showItems(
       leftOut.push(item);
       continue;
     }
-    blocks.push(blockOf({ ...item, bases: own }, names, row), EMPTY_LINE);
+    const read: PastedItem = { ...item, bases: own };
+    if (written.some((one) => sameItem(one, read))) continue;
+    written.push(read);
+    blocks.push(blockOf(read, names, row), EMPTY_LINE);
   }
-  if (blocks.length === 0) return { file, leftOut };
+  if (blocks.length === 0) return { file, written, leftOut };
   const at = placeOf(file.entries);
   const entries = [
     ...file.entries.slice(0, at),
     ...blocks,
     ...file.entries.slice(at),
   ];
-  return { file: { ...file, entries }, leftOut };
+  return { file: { ...file, entries }, written, leftOut };
 }

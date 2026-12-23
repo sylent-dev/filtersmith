@@ -54,13 +54,14 @@ const SUGGESTED: OwnRules = { ...NO_RULE, scrolls: "discreet" };
 
 type Answers = Pick<
   HeaderOptions,
-  "profile" | "rules" | "leftOut" | "itemsLeftOut"
+  "profile" | "rules" | "leftOut" | "items" | "itemsLeftOut"
 >;
 
 const SUGGESTED_ANSWERS: Answers = {
   profile: DEFAULT_PROFILE,
   rules: SUGGESTED,
   leftOut: [],
+  items: [],
   itemsLeftOut: [],
 };
 
@@ -74,6 +75,7 @@ const BUILD: Answers = {
   },
   rules: { ...NO_RULE, highlight: true, hide: true, scrolls: "hide" },
   leftOut: [],
+  items: [],
   itemsLeftOut: [],
 };
 
@@ -113,6 +115,7 @@ const EVERYTHING: Answers = {
     { keyword: "Class", name: "Bows" },
     { keyword: "BaseType", name: "Scroll of Wisdom" },
   ],
+  items: ITEMS.filter((_, index) => index !== 8),
   itemsLeftOut: [ITEMS[8]],
 };
 
@@ -263,7 +266,6 @@ describe("headerOf", () => {
         "#                    Legacy of Mjolner",
         "#                    [DNT] Incursion Gemcutter's Prism (not visible to players)",
         "#                    rare Runeforged Divine Crown",
-        '#                    rare Bad "Name xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx...',
         "#                    rare Iron Ring 0",
         "#                    rare Iron Ring 1",
         "#                    rare Iron Ring 2",
@@ -279,7 +281,8 @@ describe("headerOf", () => {
         "# What they change:",
         "# - the rares of your build are highlighted;",
         "# - the Scrolls of Wisdom are shown small, everywhere;",
-        "# - your 19 items stand out, every item of their base and rarity, at every loot level.",
+        "# - your 19 items stand out, every item of their base and rarity, at every loot level,",
+        "#   whatever your other answers.",
         "#",
         "# Left out of these rules, since NeverSink's base no longer names them:",
         '# - Class "Bows"',
@@ -301,15 +304,38 @@ describe("headerOf", () => {
         ...SUGGESTED_ANSWERS,
         profile: { ...DEFAULT_PROFILE, items: [ITEMS[0]] },
         rules: { ...SUGGESTED, items: 1 },
+        items: [ITEMS[0]],
       });
       expect(one.slice(5)).toEqual([
         "# Your items:        rare Gothic Quarterstaff",
         "#",
         "# What they change:",
         "# - the Scrolls of Wisdom are shown small, everywhere;",
-        "# - your item stands out, every item of its base and rarity, at every loot level.",
+        "# - your item stands out, every item of its base and rarity, at every loot level,",
+        "#   whatever your other answers.",
       ]);
       expect(answers(SUGGESTED_ANSWERS).join("\n")).not.toContain("item");
+    });
+
+    it("cuts an item wider than an answer, in the list and among those left out", () => {
+      const named = (length: number): PastedItem => ({
+        bases: ["y".repeat(length - 5)],
+        rarity: "rare",
+      });
+      const lines = (length: number) =>
+        answers({
+          ...SUGGESTED_ANSWERS,
+          items: [named(length)],
+          itemsLeftOut: [named(length)],
+        });
+      expect(lines(74)).toContain(
+        `# Your items:        rare ${"y".repeat(69)}`,
+      );
+      expect(lines(74)).toContain(`# - rare ${"y".repeat(69)}`);
+      expect(lines(75)).toContain(
+        `# Your items:        rare ${"y".repeat(66)}...`,
+      );
+      expect(lines(75)).toContain(`# - rare ${"y".repeat(66)}...`);
     });
 
     it("says what each answer about the scrolls does", () => {
@@ -373,7 +399,8 @@ describe("headerOf", () => {
         "# - SSF: the rares of your build stay shown in maps, small where NeverSink hides them;",
         "# - the bases worth crafting on, of a high item level, are hidden;",
         "# - the Scrolls of Wisdom are shown, everywhere;",
-        "# - your 2 items stand out, every item of their base and rarity, at every loot level.",
+        "# - your 2 items stand out, every item of their base and rarity, at every loot level,",
+        "#   whatever your other answers.",
       ]);
     });
 
