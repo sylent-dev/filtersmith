@@ -55,6 +55,8 @@ Source: [repoe-fork/poe2](https://github.com/repoe-fork/poe2), the data exported
 ## Path of Exile 2 (Grinding Gear Games)
 
 - Filtersmith is a fan project: it names the game and generates files for it, but uses no API, no account and no asset of the game in the V1. The site states that it is not affiliated with Grinding Gear Games, and that Path of Exile is their trademark.
+- **No image of the game on the site** (terms read on 2026-12-23, before the images of the questionnaire were drawn). The [terms of use](https://www.pathofexile.com/legal/terms-of-use-and-privacy-policy) count « all graphics, logos, text, images and all other elements » among their rights (clause 4), give a licence for a « personal and non-commercial use » (clause 6), and forbid to « adapt, reproduce, store, distribute, print, display, publish » them without their prior written approval (clause 7a). The [developer documentation](https://www.pathofexile.com/developer/docs) adds: « we cannot allow our Intellectual Property to be used to generate commercial revenue », while the site will carry a Ko-fi link. Neither page names the donations nor the fan sites. Hence icons drawn for the site (`docs/mockups/home/js/icons.js`), and no art, icon, logo or font taken from the game. Read by Claude Code, not by a lawyer.
+- The same documentation asks every public tool to show, in a visible place, a form of « This product isn't affiliated with or endorsed by Grinding Gear Games in any way. »: the footer of the site and the header of each file do.
 - The console (out of the V1) would need the OAuth of pathofexile.com, whose terms are to be read before that step (backlog.md).
 
 ## Legal notice
