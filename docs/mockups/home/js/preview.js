@@ -1,5 +1,6 @@
 // The example drops, drawn with the colours of the filter theme. What each loot level hides is a
-// sample here, enough to see the page react: the real rules are in src/lib/ (step 10b).
+// sample here, enough to see the page react: the real ones are in
+// src/lib/preview/ (specs.md, The preview).
 const stageIndex = (state) => STAGES.findIndex((stage) => stage.id === state.stage);
 const levelOf = (state) => Math.min(6, Math.max(0, stageIndex(state) + state.shift));
 
