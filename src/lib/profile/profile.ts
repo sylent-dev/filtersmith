@@ -6,8 +6,8 @@
 // something the player asked for.
 import { readItems, type PastedItem } from "../items/pasted";
 import { DEFAULT_THEME, THEMES } from "../themes/themes";
-import { MAX_SHIFT } from "./severity";
-import { DEFAULT_STAGE, STAGES, type StageId } from "./stages";
+import { MAX_SHIFT, notchesBetween } from "./severity";
+import { DEFAULT_STAGE, lootLevelOf, STAGES, type StageId } from "./stages";
 
 /** The 10 classes of question 2: the 8 of the early access, then the 2 that came with the 1.0. */
 export const CLASSES = [
@@ -131,6 +131,36 @@ export const DEFAULT_PROFILE: Profile = Object.freeze({
  */
 export function showsCraftBases(profile: Profile): boolean {
   return profile.economy === "ssf" || profile.craft;
+}
+
+/**
+ * The answers of a question with several, once one of them is ticked or unticked: each one once,
+ * in the order of the questionnaire (`answers`), as a profile holds them.
+ */
+export function withAnswer<Answer extends string>(
+  answers: readonly Answer[],
+  now: readonly Answer[],
+  answer: Answer,
+  ticked: boolean,
+): Answer[] {
+  return answers.filter((one) => (one === answer ? ticked : now.includes(one)));
+}
+
+/**
+ * What the card of the loot level adds in SSF (specs.md, The loot levels): what an answer keeps
+ * shown though the level of the card says it hides it. The shards, from Semi-Strict, the first
+ * severity that hides them; with them the rares of the build, once a weapon or a family is
+ * ticked. Nothing in trade, nor at a softer level.
+ */
+export function keptInSsf(
+  profile: Profile,
+): "shards" | "shards-and-rares" | null {
+  const level = lootLevelOf(profile.stage, profile.lootShift);
+  if (profile.economy !== "ssf" || notchesBetween("semi-strict", level) < 0)
+    return null;
+  return profile.weapons.length + profile.defences.length > 0
+    ? "shards-and-rares"
+    : "shards";
 }
 
 /**

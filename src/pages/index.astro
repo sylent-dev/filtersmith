@@ -2,6 +2,7 @@
 // The home page. Its texts are in src/content/home.json.
 import DiscordMessage from "../components/discord-message.astro";
 import FilterForge from "../components/filter-forge.svelte";
+import ScriptNeeded from "../components/script-needed.astro";
 import page from "../content/home.json";
 import SiteLayout from "../layouts/site-layout.astro";
 ---
@@ -18,8 +19,9 @@ import SiteLayout from "../layouts/site-layout.astro";
     <DiscordMessage />
     <p class="phone-note">{page.phoneNote}</p>
   </div>
-  <div class="wrap">
-    <FilterForge client:load {...page.forge} />
+  <div class="wrap columns">
+    <ScriptNeeded texts={page.noScript} />
+    <FilterForge client:load texts={page.forge} />
   </div>
 </SiteLayout>
 
@@ -78,6 +80,14 @@ import SiteLayout from "../layouts/site-layout.astro";
   }
 
   @media (width >= 1000px) {
+    /* The questions on the left, the preview and the download beside them. */
+    .columns {
+      display: grid;
+      grid-template-columns: minmax(0, var(--width-questions)) minmax(0, 1fr);
+      column-gap: var(--space-12);
+      align-items: start;
+    }
+
     .title {
       padding-block: var(--space-10) var(--space-12);
     }

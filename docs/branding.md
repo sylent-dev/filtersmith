@@ -166,7 +166,7 @@ Two values are outside the scale, tuned by eye by the owner on 2026-12-23: the t
 
 - **The header** is 56 px high (`--height-header`).
 - **The content** is 1120 px wide at most (`--width-content`): on a computer, the questions on 660 px (`--width-questions`) and the preview beside them. The legal notice is one column of 720 px (`--width-notice`), a line of text 68 characters at most (`--width-text`).
-- **Two breakpoints**, written as numbers in the media queries: from **640 px**, more cards on a line and the weapons at their full width; from **1000 px**, the two columns and the sizes of a computer. On a computer screen of 800 px high or less, the preview tightens, so that it stays whole with the download.
+- **Two breakpoints**, written as numbers in the media queries: from **640 px**, more cards on a line and the weapons at their full width; from **1000 px**, the two columns and the sizes of a computer. Under 350 px, three weapons on a line instead of four, so that « Quarterstaff » holds. On a computer screen of 800 px high or less, the preview tightens, so that it stays whole with the download.
 - **Every corner is square**: no radius, but for the dots of the Discord message. The headings of the footer and the labels of the logo are cut at the same angle.
 - **No shadow** to lift a surface: a line, or a black a little lighter. A black shadow only behind a text over an image or over the honeycomb.
 
@@ -209,8 +209,8 @@ Decided with the owner on 2026-12-18:
 
 ## Icons and images
 
-- **The images of the game** make the page alive: the acts, the classes, the weapons, the waystones, a ground for each theme. They belong to Grinding Gear Games; their sources are in [NOTICE.md](mockups/home/images/NOTICE.md), the risk accepted by the owner in [external-services.md](external-services.md#path-of-exile-2-grinding-gear-games).
-- WebP, at the size they are shown, the large ones at the quality 60; loaded when the page comes near them (`docs/mockups/home/js/images.js`).
+- **The images of the game** make the page alive: the acts, the classes, the weapons, the waystones, a ground for each theme. They belong to Grinding Gear Games; their sources are in [NOTICE.md](../src/assets/game/NOTICE.md), the risk accepted by the owner in [external-services.md](external-services.md#path-of-exile-2-grinding-gear-games).
+- WebP, at the size they are shown, the large ones at the quality 60; loaded when the page comes near them (`src/scripts/near-screen.ts`, and `docs/mockups/home/js/images.js` on the mock-up).
 - **No drawn icon**, but for the logo of Discord, black and whole.
 - The honeycomb, the spear of the install guide and the thread of the slider are drawn by the code; their measures stay with their drawing.
 

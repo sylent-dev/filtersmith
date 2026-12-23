@@ -28,8 +28,9 @@ import sys
 import urllib.parse
 
 # Only what a mock-up needs, as an allow list: what Git ignores isn't hidden from the network.
-# src/styles/ holds the tokens, shared by the site and the mock-up.
-ALLOWED_PREFIXES = ("/docs/", "/assets/", "/static/", "/public/", "/src/styles/")
+# src/styles/ holds the tokens and src/assets/game/ the images of the game, shared by the site
+# and the mock-up.
+ALLOWED_PREFIXES = ("/docs/", "/assets/", "/static/", "/public/", "/src/styles/", "/src/assets/game/")
 
 
 class MockupsOnly(http.server.SimpleHTTPRequestHandler):

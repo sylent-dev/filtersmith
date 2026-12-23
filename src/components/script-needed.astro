@@ -1,0 +1,54 @@
+---
+// What stands in place of the tool when its JavaScript is off or failed to load (specs.md, Home
+// page, its states): the filter is built in the browser, so nothing can be asked nor downloaded
+// without it. The page starts without the script, which then says that it runs: this message
+// needs none. It goes right before the island, so that nothing flashes. Its texts come from
+// src/content/home.json.
+import neversink from "../lib/base/version.json";
+import ExternalLink from "./external-link.astro";
+
+interface Props {
+  texts: { message: string; neversink: string };
+}
+
+const { texts } = Astro.props;
+---
+
+<section class="script-needed">
+  <p>{texts.message}</p>
+  <p>
+    <ExternalLink href={neversink.repository}>{texts.neversink}</ExternalLink>
+  </p>
+</section>
+<script is:inline>
+  // Astro takes `ssr` off its island once it runs, and tells it with `astro:hydrate`. Ten seconds
+  // after everything else is loaded, an island that still has it is one whose script failed.
+  document.documentElement.dataset.tool = "on";
+  addEventListener("load", () =>
+    setTimeout(() => {
+      if (document.querySelector("astro-island[ssr]"))
+        document.documentElement.dataset.tool = "failed";
+    }, 10000),
+  );
+  addEventListener(
+    "astro:hydrate",
+    () => (document.documentElement.dataset.tool = "on"),
+    true,
+  );
+</script>
+
+<style>
+  .script-needed {
+    display: grid;
+    gap: var(--space-3);
+    margin-block: var(--space-8) var(--space-12);
+    padding: var(--space-5);
+    border-left: 2px solid var(--color-accent);
+    background: var(--color-surface);
+  }
+
+  :global(html[data-tool="on"]) .script-needed,
+  :global(html:not([data-tool="on"])) .script-needed ~ :global(astro-island) {
+    display: none;
+  }
+</style>

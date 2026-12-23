@@ -1,7 +1,7 @@
 // The images load as the page comes near them, never all at once: with loading="lazy", a browser takes
 // everything up to 2,500 px under the screen, the whole page here (491 KB). A tile or a weapon names
 // its image in data-image, a ground of the game its theme in data-ground.
-const urlOf = (file) => new URL(`home/images/${file}.webp`, location.href).href;
+const urlOf = (file) => new URL(`../../src/assets/game/${file}.webp`, location.href).href;
 const showImage = (host) => {
   if (host.dataset.image) host.src = urlOf(host.dataset.image);
   if (host.dataset.ground) host.style.setProperty("--ground-image", `url(${urlOf(`ground-${host.dataset.ground}`)})`);

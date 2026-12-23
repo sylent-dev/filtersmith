@@ -1,6 +1,6 @@
 // What each class fills in: the table of specs.md (The questionnaire), written a second time.
 import { describe, expect, it } from "vitest";
-import { CLASS_GEAR, gearOf } from "./classes";
+import { CLASS_GEAR, gearOf, withClass, type Build } from "./classes";
 import { CLASSES, DEFENCES, WEAPONS } from "./profile";
 
 describe("what a class fills in", () => {
@@ -88,5 +88,81 @@ describe("gearOf", () => {
     const gear = gearOf(["ranger"]);
     expect(gear.weapons).not.toBe(CLASS_GEAR.ranger.weapons);
     expect(gear.defences).not.toBe(CLASS_GEAR.ranger.defences);
+  });
+});
+
+describe("withClass", () => {
+  const NOTHING: Build = { classes: [], weapons: [], defences: [] };
+
+  it("fills in the gear of a class ticked first, and takes it all back", () => {
+    for (const name of CLASSES) {
+      const ticked = withClass(NOTHING, name, true);
+      expect(ticked).toEqual({ classes: [name], ...CLASS_GEAR[name] });
+      expect(withClass(ticked, name, false)).toEqual(NOTHING);
+    }
+  });
+
+  it("gives all the gear of the classes ticked, whatever the order of the clicks", () => {
+    for (const first of CLASSES)
+      for (const second of CLASSES.filter((name) => name !== first)) {
+        const both = withClass(withClass(NOTHING, first, true), second, true);
+        expect(both).toEqual({
+          classes: CLASSES.filter((name) => name === first || name === second),
+          ...gearOf([first, second]),
+        });
+        expect(withClass(both, second, false)).toEqual({
+          classes: [first],
+          ...CLASS_GEAR[first],
+        });
+      }
+  });
+
+  it("leaves what the player changed by hand when another class is ticked", () => {
+    // The ranger without its quiver, with a wand and some armour of their own.
+    const build: Build = {
+      classes: ["ranger"],
+      weapons: ["bow", "wand"],
+      defences: ["armour"],
+    };
+    const more = withClass(build, "huntress", true);
+    expect(more).toEqual({
+      classes: ["ranger", "huntress"],
+      weapons: ["bow", "spear", "wand", "buckler"],
+      defences: ["armour", "evasion"],
+    });
+    // The evasion stays: the ranger fills it in too. The quiver doesn't come back.
+    expect(withClass(more, "huntress", false)).toEqual({
+      classes: ["ranger"],
+      weapons: ["bow", "wand"],
+      defences: ["armour", "evasion"],
+    });
+  });
+
+  it("doesn't tick again what the player took off when another class goes", () => {
+    const build: Build = {
+      classes: ["witch", "sorceress"],
+      weapons: ["sceptre"],
+      defences: [],
+    };
+    expect(withClass(build, "sorceress", false)).toEqual({
+      classes: ["witch"],
+      weapons: ["sceptre"],
+      defences: [],
+    });
+  });
+
+  it("changes nothing of the build it is given", () => {
+    const build = Object.freeze({
+      classes: Object.freeze(["ranger"] as const),
+      weapons: Object.freeze(["bow"] as const),
+      defences: Object.freeze([]),
+    });
+    withClass(build, "warrior", true);
+    withClass(build, "ranger", false);
+    expect(build).toEqual({
+      classes: ["ranger"],
+      weapons: ["bow"],
+      defences: [],
+    });
   });
 });
