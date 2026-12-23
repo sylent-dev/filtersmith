@@ -1,35 +1,107 @@
 ---
 // The home page. Its texts are in src/content/home.json.
+import DiscordMessage from "../components/discord-message.astro";
 import FilterForge from "../components/filter-forge.svelte";
 import page from "../content/home.json";
 import SiteLayout from "../layouts/site-layout.astro";
 ---
 
 <SiteLayout title={page.title} description={page.description}>
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap">
-      <h1 id="hero-title">{page.heading}</h1>
-      <p class="lead">{page.lead}</p>
-      <FilterForge client:load {...page.forge} />
-    </div>
-  </section>
+  <div class="wrap title" slot="title">
+    <h1>
+      <span class="game" data-one-line>
+        {page.game}
+      </span>
+      {page.heading} <span class="end">{page.headingEnd}</span>
+    </h1>
+    <p class="lead">{page.lead}</p>
+    <DiscordMessage />
+    <p class="phone-note">{page.phoneNote}</p>
+  </div>
+  <div class="wrap">
+    <FilterForge client:load {...page.forge} />
+  </div>
 </SiteLayout>
 
 <style>
-  .hero {
-    padding-block: var(--space-16);
+  .title {
+    padding-block: var(--space-6) var(--space-10);
+    text-align: center;
   }
 
   h1 {
     font-size: var(--size-display);
     line-height: var(--line-title);
+    text-shadow: 0 2px 18px var(--color-background);
     text-transform: none;
   }
 
+  /* The game over the title, as on the first page of Pathweaver: small, spaced, rising to its
+     place, then lit once, so that the visitor knows which game this is. */
+  .game {
+    display: block;
+    margin-bottom: 10px;
+    color: var(--color-text-soft);
+    font-size: var(--size-lead);
+    font-weight: 200;
+    letter-spacing: var(--tracking-wide);
+    line-height: var(--line-heading);
+    text-transform: uppercase;
+    animation:
+      game-rise 1.4s var(--ease-rise) 0.35s both,
+      game-light 1.1s ease-out 1.3s;
+  }
+
+  .end {
+    color: var(--color-accent);
+  }
+
   .lead {
-    max-width: var(--width-text);
-    margin-top: var(--space-2);
+    margin-block: var(--space-2) var(--space-5);
     color: var(--color-text-weak);
     font-size: var(--size-lead);
+    text-shadow:
+      0 1px 10px var(--color-background),
+      0 0 3px var(--color-background);
+    text-wrap: balance;
+  }
+
+  .phone-note {
+    max-width: var(--width-text);
+    margin: var(--space-5) auto 0;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text-weak);
+    font-size: var(--size-label);
+    text-wrap: balance;
+  }
+
+  @media (width >= 1000px) {
+    .title {
+      padding-block: var(--space-10) var(--space-12);
+    }
+
+    .phone-note {
+      display: none;
+    }
+  }
+
+  @keyframes game-rise {
+    from {
+      opacity: 0;
+      transform: translateY(34px);
+      filter: blur(3px);
+    }
+  }
+
+  @keyframes game-light {
+    25% {
+      color: var(--color-text);
+      text-shadow:
+        0 0 8px var(--color-accent),
+        0 0 26px var(--color-torch-halo),
+        0 0 44px var(--color-torch-halo);
+    }
   }
 </style>
