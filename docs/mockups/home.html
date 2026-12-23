@@ -13,19 +13,19 @@
 -->
 <style>
   body { margin: 0; background: #2a2d31; color: #e9ecef; font: 14px/1.4 system-ui, sans-serif; }
-  nav { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 8px 16px; background: #1b1d20; border-bottom: 1px solid #3a3f45; }
+  nav { position: sticky; top: 0; z-index: 1; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; padding: 6px 16px; background: #1b1d20; border-bottom: 1px solid #3a3f45; }
   .group { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
   .group > span { margin-right: 4px; color: #adb5bd; }
   button { padding: 5px 11px; border: 1px solid #3a3f45; border-radius: 4px; background: #24272b; color: #dee2e6; font: inherit; cursor: pointer; }
   button[aria-pressed="true"] { background: #e9ecef; color: #1b1d20; }
   button:focus-visible, a:focus-visible { outline: 2px solid #ffd166; outline-offset: 2px; }
   a { color: #cfe2ff; }
-  input[type="range"] { width: 100px; accent-color: #ece0c8; }
+  input[type="range"] { width: 92px; accent-color: #ece0c8; }
   output { min-width: 42px; font-variant-numeric: tabular-nums; }
   .frames { display: flex; gap: 24px; padding: 10px 16px 24px; align-items: flex-start; overflow-x: auto; }
   figure { margin: 0; flex: none; }
   figcaption { margin-bottom: 6px; color: #adb5bd; font-size: 12px; }
-  iframe { display: block; border: 0; background: #111; box-shadow: 0 8px 30px #0006; height: max(640px, calc(100vh - 170px)); }
+  iframe { display: block; border: 0; background: #111; box-shadow: 0 8px 30px #0006; height: max(640px, calc(100vh - 210px)); }
 </style>
 </head>
 <body>
@@ -37,21 +37,23 @@
 <script>
   // A slider when `range` is given (its lowest and highest values, its unit), tabs otherwise.
   const VARIANTS = {
-    blades: { label: "Separators", options: { mixed: "Mixed", swords: "Swords", spears: "Spears", uniques: "Uniques" }, fallback: "mixed" },
-    sides: { label: "from", options: { one: "One side, then the other", both: "Both sides" }, fallback: "one" },
+    "blade-drop": { label: "Separators: lower", range: [-20, 120, " px"], fallback: "34" },
+    "group-size": { label: "Group titles: size", range: [20, 90, " px"], fallback: "44" },
+    sides: { label: "Weapons from", options: { both: "Both sides", left: "The left", one: "One side, then the other" }, fallback: "both" },
+    "blade-length": { label: "length", range: [200, 1000, " px"], fallback: "520" },
+    "blade-cut": { label: "cut off", range: [0, 60, " %"], fallback: "24" },
+    "blade-fade": { label: "fade", range: [0, 100, " %"], fallback: "30" },
+    "blade-opacity": { label: "opacity", range: [10, 100, " %"], fallback: "75" },
+    "blade-tilt": { label: "tilt", range: [-8, 8, "°"], fallback: "0" },
+    "blade-line": { label: "line", range: [0, 100, " %"], fallback: "25" },
     motion: { label: "motion", options: { slide: "Slides in", still: "Still" }, fallback: "slide" },
-    length: { label: "length", range: [200, 1000, " px"], fallback: "520", apply: "setBlade" },
-    cut: { label: "cut off", range: [0, 60, " %"], fallback: "24", apply: "setBlade" },
-    fade: { label: "fade", range: [0, 100, " %"], fallback: "30", apply: "setBlade" },
-    opacity: { label: "opacity", range: [10, 100, " %"], fallback: "85", apply: "setBlade" },
-    tilt: { label: "tilt", range: [-8, 8, "°"], fallback: "0", apply: "setBlade" },
-    line: { label: "line", range: [0, 100, " %"], fallback: "25", apply: "setBlade" },
+    "gap-over": { label: "Spacing: over the title", range: [0, 60, " px"], fallback: "10" },
+    "title-line": { label: "title on two lines", range: [90, 160, " %"], fallback: "115" },
+    "gap-under": { label: "under the title", range: [0, 60, " px"], fallback: "12" },
+    "text-line": { label: "texts", range: [120, 200, " %"], fallback: "155" },
     lang: { label: "Language", options: { en: "EN", fr: "FR" }, fallback: "en", apply: "setLang" },
     size: { label: "Hexagons: size", range: [8, 40, " px"], fallback: "18", apply: "setHexagons" },
     strength: { label: "strength", range: [2, 25, " %"], fallback: "9", apply: "setHexagons" },
-    reach: { label: "where", options: { top: "Top and footer", page: "Whole page" }, fallback: "top" },
-    ground: { label: "Preview", options: { theme: "On the ground of the theme", plain: "Plain, as before" }, fallback: "theme" },
-    button: { label: "Download button", options: { full: "Full beige", outline: "Outlined, as Exile Market" }, fallback: "full" },
     answers: { label: "Answers", options: { sample: "A bow and crossbow player in maps", suggested: "First visit" }, fallback: "sample", apply: "setAnswers" },
   };
   const params = new URLSearchParams(location.search);
@@ -70,7 +72,7 @@
   };
   const send = (variant, value) => {
     chosen[variant] = value;
-    for (const frame of frames) frame.contentWindow[VARIANTS[variant].apply ?? "setLook"](variant, value);
+    for (const frame of frames) frame.contentWindow[VARIANTS[variant].apply ?? (VARIANTS[variant].range ? "setToken" : "setLook")](variant, value);
   };
   window.setVariant = (variant, value) => { send(variant, value); draw(); };
   const tabs = document.getElementById("tabs");

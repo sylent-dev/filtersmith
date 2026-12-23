@@ -1,18 +1,12 @@
-// The separators of the groups: a weapon of the game laid flat, coming from one side of the column or
-// from both, its grip cut off, in place of a line. The length, the cut, the fade, the opacity and the
-// tilt are set by the sliders of the viewer (tokens --blade-*).
-const BLADES = {
-  mixed: ["longsword", "spear-pale", "flamberge", "spear-winged", "golden", "spear-jade"],
-  swords: ["longsword", "flamberge", "curved", "golden"],
-  spears: ["spear-pale", "spear-steel", "spear-jade", "spear-winged", "quarterstaff"],
-  uniques: ["unique-fire", "unique-frost", "unique-rose", "unique-blood"],
-};
+// The separators of the groups: unique weapons of the game laid flat, coming from one side of the
+// column or from both, the grip cut off, passing behind the title that follows. Their settings are the
+// sliders of the viewer (tokens --blade-*).
+const BLADES = ["fire", "frost", "blood", "star", "rose", "thorn", "ivory", "vine"];
 const blade = () => `<div class="fs-blade" aria-hidden="true"><span><img alt="" loading="lazy"></span><span><img alt="" loading="lazy"></span></div>`;
 
 let bladeWatcher = null;
 function drawBlades() {
-  const { blades, sides } = document.documentElement.dataset;
-  const set = BLADES[blades];
+  const { sides } = document.documentElement.dataset;
   const perSeparator = sides === "both" ? 2 : 1;
   bladeWatcher?.disconnect();
   // A weapon slides in once its separator comes into sight.
@@ -20,8 +14,8 @@ function drawBlades() {
     for (const { target, isIntersecting } of entries) if (isIntersecting) target.classList.add("is-seen");
   }, { rootMargin: "0px 0px -12% 0px" });
   document.querySelectorAll(".fs-blade").forEach((separator, index) => {
-    separator.classList.toggle("is-right", index % 2 === 1);
-    [...separator.querySelectorAll("img")].forEach((picture, side) => { picture.src = `home/images/blade-${set[(index * perSeparator + side) % set.length]}.webp`; });
+    separator.classList.toggle("is-right", sides === "one" && index % 2 === 1);
+    [...separator.querySelectorAll("img")].forEach((picture, side) => { picture.src = `home/images/blade-${BLADES[(index * perSeparator + side) % BLADES.length]}.webp`; });
     bladeWatcher.observe(separator);
   });
 }

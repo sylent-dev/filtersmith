@@ -4,7 +4,7 @@
   --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px; --space-20: 80px;
   --font-text: "Manrope", sans-serif;
   --tracking-title: -.045em;
-  --size-display: clamp(30px, 8.8vw, 37px); --size-group: 25px; --size-question: 18px; --size-body: 16px; --size-label: 14px; --size-small: 13px; --size-tile: 12px; --size-tag: 11px;
+  --size-display: clamp(30px, 8.8vw, 37px); --size-group: calc(var(--group-size) * .8px); --size-question: 18px; --size-body: 16px; --size-label: 14px; --size-small: 13px; --size-tile: 12px; --size-tag: 11px;
   --color-background: #0a0a0a; --color-band: #0d0d0d; --color-surface: #1a1a1a; --color-border: #262626; --color-line: #404040;
   --color-text: #ffffff; --color-weak: #a3a3a3; --color-faint: #858585;
   --color-accent: #ece0c8; --color-on-accent: #17120a;
@@ -17,7 +17,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { color-scheme: dark; background: var(--color-background); color: var(--color-text); font: 400 var(--size-body)/1.55 var(--font-text); -webkit-font-smoothing: antialiased; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { color-scheme: dark; background: var(--color-background); color: var(--color-text); font: 400 var(--size-body)/calc(var(--text-line) / 100) var(--font-text); -webkit-font-smoothing: antialiased; scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
 body { margin: 0; min-width: 320px; overflow-x: clip; }
 h1, h2, h3, h4, p, ul, ol { margin: 0; padding: 0; }
 ul { list-style: none; }
@@ -40,10 +40,6 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-hexagons { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .fs-hexagons svg, .fs-hexagons canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fs-top .fs-hexagons { height: calc(100% + 120px); mask-image: linear-gradient(#000 45%, transparent); }
-:root[data-reach="page"] .fs-top { isolation: auto; }
-:root[data-reach="page"] body { isolation: isolate; }
-:root[data-reach="page"] .fs-top .fs-hexagons { position: fixed; height: 100%; mask-image: none; }
-:root[data-reach="page"] .fs-footer .fs-hexagons { display: none; }
 .fs-header { display: flex; align-items: center; justify-content: space-between; height: 56px; }
 .fs-logo { color: #fff; font: 800 17px/1 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
 .fs-languages { display: flex; margin-right: -10px; }
@@ -51,30 +47,34 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-languages a:hover { color: #fff; }
 .fs-languages [aria-current], .fs-languages [aria-current]:hover { color: var(--color-accent); font-weight: 800; }
 .fs-hero { padding: var(--space-6) 0 var(--space-10); text-align: center; }
-.fs-hero h1 { font: 800 var(--size-display)/1.15 var(--font-text); letter-spacing: var(--tracking-title); text-wrap: balance; text-shadow: 0 2px 18px #000; }
+.fs-hero h1 { font: 800 var(--size-display)/calc(var(--title-line) / 100) var(--font-text); letter-spacing: var(--tracking-title); text-wrap: balance; text-shadow: 0 2px 18px #000; }
 /* The game over the title, as on the first page of Pathweaver: small, spaced, rising to its place. */
-.fs-game { display: block; margin-bottom: var(--space-3); color: var(--color-weak); font-size: 14px; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; animation: fs-rise 1.4s cubic-bezier(.22, 1, .36, 1) .35s both; }
+.fs-game { display: block; margin-bottom: calc(var(--gap-over) * 1px); color: #d4d4d4; font-size: 15px; font-weight: 200; line-height: 1.4; letter-spacing: .1em; text-transform: uppercase; animation: fs-rise 1.4s cubic-bezier(.22, 1, .36, 1) .35s both; }
 @keyframes fs-rise { from { opacity: 0; transform: translateY(34px); filter: blur(3px); } }
 .fs-hero h1 em { color: var(--color-accent); font-style: normal; }
-.fs-hero p { max-width: 60ch; margin: var(--space-3) auto 0; color: var(--color-weak); text-shadow: 0 1px 10px #000, 0 0 3px #000; text-wrap: balance; }
-.fs-phone-note { padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--size-label); }
+.fs-hero p { max-width: 60ch; margin: calc(var(--gap-under) * 1px) auto 0; color: var(--color-weak); text-shadow: 0 1px 10px #000, 0 0 3px #000; text-wrap: balance; }
+.fs-hero .fs-phone-note { margin-top: var(--space-5); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--size-label); }
 
 .fs-group { padding-top: var(--space-8); }
+.fs-blade + .fs-group { padding-top: 0; }
 /* The separator of two groups: a weapon whose grip is cut off at the edge of the column, fading in
    from there, then a thin line from its tip. The lengths are the sliders of the viewer. */
-.fs-blade { position: relative; height: 72px; margin: var(--space-8) 0 0; --size: calc(var(--blade-length) * 1px); --most: 100%; --shown: (1 - var(--blade-cut) / 100); --tip: min(var(--size) * var(--shown), var(--most)); }
-.fs-blade span { position: absolute; inset: -40px 0; overflow: hidden; pointer-events: none; mask-image: linear-gradient(90deg, transparent, #000 calc(var(--blade-fade) * 1%)); }
+.fs-blade { position: relative; height: 72px; margin: var(--space-6) 0 0; translate: 0 calc(var(--blade-drop) * 1px); pointer-events: none; --size: calc(var(--blade-length) * 1px); --most: 100%; --shown: (1 - var(--blade-cut) / 100); --tip: min(var(--size) * var(--shown), var(--most)); }
+.fs-blade span { position: absolute; inset: -110px 0; overflow: hidden; pointer-events: none; mask-image: linear-gradient(90deg, transparent, #000 calc(var(--blade-fade) * 1%)); }
 .fs-blade img { position: absolute; top: 50%; left: 0; width: min(var(--size), var(--most) / var(--shown)); max-width: none; transform-origin: 100% 50%; opacity: calc(var(--blade-opacity) / 100); filter: brightness(1.25); translate: calc(var(--blade-cut) * -1%) -50%; rotate: calc(var(--blade-tilt) * 1deg); transition: translate 1.1s cubic-bezier(.16, 1, .3, 1), opacity .7s; }
 .fs-blade::before { content: ""; position: absolute; top: 50%; left: var(--tip); right: 0; height: 1px; background: linear-gradient(90deg, var(--color-accent), transparent); opacity: calc(var(--blade-line) / 100); }
 .fs-blade.is-right::before { left: 0; right: var(--tip); background: linear-gradient(270deg, var(--color-accent), transparent); }
 /* From the right: the same, mirrored. */
 .fs-blade.is-right span:first-child, .fs-blade:not(.is-right) span:last-child { transform: scaleX(-1); }
-:root[data-sides="one"] .fs-blade span:last-child { display: none; }
+:root:not([data-sides="both"]) .fs-blade span:last-child { display: none; }
 :root[data-sides="both"] .fs-blade { --size: calc(var(--blade-length) * .8px); --most: 49%; --tip: min(var(--size) * var(--shown), var(--most)); }
 :root[data-sides="both"] .fs-blade::before { left: var(--tip); right: var(--tip); background: var(--color-accent); }
 :root[data-motion="slide"] .fs-blade:not(.is-seen) img { translate: -100% -50%; opacity: 0; }
-.fs-blade-wide .fs-blade { margin: var(--space-10) 0 0; }
-.fs-group > h2, .fs-install h2 { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font: 800 var(--size-group)/1.15 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
+/* The last one reaches over the padding of the band, to its title. */
+.fs-blade-wide .fs-blade { margin: var(--space-6) 0 0; translate: 0 calc(var(--blade-drop) * 1px + 72px); }
+/* The titles and the questions stay in front of the weapon that passes behind them. */
+.fs-group > h2, .fs-install h2, .fs-question { position: relative; z-index: 1; }
+.fs-group > h2, .fs-install h2 { text-shadow: 0 0 3px #0a0a0a, 0 2px 14px #0a0a0a; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); font: 800 var(--size-group)/1.15 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
 /* What can be skipped is a grey tag, as the tags of the patch notes of Exile Market. */
 .fs-tag { padding: 4px 8px; border-radius: 2px; background: var(--color-border); color: var(--color-weak); font: 700 var(--size-tag)/1.2 var(--font-text); letter-spacing: .06em; }
 .fs-question { margin-top: var(--space-8); }
@@ -134,7 +134,7 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-level p { margin-top: var(--space-1); font-size: 15px; }
 .fs-level .fs-link { margin-top: var(--space-2); }
 
-.fs-paste { display: block; width: 100%; margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px dashed var(--color-faint); border-radius: 0; background: var(--color-surface); color: #fff; font: inherit; resize: vertical; }
+.fs-paste { display: block; width: 100%; margin-top: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px dashed var(--color-faint); border-radius: 0; background: var(--color-surface); color: #fff; font: inherit; resize: none; }
 .fs-paste::placeholder { color: var(--color-weak); opacity: 1; }
 .fs-paste-result:not(:empty) { margin-top: var(--space-2); font-weight: 600; }
 .fs-paste-result.is-error { color: var(--color-error); font-weight: 400; }
@@ -143,8 +143,7 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-list .fs-total { border: 0; color: var(--color-weak); font-size: var(--size-small); }
 
 .fs-side { margin-top: var(--space-12); }
-.fs-preview { position: relative; padding: var(--space-4); border: 1px solid #ffffff17; background: radial-gradient(circle at 30% 30%, #2a2a22 0, transparent 60%), radial-gradient(circle at 75% 75%, #1f2420 0, transparent 55%), #161613; }
-:root[data-ground="theme"] .fs-preview { background: linear-gradient(#0a0a0ab3, #0a0a0a4d 22%, #0a0a0a4d 78%, #0a0a0acc), center / cover var(--ground-image); transition: background .3s; }
+.fs-preview { position: relative; padding: var(--space-4); border: 1px solid #ffffff17; background: linear-gradient(#0a0a0ab3, #0a0a0a4d 22%, #0a0a0a4d 78%, #0a0a0acc), center / cover var(--ground-image); transition: background .3s; }
 .fs-preview h2 { font: 700 15px/1.3 var(--font-text); }
 .fs-preview h2 span { color: #c9c9c9; font-weight: 400; }
 /* The longest names, the French ones above all, shrink rather than leave the preview. */
@@ -152,21 +151,14 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-drop { display: flex; align-items: center; gap: var(--space-2); max-width: 100%; }
 .fs-drop-label { padding: .08em .5em .16em; border: 1.5px solid var(--drop-line); background: var(--drop-back); color: var(--drop-text); font: 500 min(calc(var(--drop-size) * var(--drop-scale) * 1px), calc(100cqi / (var(--drop-chars) * .56 + 1)))/1.15 "Alegreya SC", Georgia, serif; white-space: nowrap; }
 .fs-drop-label small { font-size: .78em; opacity: .85; }
-.fs-drop.is-hidden .fs-drop-label { border: 1.5px dashed #8b877a; background: none; color: #a5a193; }
-:root[data-ground="theme"] .fs-drop.is-hidden .fs-drop-label { background: #0a0a0a99; color: #c4c0b2; }
+.fs-drop.is-hidden .fs-drop-label { border: 1.5px dashed #8b877a; background: #0a0a0a99; color: #c4c0b2; }
 .fs-drop-hidden { color: #c4c0b2; font-size: 12px; text-shadow: 0 0 4px #000; }
 .fs-legend { color: #c9c9c9; font-size: 12px; text-shadow: 0 0 4px #000; }
 
 .fs-download { padding: var(--space-5) 0; text-align: center; font-size: var(--size-label); }
 .fs-download > * + * { margin-top: var(--space-3); }
-/* The outlined button of Exile Market, its line drawn clockwise under the pointer. */
-.fs-cta { position: relative; display: grid; place-items: center; width: 100%; min-height: 54px; padding: 0 var(--space-5); border: 1px solid #fff; background: #0a0a0a; color: #fff; font: 700 17px/1.2 var(--font-text); letter-spacing: .01em; cursor: pointer; }
-.fs-cta svg { position: absolute; inset: -1px; width: calc(100% + 2px); height: calc(100% + 2px); overflow: visible; pointer-events: none; filter: drop-shadow(0 0 6px var(--glow)); }
-.fs-cta rect { x: .5px; y: .5px; width: calc(100% - 1px); height: calc(100% - 1px); fill: none; stroke: var(--color-accent); stroke-width: 2px; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; transition: stroke-dashoffset .25s ease-out, opacity 0s linear .25s; }
-.fs-cta:hover rect, .fs-cta:focus-visible rect { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .7s var(--ease-draw), opacity 0s; }
-:root[data-button="full"] .fs-cta { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-on-accent); font-weight: 800; transition: background .2s, box-shadow .2s; }
-:root[data-button="full"] .fs-cta svg { display: none; }
-:root[data-button="full"] .fs-cta:hover { background: #fff; box-shadow: 0 0 28px var(--glow); }
+.fs-cta { display: grid; place-items: center; width: 100%; min-height: 54px; padding: 0 var(--space-5); border: 0; background: var(--color-accent); color: var(--color-on-accent); font: 800 17px/1.2 var(--font-text); letter-spacing: .01em; cursor: pointer; transition: background .2s, box-shadow .2s; }
+.fs-cta:hover { background: #fff; box-shadow: 0 0 28px var(--glow); }
 .fs-cta:disabled { opacity: .55; cursor: progress; }
 .fs-file { color: var(--color-weak); font-size: 12px; overflow-wrap: anywhere; }
 .fs-done:empty { display: none; }
@@ -184,7 +176,9 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
 .fs-install .fs-callout { padding-left: var(--space-4); border-left: 2px solid var(--color-line); }
 
 /* The footer of Exile Market: its headings on a blade with a cut corner. */
-.fs-footer { position: relative; isolation: isolate; padding: var(--space-10) 0 var(--space-8); border-top: 1px solid var(--color-border); color: var(--color-weak); font-size: var(--size-label); }
+.fs-footer { position: relative; isolation: isolate; padding: var(--space-10) 0 var(--space-8); color: var(--color-weak); font-size: var(--size-label); }
+/* The honeycomb of the header, the other way round: it comes in towards the bottom. */
+.fs-footer .fs-hexagons { mask-image: linear-gradient(transparent, #000 75%); }
 .fs-footer-columns { display: grid; gap: var(--space-8) var(--space-20); }
 .fs-footer h2 { position: relative; isolation: isolate; display: inline-block; padding: 6px 18px 6px 10px; color: var(--color-on-accent); font: 800 12px/1.2 var(--font-text); letter-spacing: .1em; text-transform: uppercase; }
 .fs-footer h2::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--color-accent); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
@@ -203,11 +197,11 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: #fff; 
   .fs-footer-columns { grid-template-columns: repeat(2, max-content); }
 }
 @media (min-width: 1000px) {
-  :root { --size-display: 54px; --size-group: 30px; --size-question: 20px; --size-label: 15px; --size-tile: 13px; --drop-scale: .52; }
+  :root { --size-display: 54px; --size-group: calc(var(--group-size) * 1px); --size-question: 20px; --size-label: 15px; --size-tile: 13px; --drop-scale: .52; }
   .fs-phone-note { display: none; }
   .fs-hero { padding: var(--space-10) 0 var(--space-12); }
   .fs-hero p { font-size: 18px; }
-  .fs-game { font-size: 16px; }
+  .fs-game { font-size: 19px; }
   .fs-gear .fs-tile-art { height: 112px; }
   .fs-gear img { height: 96px; }
   .fs-waystones .fs-tile-art { height: 104px; }

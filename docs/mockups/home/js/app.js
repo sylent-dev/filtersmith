@@ -2,10 +2,14 @@
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
 // The open decisions of the viewer: what is a tab goes to the attributes, what is a slider to HEXAGONS.
-const LOOK = { ground: "theme", button: "full", reach: "top", blades: "mixed", sides: "one", motion: "slide" };
+const LOOK = { sides: "both", motion: "slide" };
 for (const [key, fallback] of Object.entries(LOOK)) root.dataset[key] = params.get(key) ?? fallback;
-const BLADE = { length: 520, cut: 24, fade: 30, opacity: 85, tilt: 0, line: 25 };
-for (const [key, fallback] of Object.entries(BLADE)) root.style.setProperty(`--blade-${key}`, params.get(key) ?? fallback);
+// The sliders that are plain tokens of css/page.css.
+const TOKENS = {
+  "blade-drop": 34, "blade-length": 520, "blade-cut": 24, "blade-fade": 30, "blade-opacity": 75, "blade-tilt": 0, "blade-line": 25,
+  "group-size": 44, "gap-over": 10, "title-line": 115, "gap-under": 12, "text-line": 155,
+};
+for (const [key, fallback] of Object.entries(TOKENS)) root.style.setProperty(`--${key}`, params.get(key) ?? fallback);
 for (const key of Object.keys(HEXAGONS)) if (params.has(key)) HEXAGONS[key] = Number(params.get(key));
 let lang = params.get("lang") === "fr" ? "fr" : "en";
 let text = TEXTS[lang];
@@ -77,7 +81,7 @@ const page = () => `
     <aside class="fs-side">
       <section class="fs-preview" aria-labelledby="preview-title"><h2 id="preview-title"></h2><ul class="fs-drops" id="drops"></ul><p class="fs-legend">${text.legend}</p></section>
       <section class="fs-download" aria-labelledby="download"><p class="fs-done" id="done" aria-live="polite"></p>
-        <button type="button" class="fs-cta" id="download"><span>${text.download}</span><svg aria-hidden="true"><rect pathLength="1"></rect></svg></button>
+        <button type="button" class="fs-cta" id="download"><span>${text.download}</span></button>
         <p class="fs-file">${text.downloadFile}</p>
         <p><a href="#install" id="one">${text.one}</a><br><span class="fs-file" id="one-file"></span></p></section>
     </aside>
@@ -227,8 +231,8 @@ document.addEventListener("click", (event) => {
   }
 });
 // The viewer changes the look and the answers without reloading, so that a comparison keeps its place.
-window.setLook = (key, value) => { root.dataset[key] = value; if (key === "blades" || key === "sides") drawBlades(); };
-window.setBlade = (key, value) => root.style.setProperty(`--blade-${key}`, value);
+window.setLook = (key, value) => { root.dataset[key] = value; if (key === "sides") drawBlades(); };
+window.setToken = (key, value) => root.style.setProperty(`--${key}`, value);
 window.showBlades = () => $(".fs-blade").scrollIntoView({ block: "center" });
 window.setHexagons = (key, value) => { HEXAGONS[key] = Number(value); drawHexagons(); };
 window.setLang = (_, value) => { lang = value; draw(); };

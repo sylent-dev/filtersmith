@@ -38,8 +38,12 @@ Decided by the owner on 2026-12-23:
 
 - **The beige is Cream**, `#ece0c8`.
 - **A background of small hexagons, turned by 15°**, in place of the grid of Exile Market, with its fluid: under a mouse, the beige runs along the edges and fades out in about a second (`docs/mockups/home/js/hexagons.js`); never with reduced motion.
-- **The title**: « Your loot filter in a minute », without a full stop, under « Path of Exile 2 » written in full, in small spaced capitals, as on the first page of Pathweaver; its subtitle « The easiest path to loot: pick up what matters. » (the words of the owner, tightened by Claude Code).
-- **The groups are separated by a weapon of the game**, laid flat, long and thin (a sword, a spear), coming from one side with its grip cut off, in place of a line.
+- **The title**: « Your loot filter in a minute », without a full stop, under « Path of Exile 2 » written in full, in small spaced capitals, as on the first page of Pathweaver; its subtitle « Pick up what matters », without a full stop. « Path of Exile 2 » is in the thinnest Manrope (200).
+- **The groups are separated by unique weapons of the game**, laid flat, long and thin, the grip cut off, in place of a line; they pass behind the title that follows.
+- The field of « Your items » can't be resized by the visitor.
+- **The footer** has no line above it, and its honeycomb fades in from the top, as the one of the header fades out.
+- The band of the install guide keeps its background for now.
+- **The full beige download button, the ground of the theme behind the preview, the honeycomb at the top and in the footer only**: recommended by Claude Code, shown twice, taken without a remark of the owner.
 - The names of the themes are in capitals on their tiles.
 - **The Ko-fi link is the thin line above the header**, as on Exile Market, « Filtersmith is free. Support it on Ko-fi », still shown only once the professional legal notice is written; the line supporting NeverSink is a link of the footer.
 - **No shards** behind the first screen.
@@ -52,7 +56,7 @@ Decided by the owner on 2026-12-23:
 - « Your items » stays as drawn, with « Optional » as a grey tag.
 - **The install guide has one version per system**: Windows, Linux, Mac.
 
-Open, compared on the page: the separators (which weapons, one side or both, sliding in or still, their length, cut, fade, opacity, tilt and line); the size and the strength of the hexagons, and whether they run behind the whole page; the ground behind the preview and the full beige button, shown first as Claude Code recommends. Open, not on the page: how to put the answers back to the defaults (the owner took the button off on 2026-12-23 until its place is found).
+Open, tuned by sliders on the page: the separators (how low they go, both sides or one, sliding in or still, length, cut, fade, opacity, tilt, line), the size of the titles of the groups, the spacing around the title and the line height of the texts, the size and the strength of the hexagons. Open, not on the page: how to put the answers back to the defaults (the owner took the button off on 2026-12-23 until its place is found).
 
 ## Logo
 
@@ -109,6 +113,7 @@ Decided with the owner on 2026-12-18:
 
 - **Four styles of the site** (2026-12-23): Labels (sober, verdigris), Codex (light, an illuminated manuscript), Temper (tempered steel) and The floor (a dungeon floor in WebGL behind the preview). None is the art direction of the owner, who wants the look of Exile Market; their page is in the Git history of the branch of step 7a.
 - **Icons drawn for the tiles** (2026-12-23): the owner wants the real images of the game, which make the page alive.
+- **The swords, the common spears and the mixed set** as separators, the outlined download button, the plain preview, the honeycomb behind the whole page (2026-12-23).
 - **The box « Enjoying Filtersmith? »** beside the install guide, and the first title « Forge your PoE2 loot filter in a minute. » with its line on the nine questions (2026-12-23).
 - **« Forget my answers »** (2026-12-23): a player doesn't know what it does. **« Reset to defaults » beside the first title**, shown once an answer has changed, with « Undo » after it: taken off the same day, its wording liked, its place to find.
 - **The beiges Sand** `#e0c9a6`, **Gold** `#d8b67e` **and Clay** `#cfae92`, **the shards of Exile Market and its square grid** (2026-12-23).
