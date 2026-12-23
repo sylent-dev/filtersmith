@@ -1,0 +1,13 @@
+/* A · Labels, the sober one: an answer is drawn as the game draws a drop on the ground, a flat
+   rectangle with a thin line; chosen, it shows; not chosen, it stays as dim as a hidden drop. */
+:root[data-style="labels"] {
+  --font-display: "Alegreya Sans", sans-serif; --font-text: "Alegreya Sans", sans-serif; --weight-hero: 500; --weight-title: 500;
+  --bg: #1b1e1c; --panel: #242926; --control: #1b1e1c; --line: #434b46; --text: #dfdccf; --weak: #a2a69a;
+  --mark: #9cc0b2; --on-mark: #10201b; --glow: #6fa08e66; --icon: #8b9088; --link: #b9d3c8; --focus: #f0dfb4; --error: #e8a487;
+  --cta: #e4dcc3; --on-cta: #1b1e1c;
+  --size-text: 17px; --size-label: 15px; --size-tile: 14px;
+}
+:root[data-style="labels"] .fs-hero h1 { letter-spacing: -.01em; }
+:root[data-style="labels"] .fs-group > h2 { padding-bottom: var(--space-3); border-bottom: 1px solid var(--line); }
+:root[data-style="labels"] .fs-choice span { padding-block: 7px 9px; }
+:root[data-style="labels"] .fs-cta:hover { background: #f4eed9; }
