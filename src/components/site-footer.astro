@@ -10,6 +10,7 @@ import ui from "../i18n/en.json";
 import neversink from "../lib/base/version.json";
 import { currentOf, href } from "../lib/url";
 import ExternalLink from "./external-link.astro";
+import Honeycomb from "./honeycomb.astro";
 
 const { legal, project, community, tools, credit, disclaimer, by, author } =
   ui.footer;
@@ -24,7 +25,7 @@ const columns = [
   },
   {
     heading: community.heading,
-    links: [{ to: links.discord, label: community.discord }],
+    links: [{ to: links.discord, label: ui.discord.join }],
   },
   {
     heading: tools.heading,
@@ -37,6 +38,7 @@ const columns = [
 ---
 
 <footer>
+  <Honeycomb id="honeycomb-footer" class="honeycomb-footer" />
   <div class="wrap">
     <div class="columns">
       <div>
@@ -99,6 +101,11 @@ const columns = [
     padding: var(--space-10) 0 var(--space-8);
     color: var(--color-text-weak);
     font-size: var(--size-label);
+  }
+
+  /* The honeycomb of the header, the other way round: it comes in towards the bottom. */
+  .honeycomb-footer {
+    mask-image: linear-gradient(transparent, #000000 75%);
   }
 
   .columns {
