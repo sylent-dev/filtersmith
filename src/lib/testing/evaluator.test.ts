@@ -134,6 +134,14 @@ describe("seeIn, the conditions", () => {
     );
   });
 
+  it("reads the level of a gem and the tier of a waystone", () => {
+    expect(takes("GemLevel >= 19", { gemLevel: 19 })).toBe(true);
+    expect(takes("GemLevel >= 19", { gemLevel: 18 })).toBe(false);
+    expect(takes("WaystoneTier 15", { waystoneTier: 15 })).toBe(true);
+    expect(takes("WaystoneTier 15", { waystoneTier: 14 })).toBe(false);
+    expect(takes("WaystoneTier >= 1", { gemLevel: 19 })).toBe(false);
+  });
+
   it("never takes a piece of gear for a stack, a gem, a waystone or a vaal unique", () => {
     for (const condition of [
       "StackSize >= 1",
