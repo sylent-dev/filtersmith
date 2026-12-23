@@ -53,6 +53,7 @@ Decided by the owner on 2026-12-23:
 - **The preview and its download button follow the whole page** (owner, 2026-12-23): on a computer, held at the middle of the screen from the first question to the end of the install guide, which stays in the left column; on a phone, the button alone stays at the foot of the screen, and the preview keeps its place after the questions.
 - **The slider of the loot level is a thread**: a line of 1 px, seven cream marks and a bar of 3 × 23 px, with the hand of the level slider of Pathweaver (it lifts, leaves its ghost and a short trail, then settles) (owner, 2026-12-23).
 - **The text of a card is moved down by 1.25 px, the one of the download button by 2 px**, tuned by eye by the owner on 2026-12-23: Manrope looks too high when it is centred by its line box. The band of a card is 35 px high, an odd number as its capitals.
+- **« Reset to defaults » is a small grey link after « Add your items »**, the last thing of the questions (owner, 2026-12-23); it puts back every answer, the items too, and becomes « Undo » until the next answer.
 - **The questions carry no number.** The steps of the install guide keep theirs, since their order matters.
 - **The header holds EN and FR**, on the right; the language shown is written in beige and in a heavier weight, without a background.
 - « Endgame » rather than « Maps (atlas) »; « ACTS » in capitals on the tiles of the campaign.
@@ -60,9 +61,7 @@ Decided by the owner on 2026-12-23:
 - **A link is never underlined**: it is told by its beige and its weight.
 - **Real images of the game**: the acts, the classes (the portraits of Pathweaver), an example of each weapon, the waystones, and a different ground of the game behind each of the three themes.
 - « Add your items »: the title alone says that it is a choice, without « Optional »; the shortcuts are in a bold monospace, without brackets (« Paste an item here with **Ctrl+V** »); the items added are rows of two backgrounds barely apart, with some padding, without lines between them, and without a counter (the limit of 20 is only said once reached). The field never shows the copied text, nor a scroll bar: only the name of the item, « **Recurve Bow** pasted », for a moment, then its hint again; what isn’t an item is refused in one short line, on a phone too (owner, 2026-12-23).
-- **The install guide has one version per system**: Windows, Linux, Mac; the four steps and nothing else, each a short order and one line, the path copied with a click. Everything stands on the left edge; one thin arrow in cream at 34 % runs behind the four steps and ends under the last one; the number is a watermark on the right, in cream at 13 %, 84 px high on a computer and 68 px on a phone; the last step names the file of the stage chosen in the first question (owner, 2026-12-23).
-
-Open, not on the page: how to put the answers back to the defaults (the owner took the button off on 2026-12-23 until its place is found).
+- **The install guide has one version per system**: Windows, Linux, Mac; the four steps and nothing else, each a short order and one line, the path copied with a click. Everything stands on the left edge; one thin arrow in cream at 13 % runs behind the four steps and ends under the last one; the number is a watermark on the right, in cream at 13 %, 84 px high on a computer and 68 px on a phone; the last step names the file of the stage chosen in the first question (owner, 2026-12-23).
 
 ## Logo
 

@@ -35,6 +35,7 @@ const TEXTS = {
     theme: "Theme", themeHint: "How the drops look in the game.", themes: { "dark-fantasy": "Dark fantasy", "ink-and-vellum": "Ink and vellum", grimoire: "Grimoire" },
     chips: ["Divine Orb", "Unique", "Gem", "Waystone"],
     paste: "Make an item stand out", pasteHint: "Copy an item in the game with <kbd>Ctrl+C</kbd> and paste it here: every item of its base and rarity stands out in every filter, whatever the loot level.", pasteHere: "Paste an item here with",
+    reset: "Reset to defaults", resetDone: "Back to the defaults", undo: "Undo",
     pasteError: "This isn’t an item copied in the game", pasteTwice: "Already in your items.", pasted: (name) => `<b>${name}</b> pasted`,
     rarities: { Rare: "Rare", Currency: "Currency", Unique: "Unique", Gem: "Gem", "Normal or magic": "Normal or magic" }, remove: "Remove",
     chosen: (count) => `${count} chosen`, clear: "Clear",
@@ -103,6 +104,7 @@ const TEXTS = {
     theme: "Thème", themeHint: "L’apparence des drops dans le jeu.", themes: { "dark-fantasy": "Dark fantasy", "ink-and-vellum": "Encre et vélin", grimoire: "Grimoire" },
     chips: ["Orbe divin", "Unique", "Gemme", "Palier 15"],
     paste: "Faire ressortir un objet", pasteHint: "Copie un objet dans le jeu avec <kbd>Ctrl+C</kbd> et colle-le ici : tous les objets de même base et de même rareté ressortent dans chaque filtre, quel que soit le niveau de loot.", pasteHere: "Colle un objet ici avec",
+    reset: "Revenir aux réglages par défaut", resetDone: "Réglages par défaut remis", undo: "Annuler",
     pasteError: "Ce n’est pas un objet copié dans le jeu", pasteTwice: "Déjà dans tes objets.", pasted: (name) => `Collé : <b>${name}</b>`,
     rarities: { Rare: "Rare", Currency: "Monnaie", Unique: "Unique", Gem: "Gemme", "Normal or magic": "Normal ou magique" }, remove: "Retirer",
     chosen: (count) => `${count} choix`, clear: "Effacer",
@@ -115,7 +117,7 @@ const TEXTS = {
     guide: {
       windows: [
         ["Décompresse", "Clic droit sur <b>filtersmith-filters.zip</b>, puis Extraire tout"],
-        ["Ouvre le dossier", "Dans le jeu : <b>Options &gt; Game &gt; Item Filter</b>, puis le bouton du dossier"],
+        ["Ouvre le dossier", "Dans le jeu : <b>Options &gt; Jeu &gt; Filtre d’objets</b>, puis le bouton du dossier"],
         ["Dépose les six fichiers", "Dans le dossier qui s’ouvre. Rien ne s’ouvre ? Colle ce chemin dans l’explorateur de fichiers", true],
         ["Choisis ton filtre", "Recharge la liste, puis choisis <b data-file></b> pour commencer"],
       ],
@@ -123,11 +125,11 @@ const TEXTS = {
         ["Décompresse", "Clic droit sur <b>filtersmith-filters.zip</b>, puis Extraire"],
         ["Ouvre le dossier", "Dans ta bibliothèque Steam, sur Steam Deck aussi", true],
         ["Dépose les six fichiers", "Dans ce dossier, à côté des réglages du jeu"],
-        ["Choisis ton filtre", "Dans le jeu : <b>Options &gt; Game &gt; Item Filter</b>, recharge la liste, puis choisis <b data-file></b> pour commencer"],
+        ["Choisis ton filtre", "Dans le jeu : <b>Options &gt; Jeu &gt; Filtre d’objets</b>, recharge la liste, puis choisis <b data-file></b> pour commencer"],
       ],
       mac: [
         ["Décompresse", "Double-clic sur <b>filtersmith-filters.zip</b>"],
-        ["Ouvre le dossier", "Dans le jeu : <b>Options &gt; Game &gt; Item Filter</b>, puis le bouton du dossier"],
+        ["Ouvre le dossier", "Dans le jeu : <b>Options &gt; Jeu &gt; Filtre d’objets</b>, puis le bouton du dossier"],
         ["Dépose les six fichiers", "Dans le dossier qui s’ouvre"],
         ["Choisis ton filtre", "Recharge la liste, puis choisis <b data-file></b> pour commencer"],
       ],

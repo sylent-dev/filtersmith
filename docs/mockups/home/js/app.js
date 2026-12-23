@@ -66,6 +66,7 @@ const page = () => `
           <div class="fs-paste-zone"><textarea class="fs-paste" rows="2" aria-labelledby="paste-title" aria-describedby="paste-how" placeholder=" "></textarea>
             <p class="fs-paste-how" id="paste-how">${pasteHow()}</p></div>
           <p class="fs-paste-result" id="paste-result" aria-live="polite"></p><ul class="fs-list" id="items"></ul></div>
+        <p class="fs-reset" id="reset"></p>
       </section>
     </form>
     <aside class="fs-side">
@@ -115,6 +116,8 @@ function syncInputs() {
 }
 
 function update() {
+  if (!resetting && !redrawing) beforeReset = null;
+  drawReset();
   syncInputs();
   const level = levelOf(state);
   const stage = STAGES[stageIndex(state)];
@@ -177,6 +180,16 @@ const holdSide = () => {
 const sideWatch = new ResizeObserver(holdSide);
 addEventListener("resize", holdSide);
 
+// Puts every answer back, the items too: one click undoes it, until the next answer.
+let beforeReset = null;
+let resetting = false;
+let redrawing = false;
+const drawReset = () => {
+  $("#reset").innerHTML = beforeReset
+    ? `<span role="status">${text.resetDone}</span> <button type="button" class="fs-link" id="undo-reset">${text.undo}</button>`
+    : `<button type="button" class="fs-link" id="reset-all">${text.reset}</button>`;
+};
+
 // Drawn again in the other language: the answers and the place in the page are kept.
 function draw() {
   const place = scrollY;
@@ -185,7 +198,9 @@ function draw() {
   document.body.innerHTML = page();
   drawHexagons();
   sliderLevel = null;
+  redrawing = true;
   update();
+  redrawing = false;
   sideWatch.disconnect();
   sideWatch.observe($(".fs-side"));
   showSystem(system);
@@ -237,6 +252,15 @@ document.addEventListener("click", (event) => {
   const { clear, remove } = target.dataset ?? {};
   if (clear) { state[clear] = []; update(); }
   if (remove) { state.items.splice(Number(remove), 1); update(); }
+  if (target.id === "reset-all" || target.id === "undo-reset") {
+    const undone = beforeReset;
+    beforeReset = undone ? null : state;
+    state = undone ?? structuredClone(SUGGESTED);
+    resetting = true;
+    update();
+    resetting = false;
+    $("#reset button").focus({ preventScroll: true });
+  }
   if (target.id === "reset-level") { state.shift = 0; update(); }
   const button = target.closest?.("#download");
   if (button) {
