@@ -253,6 +253,23 @@ html { scroll-padding-bottom: 90px; }
 .fs-footer-notes { display: grid; gap: var(--space-2); max-width: 86ch; margin-top: var(--space-10); }
 .fs-brand { margin-top: var(--space-6); text-align: right; }
 
+/* The legal notice (js/legal.js), in the layout of the one of Exile Market. */
+.fs-legal-head { padding: var(--space-16) 0; }
+.fs-legal-head h1 { font: 800 25px/1.2 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; text-shadow: 0 2px 18px #000; }
+.fs-legal { max-width: 720px; margin-inline: auto; padding-bottom: var(--space-12); }
+.fs-legal section + section { margin-top: var(--space-8); }
+.fs-legal h2 { margin-bottom: var(--space-2); font: 700 17px/1.4 var(--font-text); }
+.fs-legal p { color: var(--color-weak); overflow-wrap: anywhere; }
+.fs-legal p + p { margin-top: var(--space-1); }
+/* What the owner has yet to give: never in the built page. */
+.fs-missing { padding: 1px 7px; border: 1px dashed var(--color-accent); background: none; color: var(--color-accent); font-size: .9em; white-space: nowrap; }
+.fs-legal .fs-legal-back { margin-top: var(--space-8); }
+.fs-outline { position: relative; display: inline-flex; align-items: center; min-height: 46px; padding: 0 var(--space-6); color: #fff; letter-spacing: .01em; }
+.fs-outline svg { position: absolute; inset: 0; overflow: visible; width: 100%; height: 100%; pointer-events: none; }
+.fs-outline rect { x: .5px; y: .5px; width: calc(100% - 1px); height: calc(100% - 1px); fill: none; stroke: var(--color-line); }
+.fs-outline rect + rect { stroke: var(--color-accent); stroke-width: 2px; stroke-dasharray: 1 1; stroke-dashoffset: 1; opacity: 0; filter: drop-shadow(0 0 6px var(--glow)); transition: stroke-dashoffset .25s ease-out, opacity 0s linear .25s; }
+.fs-outline:hover rect + rect, .fs-outline:focus-visible rect + rect { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset .7s var(--ease-draw), opacity 0s; }
+
 @media (min-width: 640px) {
   .fs-tiles { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
   .fs-heading { --bleed: 70px; }
@@ -269,6 +286,9 @@ html { scroll-padding-bottom: 90px; }
   .fs-footer-columns { grid-template-columns: repeat(4, max-content); }
   .fs-phone-note { display: none; }
   .fs-hero { padding: var(--space-10) 0 var(--space-12); }
+  .fs-legal-head h1 { font-size: 38px; text-align: center; }
+  .fs-legal h2 { font-size: 19px; }
+  .fs-legal { padding-bottom: var(--space-20); }
   .fs-hero p { font-size: 18px; }
   .fs-game { font-size: 19px; }
   .fs-gear .fs-tile-art { height: 112px; }

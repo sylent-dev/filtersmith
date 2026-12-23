@@ -72,28 +72,38 @@ const tool = () => `<form class="fs-questions" onsubmit="return false">
       <p class="fs-one"><button type="button" class="fs-link" id="one">${text.one}</button><br><span class="fs-file" id="one-file"></span></p>
     </aside>`;
 
-const page = () => `
-<aside class="fs-donation" aria-label="${text.support}"><p><span>${text.free}</span> <a href="#top">${text.supportIt}</a></p></aside>
-<div class="fs-top" id="top">${hexagons("hexagons-top")}
-  <header class="fs-header fs-wrap"><a class="fs-logo" href="#top">${logo()}Filtersmith</a>
-    <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
-  <section class="fs-hero fs-wrap"><h1><span class="fs-game">Path of Exile 2</span> ${text.title}</h1><p>${text.lead}</p>${discordMessage()}<p class="fs-phone-note">${text.phoneNote}</p></section></div>
-<main>
+// A page or a state of the mock-up, by its address: the viewer moves its two frames together.
+const pageOf = (name) => `home-site.html?${new URLSearchParams({ lang, state: name })}`;
+const HOME = "answers";
+
+const homeTitle = () => `<section class="fs-hero fs-wrap"><h1><span class="fs-game">Path of Exile 2</span> ${text.title}</h1><p>${text.lead}</p>${discordMessage()}<p class="fs-phone-note">${text.phoneNote}</p></section>`;
+const homePage = () => `<main>
   <div class="fs-columns fs-wrap">
     ${moment.noScript ? `<section class="fs-no-script"><p>${text.noScript}</p><p><a href="https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2">${text.noScriptTake}</a></p></section>` : tool()}
     <section class="fs-band" id="install"><div class="fs-install">${heading(text.install, WEAPONS.install)}
       <div role="radiogroup" aria-label="${text.system}">${choices("radio", "system", Object.entries(SYSTEMS))}</div><div id="steps"></div></div></section>
   </div>
-</main>
+</main>`;
+// The logo leads to the home page: from the home page itself, to its top.
+const homeLink = (words) => moment.legal ? `<a class="fs-logo" href="${pageOf(HOME)}" data-state="${HOME}">${words}</a>` : `<a class="fs-logo" href="#top">${words}</a>`;
+
+// What surrounds the two pages, the home page and the legal notice (js/legal.js), is the same.
+const page = () => `
+<aside class="fs-donation" aria-label="${text.support}"><p><span>${text.free}</span> <a href="#top">${text.supportIt}</a></p></aside>
+<div class="fs-top" id="top">${hexagons("hexagons-top")}
+  <header class="fs-header fs-wrap">${homeLink(`${logo()}Filtersmith`)}
+    <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
+  ${moment.legal ? legalTitle() : homeTitle()}</div>
+${moment.legal ? legalPage() : homePage()}
 <footer class="fs-footer">${hexagons("hexagons-footer")}<div class="fs-wrap">
   <div class="fs-footer-columns">
-    <div><h2>${text.legal}</h2><ul><li><a href="#top">${text.legalNotice}</a></li></ul></div>
+    <div><h2>${text.legal}</h2><ul><li><a href="${pageOf("legal")}" data-state="legal"${moment.legal ? ` aria-current="page"` : ""}>${text.legalNotice}</a></li></ul></div>
     <div><h2>${text.project}</h2><ul><li><a href="#top">${text.report}</a></li><li><a href="#top">${text.neversink}</a></li><li><a href="#top">${text.patreon}</a></li></ul></div>
     <div><h2>${text.community}</h2><ul><li><a href="${DISCORD}" target="_blank" rel="noopener">${text.discord}</a></li></ul></div>
     <div><h2>${text.tools}</h2><ul><li><a href="https://exile-market.sylent.tools/${lang === "fr" ? "fr/" : ""}" target="_blank" rel="noopener">Exile Market</a></li><li><a href="https://pathweaver.sylent.tools" target="_blank" rel="noopener">Pathweaver</a></li></ul></div>
   </div>
   <div class="fs-footer-notes"><p>${text.built}</p><p>${text.affiliation}</p></div>
-  <p class="fs-brand"><a class="fs-logo" href="#top">Filtersmith</a><br>${text.by}</p>
+  <p class="fs-brand">${homeLink("Filtersmith")}<br>${text.by} <a href="https://sylent.art" target="_blank" rel="noopener">Sylent</a></p>
 </div></footer>`;
 
 
@@ -102,6 +112,7 @@ let system = params.get("system") ?? (/Mac/.test(agent) ? "mac" : /Linux|X11/.te
 const nameFile = () => { $("#steps [data-file]").textContent = STAGES[stageIndex(state)].file.replace(".filter", ""); };
 // The system of the visitor is chosen for them; the guide of the two others stays one click away.
 const showSystem = (chosen) => {
+  if (!$("#steps")) return;
   system = chosen;
   $(`input[name=system][value=${system}]`).checked = true;
   $("#steps").innerHTML = drawSteps(system, moment.alone);
@@ -150,7 +161,7 @@ const itemLine = (item, index) => `<li><span>${text.rarities[item.rarity] ?? ite
   item.rarity === "Unique" ? `<small>${text.everyUnique}</small>` : ""}</span><button type="button" class="fs-link" data-remove="${index}" aria-label="${text.remove} ${item.base}">${text.remove}</button></li>`;
 
 function update() {
-  if (moment.noScript) return;
+  if (moment.noScript || moment.legal) return;
   if (!resetting && !redrawing) beforeReset = null;
   drawReset();
   syncInputs();
@@ -299,6 +310,14 @@ document.addEventListener("click", (event) => {
     $(`[data-lang=${lang}]`).focus({ preventScroll: true });
     return;
   }
+  const link = target.closest?.("[data-state]");
+  if (link && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+    event.preventDefault();
+    const name = link.dataset.state;
+    if (parent !== window && parent.showState) return parent.showState(name);
+    history.pushState(null, "", pageOf(name));
+    return window.setState("state", name);
+  }
   const path = target.closest?.("[data-copy]");
   if (path) navigator.clipboard?.writeText(path.dataset.copy).then(() => {
     path.lastChild.textContent = text.copied;
@@ -324,6 +343,7 @@ document.addEventListener("click", (event) => {
 window.setLang = (_, value) => { lang = value; draw(); };
 // Each state is shown at the place it changes.
 const goToState = () => { showMoment(shown); const place = $(STATES[shown].at ?? "body"); place.scrollIntoView({ block: STATES[shown].at ? "center" : "start", behavior: "instant" }); };
+addEventListener("popstate", () => { const name = new URLSearchParams(location.search).get("state"); if (name in STATES && name !== shown) window.setState("state", name); });
 window.setState = (_, value) => { shown = value; ({ answers: state, moment } = stateOf(shown)); draw(); goToState(); };
 if (STATES[shown].at) document.fonts.ready.then(goToState);
 showMoment(shown);
