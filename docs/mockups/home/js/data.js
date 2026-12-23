@@ -60,4 +60,4 @@ const FOLDERS = {
 
 // The answers of a visitor who hasn't touched anything, and a sample to see the tiles chosen.
 const SUGGESTED = { stage: "acts-1-3", classes: [], weapons: [], defences: [], league: "trade", craft: "yes", scrolls: "discreet", shift: 0, theme: "dark-fantasy", items: [] };
-const SAMPLE = { ...SUGGESTED, stage: "tier-1-5", classes: ["ranger", "mercenary"], weapons: ["bow", "crossbow", "quiver"], defences: ["evasion", "armour-evasion"], items: [{ rarity: "Rare", base: "Gothic Quarterstaff" }, { rarity: "Currency", base: "Omen of Chance" }] };
+const SAMPLE = { ...SUGGESTED, stage: "tier-1-5", classes: ["ranger", "mercenary"], weapons: ["bow", "crossbow", "quiver"], defences: ["evasion", "armour-evasion"], items: [{ rarity: "Rare", base: "Gothic Quarterstaff" }, { rarity: "Currency", base: "Omen of Chance" }, { rarity: "Unique", base: "Gothic Quarterstaff" }, { rarity: "Normal or magic", base: "Gemini Bow" }] };

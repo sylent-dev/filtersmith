@@ -2,11 +2,11 @@
 const root = document.documentElement;
 const params = new URLSearchParams(location.search);
 // The open decisions of the viewer: what is a tab goes to the attributes, what is a slider to HEXAGONS.
-const LOOK = { sides: "both", motion: "slide" };
+const LOOK = { blades: "first", motion: "slide" };
 for (const [key, fallback] of Object.entries(LOOK)) root.dataset[key] = params.get(key) ?? fallback;
 // The sliders that are plain tokens of css/page.css.
 const TOKENS = {
-  "blade-drop": 34, "blade-length": 520, "blade-cut": 24, "blade-fade": 30, "blade-opacity": 75, "blade-tilt": 0, "blade-line": 25,
+  "blade-drop": 34, "blade-length": 640, "blade-cut": 24, "blade-fade": 30, "blade-opacity": 75, "blade-tilt": 0, "blade-line": 25,
   "group-size": 44, "gap-over": 10, "title-line": 115, "gap-under": 12, "text-line": 155,
 };
 for (const [key, fallback] of Object.entries(TOKENS)) root.style.setProperty(`--${key}`, params.get(key) ?? fallback);
@@ -15,6 +15,7 @@ let lang = params.get("lang") === "fr" ? "fr" : "en";
 let text = TEXTS[lang];
 let state = structuredClone(params.get("answers") === "suggested" ? SUGGESTED : SAMPLE);
 
+const agent = navigator.userAgent;
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 
@@ -72,18 +73,19 @@ const page = () => `
         ${question("theme", text.theme, text.themeHint, `<div class="fs-tiles fs-themes" style="--columns:3;--phone:3">${THEMES.map(themeTile).join("")}</div>`)}
       </section>
       ${blade()}
-      <section class="fs-group fs-items"><h2>${text.groups.items} <span class="fs-tag">${text.optional}</span></h2>
+      <section class="fs-group fs-items"><h2>${text.groups.items}</h2><p class="fs-optional">${text.optional}</p>
         <div class="fs-question"><h3 id="paste-title"><span class="fs-title">${text.paste}</span></h3><p class="fs-hint">${text.pasteHint}</p>
-          <textarea class="fs-paste" rows="2" aria-labelledby="paste-title" placeholder="${text.pasteHere}"></textarea>
+          <div class="fs-paste-zone"><textarea class="fs-paste" rows="2" aria-labelledby="paste-title" aria-describedby="paste-how" placeholder=" "></textarea>
+            <p class="fs-paste-how" id="paste-how">${text.pasteHere} <kbd>${/Mac/.test(agent) ? "⌘V" : "Ctrl+V"}</kbd></p></div>
           <p class="fs-paste-result" id="paste-result" aria-live="polite"></p><ul class="fs-list" id="items"></ul></div>
       </section>
     </form>
     <aside class="fs-side">
       <section class="fs-preview" aria-labelledby="preview-title"><h2 id="preview-title"></h2><ul class="fs-drops" id="drops"></ul><p class="fs-legend">${text.legend}</p></section>
-      <section class="fs-download" aria-labelledby="download"><p class="fs-done" id="done" aria-live="polite"></p>
+      <section class="fs-download" aria-labelledby="download">
         <button type="button" class="fs-cta" id="download"><span>${text.download}</span></button>
-        <p class="fs-file">${text.downloadFile}</p>
-        <p><a href="#install" id="one">${text.one}</a><br><span class="fs-file" id="one-file"></span></p></section>
+        <p class="fs-file" id="zip">${text.downloadFile}</p><p class="fs-done" id="done" aria-live="polite"></p></section>
+      <p class="fs-one"><a href="#install" id="one">${text.one}</a><br><span class="fs-file" id="one-file"></span></p>
     </aside>
   </div>
   <div class="fs-wrap fs-blade-wide">${blade()}</div>
@@ -102,7 +104,6 @@ const page = () => `
   <p class="fs-brand"><a class="fs-logo" href="#top">Filtersmith</a><br>${text.by}</p>
 </div></footer>`;
 
-const agent = navigator.userAgent;
 let system = params.get("system") ?? (/Mac/.test(agent) ? "mac" : /Linux|X11/.test(agent) && !/Android/.test(agent) ? "linux" : "windows");
 // The system of the visitor is chosen for them; the guide of the two others stays one click away.
 const showSystem = (chosen) => {
@@ -151,8 +152,7 @@ function update() {
   $("#preview-title").innerHTML = `${text.preview} <span>${text.themes[state.theme]} · ${name}</span>`;
   $("#drops").innerHTML = exampleDrops(state).map((drop) => dropLabel(drop, theme)).join("");
   $("#one-file").textContent = `${stage.file} · 290 ${text.kb}`;
-  $("#items").innerHTML = state.items.map((item, index) => `<li><span>${text.rarities[item.rarity] ?? item.rarity} · <b>${item.base}</b></span><button type="button" class="fs-link" data-remove="${index}" aria-label="${text.remove} ${item.base}">${text.remove}</button></li>`).join("") +
-    (state.items.length ? `<li class="fs-total">${text.total(state.items.length)}</li>` : "");
+  $("#items").innerHTML = state.items.map((item, index) => `<li><span>${text.rarities[item.rarity] ?? item.rarity} · <b>${item.base}</b></span><button type="button" class="fs-link" data-remove="${index}" aria-label="${text.remove} ${item.base}">${text.remove}</button></li>`).join("");
 }
 
 // A sample of the reading of src/lib/items/pasted.ts: the rarity and the last line of the name.
@@ -226,12 +226,13 @@ document.addEventListener("click", (event) => {
     setTimeout(() => {
       button.disabled = false;
       label.textContent = text.again;
+      $("#zip").hidden = true;
       $("#done").innerHTML = `${text.done}<br><a href="#install">${text.doneNext}</a>`;
     }, 900);
   }
 });
 // The viewer changes the look and the answers without reloading, so that a comparison keeps its place.
-window.setLook = (key, value) => { root.dataset[key] = value; if (key === "sides") drawBlades(); };
+window.setLook = (key, value) => { root.dataset[key] = value; if (key === "blades") drawBlades(); };
 window.setToken = (key, value) => root.style.setProperty(`--${key}`, value);
 window.showBlades = () => $(".fs-blade").scrollIntoView({ block: "center" });
 window.setHexagons = (key, value) => { HEXAGONS[key] = Number(value); drawHexagons(); };
