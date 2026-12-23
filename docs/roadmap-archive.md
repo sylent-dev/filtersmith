@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 7a. The style of the home page chosen
+
+Pull request [#22](https://github.com/sylent-dev/filtersmith/pull/22), merged on 2026-12-23 (model: Opus 5.5; mock-up).
+
+- Four styles of the home page drawn first, from sober to spectacular (Labels, Codex, Temper, The floor), none kept: the owner wanted the look of exile-market.sylent.tools, with a cream accent in place of its red.
+- Then one or two questions at a time on the real page: the honeycomb and its fluid, the real images of the game for the tiles (their terms in [external-services.md](external-services.md#path-of-exile-2-grinding-gear-games)), the unique weapons behind the titles, the slider, the preview held at mid-screen with its button, the install guide per system, the reset link, the Discord message, the footer, the logo « The labels »; in English and in French (`docs/mockups/home/js/texts.js`, the draft of the texts of cycle 2). Every decision and what was set aside: [branding.md](branding.md#principles).
+- The page approved by the owner on 2026-12-23 and carried into `specs.md` (Home page, Player install text). Left to 7b: the other states, the legal notice, the icon and the preview card, the phone, the weight of the images.
+
 ## 6d-3b. The rule of the player's items
 
 Pull request [#21](https://github.com/sylent-dev/filtersmith/pull/21), merged on 2026-12-23 (model: Fable 5.2, written on Opus 5.5; build).
