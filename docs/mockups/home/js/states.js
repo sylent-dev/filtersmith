@@ -16,6 +16,8 @@ const STATES = {
   tier: refusal("tier"),
   unknown: refusal("unknown"),
   twice: refusal("twice"),
+  names: refusal("names"),
+  gone: { label: "An item whose base is gone", answers: () => ({ ...SAMPLE, items: [{ rarity: "Rare", base: "Patched Ring", gone: true }, ...SAMPLE.items] }), at: ".fs-paste-zone" },
   full: { label: "20 items", answers: () => ({ ...SAMPLE, items: TWENTY }), at: ".fs-paste-zone" },
   building: { label: "Building the files", moment: { download: "building" }, at: "#download" },
   done: { label: "Downloaded", moment: { download: "done" }, at: "#download" },
