@@ -244,11 +244,25 @@
         }
       },
       "again": {
-        "unzip": "Updating? Unzip the newest one: its name may end in “(1)”.",
+        "unzip": "Updating? Unzip the newest one.",
         "drop": {
           "pack": "Updating? Replace the old files when asked.",
-          "stage": "Updating? Delete the old file first: the new one may end in “(1)”."
+          "stage": "Updating? Delete the old file first."
         }
+      },
+      "folder": {
+        "title": "Straight into the game folder",
+        "pick": "In the window that opens, pick {folder}. Your browser then asks if you agree.",
+        "path": "My Games > Path of Exile 2",
+        "known": "Your browser remembers {name}: it only asks if you still agree.",
+        "start": "Install in my game folder",
+        "update": "Update in my game folder",
+        "done": "✓ Six filters installed",
+        "next": "In the game: {menu}, press reload, then choose {file} to start",
+        "wrong": "Nothing was installed: this isn’t the folder of the game. Pick {folder}.",
+        "notWritten": "The filters couldn’t be written in that folder. Try again, or install them by hand below.",
+        "only": "Only the six filters are added there: nothing else is read or changed.",
+        "byHand": "Or by hand"
       },
       "menu": "Options > Game > Item Filter",
       "copy": "Copy",

@@ -42,6 +42,8 @@
 
   /** What the player downloaded last, which the install guide is about: the pack until then. */
   let downloaded = $state<Choice>("pack");
+  /** How many files they downloaded in this visit. */
+  let downloads = $state(0);
 
   /** The names of the bases, loaded for the player who has items or pastes one. */
   let table = $state.raw<BaseTable>();
@@ -143,14 +145,20 @@
     {report}
     {profile}
     {ready}
-    ondownload={(choice) => (downloaded = choice)}
+    ondownload={(choice) => {
+      downloaded = choice;
+      downloads += 1;
+    }}
   />
 </aside>
 
 <InstallGuide
   texts={texts.install}
-  stage={profile.stage}
+  download={texts.download}
+  {report}
+  {profile}
   {downloaded}
+  {downloads}
   {ready}
 />
 

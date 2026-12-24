@@ -46,6 +46,15 @@ export function systemOf(userAgent: string): System {
   return "windows";
 }
 
+/**
+ * Whether the browser may write in the folder of the game: on Windows alone. Chromium refuses the
+ * folders where Steam is on Linux and where a Mac keeps the settings of its programs
+ * (docs/external-services.md); a phone has no folder for the game.
+ */
+export function mayWriteOn(userAgent: string): boolean {
+  return /Windows NT/.test(userAgent);
+}
+
 /** The path cut after each of its folders, where a narrow screen may break the line. */
 export function foldersIn(path: string): string[] {
   return path.match(/[^\\/]+[\\/]?/g) ?? [];
