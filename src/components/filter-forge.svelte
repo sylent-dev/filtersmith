@@ -5,7 +5,7 @@
   in the browser come once its JavaScript runs. Its texts come from src/content/home.json, as props.
 -->
 <script lang="ts">
-  import { onMount, tick } from "svelte";
+  import { onMount } from "svelte";
   import type { Choice } from "../lib/download";
   import { loadBaseTable, type BaseTable } from "../lib/items/bases";
   import { DEFAULT_PROFILE, type Profile } from "../lib/profile/profile";
@@ -39,6 +39,8 @@
   let restored = $state(false);
   /** Whether the answers have just been reset: said to a screen reader, the page shows it. */
   let wasReset = $state(false);
+  /** How many times they were reset: each one is said. */
+  let resets = $state(0);
 
   /** What the player downloaded last, which the install guide is about: the pack until then. */
   let downloaded = $state<Choice>("pack");
@@ -97,16 +99,14 @@
 
   let yourItems: YourItems;
 
-  async function reset() {
+  function reset() {
     // A new one, as any answer: what was said of an earlier download goes with the answers.
     profile = { ...DEFAULT_PROFILE };
     restored = false;
     clearProfile(storageOf);
     yourItems.forget();
-    // Said again at a second reset: a screen reader only says a text that changes.
-    wasReset = false;
-    await tick();
     wasReset = true;
+    resets += 1;
   }
 </script>
 
@@ -134,7 +134,10 @@
     onitems={(items) => answer({ items })}
   />
   <button class="reset" type="button" onclick={reset}>{texts.reset}</button>
-  <p class="visually-hidden" role="status">{wasReset ? texts.resetDone : ""}</p>
+  <!-- A new text each time: a screen reader says nothing of the same one written again. -->
+  <p class="visually-hidden" role="status">
+    {#key resets}{wasReset ? texts.resetDone : ""}{/key}
+  </p>
 </form>
 
 <aside

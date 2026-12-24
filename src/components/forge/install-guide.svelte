@@ -195,7 +195,10 @@
       {@render stepsBy(one)}
     {/if}
   {/each}
-  <p class="visually-hidden" aria-live="polite">{said?.words ?? ""}</p>
+  <!-- A new text each time: a screen reader says nothing of the same one written again. -->
+  <p class="visually-hidden" aria-live="polite">
+    {#key said}{said?.words ?? ""}{/key}
+  </p>
 </section>
 
 <style>

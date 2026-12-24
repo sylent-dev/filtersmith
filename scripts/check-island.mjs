@@ -283,6 +283,21 @@ async function withTool(options, visit, expected = []) {
 /* The functions given to `evaluate` run in the page, with the globals of the browser. */
 /* global document, location, window, innerHeight, requestAnimationFrame */
 
+/**
+ * Notes what a live region says from now on: each text put in it. The same text written again in
+ * its place is said by no screen reader, so it isn't noted.
+ */
+const countSaid = (region) =>
+  region.evaluate((element) => {
+    window.said = [];
+    new window.MutationObserver((changes) => {
+      for (const { addedNodes } of changes)
+        for (const { textContent } of addedNodes)
+          if (textContent.trim()) window.said.push(textContent.trim());
+    }).observe(element, { childList: true });
+  });
+const allSaid = (tool) => tool.page.evaluate(() => window.said);
+
 describe("the answers", () => {
   it("are the suggested ones at the first visit, with nothing kept", () =>
     withTool(COMPUTER, async (tool) => {
@@ -390,6 +405,8 @@ describe("the answers", () => {
         await label.tap();
         await label.tap();
         assert.deepEqual(await tool.chosen(question), [chosen]);
+        // The hover of an emulated finger comes and goes: this one stays.
+        await label.hover();
         // The styles under a finger are read once they have come to rest.
         await label.evaluate((element) =>
           Promise.all(
@@ -405,24 +422,12 @@ describe("the answers", () => {
 
   it("reset twice are said twice", () =>
     withTool(COMPUTER, async (tool) => {
-      await tool.status.evaluate((status) => {
-        window.said = [];
-        new window.MutationObserver(() =>
-          window.said.push(status.textContent),
-        ).observe(status, {
-          childList: true,
-          characterData: true,
-          subtree: true,
-        });
-      });
       const words = "Your answers are back to the defaults.";
+      await countSaid(tool.status);
       await tool.resetButton.click();
       await tool.status.getByText(words).waitFor();
       await tool.resetButton.click();
-      await tool.page.waitForFunction(
-        (one) => window.said.filter((text) => text === one).length === 2,
-        words,
-      );
+      assert.deepEqual(await allSaid(tool), [words, words]);
     }));
 
   it("hold for the visit when the browser refuses its storage", () =>
@@ -1644,6 +1649,10 @@ describe("the install guide", () => {
       assert.equal(await button.locator("span").innerText(), words);
       const said = tool.guide.locator("[aria-live]");
       assert.equal(await said.textContent(), words);
+      // Pressed again, it is said again.
+      await countSaid(said);
+      await button.click();
+      assert.deepEqual(await allSaid(tool), [words]);
     }));
 
   for (const [screen, options] of Object.entries({ COMPUTER, PHONE }))
