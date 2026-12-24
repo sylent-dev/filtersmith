@@ -6,7 +6,7 @@
 // Each fact is written as what the 7 files do, from Soft to Uber Plus Strict, one letter a file:
 // - for sample items, which go through each file with the evaluator of the tests: `S` shown, `h`
 //   hidden, `?` either (a fact about some files only);
-// - for his blocks of what the evaluator doesn't read (gems, waystones: testing/evaluator.ts) and
+// - for his blocks of the gems and the waystones and
 //   for the tiers a card counts: `S` turned on with `Show`, `H` turned on with `Hide`, `-` turned
 //   off.
 // A failure names the card to read again with the base.

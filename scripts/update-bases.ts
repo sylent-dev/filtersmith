@@ -1,6 +1,7 @@
 // Generates the table of the bases, English and French, into src/lib/items/exiled-exchange-2/:
 // `bases.json` and the LICENSE of Exiled Exchange 2 (docs/technical-choices.md, The table of the
-// bases; specs.md, Your items).
+// bases; specs.md, Your items), and `preview-bases.json`, what the bases of the live preview are,
+// which its test reads (src/lib/preview/real-bases.ts).
 //
 //   npm run update:bases -- 66029a3            a commit of Exiled Exchange 2
 //   npm run update:bases -- latest             the latest commit of its default branch
@@ -81,7 +82,7 @@ async function main(): Promise<void> {
     await readFile(new URL("version.json", BASE_DIRECTORY), "utf8"),
   ) as { version: string; files: Record<string, string> };
 
-  const { table, report, text, checked } = await withVite(async (vite) => {
+  const built = await withVite(async (vite) => {
     const { parseFilter } = (await vite.ssrLoadModule(
       "/src/lib/parser/parse.ts",
     )) as typeof import("../src/lib/parser/parse.ts");
@@ -99,13 +100,17 @@ async function main(): Promise<void> {
       "/src/lib/items/bases.ts",
     )) as typeof import("../src/lib/items/bases.ts");
 
+    const { writeRealBases } = (await vite.ssrLoadModule(
+      "/src/lib/preview/real-bases.ts",
+    )) as typeof import("../src/lib/preview/real-bases.ts");
+
     const neverSinkNames = new Set<string>();
     for (const name of Object.keys(version.files)) {
       const base = await readFile(new URL(name, BASE_DIRECTORY), "utf8");
       for (const baseType of listNamesRead(parseFilter(base)).baseTypes)
         neverSinkNames.add(baseType);
     }
-    const built = buildBaseTable({
+    const { table, report, magicBases } = buildBaseTable({
       english: english.toString("utf8"),
       french: french.toString("utf8"),
       source: {
@@ -119,20 +124,27 @@ async function main(): Promise<void> {
     });
     // Read as the site reads it: the table written, the lookups of src/lib/items/bases.ts.
     const checked = checkAffixes({
-      table: readBaseTable(built.table),
-      magicBases: built.magicBases,
+      table: readBaseTable(table),
+      magicBases,
       affixes: {
         en: readAffixes(modifiers.en, "en"),
         fr: readAffixes(modifiers.fr, "fr"),
       },
       gameBases: readGameBases(baseItems),
     });
-    return { ...built, checked, text: writeBaseTable(built.table) };
+    const previewText = writeRealBases(english.toString("utf8"), {
+      repository: table.source.repository,
+      commit,
+      file: FILES.english,
+    });
+    return { table, report, checked, text: writeBaseTable(table), previewText };
   });
+  const { table, report, checked, text, previewText } = built;
 
   await mkdir(TARGET_DIRECTORY, { recursive: true });
   for (const [name, bytes] of [
     ["bases.json", Buffer.from(text)],
+    ["preview-bases.json", Buffer.from(previewText)],
     ["LICENSE", license],
   ] as const) {
     const written = await writeIfChanged(

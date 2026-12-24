@@ -16,6 +16,7 @@ import {
   type Scrolls,
   type Weapon,
 } from "../profile/profile";
+import { seeIn, type Item } from "../testing/evaluator";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { ARMOUR_CLASSES, weaponClassesOf } from "./gear";
@@ -28,6 +29,31 @@ const BLOCK = [
   '\tClass == "Body Armours" "Boots" "Bows" "Gloves" "Helmets" "Quivers" "Wands"',
   "",
 ];
+
+/** A plain piece of gear, on a base NeverSink doesn't name. */
+const PIECE: Item = {
+  class: "",
+  baseType: "A base NeverSink doesn't name",
+  rarity: "Normal",
+  areaLevel: 1,
+  itemLevel: 1,
+  dropLevel: 1,
+  quality: 0,
+  sockets: 0,
+  unidentifiedTier: 1,
+  width: 2,
+  height: 3,
+  armour: 0,
+  evasion: 0,
+  energyShield: 0,
+  corrupted: false,
+  twiceCorrupted: false,
+  mirrored: false,
+  identified: false,
+  enchanted: false,
+  alwaysShow: false,
+  explicitMods: [],
+};
 
 /** Every item class of the gear, in the order of the questionnaire. */
 const GEAR_CLASSES = [...weaponClassesOf(WEAPONS), ...ARMOUR_CLASSES];
@@ -488,4 +514,81 @@ describe("trade or SSF, and the craft", () => {
     expect(text).toContain('# - BaseType "Regal Shard"\n');
     expect(text).toContain("# - SSF: the four currency shards stay shown;\n");
   });
+});
+
+describe("an exceptional base is worth a lot, and always shown", () => {
+  const files = Object.keys(version.files).map((name) =>
+    applyTheme(
+      parseFilter(
+        readFileSync(new URL(`../base/${name}`, import.meta.url), "utf8"),
+      ),
+      darkFantasy,
+    ),
+  );
+  const answers: readonly Partial<Profile>[] = [
+    {},
+    { craft: false },
+    // Every other weapon and family is then one the build doesn't use.
+    { craft: false, weapons: ["quiver"], defences: ["armour-evasion"] },
+    { craft: true, weapons: ["wand"], defences: ["energy-shield"] },
+  ];
+  /** What drops with two sockets at most, the rest with one (`oversockt2s3`, `oversockt2s2`). */
+  const TWO_SOCKETS = new Set([
+    "Body Armours",
+    "Bows",
+    "Crossbows",
+    "Quarterstaves",
+    "Staves",
+    "Talismans",
+    "Traps",
+    "Two Hand Maces",
+    "Two Hand Swords",
+  ]);
+  /** The defences of a base, over 0 for one family or the other. */
+  const families = [
+    { armour: 100, evasion: 0, energyShield: 0 },
+    { armour: 0, evasion: 100, energyShield: 100 },
+  ];
+  const areas = [1, 16, 17, 40, 64, 65, 72, 79, 82];
+  const exceptional = GEAR_CLASSES.flatMap((name) => [
+    { class: name, quality: 21, sockets: 0 },
+    // One socket more than its kind drops with. A quiver has none, and NeverSink names it in
+    // neither of his lists: its quality alone makes it exceptional.
+    ...(name === "Quivers"
+      ? []
+      : [{ class: name, quality: 0, sockets: TWO_SOCKETS.has(name) ? 3 : 2 }]),
+  ]);
+
+  it.each(answers.map((one) => [JSON.stringify(one), one] as const))(
+    "with %s, at every loot level",
+    (_, given) => {
+      const hidden = files.flatMap((file, rank) => {
+        const see = seeIn(
+          applyRules(file, { ...DEFAULT_PROFILE, ...given }, darkFantasy).file,
+        );
+        return exceptional.flatMap((piece) =>
+          families.flatMap((family) =>
+            areas.flatMap((areaLevel) =>
+              (["Normal", "Magic", "Rare"] as const).flatMap((rarity) => {
+                const item: Item = {
+                  ...PIECE,
+                  ...piece,
+                  ...family,
+                  rarity,
+                  areaLevel,
+                  itemLevel: areaLevel,
+                };
+                return see(item).shown
+                  ? []
+                  : [
+                      `${rank}: ${rarity} ${piece.class}, area ${areaLevel}, quality ${piece.quality}, ${piece.sockets} sockets`,
+                    ];
+              }),
+            ),
+          ),
+        );
+      });
+      expect(hidden).toEqual([]);
+    },
+  );
 });

@@ -8,9 +8,9 @@
 // the actions of the blocks it went through stay unless a later one writes the same.
 //
 // It is strict, since a test built on a condition read wrong would hold nothing: a condition it
-// doesn't know, or a value in a shape it doesn't read, throws. The item is a piece of gear, or a
-// stack of currency when it has a `stackSize`: the conditions on what is neither (a gem, a
-// waystone) never hold, nor the one on a stack for a piece of gear.
+// doesn't know, or a value in a shape it doesn't read, throws. The item is a piece of gear, a
+// stack of currency when it has a `stackSize`, a gem when it has a `gemLevel` or a waystone when
+// it has a `waystoneTier`: a condition on what the item isn't never holds.
 //
 // The item class and the base type of an item are two answers apart: the base doesn't say which
 // class a base type belongs to, and the tests sweep the two freely, which covers every real item
@@ -30,7 +30,8 @@
 //   the last one a decorator with `Continue` (rules/scrolls.test.ts holds the list closed). A
 //   currency has no quality and isn't corrupted in the game; whether the game gives it a
 //   rarity other than Normal is the guess.
-// What reads a filter for a player (backlog.md: the live preview) must settle the three first.
+// What would read a filter for a player must settle the three first: the live preview doesn't, it
+// draws a table that its test holds against this reading (preview/drops.test.ts).
 import { readNames } from "../parser/names";
 import { readRarities, type Rarity } from "../parser/rarity";
 import type {
@@ -73,6 +74,10 @@ export interface Item {
    * none, and a condition on it never holds.
    */
   readonly stackSize?: number;
+  /** The level of a gem: the one of an uncut gem is in its name. */
+  readonly gemLevel?: number;
+  /** The tier of a waystone. */
+  readonly waystoneTier?: number;
 }
 
 /** What the filter does of an item. */
@@ -173,17 +178,23 @@ function explicitModTest(line: ConditionLine): Test {
 }
 
 /**
- * A condition that never holds here: on what a sample item isn't (a gem, a waystone), or on a
- * unique of the Vaal, which no sample item is (the second guess of the header).
+ * A condition that never holds here: on a unique of the Vaal, which no sample item is (the second
+ * guess of the header).
  */
 const NEVER: Test = () => false;
 
-/** `StackSize >= 10`: holds for a stack of that size, never for a piece of gear. */
-function stackSizeTest(line: ConditionLine): Test {
+/** `StackSize >= 10`: holds for a stack of that size, never for an item that has none. */
+function ownNumberTest(
+  line: ConditionLine,
+  read: (item: Item) => number | undefined,
+): Test {
   const { holds, rest } = readComparison(line);
   if (rest.length > 0)
     throw new RangeError(`Not read: ${line.keyword}${line.tail}`);
-  return (item) => item.stackSize !== undefined && holds(item.stackSize);
+  return (item) => {
+    const value = read(item);
+    return value !== undefined && holds(value);
+  };
 }
 
 /** The conditions of the base (parser/base.test.ts lists them), each with how it is read. */
@@ -199,7 +210,7 @@ const TESTS: Partial<Record<ConditionKeyword, (line: ConditionLine) => Test>> =
     Class: (line) => nameTest(line, (item) => item.class),
     Corrupted: (line) => booleanTest(line, (item) => item.corrupted),
     DropLevel: (line) => numberTest(line, (item) => item.dropLevel),
-    GemLevel: () => NEVER,
+    GemLevel: (line) => ownNumberTest(line, (item) => item.gemLevel),
     HasExplicitMod: explicitModTest,
     HasVaalUniqueMod: () => NEVER,
     Height: (line) => numberTest(line, (item) => item.height),
@@ -210,11 +221,11 @@ const TESTS: Partial<Record<ConditionKeyword, (line: ConditionLine) => Test>> =
     Quality: (line) => numberTest(line, (item) => item.quality),
     Rarity: rarityTest,
     Sockets: (line) => numberTest(line, (item) => item.sockets),
-    StackSize: stackSizeTest,
+    StackSize: (line) => ownNumberTest(line, (item) => item.stackSize),
     TwiceCorrupted: (line) => booleanTest(line, (item) => item.twiceCorrupted),
     UnidentifiedItemTier: (line) =>
       numberTest(line, (item) => item.unidentifiedTier),
-    WaystoneTier: () => NEVER,
+    WaystoneTier: (line) => ownNumberTest(line, (item) => item.waystoneTier),
     Width: (line) => numberTest(line, (item) => item.width),
   };
 

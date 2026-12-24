@@ -46,14 +46,15 @@ export const ITEM_BEAM: Beam = { colour: "Orange", temporary: false };
 export const ITEM_ICON: Icon = { size: 0, colour: "Orange", shape: "Moon" };
 
 /** The rarities of the filter a pasted item names; none for what stands out whatever its rarity. */
-const RARITY_CONDITION: Readonly<Record<ItemRarity, readonly Rarity[]>> = {
-  "normal-magic": ["Normal", "Magic"],
-  rare: ["Rare"],
-  unique: ["Unique"],
-  currency: [],
-  gem: [],
-  quest: [],
-};
+export const RARITY_CONDITION: Readonly<Record<ItemRarity, readonly Rarity[]>> =
+  {
+    "normal-magic": ["Normal", "Magic"],
+    rare: ["Rare"],
+    unique: ["Unique"],
+    currency: [],
+    gem: [],
+    quest: [],
+  };
 
 /** The words before the base, in the header of a block and in the header of the file. */
 const RARITY_WORDS: Readonly<Record<ItemRarity, string>> = {

@@ -176,10 +176,21 @@
         "waystone": "Waystone"
       }
     },
-    "reset": {
-      "reset": "Reset to defaults",
-      "undo": "Undo",
-      "done": "Back to the defaults"
+    "reset": "Reset to defaults",
+    "resetDone": "Your answers are back to the defaults.",
+    "preview": {
+      "title": "Preview",
+      "notes": {
+        "yours": "yours",
+        "rare": "rare",
+        "exceptional": "exceptional",
+        "magic": "magic",
+        "craft": "to craft",
+        "normal": "normal"
+      },
+      "hidden": "hidden",
+      "moreItems": "+ {count} more of yours",
+      "legend": "Indicative: the exact font and frame come from the game."
     }
   },
   "noScript": {

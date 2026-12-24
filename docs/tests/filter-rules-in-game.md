@@ -1,4 +1,4 @@
-# The rules of a profile, in Path of Exile 2 on PC: the tests (step 6c-3, first run at 6c-4; test 12 since step 6d-3b)
+# The rules of a profile, in Path of Exile 2 on PC: the tests (step 6c-3, first run at 6c-4; test 12 since step 6d-3b, test 13 since step 10b)
 
 Since the first test in the game, the filter holds the rules of the player's answers: the gear the build doesn't use hidden, the bases worth crafting on hidden for a player who doesn't craft, more shown in SSF, the Scrolls of Wisdom as the player chose. The unit tests prove what each item meets in the file; only the game says whether it reads the lines Filtersmith writes that NeverSink's files never hold (`AlwaysShow False`, `Sockets 0`), whether it loads the largest file, and how the labels look. Two profiles, one after the other: their files have the same names in the folder of the game. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
 
@@ -79,6 +79,13 @@ Since step 6d-3b, the filter names the bases of the items the player pasted, whi
 
     ✅ For each file, say which the game does: it refuses the file (the whole message, which names the line); it loads it and the scroll has a large orange label with an orange beam and an orange crescent on the minimap (the game leaves the unknown name out and keeps the block: the first file only); it loads it and the scroll is magenta (the game leaves the whole block out); or something else: note it as it is (a warning in the chat, a message when the list is reloaded). Then remove the two files and pick your own filter again.
 
+## The size of a label without one
+
+NeverSink writes no size on his ordinary gear, and the reference of the game doesn't say which one it then takes: the preview of the site draws it at 30, as a guess. Five minutes, with a normal bow, a normal mace and a Scroll of Wisdom.
+
+13. **The default size**: copy [`label-size.filter`](label-size.filter) to the folder of the game as `filtersmith-label-size.filter`, reload the list of the filters and pick it. In any area, drop the bow, the mace and the scroll next to each other. 📷
+    ✅ Compare the height of the letters, never the width: the mace is at 30, the scroll at 32, and the bow has no size. Say which of the two the bow is like, or whether it is smaller or larger than both. Then remove the file and pick your own filter again.
+
 ## Results
 
 | Test | Result | Remark |
@@ -95,3 +102,4 @@ Since step 6d-3b, the filter names the bases of the items the player pasted, whi
 | 10. A hidden scroll | | |
 | 11. Your own scenarios | | |
 | 12. A base the game doesn't know | | |
+| 13. The size of a label without one | | |

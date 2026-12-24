@@ -199,7 +199,7 @@ export function baseInName(
 }
 
 /** The words before the name of a base that runeforging gives it, in English. */
-const RUNE_WORDS = ["Runeforged ", "Runemastered "];
+export const RUNE_WORDS = ["Runeforged ", "Runemastered "] as const;
 
 /**
  * The base a runeforged item is made from: `Runeforged Divine Crown` → `Divine Crown`, when the

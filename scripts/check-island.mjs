@@ -18,6 +18,26 @@ const PHONE = {
   hasTouch: true,
 };
 
+/** The answers that fill the preview the most: a build, the last maps, three pasted items. */
+const FULL_PROFILE = {
+  stage: "maps-tier-15-up",
+  weapons: ["bow"],
+  defences: ["evasion"],
+  items: [
+    { bases: ["Gothic Quarterstaff"], rarity: "rare" },
+    { bases: ["Omen of Chance"], rarity: "currency" },
+    { bases: ["Chain Vestments", "Mail Vestments"], rarity: "rare" },
+  ],
+};
+
+/** The longest names a build gives the preview, the word « hidden » beside them. */
+const LONG_NAMES = {
+  stage: "maps-tier-15-up",
+  weapons: ["shield"],
+  defences: ["armour"],
+  craft: false,
+};
+
 /** How long a check waits for what the page must show, in milliseconds. */
 const PATIENCE = 10_000;
 /** More Tabs than the page has fields and links before the footer. */
@@ -59,8 +79,10 @@ class Tool {
     this.slider = page.locator(`input[name="${SLIDER}"]`);
     this.levelCard = page.locator("[aria-live]", { hasText: "Hides" });
     this.resetButton = page.getByRole("button", {
-      name: /^(Reset to defaults|Undo)$/,
+      name: "Reset to defaults",
     });
+    this.preview = page.locator("aside", { hasText: "Preview" });
+    this.status = page.getByRole("status");
     this.scriptNeeded = page.getByText("with JavaScript, which is off");
   }
 
@@ -87,6 +109,12 @@ class Tool {
     return this.slider.getAttribute("aria-valuetext");
   }
 
+  /** The drops of the preview, as they are read: `Gemini Bow rare hidden`. */
+  async drops() {
+    const lines = await this.preview.getByRole("listitem").allInnerTexts();
+    return lines.map((line) => line.replace(/\s+/g, " ").trim());
+  }
+
   /** What the browser keeps for the next visit. */
   async kept() {
     const text = await this.page.evaluate(() =>
@@ -105,6 +133,14 @@ class Tool {
   async reload() {
     await this.page.reload();
     await this.runs();
+  }
+
+  /** Comes back with answers kept from the last visit. */
+  async comeBackWith(profile) {
+    await this.page.evaluate((text) => {
+      window.localStorage.setItem("filtersmith-profile", text);
+    }, JSON.stringify(profile));
+    await this.reload();
   }
 }
 
@@ -198,32 +234,33 @@ describe("the answers", () => {
       assert.deepEqual(await tool.chosen("craft"), ["no"]);
     }));
 
-  it("come back at the next visit, are reset, and undone until another is given", () =>
+  it("come back at the next visit, until they are reset", () =>
     withTool(COMPUTER, async (tool) => {
       const welcome = tool.page.getByText("Welcome back");
       await tool.pick("place", "maps");
       await tool.pick("weapons", "bow");
       await tool.pick("theme", "grimoire");
-      const kept = await tool.kept();
       await tool.reload();
       await welcome.waitFor();
       assert.deepEqual(await tool.chosen("stage"), ["maps-tier-1-to-5"]);
       assert.deepEqual(await tool.chosen("weapons"), ["bow"]);
       assert.deepEqual(await tool.chosen("theme"), ["grimoire"]);
 
-      // With the keyboard, which stays on the button.
+      // With the keyboard, which stays on the button; said to a screen reader, until an answer.
+      assert.equal(await tool.status.textContent(), "");
       await tool.resetButton.press("Enter");
-      assert.equal(await tool.resetButton.innerText(), "Undo");
+      assert.match(await tool.status.textContent(), /back to the defaults/);
+      assert.deepEqual(await tool.chosen("stage"), ["acts-1-to-3"]);
       assert.deepEqual(await tool.chosen("weapons"), []);
+      assert.deepEqual(await tool.chosen("theme"), ["dark-fantasy"]);
       assert.equal(await tool.kept(), null);
       assert.equal(await welcome.isVisible(), false);
-      await tool.page.keyboard.press("Enter");
-      assert.deepEqual(await tool.chosen("weapons"), ["bow"]);
-      assert.deepEqual(await tool.kept(), kept);
-
-      await tool.resetButton.click();
-      await tool.pick("scrolls", "hide");
-      assert.equal(await tool.resetButton.innerText(), "Reset to defaults");
+      assert.equal(
+        await tool.resetButton.evaluate((button) => button.matches(":focus")),
+        true,
+      );
+      await tool.pick("weapons", "bow");
+      assert.equal(await tool.status.textContent(), "");
     }));
 
   it("hold for the visit when the browser refuses its storage", () =>
@@ -297,6 +334,109 @@ describe("the slider of the loot level", () => {
       assert.equal(await tool.level(), "Regular");
       assert.equal((await tool.kept()).lootShift, 1);
     }));
+});
+
+describe("the preview", () => {
+  it("follows every answer at once", () =>
+    withTool(COMPUTER, async (tool) => {
+      const title = tool.preview.getByRole("heading");
+      assert.match(await title.innerText(), /Dark fantasy · Soft/);
+      assert.ok((await tool.drops()).includes("Mail Breaker normal"));
+      assert.equal((await tool.drops()).join().includes("hidden"), false);
+
+      await tool.pick("weapons", "bow");
+      await tool.pick("defences", "evasion");
+      let drops = await tool.drops();
+      assert.ok(drops.includes("Gemini Bow rare"));
+      assert.ok(drops.includes("Slipstrike Vest rare"));
+      assert.ok(drops.includes("Mail Breaker normal hidden"));
+
+      await tool.pick("place", "maps");
+      await tool.pick("stage", "maps-tier-15-up");
+      assert.match(await title.innerText(), /Dark fantasy · Uber Strict/);
+      drops = await tool.drops();
+      assert.ok(drops.includes("Gemini Bow rare hidden"));
+      assert.ok(drops.includes("Regal Shard hidden"));
+      assert.ok(drops.includes("Gemini Bow to craft"));
+
+      assert.ok(drops.includes("Uncut Skill Gem (Level 18)"));
+      await tool.slider.press("ArrowRight");
+      assert.match(await title.innerText(), /Uber Plus Strict/);
+      drops = await tool.drops();
+      assert.ok(drops.includes("Uncut Skill Gem (Level 18) hidden"));
+      await tool.slider.press("ArrowLeft");
+
+      await tool.pick("craft", "no");
+      assert.ok((await tool.drops()).includes("Gemini Bow to craft hidden"));
+      await tool.pick("economy", "ssf");
+      drops = await tool.drops();
+      for (const kept of ["Gemini Bow rare", "Regal Shard"])
+        assert.ok(drops.includes(kept), kept);
+      await tool.pick("scrolls", "hide");
+      assert.ok((await tool.drops()).includes("Scroll of Wisdom hidden"));
+
+      const colour = () =>
+        tool.preview
+          .getByText("Divine Orb")
+          .evaluate((label) => window.getComputedStyle(label).color);
+      const before = await colour();
+      await tool.pick("theme", "grimoire");
+      assert.match(await title.innerText(), /Grimoire/);
+      assert.notEqual(await colour(), before);
+
+      await tool.resetButton.click();
+      assert.match(await title.innerText(), /Dark fantasy · Soft/);
+    }));
+
+  for (const width of [320, 1000])
+    it(`holds the longest names in its frame, ${width} px wide`, () =>
+      withTool({ viewport: { width, height: 800 } }, async (tool) => {
+        for (const profile of [LONG_NAMES, FULL_PROFILE]) {
+          await tool.comeBackWith(profile);
+          const out = await tool.preview.locator("ul").evaluate((list) => {
+            const frame = list.getBoundingClientRect();
+            const lines = [...list.querySelectorAll("li")];
+            return lines
+              .filter((line) => {
+                const parts = [...line.children].map((part) =>
+                  part.getBoundingClientRect(),
+                );
+                return parts.some(
+                  ({ left, right }) =>
+                    left < frame.left - 0.5 || right > frame.right + 0.5,
+                );
+              })
+              .map((line) => line.innerText);
+          });
+          assert.deepEqual(out, []);
+        }
+      }));
+
+  for (const [screen, viewport] of Object.entries({
+    "a laptop": { width: 1280, height: 720 },
+    "a large screen": { width: 1440, height: 900 },
+  }))
+    it(`stays whole on ${screen} while the page scrolls`, () =>
+      withTool({ viewport }, async (tool) => {
+        await tool.comeBackWith(FULL_PROFILE);
+        const drops = await tool.drops();
+        assert.deepEqual(drops.slice(0, 3), [
+          "Chain Vestments / Mail Vestments yours",
+          "Omen of Chance yours",
+          "+ 1 more of yours",
+        ]);
+        for (const share of [0.3, 0.5, 0.7]) {
+          await tool.page.evaluate((to) => {
+            const { scrollHeight } = document.documentElement;
+            const y = (scrollHeight - window.innerHeight) * to;
+            window.scrollTo({ top: y, behavior: "instant" });
+          }, share);
+          const { y, height } = await tool.preview.boundingBox();
+          assert.ok(y >= 0 && y + height <= viewport.height, `at ${share}`);
+          const middle = y + height / 2;
+          assert.ok(Math.abs(middle - viewport.height / 2) < 2, `${middle}`);
+        }
+      }));
 });
 
 describe("the keyboard", () => {
@@ -577,6 +717,7 @@ describe("without its script", () => {
     openPage({ ...COMPUTER, javaScriptEnabled: false }, async (tool) => {
       assert.equal(await tool.scriptNeeded.isVisible(), true);
       assert.equal(await tool.form.isVisible(), false);
+      assert.equal(await tool.preview.isVisible(), false);
     }));
 
   it("the questions wait, then the page says so when the script doesn’t load", () =>
@@ -588,6 +729,7 @@ describe("without its script", () => {
         await tool.page.clock.fastForward("00:11");
         await tool.scriptNeeded.waitFor();
         assert.equal(await tool.form.isVisible(), false);
+        assert.equal(await tool.preview.isVisible(), false);
       },
       async (page) => {
         await page.clock.install();

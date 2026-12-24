@@ -44,7 +44,7 @@ Answer the questionnaire, look at the preview, **download the filters** (the pac
 
 Local filter files **do not update by themselves**: they must be generated again after some patches. The page no longer says so (decided by the owner on 2026-12-23: the install guide holds its steps and nothing else).
 
-**The answers are kept between visits** (decided by the owner on 2026-12-18, open question 16): the `Profile` is saved in the browser (`localStorage`, on this device only, never sent), so that a player who comes back after a patch finds their answers and downloads their filters again at once. A button after the questions, « Reset to defaults », clears them, the items pasted included, and brings back the suggested answers; it becomes « Undo » until the next answer (decided by the owner on 2026-12-23, in place of « Forget my answers », whose name didn’t say what it does). A saved profile that no longer matches the questionnaire (a question added or changed) is read as far as it can be, and the rest takes the suggested answers.
+**The answers are kept between visits** (decided by the owner on 2026-12-18, open question 16): the `Profile` is saved in the browser (`localStorage`, on this device only, never sent), so that a player who comes back after a patch finds their answers and downloads their filters again at once. A button after the questions, « Reset to defaults », clears them, the items pasted included, and brings back the suggested answers (decided by the owner on 2026-12-23, in place of « Forget my answers », whose name didn’t say what it does; it doesn’t undo itself, decided the same day: one more button is noise; a line that only a screen reader reads says that it is done). A saved profile that no longer matches the questionnaire (a question added or changed) is read as far as it can be, and the rest takes the suggested answers.
 
 **The phone visitor** (decided by the owner on 2026-12-18, open question 13): the page stays fully usable at phone width, the download included, but a short note says that the filter is installed on a PC and invites the visitor to open the page on their computer. Since the answers stay on the device, they must be given again there; the profile shareable by link (backlog) would carry them.
 
@@ -63,7 +63,7 @@ The layout was agreed on the wireframes ([docs/wireframes/home.excalidraw](docs/
 1. **The Ko-fi line**, thin, above the header (“Filtersmith is free. Support it on Ko-fi”), once the legal notice allows it ([Contact details and legal information](#contact-details-and-legal-information)); then **the header**: the logo and the name, and on the right the two languages, « EN » and « FR », once the French version exists (cycle 2).
 2. **The title**: « Path of Exile 2 », the title “Your loot filter in a minute”, and one line, “Pick up what matters”; then the link to the Discord server of the owner, “Join us on Discord”, drawn as a message of the server, as on exile-market.sylent.tools (asked by the owner on 2026-12-23). At phone width, the note that the filter is installed on a PC follows it ([Main action](#main-action)).
 3. **The questionnaire** ([The questionnaire](#the-questionnaire)), in three groups with a title each: « Your character » (questions 1 to 4), « Your loot » (5 to 8), « The look » (9), without numbers in front of the questions; then the optional group « Add your items », the field where the player pastes an item copied in the game, and the list of the items added ([Your items](#your-items)); then the button « Reset to defaults » ([Main action](#main-action)).
-4. **The live preview**: a set of example drops shown with the theme, the loot level and the profile, updated at each answer; the drops the chosen level hides are drawn dashed and marked « hidden »; the player’s items come first, with their look ([Your items](#your-items)). It is indicative: the exact font and frame come from the game.
+4. **The live preview** ([The preview](#the-preview)): a set of example drops shown with the theme, the loot level and the profile, updated at each answer; the drops the chosen level hides are drawn dashed and marked « hidden »; the player’s items come first, with their look ([Your items](#your-items)). It is indicative: the exact font and frame come from the game.
 5. **The download** ([The pack of filters](#the-pack-of-filters)): the button « Download your filters », attached under the preview, then the name of the archive, « 6 filters » and its size, then the link “Only the filter for where I play now” with the name of that file.
 6. **The install instructions** ([Player install text](#player-install-text)): one guide per system, Windows, Linux and Mac, the one of the visitor shown first, in four steps and nothing else.
 7. **The footer**, in four columns: « Legal » (the legal notice), « Project » (« Report a problem », the issues of the repository; NeverSink’s filter; « Support NeverSink », once the legal notice allows it), « Community » (“Join us on Discord”) and « Other tools » (Exile Market and Pathweaver, the owner’s two other tools for the game); then the credit, “Built on NeverSink’s loot filter for PoE2 – MIT licence”, and the statement that Filtersmith is not official, with the trademark on a line of its own; then the name of the site and “by Sylent”, which leads to [sylent.art](https://sylent.art), the owner’s main site, over the logo as a watermark. The sentence on what Filtersmith adds to the filter is gone from the page (decided by the owner on 2026-12-23).
@@ -86,13 +86,13 @@ Acceptance criteria:
 
 - A visitor who answers the questions with the suggested values downloads their filters in under a minute, at desktop width.
 - The severity is suggested from where the player plays, and can be changed; the preview and the files follow the change.
-- Every answer changes the preview at once, without reloading the page; on a computer, the preview and the download stay in view while the questions scroll.
+- Every answer that changes the filter of the stage changes the preview at once, without reloading the page; on a computer, the preview and the download stay in view while the questions scroll.
 - A drop that the chosen loot level hides is marked as hidden on the preview.
 - Every downloaded file loads in the game without an error, for each of the 7 severities (checked by hand in the game: [Validation in the game](#validation-in-the-game)).
 - The header of the downloaded file names Filtersmith and its version, NeverSink's version, the credit and the whole MIT license, the disclaimer ([Contact details and legal information](#contact-details-and-legal-information)), the date and the summary of the profile ([Generation pipeline](#generation-pipeline)).
 - The questionnaire is usable with the keyboard only, every field has a visible label, and the focus is visible.
 - No answer is sent to a server: the site works with the network cut once the page and the base files are loaded (the visit counter then counts nothing, without an error).
-- A visitor who comes back finds their answers; « Reset to defaults » brings back the suggested answers, and « Undo » the former ones.
+- A visitor who comes back finds their answers; « Reset to defaults » brings back the suggested answers.
 - On a computer, the download button is on the screen from the first scroll to the end of the page; at phone width, at all times down to the footer.
 - The last step of the install guide names the file of the stage chosen in question 1, and the path of the folder is copied with one click.
 - An item copied in an English or a French client and pasted in the field is added to the list at once, and every item of its base and rarity stands out in every file of the pack; a text the field can’t read is refused with the reason on one line; an item is removed with one click.
@@ -174,6 +174,8 @@ Decided by the owner on 2026-12-21 and 2026-12-22, from the base measured on 1.0
 - **A block is a copy of the conditions of its block**, with `Hide` and the look of what his layers hide (`Hide # Filtersmith: bases worth crafting on (t1ideallevel)`, the detail being his tier): it takes only what that block would show as a craft base, and only where it is turned on. Measured: these blocks show normal and magic items of an item level of 81 or more, not corrupted nor mirrored.
 - **The same three guards as the gear the build doesn't use**: `Sockets 0`, `Quality 0` and `AlwaysShow False`. An item with a socket or some quality, or one the game always shows, stays shown as NeverSink shows it, as a craft base (in the maps, he places what salvages after these blocks).
 - **Never his « economy » bases** (`$type->endgame->normalcraft->economy`, 5 blocks turned on in the 7 files, the bases that sell), the jewellery, which no question is about, nor the bases to chance: they are other categories. His economy blocks take the normal items alone, so a **magic** item of an economy base and of an item level of 82 reaches the tiers of item level 82, and « No » hides it (accepted by the owner on 2026-12-22: what sells is the normal base, which stays shown).
+
+- **An exceptional base is always shown** (asked by the owner on 2026-12-23: it is worth a lot): a base with a quality of 21 or more, or one socket more than its kind drops with, not corrupted, whatever the answers and the loot level. No rule is needed: NeverSink shows them in the 7 files (`$type->exotic->exceptional`), before every block of Filtersmith that hides gear, and these blocks take no item with a socket or some quality. A test holds it on every kind of gear.
 
 ### Scrolls of Wisdom
 
@@ -519,6 +521,29 @@ A block names the base with `BaseType ==` (the exact name, or the two above) and
 
   One item says “- your item stands out, every item of its base and rarity, at every loot level, whatever your other answers.”: an item stands out also where an answer hides its kind (the scrolls hidden, the gear the build doesn't use; the words decided by the owner on 2026-12-23, after the review of step 6d-3b). An item left out is written as the profile holds it: a name that isn't printable ASCII with `?`, and one past the width of an answer cut with `...`. Two items that are the same once read in the table (the same name in other capitals, which only a profile changed by hand holds) write one block.
 - **The live preview shows the player’s items first**, with their look (decided by the owner on 2026-12-22; built at step 10b): the two last pasted, then the count of the others (“+ 2 more of yours”), so that the preview and its button stay whole on the screen (owner, 2026-12-23).
+
+## The preview
+
+Built at step 10b, decided by the owner on 2026-12-23. The preview shows what the filter of the stage chosen in question 1 does of a few example drops, with the colours and the sizes that filter writes. It comes from a small table in the page, not from the filter itself, whose base file is loaded for the download only; **a test compares each drop with the real filter**, at the six stages, the seven loot levels, in trade and in SSF, for each weapon, each family and a few builds: an update of the base that makes the preview wrong fails it.
+
+| Drop, in the order of the preview | When | Hidden |
+|---|---|---|
+| The player’s items ([In the header and the preview](#in-the-header-and-the-preview)) | When there are some; an example that is the same item gives way | Never |
+| Divine Orb, Exalted Orb | Always | Never |
+| An exceptional helmet, of the first family ticked | Always | Never |
+| A rare weapon, of the first weapon ticked; a rare body armour, of the first family ticked | When one is ticked | From Uber Strict; in SSF, in the campaign only |
+| The waystone of the stage (tier 4, 8, 12 or 15) | In the maps | From Uber Strict; tier 15, never |
+| The uncut skill gem of the stage (level 6, 12, 15, 16, 17 or 18), its level said | Always | In Uber Plus Strict |
+| Ruby Ring, magic | Always | From Uber Strict |
+| A base to craft on, of item level 82 | At tier 15 and up, since the level of an item follows its area | When the player doesn’t craft, and in Uber Plus Strict |
+| Regal Shard | Always | From Semi-Strict; in SSF, never |
+| A normal piece of gear, of a weapon or a family the build doesn’t use | Always | With a build, always; without one, from Very Strict in the campaign, from Regular in the maps |
+| Scroll of Wisdom | Always | When the player asked for it |
+
+- **The gear of the build is drawn on NeverSink’s best tier of bases**, which a strict level hides last. At tier 15 and up, in trade, the suggested Uber Strict hides even these in the areas of level 79 to 81, and shows them in those of level 82: the preview says « hidden » (accepted by the owner on 2026-12-23).
+- **Each stage is read in a typical area**, since NeverSink’s file follows its level: 30, 55, 68, 72, 76 and 79. In the other areas of a stage, the filter may show a drop the preview says hidden, never the reverse (measured on every area from 1 to 82 with NeverSink’s 1.0.1a, review of step 10b): in act 1, the gear the build doesn’t use up to Strict and its rares in Uber Strict; in areas 1 to 3, the ordinary piece and the ring in the strictest files; in areas of level 82, the rares of the build and the ring in Uber Strict. The gems of level 19 and 20 stay shown in Uber Plus Strict, which is why the preview says the level of its own.
+- **An example gives way to an item of the player when the block of the item takes it**: the same base and rarity, or the base a runeforged item is made from (a rare Runeforged Slipstrike Vest makes the plain one stand out too). The preview doesn’t know the table of the bases: an item the file leaves out, since a patch took its base away, is still drawn as the others, until step 10c tells it.
+- **The colours are those of the filter**, also where it writes none: a label then keeps the colour the game gives a normal or a magic item. The size of a label without one isn’t documented: the preview draws it at 30.
 
 ## Generation pipeline
 

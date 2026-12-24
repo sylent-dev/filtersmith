@@ -61,7 +61,7 @@ const tool = () => `<form class="fs-questions" onsubmit="return false">
           <div class="fs-paste-zone"><textarea class="fs-paste" rows="2" aria-labelledby="paste-title" aria-describedby="paste-how" placeholder=" "></textarea>
             <p class="fs-paste-how" id="paste-how">${pasteHow()}</p></div>
           <p class="fs-paste-result" id="paste-result" aria-live="polite"></p><ul class="fs-list" id="items"></ul></div>
-        <p class="fs-reset" id="reset"></p>
+        <p class="fs-reset"><button type="button" class="fs-button" id="reset-all">${text.reset}</button></p>
       </section>
     </form>
     <aside class="fs-side">
@@ -163,8 +163,6 @@ const itemLine = (item, index) => `<li><span>${text.rarities[item.rarity] ?? ite
 
 function update() {
   if (moment.noScript || moment.legal || moment.notFound) return;
-  if (!resetting && !redrawing) beforeReset = null;
-  drawReset();
   syncInputs();
   const level = levelOf(state);
   const stage = STAGES[stageIndex(state)];
@@ -237,15 +235,6 @@ const holdSide = () => {
 const sideWatch = new ResizeObserver(holdSide);
 addEventListener("resize", holdSide);
 
-// Puts every answer back, the items too: one click undoes it, until the next answer.
-let beforeReset = null;
-let resetting = false;
-let redrawing = false;
-const drawReset = () => {
-  $("#reset").innerHTML = beforeReset
-    ? `<button type="button" class="fs-button" id="undo-reset">${text.undo}</button> <span role="status">${text.resetDone}</span>`
-    : `<button type="button" class="fs-button" id="reset-all">${text.reset}</button>`;
-};
 
 // Drawn again in the other language: the answers and the place in the page are kept.
 function draw() {
@@ -255,9 +244,7 @@ function draw() {
   document.body.innerHTML = page();
   drawHexagons();
   sliderLevel = null;
-  redrawing = true;
   update();
-  redrawing = false;
   sideWatch.disconnect();
   if ($(".fs-side")) sideWatch.observe($(".fs-side"));
   showSystem(system);
@@ -326,15 +313,8 @@ document.addEventListener("click", (event) => {
   });
   const { remove } = target.dataset ?? {};
   if (remove) { state.items.splice(Number(remove), 1); answered(); }
-  if (target.id === "reset-all" || target.id === "undo-reset") {
-    const undone = beforeReset;
-    beforeReset = undone ? null : state;
-    state = undone ?? structuredClone(SUGGESTED);
-    resetting = true;
-    answered();
-    resetting = false;
-    $("#reset button").focus({ preventScroll: true });
-  }
+  // Puts every answer back, the items too.
+  if (target.id === "reset-all") { state = structuredClone(SUGGESTED); answered(); }
   if (target.id === "reset-level") { state.shift = 0; answered(); }
   if (target.closest?.("#download")) download(false);
   if (target.id === "one") download(true);
