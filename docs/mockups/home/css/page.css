@@ -228,7 +228,9 @@ html { scroll-padding-bottom: 90px; }
 .fs-steps li { position: relative; isolation: isolate; }
 .fs-steps h3 { font: 700 var(--size-step)/var(--line-heading) var(--font-text); letter-spacing: var(--tracking-title); }
 .fs-steps p { max-width: 56ch; margin-top: var(--space-1); color: var(--color-text-weak); }
-.fs-steps .fs-again { margin-top: var(--space-3); font-size: var(--size-label); }
+/* The line for an update follows the one above as its next line; under a path or a button, it keeps its room. */
+.fs-steps .fs-again { margin-top: var(--space-3); }
+.fs-steps p + .fs-again { margin-top: 0; }
 .fs-steps b { color: var(--color-text); font-weight: 600; overflow-wrap: anywhere; }
 .fs-steps li::before { content: attr(data-number); position: absolute; z-index: -1; top: -.12em; right: 0; width: .72em; text-align: center; color: var(--color-accent); font: 800 var(--size-watermark)/1 var(--font-text); font-variant-numeric: lining-nums; opacity: .13; pointer-events: none; }
 .fs-path { display: flex; align-items: stretch; width: 100%; max-width: 540px; margin-top: var(--space-3); padding: 0; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-accent); text-align: left; cursor: pointer; transition: border-color var(--time-hover); }
@@ -241,7 +243,7 @@ html { scroll-padding-bottom: 90px; }
 .fs-folder h3 { font: 700 var(--size-step)/var(--line-heading) var(--font-text); letter-spacing: var(--tracking-title); }
 .fs-folder p { max-width: 56ch; margin-top: var(--space-1); color: var(--color-text-weak); }
 .fs-folder b { color: var(--color-text); font-weight: 600; }
-.fs-folder .fs-again { margin-top: var(--space-3); font-size: var(--size-label); }
+.fs-folder .fs-again { margin-top: var(--space-3); }
 .fs-folder-button { margin-top: var(--space-3); border-color: var(--color-accent); color: var(--color-accent); }
 #install .fs-folder-done { margin-top: var(--space-3); color: var(--color-accent); font-weight: 700; }
 #install .is-error { margin-top: var(--space-3); }
