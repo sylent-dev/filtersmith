@@ -236,6 +236,24 @@ html { scroll-padding-bottom: 90px; }
 .fs-path code { flex: 1; padding: var(--space-3); font: 500 var(--size-small)/var(--line-body) var(--font-code); }
 .fs-path span { display: grid; place-items: center; min-width: 74px; padding: 0 var(--space-3); background: var(--color-surface); color: var(--color-text); font: 700 var(--size-small)/1 var(--font-text); }
 
+/* Open decisions (js/folder.js): the button that installs, and the prompt for an AI agent. */
+.fs-folder { margin-top: var(--space-8); }
+.fs-folder h3 { font: 700 var(--size-step)/var(--line-heading) var(--font-text); letter-spacing: var(--tracking-title); }
+.fs-folder p { max-width: 56ch; margin-top: var(--space-1); color: var(--color-text-weak); }
+.fs-folder b { color: var(--color-text); font-weight: 600; }
+.fs-folder .fs-again { margin-top: var(--space-3); font-size: var(--size-label); }
+.fs-folder-button { margin-top: var(--space-3); border-color: var(--color-accent); color: var(--color-accent); }
+#install .fs-folder-done { margin-top: var(--space-3); color: var(--color-accent); font-weight: 700; }
+#install .is-error { margin-top: var(--space-3); }
+.fs-by-hand { margin-top: var(--space-12); color: var(--color-text-weak); font: 600 var(--size-answer)/var(--line-heading) var(--font-text); }
+#folder-side .fs-folder-button { width: 100%; margin-top: 0; }
+#folder-side p { margin-top: var(--space-2); }
+.fs-agent { margin-top: var(--space-6); font-size: var(--size-label); }
+.fs-agent summary { width: fit-content; color: var(--color-accent); font-weight: 600; cursor: pointer; }
+.fs-agent summary:hover { color: var(--color-text); }
+.fs-agent > p { max-width: 56ch; margin-top: var(--space-3); color: var(--color-text-weak); }
+.fs-agent pre { max-width: 640px; margin: var(--space-3) 0; padding: var(--space-3); border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text-soft); font: 500 var(--size-small)/var(--line-body) var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; }
+
 /* The footer of Exile Market: its headings on a blade with a cut corner. */
 .fs-footer { position: relative; isolation: isolate; overflow: clip; padding: var(--space-10) 0 var(--space-8); color: var(--color-text-weak); font-size: var(--size-label); }
 /* The honeycomb of the header, the other way round: it comes in towards the bottom. */

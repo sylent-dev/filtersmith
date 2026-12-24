@@ -3,7 +3,12 @@
 const TWENTY = ["Gemini Bow", "Obliterator Bow", "Warmonger Bow", "Gothic Quarterstaff", "Aegis Quarterstaff", "Siege Crossbow", "Desolate Crossbow", "Attuned Wand", "Omen Sceptre", "Chiming Staff", "Divine Crown", "Armoured Vest", "Sapphire Ring", "Ruby Ring", "Gold Ring", "Stellar Amulet", "Solar Amulet", "Heavy Belt", "Time-Lost Ruby", "Omen of Chance"]
   .map((base) => ({ rarity: base.startsWith("Omen of") ? "Currency" : "Rare", base }));
 const refusal = (refused) => ({ label: `Item refused: ${refused}`, moment: { refused }, at: ".fs-paste-zone" });
+const inFolder = (label, folder) => ({ label: `Windows, Chrome or Edge: ${label}`, moment: { folder }, at: "#install" });
 const STATES = {
+  folder: inFolder("install in the game folder", "ready"),
+  folderDone: inFolder("installed", "done"),
+  folderWrong: inFolder("another folder picked", "wrong"),
+  folderKnown: inFolder("back later, to update", "known"),
   legal: { label: "The legal notice (the other page)", moment: { legal: true } },
   notFound: { label: "The not-found page", moment: { notFound: true } },
   first: { label: "First visit", answers: () => SUGGESTED },
