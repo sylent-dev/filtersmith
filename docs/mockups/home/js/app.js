@@ -144,10 +144,12 @@ function drawDownload() {
   $("#download span").textContent = { building: text.building, done: alone ? text.download : text.again, notLoaded: text.tryAgain }[download] ?? text.download;
   $("#zip").hidden = Boolean(download);
   const file = alone ? STAGES[stageIndex(state)].file : "filtersmith-filters.zip";
-  const warnings = leftOut ? [text.leftOutRule(text.leftOutRuleName), text.leftOutItem("Patched Ring")] : [];
+  const gone = state.items.filter((item) => item.gone).map(({ base }) => base);
+  // One line for the rules and one for the items, however many there are.
+  const lines = [text.leftOutRules(text.leftOutRuleName), text.leftOutItems(text.andMore(gone[0], gone.length - 1))];
+  const warnings = leftOut ? `<ul class="fs-warnings">${lines.map((line) => `<li>${line}</li>`).join("")}</ul>` : "";
   $("#result").innerHTML = {
-    done: `<p>${text.done}<span class="fs-done-file"> · ${file}</span></p><p><a class="fs-next" href="#install">${alone ? text.doneOneNext : text.doneNext}</a></p>${
-      warnings.length ? `<ul class="fs-warnings">${warnings.map((warning) => `<li>${warning}</li>`).join("")}</ul>` : ""}`,
+    done: `<p>${text.done}<span class="fs-done-file"> · ${file}</span></p><p><a class="fs-next" href="#install">${alone ? text.doneOneNext : text.doneNext}</a></p>${warnings}`,
     notLoaded: `<p class="is-error">${text.notLoaded}</p><p>${report()}</p>`,
     notBuilt: `<p class="is-error">${text.notBuilt}</p><p>${report()}</p>`,
   }[download] ?? "";
@@ -322,6 +324,12 @@ document.addEventListener("click", (event) => {
 });
 // The viewer changes the language and the state of its two frames together.
 window.setLang = (_, value) => { lang = value; draw(); };
+// What the viewer says over each frame: how much of the screen the block takes, and what it needs.
+window.measure = () => {
+  const phone = innerWidth < 1000;
+  const block = $(phone ? ".fs-download" : ".fs-side");
+  return block && { phone, takes: block.offsetHeight, screen: innerHeight };
+};
 // Each state is shown at the place it changes.
 const goToState = () => { showMoment(shown); const place = $(STATES[shown].at ?? "body"); place.scrollIntoView({ block: STATES[shown].at ? "center" : "start", behavior: "instant" }); };
 addEventListener("popstate", () => { const name = new URLSearchParams(location.search).get("state"); if (name in STATES && name !== shown) window.setState("state", name); });

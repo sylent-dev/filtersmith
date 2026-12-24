@@ -196,7 +196,9 @@ html { scroll-padding-bottom: 90px; }
 .fs-drop-label { padding: .08em .5em .16em; border: 1.5px solid var(--drop-line); background: var(--drop-back); color: var(--drop-text); font: 500 min(calc(var(--drop-size) * var(--drop-scale) * 1px), calc(100cqi / (var(--drop-chars) * .56 + 1)))/var(--line-title) var(--font-drop); white-space: nowrap; }
 .fs-drop-label small { font-size: .78em; opacity: .85; }
 .fs-drop.is-hidden .fs-drop-label { border: 1.5px dashed var(--color-hidden-line); background: color-mix(in srgb, var(--color-background) 60%, transparent); color: var(--color-hidden); }
-.fs-drop-hidden { color: var(--color-hidden); font-size: var(--size-caption); text-shadow: 0 0 4px #000; }
+/* The count of the other items goes under a name too long for both. */
+.fs-drop.is-counted { flex-wrap: wrap; justify-content: center; row-gap: 0; }
+.fs-drop-hidden { white-space: nowrap; color: var(--color-hidden); font-size: var(--size-caption); text-shadow: 0 0 4px #000; }
 .fs-legend { text-align: center; text-wrap: balance; color: var(--color-text-soft); font-size: var(--size-caption); text-shadow: 0 0 4px #000; }
 
 .fs-download, .fs-one { text-align: center; font-size: var(--size-label); }
@@ -212,6 +214,7 @@ html { scroll-padding-bottom: 90px; }
 .fs-result { display: grid; gap: var(--space-1); overflow-wrap: anywhere; }
 .fs-next { font-size: var(--size-answer); font-weight: 700; }
 .fs-warnings { display: grid; gap: var(--space-1); margin-top: var(--space-1); padding: var(--space-2) var(--space-3); border-left: 2px solid var(--color-accent); background: var(--color-surface); color: var(--color-text-soft); font-size: var(--size-small); text-align: left; }
+.fs-warnings b { color: var(--color-text); font-weight: 600; }
 .fs-welcome { margin-top: var(--space-6); color: var(--color-accent); font-size: var(--size-label); }
 .fs-no-script { display: grid; gap: var(--space-3); margin-top: var(--space-8); padding: var(--space-5); border-left: 2px solid var(--color-accent); background: var(--color-surface); }
 
@@ -312,6 +315,7 @@ html { scroll-padding-bottom: 90px; }
   .fs-preview { padding-block: var(--space-2); }
   .fs-drops { gap: var(--space-1); padding-block: var(--space-2); }
   .fs-one { padding-top: var(--space-2); }
+  .fs-warnings { padding-block: var(--space-1); }
   .fs-download > * + * { margin-top: var(--space-2); }
 }
 @media (prefers-reduced-motion: reduce) {

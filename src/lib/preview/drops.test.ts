@@ -435,10 +435,41 @@ describe("the items of the player", () => {
       "Omen of Chance",
       "Chain Vestments / Mail Vestments",
     ]);
-    expect(examples).toEqual(previewWith([]).examples);
+    expect(examples).toHaveLength(previewWith([]).examples.length - 2);
     expect(moreItems).toBe(2);
     expect(previewWith([]).moreItems).toBe(0);
     expect(previewWith([item("currency", "Omen of Chance")]).moreItems).toBe(0);
+  });
+
+  it("take the place of the two orbs, the preview keeping its height", () => {
+    const answers = { stage: "maps-tier-15-up", weapons: ["bow"] } as const;
+    const ids = (...items: PastedItem[]) =>
+      previewWith(items, answers).examples.map(({ id }) => id);
+    const all = ids();
+    const without = (...gone: string[]) =>
+      all.filter((id) => !gone.includes(id));
+    const omen = item("currency", "Omen of Chance");
+    const staff = item("rare", "Gothic Quarterstaff");
+    expect(ids(omen)).toEqual(without("useful-currency"));
+    const both = without("useful-currency", "major-currency");
+    expect(ids(omen, staff)).toEqual(both);
+    expect(ids(omen, staff, item("rare", "Gemini Crossbow"))).toEqual(both);
+
+    // An item that is an example has its place already.
+    const bow = item("rare", "Gemini Bow");
+    expect(ids(bow)).toEqual(without("build-weapon"));
+    expect(ids(bow, omen)).toEqual(without("build-weapon", "useful-currency"));
+    // Also when the item is counted, not drawn.
+    expect(ids(bow, omen, staff)).toEqual(
+      without("build-weapon", "useful-currency"),
+    );
+    const [divine, exalted] = ["Divine Orb", "Exalted Orb"].map((name) =>
+      item("currency", name),
+    );
+    expect(ids(divine!)).toEqual(without("major-currency"));
+    expect(ids(exalted!)).toEqual(without("useful-currency"));
+    expect(ids(exalted!, omen)).toEqual(both);
+    expect(ids(divine!, exalted!)).toEqual(both);
   });
 
   it("have the look the filter gives them, at every loot level", () => {
@@ -483,7 +514,8 @@ describe("the items of the player", () => {
   /**
    * What the preview keeps or takes off with an item, that the generated filter doesn't agree
    * with, at every stage: an example kept is drawn as the filter draws it; one taken off is an
-   * item the block of the player's takes, by its icon, which no other block writes.
+   * item the block of the player's takes, by its icon, which no other block writes. Where it takes
+   * none, the Exalted Orb leaves its place to the item.
    */
   const LEVEL = "uber-strict";
   const DATE = new Date(2026, 11, 23, 12);
@@ -501,29 +533,29 @@ describe("the items of the player", () => {
     return STAGES.flatMap(({ id: stage }) => {
       const here = { ...profile, stage, lootShift: shiftTo(stage, LEVEL) };
       const kept = previewOf(here, DEFAULT_THEME).examples;
-      return previewOf({ ...here, items: [] }, DEFAULT_THEME).examples.flatMap(
-        (drop) => {
-          const ground = itemOf(drop, stage);
-          const seen = see(ground);
-          const isTaken =
-            seen.actions.get("MinimapIcon")?.includes(ITEM_ICON.shape) ?? false;
-          const isKept = kept.some(({ id }) => id === drop.id);
-          const wrong =
-            isKept === isTaken
-              ? [
-                  isKept
-                    ? "is taken by the filter"
-                    : "isn't taken by the filter",
-                ]
-              : isKept
-                ? disagreements(drop, ground, seen)
-                : [];
-          return wrong.map(
-            (one) =>
-              `${pasted.rarity} ${pasted.bases.join(" / ")}, ${stage}: ${drop.id} (${drop.name}) ${one}`,
-          );
-        },
-      );
+      const drops = previewOf({ ...here, items: [] }, DEFAULT_THEME).examples;
+      const isTaken = (drop: Drop) =>
+        see(itemOf(drop, stage))
+          .actions.get("MinimapIcon")
+          ?.includes(ITEM_ICON.shape) ?? false;
+      const takesNone = !drops.some(isTaken);
+      return drops.flatMap((drop) => {
+        const ground = itemOf(drop, stage);
+        const seen = see(ground);
+        const isOff =
+          isTaken(drop) || (takesNone && drop.id === "useful-currency");
+        const isKept = kept.some(({ id }) => id === drop.id);
+        const wrong =
+          isKept === isOff
+            ? [isKept ? "is taken by the filter" : "isn't taken by the filter"]
+            : isKept
+              ? disagreements(drop, ground, seen)
+              : [];
+        return wrong.map(
+          (one) =>
+            `${pasted.rarity} ${pasted.bases.join(" / ")}, ${stage}: ${drop.id} (${drop.name}) ${one}`,
+        );
+      });
     });
   }
 

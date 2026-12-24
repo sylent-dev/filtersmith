@@ -29,9 +29,10 @@
   let near = $state(false);
 </script>
 
-{#snippet label(drop: Drop)}
+<!-- `more`: how many other items the last one drawn stands for. -->
+{#snippet label(drop: Drop, more = 0)}
   {@const note = drop.note && texts.preview.notes[drop.note]}
-  <li class={{ hidden: drop.hidden }}>
+  <li class={{ hidden: drop.hidden, counted: more > 0 }}>
     <span
       class="label"
       style:--text={drop.text}
@@ -44,6 +45,13 @@
       {#if note}<small>{note}</small>{/if}
     </span>
     {#if drop.hidden}<span class="said">{texts.preview.hidden}</span>{/if}
+    {#if more > 0}
+      <span class="said">
+        {more === 1
+          ? texts.preview.oneMoreItem
+          : fill(texts.preview.moreItems, { count: `${more}` })}
+      </span>
+    {/if}
   </li>
 {/snippet}
 
@@ -59,12 +67,10 @@
     <span>{themeNames[theme.id]} · {texts.lootLevel.levels[level].name}</span>
   </h2>
   <ul>
-    {#each preview.items as drop (drop.id)}{@render label(drop)}{/each}
-    {#if preview.moreItems > 0}
-      <li class="said">
-        {fill(texts.preview.moreItems, { count: `${preview.moreItems}` })}
-      </li>
-    {/if}
+    {#each preview.items as drop, index (drop.id)}
+      {@const isLast = index === preview.items.length - 1}
+      {@render label(drop, isLast ? preview.moreItems : 0)}
+    {/each}
     {#each preview.examples as drop (drop.id)}{@render label(drop)}{/each}
   </ul>
   <p>{texts.preview.legend}</p>
@@ -162,10 +168,19 @@
     color: var(--color-hidden);
   }
 
+  /* The count goes under a name too long for both: beside it, it would shrink the name until
+     nobody could read it. */
+  .counted {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 0;
+  }
+
   .said {
     color: var(--color-hidden);
     font-size: var(--size-caption);
     text-shadow: 0 0 4px var(--color-background);
+    white-space: nowrap;
   }
 
   p {

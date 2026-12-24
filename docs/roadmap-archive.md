@@ -2,6 +2,17 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 10e-1. The field and the list
+
+Pull request [#37](https://github.com/sylent-dev/filtersmith/pull/37), merged on 2026-12-24 (model: Opus 5.6, code review on Opus 5.6; build; 1 pull request expected, 1 opened).
+
+- The field after the questions, checked as the player types or pastes, the list of the items added and how to remove one, by the logic of step 6d ([specs.md, Your items](../specs.md#your-items)).
+- The names of the bases loaded when the player enters the field, or after the page for one who comes back with items; an item the filters leave out said on its line and taken off the preview.
+- The credit to Exiled Exchange 2 (MIT) in the footer.
+- Found by a check that failed one time in two: two pastes made while the names loaded could be added in the wrong order. Found by the review: an item pasted just before a reset came back after it.
+- Step 10e split with the owner on 2026-12-24: the heights with items left to step 10e-2.
+- Not tested: a real phone, a real screen reader, a paste from the game itself.
+
 ## 10d. The pack of filters
 
 Pull request [#36](https://github.com/sylent-dev/filtersmith/pull/36), merged on 2026-12-24 (model: Opus 5.6, code review on Fable 5.2; build; 1 pull request expected, 1 opened).

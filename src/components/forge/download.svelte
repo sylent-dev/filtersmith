@@ -13,9 +13,10 @@
     type DownloadFile,
   } from "../../lib/download";
   import { stepsOf } from "../../lib/install";
+  import { sameItem } from "../../lib/items/pasted";
   import type { Profile } from "../../lib/profile/profile";
   import { PACK_ARCHIVE, STAGES } from "../../lib/profile/stages";
-  import { fill } from "../../lib/text";
+  import { fill, piecesOf, type Piece } from "../../lib/text";
   import { countEvent } from "../../scripts/count-event";
   import { saveFile } from "../../scripts/save-file";
   import type { ForgeTexts, ReportLink } from "./texts";
@@ -63,15 +64,44 @@
             : texts.start,
   );
 
-  /** What the file was written without, each said once. */
-  function leftOutOf({ leftOut, itemsLeftOut }: DownloadFile): string[] {
-    const lines = [
-      ...leftOut.map(({ name }) => fill(texts.leftOutRule, { name })),
-      ...itemsLeftOut.map(({ bases }) =>
-        fill(texts.leftOutItem, { name: bases.join(" / ") }),
+  /**
+   * What the file was written without, one line for the rules and one for the items, however many
+   * there are: the first name, then how many others. The list of the items names each of them with
+   * the reason, the header of each file each of its rules. The six filters of the pack leave out
+   * much the same: each name is said once.
+   */
+  function leftOutOf({ leftOut, itemsLeftOut }: DownloadFile): Piece[][] {
+    const rules = [...new Set(leftOut.map(({ name }) => name))];
+    // By their rarity too, as in the list: two items of one base are two.
+    const items = itemsLeftOut
+      .filter(
+        (item, index) =>
+          itemsLeftOut.findIndex((one) => sameItem(one, item)) === index,
+      )
+      .map(({ bases }) => bases.join(" / "));
+    return [
+      ...lineOf(texts.leftOutRules, rules),
+      ...lineOf(texts.leftOutItems, items),
+    ];
+  }
+
+  /** The line of these names, its names apart to be drawn in bold; none without a name. */
+  function lineOf(line: string, names: string[]): Piece[][] {
+    const [first, ...others] = names;
+    if (first === undefined) return [];
+    const count =
+      others.length === 1
+        ? texts.oneOther
+        : fill(texts.others, { count: String(others.length) });
+    const said =
+      others.length === 0
+        ? [{ text: first, replaced: true }]
+        : piecesOf(texts.andOthers, { first, others: count });
+    return [
+      piecesOf(line, { names: first }).flatMap((piece) =>
+        piece.replaced ? said : [piece],
       ),
     ];
-    return [...new Set(lines)];
   }
 
   async function download(choice: Choice) {
@@ -134,7 +164,13 @@
       </p>
       {#if lines.length > 0}
         <ul>
-          {#each lines as line (line)}<li>{line}</li>{/each}
+          {#each lines as line, index (index)}
+            <li>
+              {#each line as piece, place (place)}
+                {#if piece.replaced}<b>{piece.text}</b>{:else}{piece.text}{/if}
+              {/each}
+            </li>
+          {/each}
         </ul>
       {/if}
     {:else if failure}
@@ -256,6 +292,11 @@
     text-align: left;
   }
 
+  li b {
+    color: var(--color-text);
+    font-weight: 600;
+  }
+
   .file {
     color: var(--color-text-weak);
     font-size: var(--size-caption);
@@ -322,6 +363,10 @@
   @media (width >= 1000px) and (height <= 800px) {
     .one {
       padding-top: var(--space-2);
+    }
+
+    ul {
+      padding-block: var(--space-1);
     }
   }
 </style>

@@ -61,3 +61,6 @@ const FOLDERS = {
 // The answers of a visitor who hasn't touched anything, and a sample to see the tiles chosen.
 const SUGGESTED = { stage: "acts-1-3", classes: [], weapons: [], defences: [], league: "trade", craft: "yes", scrolls: "discreet", shift: 0, theme: "dark-fantasy", items: [] };
 const SAMPLE = { ...SUGGESTED, stage: "tier-1-5", classes: ["ranger", "mercenary"], weapons: ["bow", "crossbow", "quiver"], defences: ["evasion", "armour-evasion"], items: [{ rarity: "Rare", base: "Gothic Quarterstaff" }, { rarity: "Currency", base: "Omen of Chance" }, { rarity: "Unique", base: "Gothic Quarterstaff" }, { rarity: "Normal or magic", base: "Gemini Bow" }] };
+// The answers that fill the preview the most: the last maps, a build, more items than it draws.
+const FULLEST = { ...SAMPLE, stage: "tier-15-up" };
+const GONE = ["Patched Ring", "Patched Amulet", "Patched Belt"].map((base) => ({ rarity: "Rare", base, gone: true }));

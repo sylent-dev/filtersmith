@@ -32,18 +32,17 @@ export const ITEM_SIZE = 45;
 export const ITEM_SOUND = ["1", "300"] as const;
 
 /**
- * A lasting orange beam (decided by the owner on 2026-12-22): the theme keeps a lasting beam on
- * NeverSink's red tier alone, so that a pasted item doesn't read as one of his top drops.
- * Orange, green and red are compared in the game at step 10e.
+ * A lasting red beam, as NeverSink's top drops: orange, green and red were compared in the game by
+ * the owner, who chose red on 2026-12-24. The crescent of the icon tells the item apart.
  */
-export const ITEM_BEAM: Beam = { colour: "Orange", temporary: false };
+export const ITEM_BEAM: Beam = { colour: "Red", temporary: false };
 
 /**
- * The largest minimap icon, orange as the beam, in a shape NeverSink doesn't use in his 7 files
+ * The largest minimap icon, red as the beam, in a shape NeverSink doesn't use in his 7 files
  * (1.0.1a): the crescent, the least like his diamonds and kites (decided by the owner on
  * 2026-12-22).
  */
-export const ITEM_ICON: Icon = { size: 0, colour: "Orange", shape: "Moon" };
+export const ITEM_ICON: Icon = { size: 0, colour: "Red", shape: "Moon" };
 
 /** The rarities of the filter a pasted item names; none for what stands out whatever its rarity. */
 export const RARITY_CONDITION: Readonly<Record<ItemRarity, readonly Rarity[]>> =
