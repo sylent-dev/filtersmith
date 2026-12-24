@@ -18,6 +18,9 @@ const canonical = new URL(Astro.url.pathname, Astro.site);
 // Under a base path, the site is the preview at its github.io address, which search engines
 // must not index beside the former site or the domain.
 const isPreview = import.meta.env.BASE_URL !== "/";
+// Only the visits of the real domain are counted, neither the preview nor the development server
+// (docs/technical-choices.md, Visit counter).
+const countsVisits = import.meta.env.PROD && !isPreview;
 // The card that LinkedIn, Facebook and the messaging apps show for a link to any page: its title,
 // its description and one image of 1200 × 630 px (docs/branding.md, Brand assets). The networks
 // want an absolute URL and read JPEG everywhere, WebP not always; the name of the file carries a
@@ -65,6 +68,16 @@ const cardUrl = new URL(card.src, Astro.site);
     <meta property="og:image:height" content={String(card.attributes.height)} />
     <meta property="og:image:alt" content={ui.site.cardAlt} />
     <meta name="twitter:card" content="summary_large_image" />
+    {countsVisits && (
+      <script
+        is:inline
+        async
+        data-goatcounter="https://filtersmith.goatcounter.com/count"
+        src="https://gc.zgo.at/count.v5.js"
+        crossorigin="anonymous"
+        integrity="sha384-atnOLvQb9t+jTSipvd75X2yginT4PjVbqDdlJAmxMm+wYElFmeR6EmLP5bYeoRVQ"
+      />
+    )}
   </head>
   <body>
     <slot />

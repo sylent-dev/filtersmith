@@ -40,6 +40,9 @@ const LONG_NAMES = {
   craft: false,
 };
 
+/** The script of the visit counter, on a site of its own. */
+const COUNTER = "https://gc.zgo.at/";
+
 /** How long a check waits for what the page must show, in milliseconds. */
 const PATIENCE = 10_000;
 /** More Tabs than the page has fields and links before the footer. */
@@ -83,13 +86,13 @@ class Tool {
     this.resetButton = page.getByRole("button", {
       name: "Reset to defaults",
     });
-    this.preview = page.locator("aside", { hasText: "Preview" });
+    this.preview = page.locator("main aside");
     this.status = page.getByRole("status");
     /** The button of the download, whatever it says, and what is said under it. */
     this.download = page.getByRole("button", {
       name: /^(Download|Building|Try again)/,
     });
-    this.result = page.locator("aside [aria-live]");
+    this.result = page.locator("main aside [aria-live]");
     this.guide = page.locator("#install");
     this.scriptNeeded = page.getByText("with JavaScript, which is off");
   }
@@ -172,15 +175,22 @@ class Tool {
 
 /**
  * Opens the home page as a new visitor and gives its tool to `visit`, once `prepare` has changed
- * what the browser answers, if need be.
+ * what the browser answers, if need be. The visit counter is always stopped, as by a content
+ * blocker: the page must work the same, and no check waits for another site.
  */
-async function openPage(options, visit, prepare = async () => {}) {
+async function openPage(
+  options,
+  visit,
+  prepare = async () => {},
+  waitUntil = "load",
+) {
   const context = await browser.newContext(options);
   context.setDefaultTimeout(PATIENCE);
   try {
     const page = await context.newPage();
+    await page.route(`${COUNTER}**`, (route) => route.abort());
     await prepare(page);
-    await page.goto(`${site.origin}/`);
+    await page.goto(`${site.origin}/`, { waitUntil });
     await visit(new Tool(page));
   } finally {
     await context.close();
@@ -202,7 +212,9 @@ async function withTool(options, visit, expected = []) {
     async (page) => {
       page.on("pageerror", (error) => problems.push(error.message));
       page.on("console", (message) => {
-        if (message.type() === "error") problems.push(message.text());
+        const isCounter = message.location().url.startsWith(COUNTER);
+        if (message.type() === "error" && !isCounter)
+          problems.push(message.text());
       });
     },
   );
@@ -219,7 +231,7 @@ async function withTool(options, visit, expected = []) {
 }
 
 /* The functions given to `evaluate` run in the page, with the globals of the browser. */
-/* global document, window, innerHeight, requestAnimationFrame */
+/* global document, location, window, innerHeight, requestAnimationFrame */
 
 describe("the answers", () => {
   it("are the suggested ones at the first visit, with nothing kept", () =>
@@ -561,7 +573,7 @@ describe("the download", () => {
         "filtersmith-1-acts-1-to-3.filter",
         "filtersmith-3-maps-tier-1-to-5.filter",
       ];
-      const under = tool.page.locator("aside");
+      const under = tool.page.locator("main aside");
       assert.equal(await tool.download.innerText(), "Download your filters");
       assert.match(await under.innerText(), new RegExp(`${first}$`));
       assert.equal(await tool.result.innerText(), "");
@@ -695,6 +707,41 @@ describe("the download", () => {
       [/the file isn't given/],
     ));
 
+  it("is counted once given, and never stopped by the counter", () =>
+    withTool(
+      COMPUTER,
+      async (tool) => {
+        const counted = () => tool.page.evaluate(() => window.counted);
+        await tool.page.evaluate(() => {
+          window.counted = [];
+          window.goatcounter = { count: (visit) => window.counted.push(visit) };
+        });
+        await tool.page.route(BASE_FILES, (route) => route.abort(), {
+          times: 1,
+        });
+        await tool.download.click();
+        await tool.result.getByText("then reload the page").waitFor();
+        assert.deepEqual(await counted(), []);
+
+        await tool.save();
+        await tool.result.getByText("✓ Downloaded").waitFor();
+        assert.deepEqual(await counted(), [
+          { path: "filter-downloaded", event: true },
+        ]);
+
+        // As the counter does when the browser refuses its storage.
+        await tool.page.evaluate(() => {
+          window.goatcounter.count = () => {
+            throw new Error("the storage is refused");
+          };
+        });
+        await tool.pick("weapons", "bow");
+        await tool.save();
+        await tool.result.getByText("✓ Downloaded").waitFor();
+      },
+      [/ERR_FAILED/, /dynamically imported module/],
+    ));
+
   it("follows a finger on a phone, and keeps its foot low", () =>
     withTool(PHONE, async (tool) => {
       const colour = () =>
@@ -746,7 +793,9 @@ describe("the download", () => {
         const urls = performance
           .getEntriesByType("resource")
           .map(({ name }) => name)
-          .filter((name) => name.endsWith(".js"));
+          .filter(
+            (name) => name.startsWith(location.origin) && name.endsWith(".js"),
+          );
         const texts = urls.map(async (url) => (await fetch(url)).text());
         return (await Promise.all(texts)).join("\n");
       });
@@ -936,7 +985,7 @@ function focused() {
   const tool = field.closest("form, #install");
   const { top, bottom, height } = drawn.getBoundingClientRect();
   // On a phone, the download covers the foot of the screen.
-  const foot = document.querySelector("aside > :last-child");
+  const foot = document.querySelector("main aside > :last-child");
   const isHeld = window.getComputedStyle(foot).position === "sticky";
   const end = isHeld ? foot.getBoundingClientRect().top : innerHeight;
   const onScreen = Math.min(bottom, end) - Math.max(top, 0);
@@ -1222,5 +1271,21 @@ describe("without its script", () => {
         await page.clock.install();
         await page.route(/filter-forge/, (route) => route.abort());
       },
+    ));
+
+  it("the page says so even while the visit counter never answers", () =>
+    openPage(
+      COMPUTER,
+      async (tool) => {
+        await tool.page.clock.fastForward("00:31");
+        await tool.scriptNeeded.waitFor();
+        assert.equal(await tool.form.isVisible(), false);
+      },
+      async (page) => {
+        await page.clock.install();
+        await page.route(/filter-forge/, (route) => route.abort());
+        await page.route(`${COUNTER}**`, () => {});
+      },
+      "domcontentloaded",
     ));
 });

@@ -1,9 +1,10 @@
 ---
-// The frame of every page: a link to skip to the content, the header, the content in main and the
+// The frame of every page: a link to skip to the content, the donation line, the header, the content in main and the
 // footer. main clips what runs past the sides of the screen (src/styles/global.css): anything
 // that may, as a large faded word, goes inside it. The title of the page goes in the slot `title`,
 // in front of the honeycomb, which goes up behind the header too; a page without that slot, as the
 // not-found page, has it behind the header alone.
+import DonationLine from "../components/donation-line.astro";
 import Honeycomb from "../components/honeycomb.astro";
 import SiteFooter from "../components/site-footer.astro";
 import SiteHeader from "../components/site-header.astro";
@@ -23,6 +24,7 @@ const props = Astro.props;
   <a class="skip-link visually-hidden" href="#content">
     {ui.skipLink}
   </a>
+  <DonationLine />
   <SiteHeader />
   <main id="content" tabindex="-1">
     <div class="top">

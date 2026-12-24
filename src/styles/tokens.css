@@ -93,7 +93,8 @@
   --width-text: 68ch;
   --gutter: var(--space-5);
 
-  /* The header, behind which the honeycomb of the page goes up. */
+  /* The donation line, then the header, behind which the honeycomb of the page goes up. */
+  --height-donation: 37px;
   --height-header: 56px;
 
   /* What is pressed: the download, a button, an answer. */

@@ -1,0 +1,39 @@
+---
+// The donation line, thin, above the header of every page (docs/branding.md, Principles): a plain
+// link, which loads nothing from Ko-fi before the click.
+import links from "../data/links.json";
+import ui from "../i18n/en.json";
+import ExternalLink from "./external-link.astro";
+
+const { label, free, support } = ui.donation;
+---
+
+<aside aria-label={label}>
+  <p data-one-line>
+    {free} <ExternalLink href={links.koFi}>{support}</ExternalLink>
+  </p>
+</aside>
+
+<style>
+  aside {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    place-items: center;
+    min-height: var(--height-donation);
+    padding-inline: var(--space-4);
+    border-bottom: 1px solid var(--color-border);
+    background: var(--color-background);
+    color: var(--color-text-faint);
+    font-size: var(--size-label);
+    line-height: var(--line-tight);
+  }
+
+  /* A taller target for a finger, without a taller line. */
+  aside :global(a) {
+    display: inline-block;
+    margin-block: calc(-1 * var(--space-2));
+    padding-block: var(--space-2);
+    font-weight: 700;
+  }
+</style>

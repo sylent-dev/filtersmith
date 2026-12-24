@@ -8,12 +8,18 @@
   "skipLink": "Skip to content",
   "newTab": "opens in a new tab",
   "discord": { "server": "Sylent", "join": "Join us on Discord" },
+  "donation": {
+    "label": "Support",
+    "free": "Filtersmith is free.",
+    "support": "Support it on Ko-fi"
+  },
   "footer": {
     "legal": { "heading": "Legal", "notice": "Legal notice" },
     "project": {
       "heading": "Project",
       "report": "Report a problem",
-      "neversink": "NeverSink’s filter"
+      "neversink": "NeverSink’s filter",
+      "supportNeversink": "Support NeverSink"
     },
     "community": { "heading": "Community" },
     "tools": {

@@ -1,5 +1,7 @@
 {
   "$comment": "The other sites the pages link to; the repository and NeverSink's are read from package.json and src/lib/base/version.json.",
+  "koFi": "https://ko-fi.com/sylentdev",
+  "neversinkPatreon": "https://www.patreon.com/Neversink",
   "discord": "https://discord.gg/nYRxbNankS",
   "exileMarket": "https://exile-market.sylent.tools/",
   "pathweaver": "https://pathweaver.sylent.tools",

@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 10c-2. The install guide
+
+Pull request [#33](https://github.com/sylent-dev/filtersmith/pull/33), merged on 2026-12-24 (model: Opus 5.6, code review on Opus 5.6; build; 1 pull request expected, 1 opened).
+
+- The instructions of each system, in three steps until the pack comes, the one of the visitor first, the path copied with a click, the file of the stage named in the last step, and the link to the guide under the download ([specs.md, Player install text](../specs.md#player-install-text)).
+- A line for the player who downloads again, whose browser saves `… (1).filter` beside the former file, both then in the list of the game (left by the review of step 10c-1).
+- The guide stays without JavaScript, and the system picked before the script runs is kept; the copy tried in Chromium, Firefox and WebKit.
+- Left to step 10d by its review: the count of steps the link says, and the line on the `(1)` for the archive of the pack.
+- Not tested: a real phone, a real screen reader, the steps followed in the game.
+
 ## 10c-1. The download
 
 Pull request [#32](https://github.com/sylent-dev/filtersmith/pull/32), merged on 2026-12-24 (model: Opus 5.6, code review on Fable 5.2; build; 1 pull request expected, 1 opened).

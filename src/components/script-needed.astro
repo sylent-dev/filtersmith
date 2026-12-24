@@ -23,14 +23,15 @@ const { texts } = Astro.props;
 </section>
 <script is:inline>
   // Astro takes `ssr` off its island once it runs, and tells it with `astro:hydrate`. Ten seconds
-  // after everything else is loaded, an island that still has it is one whose script failed.
+  // after everything else is loaded, an island that still has it is one whose script failed; or
+  // thirty seconds after the page is read, when another site keeps it loading (the visit counter).
   document.documentElement.dataset.tool = "on";
-  addEventListener("load", () =>
-    setTimeout(() => {
-      if (document.querySelector("astro-island[ssr]"))
-        document.documentElement.dataset.tool = "failed";
-    }, 10000),
-  );
+  const sayFailed = () => {
+    if (document.querySelector("astro-island[ssr]"))
+      document.documentElement.dataset.tool = "failed";
+  };
+  addEventListener("load", () => setTimeout(sayFailed, 10000));
+  addEventListener("DOMContentLoaded", () => setTimeout(sayFailed, 30000));
   addEventListener(
     "astro:hydrate",
     () => (document.documentElement.dataset.tool = "on"),
