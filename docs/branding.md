@@ -17,7 +17,7 @@ What the owner provides (process.md, Specifications), where it is kept, and what
 | Fonts, with their license (self-hosting allowed) | Name, or files | | To ask |
 | Photos of the owner or the team, with their rights | JPEG or PNG, large | | To ask |
 | Logos of the partners or clients, with the permission to show them | SVG | | To ask |
-| Public contact details and legal information | Text | `src/i18n/en.json`, `src/content/legal.json` | Given: on the mock-up (`docs/mockups/home/js/legal.js`); written in the files at step 10c |
+| Public contact details and legal information | Text | `src/i18n/en.json`, `src/content/legal.json` | Given, and written in the files at step 10c-3; the French words wait on the mock-up (`docs/mockups/home/js/legal.js`) for cycle 2 |
 
 ## Themes of the filter
 
@@ -48,7 +48,7 @@ Decided by the owner on 2026-12-23:
 - The band of the install guide keeps its background for now.
 - **The full beige download button, the ground of the theme behind the preview, the honeycomb at the top and in the footer only**: recommended by Claude Code, shown twice, taken without a remark of the owner.
 - The names of the themes are in capitals on their tiles.
-- **The Ko-fi link is the thin line above the header**, as on Exile Market, « Filtersmith is free. Support it on Ko-fi », still shown only once the professional legal notice is written; the line supporting NeverSink is a link of the footer.
+- **The Ko-fi link is the thin line above the header**, as on Exile Market, « Filtersmith is free. Support it on Ko-fi », shown with the professional legal notice, since step 10c-3; the line supporting NeverSink is a link of the footer.
 - **No shards** behind the first screen.
 - **The preview and its download button follow the whole page** (owner, 2026-12-23): on a computer, held at the middle of the screen from the first question to the end of the install guide, which stays in the left column; on a phone, the button alone stays at the foot of the screen, and the preview keeps its place after the questions.
 - **The slider of the loot level is a thread**: a line of 1 px, seven cream marks and a bar of 3 × 23 px, with the hand of the level slider of Pathweaver (it lifts, leaves its ghost and a short trail, then settles) (owner, 2026-12-23).
@@ -164,7 +164,7 @@ Two values are outside the scale, tuned by eye by the owner on 2026-12-23: the t
 
 ## Layout and shapes
 
-- **The header** is 56 px high (`--height-header`).
+- **The header** is 56 px high (`--height-header`), under the donation line, 37 px (`--height-donation`).
 - **The content** is 1120 px wide at most (`--width-content`): on a computer, the questions on 660 px (`--width-questions`) and the preview beside them. The legal notice is one column of 720 px (`--width-notice`), a line of text 68 characters at most (`--width-text`).
 - **Two breakpoints**, written as numbers in the media queries: from **640 px**, more cards on a line and the weapons at their full width; from **1000 px**, the two columns and the sizes of a computer. Under 350 px, three weapons on a line instead of four, so that « Quarterstaff » holds. On a computer screen of 800 px high or less, the preview tightens, so that it stays whole with the download.
 - **Every corner is square**: no radius, but for the dots of the Discord message. The headings of the footer and the labels of the logo are cut at the same angle.
