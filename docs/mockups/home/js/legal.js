@@ -13,7 +13,7 @@ const LEGAL = {
     back: "Back to the home page",
     sections: [
       ["Publisher", [
-        "Sylent, sole trader",
+        "Sylent",
         "8 Place Roger Salengro, 31000 Toulouse, France",
         "SIRET 894 104 132 00028",
         "Director of publication: Sylent",
@@ -46,7 +46,7 @@ const LEGAL = {
     back: "Retour à l’accueil",
     sections: [
       ["Éditeur", [
-        "Sylent, entrepreneur individuel (EI)",
+        "Sylent",
         "8 Place Roger Salengro, 31000 Toulouse, France",
         "SIRET 894 104 132 00028",
         "Directeur de la publication : Sylent",
