@@ -171,11 +171,10 @@ function placeOf(entries: readonly Entry[]): number {
   return at;
 }
 
-/** A filter with the player's items, the items written and those left out. */
-export interface ItemsRule {
-  readonly file: FilterFile;
+/** The items of a profile once read in the table: what a filter holds of them. */
+export interface ItemsRead {
   /**
-   * The items a block was written for, in its order, as the block names them: the bases of the
+   * The items a block is written for, in its order, as the block names them: the bases of the
    * table, which the header of the file lists.
    */
   readonly written: readonly PastedItem[];
@@ -183,13 +182,36 @@ export interface ItemsRule {
   readonly leftOut: readonly PastedItem[];
 }
 
+/** A filter with the player's items, the items written and those left out. */
+export interface ItemsRule extends ItemsRead {
+  readonly file: FilterFile;
+}
+
+/**
+ * The items of a profile read in the table, as every filter writes them; the page says the same
+ * before any filter is built. An item keeps the bases the table still holds (one of the two of a
+ * French name may go). An item that is one already written once its bases are read in the table
+ * (the same name in other capitals, which only a profile changed by hand holds) is written once.
+ */
+export function readInTable(
+  items: readonly PastedItem[],
+  table: BaseTable,
+): ItemsRead {
+  const written: PastedItem[] = [];
+  const leftOut: PastedItem[] = [];
+  for (const item of items) {
+    const { own } = namesOf(table, item);
+    const read: PastedItem = { ...item, bases: own };
+    if (own.length === 0) leftOut.push(item);
+    else if (!written.some((one) => sameItem(one, read))) written.push(read);
+  }
+  return { written, leftOut };
+}
+
 /**
  * The same filter with one block per item at the top, in the order of the list, drawn in `row`
- * (the major currency of the theme). The file it is given is left as it was. An item keeps the
- * bases the table still holds (one of the two of a French name may go), and a runeforged item
- * names the base it is made from too. An item that is one already written once its bases are
- * read in the table (the same name in other capitals, which only a profile changed by hand
- * holds) writes no second block, which would take nothing.
+ * (the major currency of the theme). The file it is given is left as it was. A runeforged item
+ * names the base it is made from too.
  */
 export function showItems(
   file: FilterFile,
@@ -197,21 +219,12 @@ export function showItems(
   table: BaseTable,
   row: RowColours,
 ): ItemsRule {
-  const blocks: Entry[] = [];
-  const written: PastedItem[] = [];
-  const leftOut: PastedItem[] = [];
-  for (const item of items) {
-    const { own, names } = namesOf(table, item);
-    if (own.length === 0) {
-      leftOut.push(item);
-      continue;
-    }
-    const read: PastedItem = { ...item, bases: own };
-    if (written.some((one) => sameItem(one, read))) continue;
-    written.push(read);
-    blocks.push(blockOf(read, names, row), EMPTY_LINE);
-  }
-  if (blocks.length === 0) return { file, written, leftOut };
+  const { written, leftOut } = readInTable(items, table);
+  if (written.length === 0) return { file, written, leftOut };
+  const blocks: Entry[] = written.flatMap((item) => [
+    blockOf(item, namesOf(table, item).names, row),
+    EMPTY_LINE,
+  ]);
   const at = placeOf(file.entries);
   const entries = [
     ...file.entries.slice(0, at),

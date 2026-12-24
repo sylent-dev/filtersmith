@@ -9,7 +9,8 @@
     /** The name of the question in the page: `weapons`. */
     id: string;
     title: string;
-    hint?: string;
+    /** A text, or a snippet when a part of it is drawn apart. */
+    hint?: string | Snippet;
     children: Snippet;
   }
 
@@ -24,7 +25,9 @@
 >
   <h3 id="{id}-title">{title}</h3>
   {#if hint}
-    <p class="hint" id="{id}-hint">{hint}</p>
+    <p class="hint" id="{id}-hint">
+      {#if typeof hint === "string"}{hint}{:else}{@render hint()}{/if}
+    </p>
   {/if}
   {@render children()}
 </div>
