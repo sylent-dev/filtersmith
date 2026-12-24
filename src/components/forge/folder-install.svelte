@@ -60,7 +60,7 @@
       return;
     }
     const picked = await pickFolder();
-    if (!picked || isGameFolder(picked)) return picked;
+    if (!picked || (await isGameFolder(picked))) return picked;
     say("wrong");
     return;
   }

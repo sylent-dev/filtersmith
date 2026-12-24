@@ -83,7 +83,6 @@
   /** Whether the browser can write the filters in the folder of the game: known in the page. */
   let installs = $state(false);
   onMount(() => (installs = canPickFolder()));
-  const isShort = $derived(installs && system === "windows");
 
   /** Whether the steps by hand are unfolded: once a file is there to install by hand. */
   let byHand = $state(false);
@@ -157,7 +156,8 @@
       onchoose={(chosen) => (system = chosen)}
     />
   </div>
-  {#if isShort}
+  <!-- In the page whatever the system looked at, so that what the button says stays. -->
+  {#if installs}
     <ol class="windows">
       <li>
         <h3>{texts.folder.title}</h3>
@@ -180,7 +180,7 @@
     </details>
   {/if}
   {#each SYSTEMS as one (one)}
-    {#if !(isShort && one === "windows")}
+    {#if !(installs && one === "windows")}
       {@render stepsBy(one)}
     {/if}
   {/each}
@@ -301,13 +301,21 @@
   }
 
   details {
-    margin-top: var(--space-6);
+    display: none;
+    margin-top: var(--space-3);
+  }
+
+  section:has(:global([value="windows"]:checked)) details {
+    display: block;
   }
 
   summary {
     width: fit-content;
     color: var(--color-accent);
     font-weight: 600;
+
+    /* The room of a finger. */
+    line-height: var(--height-choice);
     cursor: pointer;
     transition: color var(--time-hover);
   }

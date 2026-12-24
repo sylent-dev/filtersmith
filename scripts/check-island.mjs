@@ -1583,6 +1583,8 @@ describe("the button that installs", () => {
   const GAME = "Path of Exile 2";
   const INSTALL = "Install in my game folder";
   const UPDATE = "Update in my game folder";
+  /** The file of the game that tells its folder. */
+  const SETTINGS = "poe2_production_Config.ini";
 
   /** The button, whatever it says. */
   const buttonOf = (tool) =>
@@ -1591,11 +1593,12 @@ describe("the button that installs", () => {
 
   /**
    * Stands for the window of the browser, which no check can click: it gives a folder of the
-   * private storage of the page, a real one, with a file of the game in it. It counts the times it
-   * opens, and `null` is the player who closes it.
+   * private storage of the page, a real one, with the `settings` of the game in it. It counts the
+   * times it opens, and `null` is the player who closes it.
    */
-  const standIn = (tool, name) =>
-    tool.page.evaluate((folder) => {
+  const standIn = async (tool, name, settings = SETTINGS) => {
+    if (name !== null && settings) await putIn(tool, name, settings, "[UI]");
+    await tool.page.evaluate((folder) => {
       window.pickings = 0;
       window.showDirectoryPicker = async (options) => {
         window.pickings += 1;
@@ -1606,7 +1609,29 @@ describe("the button that installs", () => {
         return root.getDirectoryHandle(folder, { create: true });
       };
     }, name);
+  };
   const opened = (tool) => tool.page.evaluate(() => window.pickings);
+
+  /**
+   * Stands for the question of the next visit, « may the site still write there? »: the folders of
+   * the private storage are never asked. It keeps each question, and whether a click was behind it.
+   */
+  const answers = (tool, answer) =>
+    tool.page.evaluate((given) => {
+      window.questions = [];
+      window.FileSystemDirectoryHandle.prototype.requestPermission =
+        async function (options) {
+          window.questions.push({
+            ...options,
+            inClick: window.navigator.userActivation.isActive,
+          });
+          return given;
+        };
+    }, answer);
+  const questions = (tool) => tool.page.evaluate(() => window.questions);
+  const ASKED = [{ mode: "readwrite", inClick: true }];
+  /** The scripts of NeverSink's files. */
+  const BASE_FILES = /\/(\d-[a-z-]+)\.[^/]*\.js$/;
 
   /** The files of a folder of the private storage, by their names. */
   const filesIn = (tool, name) =>
@@ -1618,6 +1643,12 @@ describe("the button that installs", () => {
         files[file] = await (await handle.getFile()).text();
       return files;
     }, name);
+  /** The same, without the settings of the game. */
+  const filtersIn = async (tool, name) => {
+    const { [SETTINGS]: settings, ...filters } = await filesIn(tool, name);
+    assert.equal(settings, "[UI]");
+    return filters;
+  };
 
   /** Puts a file in a folder of the private storage. */
   const putIn = (tool, name, file, text) =>
@@ -1678,14 +1709,19 @@ describe("the button that installs", () => {
       // The guides of the two others are the ones of every browser.
       await tool.pick("system", "linux");
       assert.equal((await tool.steps()).length, 4);
+      assert.equal(await tool.guide.getByText("Or by hand").isVisible(), false);
     }));
 
   it("writes the six filters of the answers, and nothing else", () =>
     withTool(OPTIONS, async (tool) => {
       await standIn(tool, GAME);
-      const other = "poe2_production_Config.ini";
-      await putIn(tool, GAME, other, "[UI]");
-      await putIn(tool, GAME, "filtersmith-1-acts-1-to-3.filter", "former");
+      // Longer than the new one: a stream that kept it would leave its end.
+      await putIn(
+        tool,
+        GAME,
+        "filtersmith-1-acts-1-to-3.filter",
+        "# a former filter\n".repeat(200_000),
+      );
       await tool.pick("weapons", "bow");
       await tool.page.evaluate(() => {
         window.counted = [];
@@ -1700,8 +1736,7 @@ describe("the button that installs", () => {
         mode: "readwrite",
         startIn: "documents",
       });
-      const { [other]: kept, ...filters } = await filesIn(tool, GAME);
-      assert.equal(kept, "[UI]");
+      const filters = await filtersIn(tool, GAME);
       const pack = readZip((await tool.save()).bytes);
       // The date of each header is the one of its click.
       const undated = (text) => text.replace(/^# *GENERATED:.*$/m, "");
@@ -1737,7 +1772,13 @@ describe("the button that installs", () => {
       await standIn(tool, "My Games");
       await buttonOf(tool).click();
       await says(tool, "Nothing was installed");
-      assert.deepEqual(await filesIn(tool, "My Games"), {});
+      assert.deepEqual(await filtersIn(tool, "My Games"), {});
+      // The folder where the game is installed has the same name.
+      await standIn(tool, GAME, null);
+      await buttonOf(tool).click();
+      await tool.guide.locator('button[aria-disabled="false"]').waitFor();
+      await says(tool, "Nothing was installed");
+      assert.deepEqual(await filesIn(tool, GAME), {});
       // It isn't the one that is remembered.
       await standIn(tool, GAME);
       await buttonOf(tool).click();
@@ -1755,6 +1796,21 @@ describe("the button that installs", () => {
       assert.equal(await tool.guide.innerText(), before);
     }));
 
+  it("says so when the window of the browser fails", () =>
+    withTool(
+      OPTIONS,
+      async (tool) => {
+        await tool.page.evaluate(() => {
+          window.showDirectoryPicker = async () => {
+            throw new window.DOMException("no click", "SecurityError");
+          };
+        });
+        await buttonOf(tool).click();
+        await says(tool, "couldn’t be written in that folder");
+      },
+      [/SecurityError|no click/],
+    ));
+
   it("asks for the folder again once it is gone", () =>
     withTool(
       OPTIONS,
@@ -1769,12 +1825,149 @@ describe("the button that installs", () => {
         await buttonOf(tool).click();
         await says(tool, "couldn’t be written in that folder");
         assert.equal(await buttonOf(tool).innerText(), INSTALL);
+        await standIn(tool, GAME);
         await buttonOf(tool).click();
         await says(tool, "✓ Six filters installed");
-        assert.equal(await opened(tool), 2);
+        assert.equal(await opened(tool), 1);
       },
-      [/NotFoundError/],
+      [/doesn’t read its filters in Path of Exile 2/],
     ));
+
+  it("asks the browser again at the next visit, and follows its answer", () =>
+    withTool(OPTIONS, async (tool) => {
+      await standIn(tool, GAME);
+      await buttonOf(tool).click();
+      await says(tool, "✓ Six filters installed");
+      const empty = () =>
+        tool.page.evaluate(async (name) => {
+          const root = await window.navigator.storage.getDirectory();
+          const folder = await root.getDirectoryHandle(name);
+          for await (const key of folder.keys())
+            if (key.endsWith(".filter")) await folder.removeEntry(key);
+        }, GAME);
+      const idle = () =>
+        tool.guide.locator('button[aria-disabled="false"]').first().waitFor();
+
+      // The question is closed without an answer: nothing written, nothing said, the folder stays.
+      await tool.reload();
+      await standIn(tool, GAME);
+      await answers(tool, "prompt");
+      await empty();
+      const before = await tool.guide.innerText();
+      await tool.guide.getByRole("button", { name: UPDATE }).click();
+      await idle();
+      assert.deepEqual(await questions(tool), ASKED);
+      assert.deepEqual(await filtersIn(tool, GAME), {});
+      assert.equal(await tool.guide.innerText(), before);
+
+      // Granted: written, and the window never opens.
+      await answers(tool, "granted");
+      await buttonOf(tool).click();
+      await says(tool, "✓ Six filters installed");
+      assert.deepEqual(await questions(tool), ASKED);
+      assert.equal(await opened(tool), 0);
+
+      // Refused: nothing written, the folder forgotten for good.
+      await tool.reload();
+      await standIn(tool, GAME);
+      await answers(tool, "denied");
+      await empty();
+      await tool.guide.getByRole("button", { name: UPDATE }).click();
+      await tool.guide.getByRole("button", { name: INSTALL }).waitFor();
+      assert.deepEqual(await filtersIn(tool, GAME), {});
+      assert.equal(await opened(tool), 0);
+      await tool.reload();
+      await tool.guide.getByRole("button", { name: INSTALL }).waitFor();
+    }));
+
+  it("forgets for good a folder that is gone", () =>
+    withTool(
+      OPTIONS,
+      async (tool) => {
+        await standIn(tool, GAME);
+        await buttonOf(tool).click();
+        await says(tool, "✓ Six filters installed");
+        await tool.page.evaluate(async (name) => {
+          const root = await window.navigator.storage.getDirectory();
+          await root.removeEntry(name, { recursive: true });
+        }, GAME);
+        await buttonOf(tool).click();
+        await says(tool, "couldn’t be written in that folder");
+        await tool.reload();
+        // Time for the storage to answer.
+        await tool.page.waitForTimeout(500);
+        assert.equal(await buttonOf(tool).innerText(), INSTALL);
+      },
+      [/doesn’t read its filters in Path of Exile 2/],
+    ));
+
+  it("asks for the folder first, once, and writes the answers of the end", () =>
+    withTool(OPTIONS, async (tool) => {
+      await standIn(tool, GAME);
+      let release;
+      let loads = 0;
+      const held = new Promise((resolve) => (release = resolve));
+      await tool.page.route(BASE_FILES, async (route) => {
+        loads += 1;
+        await held;
+        await route.continue();
+      });
+      await buttonOf(tool).click();
+      await tool.guide.getByRole("button", { name: /^Building/ }).waitFor();
+      // The window opened before anything was loaded.
+      assert.equal(await opened(tool), 1);
+      assert.ok(loads > 0);
+      assert.equal(await buttonOf(tool).getAttribute("aria-disabled"), "true");
+      // A click on what is turned off: Playwright would wait for the button.
+      await buttonOf(tool).dispatchEvent("click");
+      await tool.pick("weapons", "bow");
+      release();
+      await says(tool, "✓ Six filters installed");
+      assert.equal(await opened(tool), 1);
+      for (const text of Object.values(await filtersIn(tool, GAME)))
+        assert.match(text, /^# Weapons: +bow/m);
+    }));
+
+  it("says nothing of an answer changed while the files are written", () =>
+    withTool(OPTIONS, async (tool) => {
+      await standIn(tool, GAME);
+      await tool.page.evaluate(() => {
+        window.counted = [];
+        window.goatcounter = { count: (visit) => window.counted.push(visit) };
+        const file = window.FileSystemFileHandle.prototype;
+        const { createWritable } = file;
+        const held = new Promise((resolve) => (window.release = resolve));
+        file.createWritable = async function (options) {
+          window.isWriting = true;
+          await held;
+          return createWritable.call(this, options);
+        };
+      });
+      await buttonOf(tool).click();
+      await tool.page.waitForFunction(() => window.isWriting);
+      const counted = () => tool.page.evaluate(() => window.counted.length);
+      assert.equal(await counted(), 0);
+      await tool.pick("weapons", "bow");
+      await tool.page.evaluate(() => window.release());
+      await tool.guide.getByRole("button", { name: UPDATE }).waitFor();
+      await tool.guide.locator('button[aria-disabled="false"]').waitFor();
+      assert.equal(await counted(), 1);
+      assert.equal(
+        await tool.guide.getByText("✓ Six filters installed").count(),
+        0,
+      );
+    }));
+
+  it("keeps what it says while another system is looked at", () =>
+    withTool(OPTIONS, async (tool) => {
+      await standIn(tool, GAME);
+      await buttonOf(tool).click();
+      await says(tool, "✓ Six filters installed");
+      await tool.pick("system", "mac");
+      assert.equal(await buttonOf(tool).count(), 0);
+      await tool.pick("system", "windows");
+      await says(tool, "✓ Six filters installed");
+    }));
 
   it("says when the files of NeverSink didn’t load", () =>
     withTool(
@@ -1786,14 +1979,19 @@ describe("the button that installs", () => {
         );
         await buttonOf(tool).click();
         await says(tool, "NeverSink’s files didn’t load");
-        assert.deepEqual(await filesIn(tool, GAME), {});
+        assert.deepEqual(await filtersIn(tool, GAME), {});
       },
       [/ERR_FAILED/, /dynamically imported module/],
     ));
 });
 
 describe("the keyboard", () => {
-  for (const [screen, options] of Object.entries({ COMPUTER, PHONE }))
+  const ON_WINDOWS = { ...COMPUTER, userAgent: WINDOWS };
+  for (const [screen, options] of Object.entries({
+    COMPUTER,
+    PHONE,
+    ON_WINDOWS,
+  }))
     it(`reaches every question and the guide, and shows where it is (${screen.toLowerCase()})`, () =>
       withTool(options, async (tool) => {
         await tool.page.locator("main").focus();
@@ -1811,7 +2009,15 @@ describe("the keyboard", () => {
         }
         assert.deepEqual(
           [...reached],
-          [...QUESTIONS, "Reset to defaults", "system", "Copy"],
+          [
+            ...QUESTIONS,
+            "Reset to defaults",
+            "system",
+            // The short guide keeps the path folded.
+            ...(options === ON_WINDOWS
+              ? ["Install in my game folder", "Or by hand"]
+              : ["Copy"]),
+          ],
         );
         assert.deepEqual(unseen, []);
       }));

@@ -242,8 +242,8 @@ html { scroll-padding-bottom: 90px; }
 .fs-folder-button { margin-top: var(--space-3); border-color: var(--color-accent); color: var(--color-accent); }
 #install .fs-folder-done { margin-top: var(--space-3); color: var(--color-accent); font-weight: 700; }
 #install .is-error { margin-top: var(--space-3); color: var(--color-error); }
-.fs-by-hand { margin-top: var(--space-6); }
-.fs-by-hand summary { width: fit-content; color: var(--color-accent); font-weight: 600; cursor: pointer; transition: color var(--time-hover); }
+.fs-by-hand { margin-top: var(--space-3); }
+.fs-by-hand summary { width: fit-content; color: var(--color-accent); font-weight: 600; line-height: var(--height-choice); cursor: pointer; transition: color var(--time-hover); }
 .fs-by-hand summary:hover { color: var(--color-text); }
 /* The card of the prompt for an AI agent: a phone has none, nor the game. */
 .fs-agent { position: relative; z-index: 1; display: none; max-width: 540px; margin-top: var(--space-8); }

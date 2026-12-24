@@ -259,9 +259,9 @@
         "update": "Update in my game folder",
         "done": "✓ Six filters installed",
         "next": "In the game: {menu}, press reload, then choose {file} to start",
-        "wrong": "Nothing was installed: this isn’t the folder of the game. Pick {folder}.",
+        "wrong": "Nothing was installed: the game doesn’t read its filters there. Pick {folder}.",
         "notWritten": "The filters couldn’t be written in that folder. Try again, or install them by hand below.",
-        "only": "Only the six filters are added there: nothing else is read or changed.",
+        "only": "Only the six filters are written there: nothing else is changed.",
         "byHand": "Or by hand"
       },
       "menu": "Options > Game > Item Filter",
