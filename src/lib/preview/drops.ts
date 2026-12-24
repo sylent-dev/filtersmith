@@ -321,7 +321,7 @@ export function previewOf(profile: Profile, theme: Theme): Preview {
   const others = examples.filter(
     (drop) => !profile.items.some((item) => isDrawnBy(item, drop)),
   );
-  // An item that is an example has its place already.
+  // Each example the items take off, drawn or counted, has left a place already.
   const added = Math.max(0, items.length - (examples.length - others.length));
   const givingWay = GIVING_WAY.filter((id) =>
     others.some((drop) => drop.id === id),

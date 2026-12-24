@@ -931,6 +931,7 @@ describe("the download", () => {
   };
   /** An item whose base a patch took away: no version of the table holds it. */
   const GONE = { bases: ["Patched Ring"], rarity: "rare" };
+  const PATCHED_BELT = { bases: ["Patched Belt"], rarity: "rare" };
   /** The scripts of NeverSink's files. */
   const BASE_FILES = /\/(\d-[a-z-]+)\.[^/]*\.js$/;
   const NOW = new Date(2026, 11, 24, 12);
@@ -1144,10 +1145,8 @@ describe("the download", () => {
 
   it("says what was left out on one line for each kind, however many there are", () =>
     withTool(COMPUTER, async (tool) => {
-      const gone = ["Ring", "Amulet", "Belt"].map((piece) => ({
-        bases: [`Patched ${piece}`],
-        rarity: "rare",
-      }));
+      // Two of one base are two items, as in the list.
+      const gone = [GONE, { ...GONE, rarity: "unique" }, PATCHED_BELT];
       for (const [count, words] of [
         [2, "Patched Ring and 1 other"],
         [3, "Patched Ring and 2 others"],
@@ -1165,10 +1164,15 @@ describe("the download", () => {
       }
     }));
 
-  /** What may come of a download: what makes it happen, what is said, the errors of the console. */
+  /**
+   * What may come of a download: what makes it happen, what is said, the errors of the console, and
+   * where the column may end on a low screen, when it is lower than the screen: a rule left out
+   * goes over it, accepted by the owner (docs/technical-choices.md, The preview).
+   */
   const OUTCOMES = {
-    "a download": { said: "✓ Downloaded" },
-    "names left out": {
+    "items left out": { said: "Items left out" },
+    "a rule left out too": {
+      end: 670,
       cause: (page) =>
         tamper(page, (text) => text.replaceAll('"Bows"', '"Longbows"')),
       said: "Rule left out",
@@ -1185,12 +1189,16 @@ describe("the download", () => {
     },
   };
 
-  for (const [what, { cause, said, errors }] of Object.entries(OUTCOMES))
+  for (const [what, { cause, said, errors, end }] of Object.entries(OUTCOMES))
     it(`keeps its place on a low screen and a phone after ${what}`, async () => {
+      // The least favourable: a bow, whose example is lower than the orb it leaves, counted under
+      // a name too long to have the count beside it.
       const items = [
         GONE,
-        { bases: ["Patched Belt"], rarity: "rare" },
-        ...FULL_PROFILE.items,
+        PATCHED_BELT,
+        { bases: ["Gemini Bow"], rarity: "rare" },
+        { bases: ["Chain Vestments", "Mail Vestments"], rarity: "rare" },
+        { bases: ["Omen of Chance"], rarity: "currency" },
       ];
       const after = (screen, measure) =>
         withTool(
@@ -1206,8 +1214,15 @@ describe("the download", () => {
         );
       const LOW = { width: 1280, height: 650 };
       await after({ viewport: LOW }, async (tool) => {
-        const { height } = await tool.preview.boundingBox();
-        assert.ok(height <= LOW.height, `the column is ${height} px high`);
+        // Held where it follows the page, not where it starts.
+        await tool.page.evaluate(() =>
+          window.scrollTo({ top: 1500, behavior: "instant" }),
+        );
+        await tool.page.waitForTimeout(100);
+        const { y, height } = await tool.preview.boundingBox();
+        assert.ok(y >= 0, `the column starts at ${y} px`);
+        const last = y + height;
+        assert.ok(last <= (end ?? LOW.height), `the column ends at ${last} px`);
       });
       await after(PHONE, async (tool) => {
         const { y } = await tool.download.boundingBox();

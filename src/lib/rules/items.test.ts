@@ -619,7 +619,7 @@ function generated(base: string, profile: Profile, theme: Theme): FilterFile {
 
 describe("the lines of the block of an item", () => {
   it("are read by the game in NeverSink's files, but the minimap icon", () => {
-    // His icons are never an orange moon: the player's items have it to themselves (specs.md, The
+    // His icons are never a red moon: the player's items have it to themselves (specs.md, The
     // look), and only the test in the game validates it.
     const shapes = shapesReadIn(
       Object.keys(version.files).map((severity) => parseFilter(read(severity))),

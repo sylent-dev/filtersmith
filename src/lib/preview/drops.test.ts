@@ -459,6 +459,10 @@ describe("the items of the player", () => {
     const bow = item("rare", "Gemini Bow");
     expect(ids(bow)).toEqual(without("build-weapon"));
     expect(ids(bow, omen)).toEqual(without("build-weapon", "useful-currency"));
+    // Also when the item is counted, not drawn.
+    expect(ids(bow, omen, staff)).toEqual(
+      without("build-weapon", "useful-currency"),
+    );
     const [divine, exalted] = ["Divine Orb", "Exalted Orb"].map((name) =>
       item("currency", name),
     );

@@ -13,6 +13,7 @@
     type DownloadFile,
   } from "../../lib/download";
   import { stepsOf } from "../../lib/install";
+  import { sameItem } from "../../lib/items/pasted";
   import type { Profile } from "../../lib/profile/profile";
   import { PACK_ARCHIVE, STAGES } from "../../lib/profile/stages";
   import { fill, piecesOf, type Piece } from "../../lib/text";
@@ -65,12 +66,19 @@
 
   /**
    * What the file was written without, one line for the rules and one for the items, however many
-   * there are: the first name, then how many others. The list of the items names each of them,
-   * with the reason.
+   * there are: the first name, then how many others. The list of the items names each of them with
+   * the reason, the header of each file each of its rules. The six filters of the pack leave out
+   * much the same: each name is said once.
    */
   function leftOutOf({ leftOut, itemsLeftOut }: DownloadFile): Piece[][] {
-    const rules = leftOut.map(({ name }) => name);
-    const items = itemsLeftOut.map(({ bases }) => bases.join(" / "));
+    const rules = [...new Set(leftOut.map(({ name }) => name))];
+    // By their rarity too, as in the list: two items of one base are two.
+    const items = itemsLeftOut
+      .filter(
+        (item, index) =>
+          itemsLeftOut.findIndex((one) => sameItem(one, item)) === index,
+      )
+      .map(({ bases }) => bases.join(" / "));
     return [
       ...lineOf(texts.leftOutRules, rules),
       ...lineOf(texts.leftOutItems, items),
@@ -79,8 +87,7 @@
 
   /** The line of these names, its names apart to be drawn in bold; none without a name. */
   function lineOf(line: string, names: string[]): Piece[][] {
-    // Each filter of the pack says its own.
-    const [first, ...others] = new Set(names);
+    const [first, ...others] = names;
     if (first === undefined) return [];
     const count =
       others.length === 1
