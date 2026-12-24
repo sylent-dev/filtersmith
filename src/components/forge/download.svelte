@@ -162,8 +162,8 @@
     onclick={() => download("stage")}
   >
     {texts.one}
+    <span class="file">{downloadNameOf("stage", profile)}</span>
   </button>
-  <span class="file">{downloadNameOf("stage", profile)}</span>
 </p>
 
 <style>
@@ -267,12 +267,10 @@
     text-align: center;
   }
 
-  /* 44 px to press with a finger, drawn as the one line of its words. */
+  /* Its words, then the name of its file: the room of a finger, and one outline around both. */
   .one button {
-    --around: 14px;
-
-    margin-block: calc(-1 * var(--around));
-    padding: var(--around) 0;
+    min-height: var(--height-choice);
+    padding: 0 var(--space-2);
     border: 0;
     background: none;
     color: var(--color-accent);
@@ -295,6 +293,7 @@
   .one .file {
     display: block;
     margin-top: var(--space-1);
+    font-weight: 400;
   }
 
   /* The foot of a phone stays low. */

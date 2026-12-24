@@ -1,6 +1,7 @@
 // Reads a ZIP archive, for the tests of the pack (src/lib/zip.test.ts, scripts/check-island.mjs):
 // written apart from what writes it, with the zlib of Node.js, from the directory at its end, as
-// the systems do. It throws for an archive whose parts don't agree.
+// the systems do. It throws for an archive whose parts don't agree, and for anything the oldest form
+// of the format doesn't have, which one tool or another refuses.
 import assert from "node:assert/strict";
 import { crc32, inflateRawSync } from "node:zlib";
 
@@ -19,6 +20,9 @@ export function readZip(archive: Uint8Array): ReadEntry[] {
   assert.equal(zip.readUInt16LE(end + 8), count);
   const start = zip.readUInt32LE(end + 16);
   assert.equal(start + zip.readUInt32LE(end + 12), end, "the directory");
+  assert.equal(zip.readUInt16LE(end + 4), 0, "one disk");
+  assert.equal(zip.readUInt16LE(end + 6), 0, "the directory on that disk");
+  assert.equal(zip.readUInt16LE(end + 20), 0, "no comment on the archive");
 
   const entries: ReadEntry[] = [];
   let line = start;
@@ -33,9 +37,16 @@ export function readZip(archive: Uint8Array): ReadEntry[] {
       zip.subarray(file + 4, file + 30),
       zip.subarray(line + 6, line + 32),
     );
-    // The system it comes from: another one than 0 would give the files its own rights, none.
-    assert.equal(zip.readUInt8(line + 5), 0);
+    // Its high byte is the system it comes from: a Unix would give the files its own rights, none.
+    assert.equal(zip.readUInt16LE(line + 4), 20, "written by the version 2.0");
+    assert.equal(zip.readUInt16LE(line + 6), 20, "read by the version 2.0");
+    assert.equal(zip.readUInt16LE(line + 8), 0, "no option");
     assert.equal(zip.readUInt16LE(line + 10), 8, "compressed");
+    assert.equal(zip.readUInt16LE(line + 30), 0, "nothing more on the file");
+    assert.equal(zip.readUInt16LE(line + 32), 0, "no comment on the file");
+    assert.equal(zip.readUInt16LE(line + 34), 0, "on the first disk");
+    assert.equal(zip.readUInt16LE(line + 36), 0, "nothing said of its content");
+    assert.equal(zip.readUInt32LE(line + 38), 0, "no right of its own");
     const nameLength = zip.readUInt16LE(line + 28);
     const name = zip.toString("utf8", line + 46, line + 46 + nameLength);
     const data = file + 30 + nameLength;

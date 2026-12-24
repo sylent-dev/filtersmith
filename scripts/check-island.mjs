@@ -478,6 +478,13 @@ describe("the preview", () => {
         // Before a download, then with what is said under the button.
         for (const download of [false, true]) {
           if (download) await tool.save();
+          // The column finds its middle again once the page is drawn.
+          await tool.page.evaluate(
+            () =>
+              new Promise((drawn) =>
+                requestAnimationFrame(() => requestAnimationFrame(drawn)),
+              ),
+          );
           for (const share of [0.3, 0.5, 0.7]) {
             await tool.page.evaluate((to) => {
               const { scrollHeight } = document.documentElement;
@@ -650,6 +657,26 @@ describe("the download", () => {
       assert.equal(await tool.download.innerText(), "Download your filters");
       assert.equal((await tool.save()).name, ARCHIVE);
       assert.equal(await tool.download.innerText(), "Download again");
+    }));
+
+  it("outlines the link of one filter without crossing what is around it", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.save();
+      const next = tool.result.getByRole("link", { name: "Now install them" });
+      await next.focus();
+      await tool.page.keyboard.press("Tab");
+      const { name, top } = await tool.page.evaluate(() => {
+        const link = document.activeElement;
+        const { outlineWidth, outlineOffset } = window.getComputedStyle(link);
+        const around = parseFloat(outlineWidth) + parseFloat(outlineOffset);
+        return {
+          name: link.innerText.replace(/\s+/g, " "),
+          top: link.getBoundingClientRect().top - around,
+        };
+      });
+      assert.equal(name, `Only the filter for where I play now ${NAMES[0]}`);
+      const { y, height } = await next.boundingBox();
+      assert.ok(y + height <= top, `${y + height} against ${top}`);
     }));
 
   for (const [what, button, name] of [
@@ -885,6 +912,8 @@ describe("the install guide", () => {
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
   const FIRST_FILE = "filtersmith-1-acts-1-to-3";
   const ZIP = "filtersmith-filters.zip";
+  const UNZIP_AGAIN =
+    "Updating? Unzip the newest one: its name may end in “(1)”.";
   const AGAIN = "Updating? Replace the old files when asked.";
   const ONE_AGAIN =
     "Updating? Delete the old file first: the new one may end in “(1)”.";
@@ -893,21 +922,21 @@ describe("the install guide", () => {
     withTool({ ...COMPUTER, userAgent: MAC }, async (tool) => {
       assert.deepEqual(await tool.chosen("system"), ["mac"]);
       assert.deepEqual(await tool.steps(), [
-        `Unzip Double-click ${ZIP}. Safari may have unzipped it already`,
+        `Unzip Double-click ${ZIP}. Safari may have unzipped it already ${UNZIP_AGAIN}`,
         "Open the folder In the game: Options > Game > Item Filter, then the folder button",
         `Drop the six files Into the folder that opens ${AGAIN}`,
         `Pick your filter Press reload, then choose ${FIRST_FILE} to start`,
       ]);
       await tool.pick("system", "windows");
       assert.deepEqual(await tool.steps(), [
-        `Unzip Right-click ${ZIP}, then Extract All`,
+        `Unzip Right-click ${ZIP}, then Extract All ${UNZIP_AGAIN}`,
         "Open the folder In the game: Options > Game > Item Filter, then the folder button",
         `Drop the six files Into the folder that opens. It didn’t? Paste this path in the file explorer ${WINDOWS_PATH} Copy ${AGAIN}`,
         `Pick your filter Press reload, then choose ${FIRST_FILE} to start`,
       ]);
       await tool.pick("system", "linux");
       assert.deepEqual(await tool.steps(), [
-        `Unzip Right-click ${ZIP}, then Extract`,
+        `Unzip Right-click ${ZIP}, then Extract ${UNZIP_AGAIN}`,
         `Open the folder In your Steam library, on Steam Deck too ${LINUX_PATH} Copy`,
         `Drop the six files Into that folder, next to the settings of the game ${AGAIN}`,
         `Pick your filter In the game: Options > Game > Item Filter, press reload, then choose ${FIRST_FILE} to start`,

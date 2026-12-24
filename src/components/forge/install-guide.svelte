@@ -117,8 +117,12 @@
               {/if}
             </button>
           {/if}
-          {#if step === "drop"}
-            <p class="again">{texts.again[downloaded]}</p>
+          {#if step === "unzip" || step === "drop"}
+            <p class="again">
+              {step === "unzip"
+                ? texts.again.unzip
+                : texts.again.drop[downloaded]}
+            </p>
           {/if}
         </li>
       {/each}

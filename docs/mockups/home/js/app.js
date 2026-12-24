@@ -69,7 +69,7 @@ const tool = () => `<form class="fs-questions" onsubmit="return false">
       <section class="fs-download" aria-labelledby="download">
         <button type="button" class="fs-cta" id="download"><span>${text.download}</span></button>
         <div class="fs-result" id="result" aria-live="polite"></div><p class="fs-file" id="zip">${text.downloadFile}</p></section>
-      <p class="fs-one"><button type="button" class="fs-link" id="one">${text.one}</button><br><span class="fs-file" id="one-file"></span></p>
+      <p class="fs-one"><button type="button" class="fs-link" id="one">${text.one}<br><span class="fs-file" id="one-file"></span></button></p>
     </aside>`;
 
 // A page or a state of the mock-up, by its address: the viewer moves its two frames together.

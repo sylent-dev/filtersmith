@@ -9,7 +9,12 @@ import { generateFilter, type GeneratedFilter } from "./generate";
 import { loadBaseTable, type BaseTable } from "./items/bases";
 import { themeOf, type Profile } from "./profile/profile";
 import type { Severity } from "./profile/severity";
-import { fileNameOf, PACK_ARCHIVE, packOf } from "./profile/stages";
+import {
+  fileNameOf,
+  PACK_ARCHIVE,
+  packOf,
+  type PackFile,
+} from "./profile/stages";
 import { zip } from "./zip";
 
 /** The two downloads of the page: the pack, or the filter of the stage alone. */
@@ -49,6 +54,15 @@ export interface Loaders {
 
 const LOADERS: Loaders = { base: loadBaseFile, table: loadBaseTable };
 
+/** The filters of a download, in the order of the stages. */
+function filesOf(
+  choice: Choice,
+  { stage, lootShift }: Profile,
+): readonly PackFile[] {
+  const pack = packOf(lootShift);
+  return choice === "pack" ? pack : pack.filter((file) => file.stage === stage);
+}
+
 /** Lets the browser draw the page and answer the player between two filters. */
 const breathe = () => new Promise((resolve) => setTimeout(resolve));
 
@@ -59,11 +73,14 @@ export async function buildDownload(
   date: Date,
   loaders: Loaders = LOADERS,
 ): Promise<Build> {
-  const files = packOf(profile.lootShift).filter(
-    ({ stage }) => choice === "pack" || stage === profile.stage,
-  );
+  let files: readonly PackFile[];
   let bases: string[];
   let table: BaseTable | undefined;
+  try {
+    files = filesOf(choice, profile);
+  } catch (cause) {
+    return { status: "not-built", cause };
+  }
   try {
     [bases, table] = await Promise.all([
       Promise.all(files.map(({ severity }) => loaders.base(severity))),

@@ -45,7 +45,7 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
    ✅ Say the language of your client. If it isn't English, tests 3 to 5 passed there: the items got the rows above, though the game shows them under other names.
 
 9. **The pack**: on the site, choose « Endgame », « Tier 6–10 », leave the other answers as they are, and press « Download your filters ». Follow the install guide of the page to its end, then open the list of the filters in the game.
-   ✅ The archive opens with the tool of your system, without a message, and holds six files. The list of the game shows the six names whole, or say where they are cut, in the order of their numbers, from `filtersmith-1-acts-1-to-3` to `filtersmith-6-maps-tier-15-up`; each loads without an error when it is picked. Then press « Download again » and follow the guide once more: the system asks to replace the files, and the list still shows six files of the pack.
+   ✅ The archive opens with the tool of your system, without a message, and holds six files. Before a release, open it on Windows too, with a right-click then Extract All: most players do. The list of the game shows the six names whole, or say where they are cut, in the order of their numbers, from `filtersmith-1-acts-1-to-3` to `filtersmith-6-maps-tier-15-up`; each loads without an error when it is picked. Then press « Download again » and follow the guide once more: the system asks to replace the files, and the list still shows six files of the pack.
 
 10. **Your own scenarios**: whatever else you want to try (a softer or a stricter file while you play, another kind of map, a boss, a theme kept for a whole session).
 

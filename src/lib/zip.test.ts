@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { readZip } from "../../scripts/read-zip";
 import { zip } from "./zip";
 
+// The clock of a player far from Greenwich, whose time is the one of the CI.
+process.env.TZ = "Asia/Tokyo";
+
 const date = new Date(2026, 11, 24, 21, 30, 9);
 
 describe("the archive", () => {

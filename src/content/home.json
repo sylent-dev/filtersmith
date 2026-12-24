@@ -214,8 +214,11 @@
         }
       },
       "again": {
-        "pack": "Updating? Replace the old files when asked.",
-        "stage": "Updating? Delete the old file first: the new one may end in “(1)”."
+        "unzip": "Updating? Unzip the newest one: its name may end in “(1)”.",
+        "drop": {
+          "pack": "Updating? Replace the old files when asked.",
+          "stage": "Updating? Delete the old file first: the new one may end in “(1)”."
+        }
       },
       "menu": "Options > Game > Item Filter",
       "copy": "Copy",

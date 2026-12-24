@@ -279,6 +279,15 @@ describe("a filter that can’t be given", () => {
     ).toEqual({ status: "not-loaded", cause });
   });
 
+  it("is one whose answers hold what no question gives", async () => {
+    const profile = profileOf({ lootShift: 0.5 });
+    for (const choice of ["pack", "stage"] as const)
+      expect(await buildDownload(choice, profile, date)).toEqual({
+        status: "not-built",
+        cause: expect.any(RangeError),
+      });
+  });
+
   it("is one that doesn’t read back as it was written", async () => {
     // A line end for the game, not for the parser (parser/write.ts).
     const base = async () => "# A comment\rShow\n";
