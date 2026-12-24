@@ -35,3 +35,22 @@ export function fill(
     .map((piece) => piece.text)
     .join("");
 }
+
+/** A part of a text: words alone, or the words of a link and its address. */
+export interface Part {
+  readonly text: string;
+  readonly href?: string;
+}
+
+/** A text cut at its links, each written `[its words](its address)`. */
+export function linksIn(text: string): Part[] {
+  // The two groups give the words and the address of a link between the texts around it.
+  const cut = text.split(/\[([^\]]+)\]\(([^)\s]+)\)/);
+  const parts: Part[] = [];
+  for (let index = 0; index < cut.length; index += 3) {
+    parts.push({ text: cut[index]! });
+    if (index + 1 < cut.length)
+      parts.push({ text: cut[index + 1]!, href: cut[index + 2]! });
+  }
+  return parts.filter((part) => part.text !== "");
+}

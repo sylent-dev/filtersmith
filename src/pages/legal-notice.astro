@@ -1,11 +1,16 @@
 ---
 // The legal notice, one column in the look of the one of Exile Market (docs/branding.md,
-// Principles). Its texts are in src/content/legal.json, still placeholders: the words of the mock-up
-// (docs/mockups/home/js/legal.js) come at step 10c, with the visit counter they speak of.
+// Principles). Its texts are in src/content/legal.json.
+import { bugs } from "../../package.json";
+import ExternalLink from "../components/external-link.astro";
 import OutlineButton from "../components/outline-button.astro";
 import page from "../content/legal.json";
 import SiteLayout from "../layouts/site-layout.astro";
+import neversink from "../lib/base/version.json";
+import { fill, linksIn } from "../lib/text";
 import { href } from "../lib/url";
+
+const addresses = { issues: bugs.url, neversink: neversink.repository };
 ---
 
 <SiteLayout title={page.title} description={page.description}>
@@ -18,7 +23,11 @@ import { href } from "../lib/url";
         <section>
           <h2>{heading}</h2>
           {lines.map((line) => (
-            <p>{line}</p>
+            <p>
+              {linksIn(fill(line, addresses)).map(({ text, href: to }) =>
+                to ? <ExternalLink href={to}>{text}</ExternalLink> : text,
+              )}
+            </p>
           ))}
         </section>
       ))}

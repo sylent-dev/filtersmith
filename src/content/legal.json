@@ -1,18 +1,49 @@
 {
-  "$comment": "The legal notice (in France, article 6 of the LCEN, which applies to a French publisher whatever the language of the site): the publisher and the host. Fill it from specs.md (Contact details and legal information) and record the accepted risks in docs/external-services.md.",
+  "$comment": "The legal notice (in France, article 1-1 of the LCEN, which applies to a French publisher whatever the language of the site), in the words settled with the owner (specs.md, Contact details and legal information). A link is written [its words](its address); {issues} and {neversink} are the addresses of the two repositories, read from their own files.",
   "title": "Legal notice",
-  "description": "The publisher and the host of the site.",
+  "description": "Who publishes and hosts Filtersmith, what the site counts, and its credits.",
   "home": "Back to the home page",
   "sections": [
     {
       "heading": "Publisher",
-      "lines": ["Name or company name", "Status, SIRET", "Email address"]
+      "lines": [
+        "Sylent, sole trader",
+        "8 Place Roger Salengro, 31000 Toulouse, France",
+        "SIRET 894 104 132 00028",
+        "Director of publication: Sylent",
+        "A problem with the site or with a filter? [Open an issue on GitHub]({issues})."
+      ]
     },
     {
-      "heading": "Hosting",
+      "heading": "Host",
       "lines": [
         "GitHub, Inc. (GitHub Pages)",
-        "88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States"
+        "88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, United States",
+        "+1 877 448 4820"
+      ]
+    },
+    {
+      "heading": "Personal data",
+      "lines": [
+        "Your answers and the items you paste stay in your browser, on this device. They are never sent. “Reset to defaults” puts the suggested answers back in their place.",
+        "The site counts its visits and its downloads with GoatCounter, without a cookie and without storing anything in your browser: pages, source of the visit, browser, system, screen size, country, language. The counts are anonymous and hosted by GoatCounter. [Read its privacy policy](https://www.goatcounter.com/help/privacy).",
+        "GitHub, which hosts the site, logs the IP address of each visitor for security purposes. [Read its privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).",
+        "The publisher holds nothing that tells who you are. For a question about your data, [open an issue on GitHub]({issues}); you can also complain to the [CNIL](https://www.cnil.fr/en), the French data protection authority."
+      ]
+    },
+    {
+      "heading": "Credits",
+      "lines": [
+        "The filters are built on [NeverSink’s loot filter for PoE2]({neversink}), © 2026 NeverSink, under the [MIT licence]({neversink}/blob/main/LICENSE).",
+        "The names of the items come from [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), © 2020 Alexander Drozdov, under the MIT licence.",
+        "Manrope and Alegreya SC, under the SIL Open Font License."
+      ]
+    },
+    {
+      "heading": "Trademarks",
+      "lines": [
+        "Path of Exile is a trademark of Grinding Gear Games, and the images of the game belong to them.",
+        "Filtersmith isn’t affiliated with or endorsed by Grinding Gear Games or NeverSink in any way."
       ]
     }
   ]

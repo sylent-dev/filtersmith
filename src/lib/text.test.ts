@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fill, piecesOf } from "./text";
+import { fill, linksIn, piecesOf } from "./text";
 
 describe("fill", () => {
   it("replaces every name in braces", () => {
@@ -28,5 +28,28 @@ describe("piecesOf", () => {
       { text: "two", replaced: true },
     ]);
     expect(piecesOf("Plain", {})).toEqual([{ text: "Plain", replaced: false }]);
+  });
+});
+
+describe("linksIn", () => {
+  it("cuts the text at its links, with their address", () => {
+    expect(
+      linksIn("Read [this](https://a.b/c), or [that](https://d.e)."),
+    ).toEqual([
+      { text: "Read " },
+      { text: "this", href: "https://a.b/c" },
+      { text: ", or " },
+      { text: "that", href: "https://d.e" },
+      { text: "." },
+    ]);
+    expect(linksIn("[Alone](https://a.b)")).toEqual([
+      { text: "Alone", href: "https://a.b" },
+    ]);
+  });
+
+  it("leaves a text without a link as it is", () => {
+    expect(linksIn("GitHub, Inc. (GitHub Pages) [1]")).toEqual([
+      { text: "GitHub, Inc. (GitHub Pages) [1]" },
+    ]);
   });
 });
