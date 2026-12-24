@@ -78,6 +78,12 @@ export interface Preview {
 export const ITEMS_DRAWN = 2;
 
 /**
+ * The examples whose place the items of the player take, in this order, so that the preview keeps
+ * its height: no answer changes them, and the Divine Orb has the look of the items.
+ */
+const GIVING_WAY: readonly ExampleId[] = ["useful-currency", "major-currency"];
+
+/**
  * The size of a label whose block writes none (NeverSink's ordinary gear): the one of the mock-up,
  * since the reference of the game doesn't say which it takes.
  */
@@ -310,6 +316,16 @@ export function previewOf(profile: Profile, theme: Theme): Preview {
   );
 
   const items = profile.items.slice(-ITEMS_DRAWN).reverse();
+  // An item of the player stands out whatever the examples say of its base: the same drop would be
+  // there twice, or said hidden.
+  const others = examples.filter(
+    (drop) => !profile.items.some((item) => isDrawnBy(item, drop)),
+  );
+  // An item that is an example has its place already.
+  const added = Math.max(0, items.length - (examples.length - others.length));
+  const givingWay = GIVING_WAY.filter((id) =>
+    others.some((drop) => drop.id === id),
+  ).slice(0, added);
   return {
     items: items.map((item, index) => ({
       id: `item-${index}`,
@@ -320,11 +336,7 @@ export function previewOf(profile: Profile, theme: Theme): Preview {
       hidden: false,
     })),
     moreItems: profile.items.length - items.length,
-    // An item of the player stands out whatever the examples say of its base: the same drop would
-    // be there twice, or said hidden.
-    examples: examples.filter(
-      (drop) => !profile.items.some((item) => isDrawnBy(item, drop)),
-    ),
+    examples: others.filter(({ id }) => !givingWay.includes(id)),
   };
 }
 

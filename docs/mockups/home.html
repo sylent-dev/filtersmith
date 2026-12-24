@@ -7,7 +7,8 @@
 <!--
   The viewer of the home page: home-site.html in a phone frame (360 px) and a desktop frame
   (1280 px) side by side, with the list of the states of the page, and one control per open decision (none
-  now). The address keeps the language and the state.
+  now), and the height of the computer screen, with what the preview and the download take of it. The
+  address keeps every choice.
   Serve the repository root without cache, on the port of the project (docs/technical-choices.md):
     python3 docs/mockups/serve.py 8747
   then open http://127.0.0.1:8747/docs/mockups/home.html
@@ -25,22 +26,39 @@
   .frames { display: flex; gap: 24px; padding: 10px 16px 24px; align-items: flex-start; overflow-x: auto; }
   figure { margin: 0; flex: none; }
   figcaption { margin-bottom: 6px; color: #adb5bd; font-size: 12px; }
-  iframe { display: block; border: 0; background: #111; box-shadow: 0 8px 30px #0006; height: max(640px, calc(100vh - 170px)); }
+  iframe { display: block; border: 0; background: #111; box-shadow: 0 8px 30px #0006; height: max(640px, calc(100vh - 230px)); }
+  figcaption b { color: #ff9d8a; } figcaption b.fits { color: #9be0a4; }
 </style>
 </head>
 <body>
 <nav id="tabs"></nav>
 <div class="frames">
-  <figure><figcaption>Desktop, 1280 px</figcaption><iframe id="desktop" title="Desktop" width="1280"></iframe></figure>
-  <figure><figcaption>Phone, 360 px</figcaption><iframe id="phone" title="Phone" width="360"></iframe></figure>
+  <figure><figcaption>Desktop, 1280 px <span id="desktop-says"></span></figcaption><iframe id="desktop" title="Desktop" width="1280"></iframe></figure>
+  <figure><figcaption>Phone, 360 px <span id="phone-says"></span></figcaption><iframe id="phone" title="Phone" width="360"></iframe></figure>
 </div>
 <script src="home/js/states.js"></script>
 <script>
   const frames = [document.getElementById("desktop"), document.getElementById("phone")];
   const params = new URLSearchParams(location.search);
-  const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en", state: params.get("state") in STATES ? params.get("state") : "answers" };
+  // What the browser leaves of the screen of a computer: a laptop of 768 px, the same with more bars, a large screen.
+  const SCREENS = ["590", "650", "720", "900"];
+  const tabs = (name, label, values) => `<span class="group"><span>${label}</span>${Object.entries(values).map(([value, words]) => `<button type="button" data-name="${name}" data-value="${value}" aria-pressed="${chosen[name] === value}">${words}</button>`).join("")}</span>`;
+  const say = () => {
+    for (const frame of frames) {
+      const measure = frame.contentWindow.measure?.();
+      const says = document.getElementById(`${frame.id}-says`);
+      if (!measure) { says.textContent = ""; continue; }
+      const { phone, takes, screen } = measure;
+      const over = takes - screen;
+      says.innerHTML = phone ? `· the foot takes <b class="fits">${takes} px</b>, ${Math.round((takes / screen) * 100)} % of the screen` : `· the preview and the download take <b class="${over > 0 ? "" : "fits"}">${takes} px of ${screen}${over > 0 ? `: ${over} px are cut` : ""}</b>`;
+    }
+  };
+  setInterval(say, 300);
+  const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en", state: params.get("state") in STATES ? params.get("state") : "answers", screen: SCREENS.includes(params.get("screen")) ? params.get("screen") : "650" };
   const draw = () => {
     document.getElementById("tabs").innerHTML = `<label class="group"><span>State of the page</span><select id="state">${Object.entries(STATES).map(([key, { label }]) => `<option value="${key}"${key === chosen.state ? " selected" : ""}>${label}</option>`).join("")}</select></label><a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">The page alone, full screen</a><a href="brand.html">The icon and the preview card</a>`;
+    document.getElementById("tabs").insertAdjacentHTML("beforeend", tabs("screen", "Height of the computer screen", Object.fromEntries(SCREENS.map((height) => [height, `${height} px`]))));
+    frames[0].style.height = `${chosen.screen}px`;
     history.replaceState(null, "", "?" + new URLSearchParams(chosen));
   };
   // The page calls this when its own EN / FR is used, so that the two frames change together.
@@ -55,6 +73,13 @@
     for (const frame of frames) frame.contentWindow.setState("state", value);
     draw();
   };
+  document.addEventListener("click", ({ target }) => {
+    const { name, value } = target.dataset ?? {};
+    if (!name) return;
+    chosen[name] = value;
+    draw();
+    document.querySelector(`[data-name="${name}"][data-value="${value}"]`).focus();
+  });
   document.addEventListener("change", ({ target }) => {
     if (target.id !== "state") return;
     window.showState(target.value);

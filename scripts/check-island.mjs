@@ -33,6 +33,14 @@ const FULL_PROFILE = {
   ],
 };
 
+/** More items than the preview draws, the two last with the longest names it draws in full. */
+const MANY_ITEMS = [
+  { bases: ["Omen of Chance"], rarity: "currency" },
+  { bases: ["Sapphire Ring"], rarity: "rare" },
+  { bases: ["Gothic Quarterstaff"], rarity: "rare" },
+  { bases: ["Chain Vestments", "Mail Vestments"], rarity: "rare" },
+];
+
 /** The longest names a build gives the preview, the word « hidden » beside them. */
 const LONG_NAMES = {
   stage: "maps-tier-15-up",
@@ -477,7 +485,8 @@ describe("the preview", () => {
   for (const width of [320, 1000])
     it(`holds the longest names in its frame, ${width} px wide`, () =>
       withTool({ viewport: { width, height: 800 } }, async (tool) => {
-        for (const profile of [LONG_NAMES, FULL_PROFILE]) {
+        const counted = { ...FULL_PROFILE, items: MANY_ITEMS };
+        for (const profile of [LONG_NAMES, FULL_PROFILE, counted]) {
           await tool.comeBackWith(profile);
           const out = await tool.preview.locator("ul").evaluate((list) => {
             const frame = list.getBoundingClientRect();
@@ -496,6 +505,16 @@ describe("the preview", () => {
           });
           assert.deepEqual(out, []);
         }
+        // The count of the other items doesn't shrink the name it is beside.
+        const [last] = await tool.drops();
+        assert.match(last, /^Chain Vestments \/ Mail Vestments yours$/);
+        const label = tool.preview.locator("li .label").nth(1);
+        const beside = tool.preview.locator("li", { hasText: "+ 2 other" });
+        assert.equal(await beside.count(), 1);
+        const size = await label.evaluate((name) =>
+          parseFloat(window.getComputedStyle(name).fontSize),
+        );
+        assert.ok(size > 9, `${size} px`);
       }));
 
   for (const [screen, viewport] of Object.entries({
@@ -506,10 +525,9 @@ describe("the preview", () => {
       withTool({ viewport }, async (tool) => {
         await tool.comeBackWith(FULL_PROFILE);
         const drops = await tool.drops();
-        assert.deepEqual(drops.slice(0, 3), [
+        assert.deepEqual(drops.slice(0, 2), [
           "Chain Vestments / Mail Vestments yours",
-          "Omen of Chance yours",
-          "+ 1 more of yours",
+          "Omen of Chance yours + 1 other item",
         ]);
         // Before a download, then with what is said under the button.
         for (const download of [false, true]) {
@@ -603,7 +621,7 @@ describe("the items of the player", () => {
       );
       const drops = await tool.drops();
       assert.match(drops[0], /^Rune\w+ .+ yours$/);
-      assert.equal(drops[2], "+ 1 more of yours");
+      assert.match(drops[1], / yours \+ 1 other item$/);
       const { items: kept } = await tool.kept();
       assert.equal(kept.length, 3);
       assert.deepEqual(kept[0], {
@@ -849,7 +867,7 @@ describe("the items of the player", () => {
       assert.deepEqual((await tool.drops()).slice(0, 3), [
         "Chain Vestments yours",
         "Gemini Bow yours",
-        "Divine Orb",
+        "Imperial Greathelm exceptional",
       ]);
     }));
 
@@ -1118,11 +1136,85 @@ describe("the download", () => {
       assert.deepEqual(
         await tool.result.getByRole("listitem").allInnerTexts(),
         [
-          "The rule on Bows couldn’t be written: NeverSink’s base no longer names them.",
-          "Patched Ring was left out of your items: Filtersmith no longer knows its base.",
+          "Rule left out: Bows, gone from NeverSink’s base",
+          "Items left out: Patched Ring",
         ],
       );
     }));
+
+  it("says what was left out on one line for each kind, however many there are", () =>
+    withTool(COMPUTER, async (tool) => {
+      const gone = ["Ring", "Amulet", "Belt"].map((piece) => ({
+        bases: [`Patched ${piece}`],
+        rarity: "rare",
+      }));
+      for (const [count, words] of [
+        [2, "Patched Ring and 1 other"],
+        [3, "Patched Ring and 2 others"],
+      ]) {
+        await tool.comeBackWith({ ...BUILD, items: gone.slice(0, count) });
+        await tool.save();
+        const lines = tool.result.getByRole("listitem");
+        assert.deepEqual(await lines.allInnerTexts(), [
+          `Items left out: ${words}`,
+        ]);
+        assert.deepEqual(
+          await lines.locator("b").allInnerTexts(),
+          words.split(" and "),
+        );
+      }
+    }));
+
+  /** What may come of a download: what makes it happen, what is said, the errors of the console. */
+  const OUTCOMES = {
+    "a download": { said: "✓ Downloaded" },
+    "names left out": {
+      cause: (page) =>
+        tamper(page, (text) => text.replaceAll('"Bows"', '"Longbows"')),
+      said: "Rule left out",
+    },
+    "files not loaded": {
+      cause: (page) => page.route(BASE_FILES, (route) => route.abort()),
+      said: "then reload the page",
+      errors: [/ERR_FAILED/, /dynamically imported module/],
+    },
+    "files not built": {
+      cause: (page) => tamper(page, (text) => text.replace("#", "#\\r")),
+      said: "this is a bug of Filtersmith",
+      errors: [/the file isn't given/],
+    },
+  };
+
+  for (const [what, { cause, said, errors }] of Object.entries(OUTCOMES))
+    it(`keeps its place on a low screen and a phone after ${what}`, async () => {
+      const items = [
+        GONE,
+        { bases: ["Patched Belt"], rarity: "rare" },
+        ...FULL_PROFILE.items,
+      ];
+      const after = (screen, measure) =>
+        withTool(
+          screen,
+          async (tool) => {
+            await cause?.(tool.page);
+            await tool.comeBackWith({ ...FULL_PROFILE, items });
+            await tool.download.click();
+            await tool.result.getByText(said).waitFor();
+            await measure(tool);
+          },
+          errors,
+        );
+      const LOW = { width: 1280, height: 650 };
+      await after({ viewport: LOW }, async (tool) => {
+        const { height } = await tool.preview.boundingBox();
+        assert.ok(height <= LOW.height, `the column is ${height} px high`);
+      });
+      await after(PHONE, async (tool) => {
+        const { y } = await tool.download.boundingBox();
+        const foot = PHONE.viewport.height - y;
+        assert.ok(foot < 210, `the foot is ${foot} px high`);
+      });
+    });
 
   it("tries again when the base didn’t load, then works without a network", () =>
     withTool(

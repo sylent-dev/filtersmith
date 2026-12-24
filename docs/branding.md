@@ -73,6 +73,8 @@ Decided by the owner on 2026-12-23, on the states of the page (step 7b-1; the li
 - **What happens to the download is said under its button**, never between it and the preview: white for what is done, cream and bold for what comes next, `--color-error` for a failure; the names left out in a box of small text with a cream line on its left, as the card of the loot level.
 - **A failure turns the big button into « Try again »**, rather than a second button beside one turned off.
 - **Under the button, the name of the archive and « 6 filters », without its size**; and after one filter alone, the button stays « Download your filters », since it gives the pack (owner, 2026-12-24).
+- **With items, the preview keeps its height** (owner, 2026-12-24, step 10e-2): they take the place of the Exalted Orb, then of the Divine Orb, on every screen, and the count of the others, « + 2 other items », is beside the last one, or under it when its name is too long for both. « Other items », not « more »: beside « Omen of Chance », « + 2 more » read as two more of them.
+- **The names left out are said on one line for the rules and one for the items**, the names in white and bold: « Items left out: **Patched Ring** and **2 others** »; **the failure of the files starts with its cause**, since « Try again » says that nothing was built (owner, 2026-12-24).
 - **At the foot of a phone, the messages are short**: no name of a file, one line each, on a full background, so that the page doesn’t show through.
 - **« Welcome back » is one line in cream above the first title**, without a box.
 - **Without JavaScript, the message takes the place of the questions**, on `--color-surface`, with a cream line on its left.
@@ -240,6 +242,7 @@ Decided with the owner on 2026-12-18:
 - **« Forget my answers »** (2026-12-23): a player doesn't know what it does. **« Reset to defaults » beside the first title**, shown once an answer has changed, with « Undo » after it: taken off the same day, its wording liked; it went after the items.
 - **The beiges Sand** `#e0c9a6`, **Gold** `#d8b67e` **and Clay** `#cfae92`, **the shards of Exile Market and its square grid** (2026-12-23).
 - **« Try again » beside the download button turned off**, “Now install them: 4 steps, just below ↓” and the name of the file at the foot of a phone (2026-12-23): one dead button, and a foot that took a third of the screen.
+- **With items on a low screen** (2026-12-24): every drop kept but smaller, hard to read; the names left out folded behind « 4 names left out », which hides a warning behind a click, or a sentence each, 854 px for a screen of 650.
 - **Three icons** (2026-12-23): the logo as it is (its edges fall between two pixels at 16 px), its three labels tuned to the grid (the hidden one is a grey spot at 16 px), and the same in black on cream.
 - **Two preview cards** (2026-12-23): the one of Exile Market with the logo and the honeycomb, which doesn't say what the tool does, and the name with Saitha's Spear behind it.
 - **Ten themes of the filter** (2026-12-19), kept on the page of the themes and in the backlog for later: slate, moss (normal); ember, frost, royal velvet (high); neon, inferno, signal (explosive); abyss, phosphor (fun). The owner preferred dark fantasy, ink and vellum and grimoire; each theme kept costs its test in the game.
