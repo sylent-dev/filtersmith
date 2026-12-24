@@ -8,6 +8,7 @@ const STATES = {
   folder: inFolder("install in the game folder", "ready"),
   folderDone: inFolder("installed", "done"),
   folderWrong: inFolder("another folder picked", "wrong"),
+  folderFailed: inFolder("the folder refuses the files", "failed"),
   folderKnown: inFolder("back later, to update", "known"),
   legal: { label: "The legal notice (the other page)", moment: { legal: true } },
   notFound: { label: "The not-found page", moment: { notFound: true } },

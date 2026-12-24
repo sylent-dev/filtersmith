@@ -238,23 +238,29 @@ html { scroll-padding-bottom: 90px; }
 .fs-path code { flex: 1; padding: var(--space-3); font: 500 var(--size-small)/var(--line-body) var(--font-code); }
 .fs-path span { display: grid; place-items: center; min-width: 74px; padding: 0 var(--space-3); background: var(--color-surface); color: var(--color-text); font: 700 var(--size-small)/1 var(--font-text); }
 
-/* Open decisions (js/folder.js): the button that installs, and the prompt for an AI agent. */
-.fs-folder { margin-top: var(--space-8); }
-.fs-folder h3 { font: 700 var(--size-step)/var(--line-heading) var(--font-text); letter-spacing: var(--tracking-title); }
-.fs-folder p { max-width: 56ch; margin-top: var(--space-1); color: var(--color-text-weak); }
-.fs-folder b { color: var(--color-text); font-weight: 600; }
-.fs-folder .fs-again { margin-top: var(--space-3); }
+/* The button that installs, the first of two steps, and the four by hand, folded (js/folder.js). */
 .fs-folder-button { margin-top: var(--space-3); border-color: var(--color-accent); color: var(--color-accent); }
 #install .fs-folder-done { margin-top: var(--space-3); color: var(--color-accent); font-weight: 700; }
-#install .is-error { margin-top: var(--space-3); }
-.fs-by-hand { margin-top: var(--space-12); color: var(--color-text-weak); font: 600 var(--size-answer)/var(--line-heading) var(--font-text); }
-#folder-side .fs-folder-button { width: 100%; margin-top: 0; }
-#folder-side p { margin-top: var(--space-2); }
-.fs-agent { margin-top: var(--space-6); font-size: var(--size-label); }
-.fs-agent summary { width: fit-content; color: var(--color-accent); font-weight: 600; cursor: pointer; }
-.fs-agent summary:hover { color: var(--color-text); }
-.fs-agent > p { max-width: 56ch; margin-top: var(--space-3); color: var(--color-text-weak); }
-.fs-agent pre { max-width: 640px; margin: var(--space-3) 0; padding: var(--space-3); border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text-soft); font: 500 var(--size-small)/var(--line-body) var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; }
+#install .is-error { margin-top: var(--space-3); color: var(--color-error); }
+.fs-by-hand { margin-top: var(--space-6); }
+.fs-by-hand summary { width: fit-content; color: var(--color-accent); font-weight: 600; cursor: pointer; transition: color var(--time-hover); }
+.fs-by-hand summary:hover { color: var(--color-text); }
+/* The card of the prompt for an AI agent: a phone has none, nor the game. */
+.fs-agent { position: relative; z-index: 1; display: none; max-width: 540px; margin-top: var(--space-8); }
+.fs-agent h3 { padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-bottom: 0; background: var(--color-surface); font: 700 var(--size-answer)/var(--line-heading) var(--font-text); }
+.fs-agent-copy { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text-soft); text-align: left; cursor: pointer; transition: border-color var(--time-hover); }
+.fs-agent-copy:hover { border-color: var(--color-accent); }
+.fs-agent-start { display: block; max-height: 104px; overflow: hidden; padding: var(--space-3) 130px var(--space-3) var(--space-4); font: 500 var(--size-small)/var(--line-body) var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; mask-image: linear-gradient(#000 35%, transparent); }
+.fs-agent.is-whole .fs-agent-start { max-height: none; mask-image: none; }
+.fs-agent-says { position: absolute; top: var(--space-3); right: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--color-surface); color: var(--color-text); font: 700 var(--size-small)/1.2 var(--font-text); }
+.fs-agent p { display: flex; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-2); color: var(--color-text-weak); font-size: var(--size-label); }
+.fs-agent p .fs-link { white-space: nowrap; }
+.fs-window { width: min(680px, 100% - 2 * var(--gutter)); max-height: 85vh; padding: var(--space-5); border: 1px solid var(--color-accent); background: var(--color-background); color: var(--color-text); }
+.fs-window::backdrop { background: rgb(0 0 0 / 75%); }
+.fs-window pre { margin: 0; color: var(--color-text-soft); font: 500 var(--size-small)/var(--line-body) var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; }
+.fs-window div { display: flex; justify-content: flex-end; gap: var(--space-3); margin-top: var(--space-4); }
+.fs-window .fs-folder-button { margin-top: 0; }
+@media (width >= 1000px) { .fs-agent { display: block; } }
 
 /* The footer of Exile Market: its headings on a blade with a cut corner. */
 .fs-footer { position: relative; isolation: isolate; overflow: clip; padding: var(--space-10) 0 var(--space-8); color: var(--color-text-weak); font-size: var(--size-label); }

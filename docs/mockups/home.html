@@ -6,8 +6,8 @@
 <title>Filtersmith · mock-up of the home page</title>
 <!--
   The viewer of the home page: home-site.html in a phone frame (360 px) and a desktop frame
-  (1280 px) side by side, with the list of the states of the page, and one control per open decision (where the
-  button that installs goes, where the prompt for an AI agent goes), and the height of the computer screen, with what the preview and the download take of it. The
+  (1280 px) side by side, with the list of the states of the page, and one control per open decision (the
+  card of the prompt for an AI agent), and the height of the computer screen, with what the preview and the download take of it. The
   address keeps every choice.
   Serve the repository root without cache, on the port of the project (docs/technical-choices.md):
     python3 docs/mockups/serve.py 8747
@@ -42,11 +42,7 @@
   const params = new URLSearchParams(location.search);
   // What the browser leaves of the screen of a computer: a laptop of 768 px, the same with more bars, a large screen.
   const SCREENS = ["590", "650", "720", "900"];
-  const OPTIONS = {
-    button: ["Install button (Windows)", { 1: "1 · over the four steps", 2: "2 · two steps, the rest folded", 3: "3 · under the download" }],
-    prompt: ["AI prompt", { 4: "4 · under the steps", 5: "5 · under the systems" }],
-  };
-  const option = (name) => params.get(name) in OPTIONS[name][1] ? params.get(name) : Object.keys(OPTIONS[name][1])[0];
+  const PROMPTS = { 6: "6 · the rest unfolds in place", 7: "7 · the rest in a window" };
   const tabs = (name, label, values) => `<span class="group"><span>${label}</span>${Object.entries(values).map(([value, words]) => `<button type="button" data-name="${name}" data-value="${value}" aria-pressed="${chosen[name] === value}">${words}</button>`).join("")}</span>`;
   const say = () => {
     for (const frame of frames) {
@@ -59,11 +55,11 @@
     }
   };
   setInterval(say, 300);
-  const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en", state: params.get("state") in STATES ? params.get("state") : "folder", button: option("button"), prompt: option("prompt"), screen: SCREENS.includes(params.get("screen")) ? params.get("screen") : "650" };
+  const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en", state: params.get("state") in STATES ? params.get("state") : "folder", prompt: params.get("prompt") in PROMPTS ? params.get("prompt") : "6", screen: SCREENS.includes(params.get("screen")) ? params.get("screen") : "650" };
   const draw = () => {
     document.getElementById("tabs").innerHTML = `<label class="group"><span>State of the page</span><select id="state">${Object.entries(STATES).map(([key, { label }]) => `<option value="${key}"${key === chosen.state ? " selected" : ""}>${label}</option>`).join("")}</select></label><a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">The page alone, full screen</a><a href="brand.html">The icon and the preview card</a>`;
     document.getElementById("tabs").insertAdjacentHTML("beforeend", tabs("screen", "Height of the computer screen", Object.fromEntries(SCREENS.map((height) => [height, `${height} px`]))));
-    for (const [name, [label, values]] of Object.entries(OPTIONS)) document.getElementById("tabs").insertAdjacentHTML("beforeend", tabs(name, label, values));
+    document.getElementById("tabs").insertAdjacentHTML("beforeend", tabs("prompt", "Card of the AI prompt", PROMPTS));
     frames[0].style.height = `${chosen.screen}px`;
     history.replaceState(null, "", "?" + new URLSearchParams(chosen));
   };
@@ -83,7 +79,7 @@
     const { name, value } = target.dataset ?? {};
     if (!name) return;
     chosen[name] = value;
-    if (name in OPTIONS) for (const frame of frames) frame.contentWindow.setOption(name, value);
+    if (name === "prompt") for (const frame of frames) frame.contentWindow.setOption(name, value);
     draw();
     document.querySelector(`[data-name="${name}"][data-value="${value}"]`).focus();
   });

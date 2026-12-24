@@ -117,7 +117,6 @@ const showSystem = (chosen) => {
   system = chosen;
   $(`input[name=system][value=${system}]`).checked = true;
   $("#steps").innerHTML = guide();
-  drawFolderSide();
   nameFile();
 };
 
