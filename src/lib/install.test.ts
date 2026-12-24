@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FOLDERS, foldersIn, SYSTEMS, systemOf } from "./install";
+import { FOLDERS, foldersIn, stepsOf, SYSTEMS, systemOf } from "./install";
 
 describe("systemOf", () => {
   const BROWSERS = [
@@ -28,6 +28,13 @@ describe("systemOf", () => {
 
   it.each(BROWSERS)("shows the guide of %s for « %s »", (system, agent) => {
     expect(systemOf(agent)).toBe(system);
+  });
+});
+
+describe("the steps of the guide", () => {
+  it("unzip the pack first, and one filter alone never", () => {
+    expect(stepsOf("pack")).toEqual(["unzip", "open", "drop", "pick"]);
+    expect(stepsOf("stage")).toEqual(["open", "drop", "pick"]);
   });
 });
 

@@ -3,11 +3,14 @@
 /** How long the browser has to take the file before its address is let go, in milliseconds. */
 const KEPT = 60_000;
 
-/** Saves a text in UTF-8 under a name, in the folder of the downloads. */
-export function saveFile(name: string, text: string): void {
+/** Saves bytes, or a text in UTF-8, under a name, in the folder of the downloads. */
+export function saveFile(
+  name: string,
+  content: string | Uint8Array<ArrayBuffer>,
+): void {
   // Neither text nor a type of its own: a browser shows a text instead of saving it, or adds
-  // « .txt » to its name.
-  const blob = new Blob([text], { type: "application/octet-stream" });
+  // « .txt » to its name. The name says what an archive is.
+  const blob = new Blob([content], { type: "application/octet-stream" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);
   link.download = name;

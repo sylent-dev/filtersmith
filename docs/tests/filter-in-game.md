@@ -1,6 +1,6 @@
 # The generated filter, in Path of Exile 2 on PC: the tests (step 4d)
 
-The generator writes NeverSink's filter with the look of a Filtersmith theme: 3 themes on 7 severities, 21 files. The unit tests prove that each file is NeverSink's but for the style lines and one block of Filtersmith's, the Scrolls of Wisdom shown small at every loot level (the suggested answer); only the game says whether it loads, and only the eye says whether a theme reads well on the ground. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
+The generator writes NeverSink's filter with the look of a Filtersmith theme: 3 themes on 7 severities, 21 files. The unit tests prove that each file is NeverSink's but for the style lines and one block of Filtersmith's, the Scrolls of Wisdom shown small at every loot level (the suggested answer); only the game says whether it loads, and only the eye says whether a theme reads well on the ground. Test 9 checks the pack the site gives, its archive and its six names. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
 
 About 40 minutes, one map included. It needs a character that runs maps (an area of level 65 or more).
 
@@ -44,7 +44,10 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
 8. **The language of the client**: no action.
    ✅ Say the language of your client. If it isn't English, tests 3 to 5 passed there: the items got the rows above, though the game shows them under other names.
 
-9. **Your own scenarios**: whatever else you want to try (a softer or a stricter file while you play, another kind of map, a boss, a theme kept for a whole session).
+9. **The pack**: on the site, choose « Endgame », « Tier 6–10 », leave the other answers as they are, and press « Download your filters ». Follow the install guide of the page to its end, then open the list of the filters in the game.
+   ✅ The archive opens with the tool of your system, without a message, and holds six files. Before a release, open it on Windows too, with a right-click then Extract All: most players do. The list of the game shows the six names whole, or say where they are cut, in the order of their numbers, from `filtersmith-1-acts-1-to-3` to `filtersmith-6-maps-tier-15-up`; each loads without an error when it is picked. Then press « Download again » and follow the guide once more: the system asks to replace the files, and the list still shows six files of the pack.
+
+10. **Your own scenarios**: whatever else you want to try (a softer or a stricter file while you play, another kind of map, a boss, a theme kept for a whole session).
 
 ## Results
 
@@ -58,4 +61,5 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
 | 6. A white or blue item of level 82 | | |
 | 7. The hidden items and the highlight key | | |
 | 8. The language of the client | | |
-| 9. Your own scenarios | | |
+| 9. The pack | | |
+| 10. Your own scenarios | | |

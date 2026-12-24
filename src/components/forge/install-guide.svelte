@@ -5,15 +5,20 @@
 -->
 <script lang="ts">
   import { onDestroy } from "svelte";
+  import type { Choice } from "../../lib/download";
   import {
     FOLDERS,
     foldersIn,
-    STEPS,
+    stepsOf,
     SYSTEMS,
     systemOf,
     type System,
   } from "../../lib/install";
-  import { fileNameOf, type StageId } from "../../lib/profile/stages";
+  import {
+    fileNameOf,
+    PACK_ARCHIVE,
+    type StageId,
+  } from "../../lib/profile/stages";
   import { piecesOf } from "../../lib/text";
   import { copyText } from "../../scripts/copy-text";
   import Choices from "./choices.svelte";
@@ -24,11 +29,13 @@
     texts: ForgeTexts["install"];
     /** The stage where the player plays: the last step names its file. */
     stage: StageId;
+    /** What there is to install: the pack, or one filter alone. */
+    downloaded: Choice;
     /** Whether the island runs: before, nothing would be copied. */
     ready: boolean;
   }
 
-  const { texts, stage, ready }: Props = $props();
+  const { texts, stage, downloaded, ready }: Props = $props();
 
   /** The system ticked in the HTML of the build, before the script runs. */
   const BUILT: System = "windows";
@@ -55,6 +62,7 @@
 
   /** The names of the texts, in bold. The game lists a filter without its extension. */
   const names = $derived({
+    archive: PACK_ARCHIVE,
     menu: texts.menu,
     file: fileNameOf(stage).replace(/\.filter$/, ""),
   });
@@ -84,9 +92,11 @@
   {#each SYSTEMS as one (one)}
     {@const folder = FOLDERS[one]}
     <ol class={one}>
-      {#each STEPS as step (step)}
+      {#each stepsOf(downloaded) as step (step)}
         <li>
-          <h3>{texts.steps[step]}</h3>
+          <h3>
+            {step === "drop" ? texts.drop[downloaded] : texts.steps[step]}
+          </h3>
           <p>
             {#each piecesOf(texts.guides[one][step], names) as { text, replaced }, index (index)}{#if replaced}<b>
                   {text}
@@ -107,8 +117,12 @@
               {/if}
             </button>
           {/if}
-          {#if step === "drop"}
-            <p class="again">{texts.again}</p>
+          {#if step === "unzip" || step === "drop"}
+            <p class="again">
+              {step === "unzip"
+                ? texts.again.unzip
+                : texts.again.drop[downloaded]}
+            </p>
           {/if}
         </li>
       {/each}

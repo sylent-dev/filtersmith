@@ -1,14 +1,21 @@
-// The file the player downloads: the one of their stage, their loot level, their theme and their
-// items, and the two ways it can fail. What the file holds is the work of generate.test.ts.
+// What the player downloads, the pack or the filter of their stage: their loot level, their theme
+// and their items, and the two ways it can fail. What the file holds is the work of generate.test.ts.
 import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
+import { readZip } from "../../scripts/read-zip";
 import { loadBaseFile } from "./base-files";
-import { buildStageFilter, type Loaders } from "./download";
+import {
+  buildDownload,
+  downloadNameOf,
+  type Choice,
+  type Loaders,
+} from "./download";
 import { generateFilter } from "./generate";
 import { loadBaseTable } from "./items/bases";
 import type { PastedItem } from "./items/pasted";
 import { DEFAULT_PROFILE, themeOf, type Profile } from "./profile/profile";
 import { baseFileOf, SEVERITIES, type Severity } from "./profile/severity";
+import { packOf, type StageId } from "./profile/stages";
 import { grimoire } from "./themes/grimoire";
 import { THEMES } from "./themes/themes";
 
@@ -21,14 +28,24 @@ const GONE: PastedItem = { bases: ["Patched Ring"], rarity: "rare" };
 const onDisk = (severity: Severity) =>
   readFileSync(new URL(`base/${baseFileOf(severity)}`, import.meta.url));
 
+/** What the generator gives for a profile, from the file of the disk. */
+const generated = async (profile: Profile, severity: Severity) =>
+  generateFilter({
+    base: onDisk(severity).toString(),
+    theme: themeOf(profile),
+    profile,
+    date,
+    table: await loadBaseTable(),
+  });
+
 const profileOf = (answers: Partial<Profile>): Profile => ({
   ...DEFAULT_PROFILE,
   ...answers,
 });
 
-/** The file of a profile; the test fails when it isn't built. */
-async function fileOf(profile: Profile, loaders?: Loaders) {
-  const build = await buildStageFilter(profile, date, loaders);
+/** The file of a download; the test fails when it isn't built. */
+async function fileOf(choice: Choice, profile: Profile, loaders?: Loaders) {
+  const build = await buildDownload(choice, profile, date, loaders);
   if (build.status !== "built") throw build.cause;
   return build.file;
 }
@@ -91,28 +108,25 @@ describe("the filter of the stage", () => {
         weapons: ["bow"],
         theme: grimoire.id,
       });
-      const file = await fileOf(profile, loaders);
+      const file = await fileOf("stage", profile, loaders);
       expect(loaders.base.mock.calls).toEqual([[severity]]);
       expect(loaders.table).not.toHaveBeenCalled();
-      expect(file).toEqual({
-        ...generateFilter({
-          base: onDisk(severity).toString(),
-          theme: grimoire,
-          profile,
-          date,
-          table: undefined,
-        }),
-        fileName,
-      });
+      const { text, ...rest } = await generated(profile, severity);
+      expect(file).toEqual({ ...rest, fileName, content: text });
+      expect(downloadNameOf("stage", profile)).toBe(fileName);
       expect(file.leftOut).toEqual([]);
     },
   );
 
   it("holds the items of the player, and says the ones it leaves out", async () => {
     const loaders = loadersWith();
-    const file = await fileOf(profileOf({ items: [BOW, GONE] }), loaders);
+    const file = await fileOf(
+      "stage",
+      profileOf({ items: [BOW, GONE] }),
+      loaders,
+    );
     expect(loaders.table).toHaveBeenCalledOnce();
-    expect(file.text).toContain('BaseType == "Gemini Bow"');
+    expect(file.content).toContain('BaseType == "Gemini Bow"');
     expect(file.itemsLeftOut).toEqual([GONE]);
   });
 
@@ -120,10 +134,122 @@ describe("the filter of the stage", () => {
     const base = async (severity: Severity) =>
       (await loadBaseFile(severity)).replaceAll('"Bows"', '"Longbows"');
     const file = await fileOf(
+      "stage",
       profileOf({ weapons: ["bow"] }),
       loadersWith({ base }),
     );
     expect(file.leftOut).toEqual([{ keyword: "Class", name: "Bows" }]);
+  });
+});
+
+describe("the pack", () => {
+  /** Written a second time: the names and the levels of specs.md, The pack of filters. */
+  const PACK: [string, StageId, Severity][] = [
+    ["filtersmith-1-acts-1-to-3.filter", "acts-1-to-3", "soft"],
+    ["filtersmith-2-acts-4-to-6.filter", "acts-4-to-6", "regular"],
+    [
+      "filtersmith-3-maps-tier-1-to-5.filter",
+      "maps-tier-1-to-5",
+      "semi-strict",
+    ],
+    ["filtersmith-4-maps-tier-6-to-10.filter", "maps-tier-6-to-10", "strict"],
+    [
+      "filtersmith-5-maps-tier-11-to-14.filter",
+      "maps-tier-11-to-14",
+      "very-strict",
+    ],
+    ["filtersmith-6-maps-tier-15-up.filter", "maps-tier-15-up", "uber-strict"],
+  ];
+
+  /** The filters of an archive: their names and their texts. */
+  const filtersIn = (content: string | Uint8Array) =>
+    readZip(content as Uint8Array).map(({ name, bytes }) => [
+      name,
+      bytes.toString(),
+    ]);
+
+  it("holds the filter of each stage, with the answers of the player", async () => {
+    const loaders = loadersWith();
+    const profile = profileOf({
+      stage: "maps-tier-6-to-10",
+      weapons: ["bow"],
+      theme: grimoire.id,
+      items: [BOW],
+    });
+    const file = await fileOf("pack", profile, loaders);
+    expect(file.fileName).toBe("filtersmith-filters.zip");
+    expect(downloadNameOf("pack", profile)).toBe(file.fileName);
+    const expected = PACK.map(async ([name, , severity]) => [
+      name,
+      (await generated(profile, severity)).text,
+    ]);
+    expect(filtersIn(file.content)).toEqual(await Promise.all(expected));
+    expect(loaders.table).toHaveBeenCalledOnce();
+    expect([file.leftOut, file.itemsLeftOut]).toEqual([[], []]);
+  });
+
+  it("moves with the slider, and keeps its six files", async () => {
+    const profile = profileOf({ lootShift: 3 });
+    const { content } = await fileOf("pack", profile);
+    const levels = [
+      "strict",
+      "very-strict",
+      "uber-strict",
+      "uber-plus-strict",
+      "uber-plus-strict",
+      "uber-plus-strict",
+    ] as const;
+    const expected = PACK.map(async ([name], index) => [
+      name,
+      (await generated(profile, levels[index]!)).text,
+    ]);
+    expect(filtersIn(content)).toEqual(await Promise.all(expected));
+  });
+
+  it("holds the very file a stage gives alone", async () => {
+    const profile = profileOf({ weapons: ["bow"], lootShift: -1 });
+    const pack = filtersIn((await fileOf("pack", profile)).content);
+    const alone = PACK.map(async ([name, stage]) => {
+      const { content } = await fileOf("stage", { ...profile, stage });
+      return [name, content];
+    });
+    expect(pack).toEqual(await Promise.all(alone));
+  });
+
+  it("says a name left out of one file alone", async () => {
+    const base = async (severity: Severity) => {
+      const text = await loadBaseFile(severity);
+      return severity === "strict"
+        ? text.replaceAll('"Bows"', '"Longbows"')
+        : text;
+    };
+    const file = await fileOf(
+      "pack",
+      profileOf({ weapons: ["bow"], items: [GONE] }),
+      loadersWith({ base }),
+    );
+    expect(file.leftOut).toEqual([{ keyword: "Class", name: "Bows" }]);
+    expect(new Set(file.itemsLeftOut)).toEqual(new Set([GONE]));
+  });
+
+  // The last one: the five others are built by then.
+  const last = packOf(0).at(-1)!.severity;
+
+  it("isn’t given when one of its files didn’t load", async () => {
+    const cause = new TypeError("Failed to fetch");
+    const base = (severity: Severity) =>
+      severity === last ? Promise.reject(cause) : loadBaseFile(severity);
+    expect(
+      await buildDownload("pack", DEFAULT_PROFILE, date, loadersWith({ base })),
+    ).toEqual({ status: "not-loaded", cause });
+  });
+
+  it("isn’t given when one of its files is refused", async () => {
+    const base = async (severity: Severity) =>
+      severity === last ? "# A comment\rShow\n" : loadBaseFile(severity);
+    expect(
+      await buildDownload("pack", DEFAULT_PROFILE, date, loadersWith({ base })),
+    ).toMatchObject({ status: "not-built", cause: expect.any(Error) });
   });
 });
 
@@ -133,7 +259,8 @@ describe("a filter that can’t be given", () => {
 
   it("is one whose base file didn’t load", async () => {
     expect(
-      await buildStageFilter(
+      await buildDownload(
+        "stage",
         DEFAULT_PROFILE,
         date,
         loadersWith({ base: fails }),
@@ -143,7 +270,8 @@ describe("a filter that can’t be given", () => {
 
   it("is one whose table of the bases didn’t load", async () => {
     expect(
-      await buildStageFilter(
+      await buildDownload(
+        "stage",
         profileOf({ items: [BOW] }),
         date,
         loadersWith({ table: fails }),
@@ -151,10 +279,20 @@ describe("a filter that can’t be given", () => {
     ).toEqual({ status: "not-loaded", cause });
   });
 
+  it("is one whose answers hold what no question gives", async () => {
+    const profile = profileOf({ lootShift: 0.5 });
+    for (const choice of ["pack", "stage"] as const)
+      expect(await buildDownload(choice, profile, date)).toEqual({
+        status: "not-built",
+        cause: expect.any(RangeError),
+      });
+  });
+
   it("is one that doesn’t read back as it was written", async () => {
     // A line end for the game, not for the parser (parser/write.ts).
     const base = async () => "# A comment\rShow\n";
-    const build = await buildStageFilter(
+    const build = await buildDownload(
+      "stage",
       DEFAULT_PROFILE,
       date,
       loadersWith({ base }),
