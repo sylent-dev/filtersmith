@@ -284,7 +284,8 @@
       },
       "menu": "Options > Game > Item Filter",
       "copy": "Copy",
-      "copied": "Copied"
+      "copied": "Copied",
+      "selected": "Selected: press {keys}"
     },
     "reset": "Reset to defaults",
     "resetDone": "Your answers are back to the defaults.",

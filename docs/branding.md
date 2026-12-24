@@ -197,6 +197,7 @@ What is chosen is never told by the colour alone: its name is also in a heavier 
 
 ## Motion
 
+- **What changes under the pointer changes under a mouse alone** (`@media (hover: hover)`): a finger would leave lit what it has just touched, an answer taken off above all (step 11a). The outline of the focus and its colours stay for the keyboard.
 - **0.2 s** for whatever changes under the pointer (`--time-hover`); **0.7 s** for a line that draws itself (`--time-draw`).
 - Four curves: `--ease-draw` for a line or an image, `--ease-rise` for what comes in, `--ease-slide` for the hand of the slider, `--ease-settle`, which goes a little too far then comes back, for what lands.
 - What moves on its own does it once, when the page opens: « Path of Exile 2 » rises in 1.4 s, then lights up once, lightly, so that the visitor knows which game this is (owner, 2026-12-23), the Discord message is typed in about 3 s. The rest answers the player: the scroll (the weapons and their torch), the pointer (the honeycomb), an answer.

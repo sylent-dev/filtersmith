@@ -79,8 +79,11 @@
     transition: border-color var(--time-hover);
   }
 
-  label:hover span {
-    border-color: var(--color-text);
+  /* Under a mouse alone: a finger would leave the answer it has just taken off lit. */
+  @media (hover: hover) {
+    label:hover span {
+      border-color: var(--color-text);
+    }
   }
 
   input:checked + span {

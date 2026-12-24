@@ -325,8 +325,14 @@
     transition: color var(--time-hover);
   }
 
-  button:hover {
+  button:focus-visible {
     color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    button:hover {
+      color: var(--color-text);
+    }
   }
 
   @keyframes said {

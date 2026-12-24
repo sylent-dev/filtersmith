@@ -81,9 +81,15 @@ a {
   transition: color var(--time-hover);
 }
 
-a:hover,
 a:focus-visible {
   color: var(--color-text);
+}
+
+/* Every hover is under a mouse alone: a finger would leave what it has touched lit. */
+@media (hover: hover) {
+  a:hover {
+    color: var(--color-text);
+  }
 }
 
 :focus-visible {

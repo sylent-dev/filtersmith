@@ -168,8 +168,10 @@
     transition: border-color var(--time-hover);
   }
 
-  button:hover {
-    border-color: var(--color-text);
+  @media (hover: hover) {
+    button:hover {
+      border-color: var(--color-text);
+    }
   }
 
   button[aria-disabled="true"] {

@@ -5,7 +5,7 @@
   in the browser come once its JavaScript runs. Its texts come from src/content/home.json, as props.
 -->
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import type { Choice } from "../lib/download";
   import { loadBaseTable, type BaseTable } from "../lib/items/bases";
   import { DEFAULT_PROFILE, type Profile } from "../lib/profile/profile";
@@ -97,13 +97,16 @@
 
   let yourItems: YourItems;
 
-  function reset() {
+  async function reset() {
     // A new one, as any answer: what was said of an earlier download goes with the answers.
     profile = { ...DEFAULT_PROFILE };
     restored = false;
-    wasReset = true;
     clearProfile(storageOf);
     yourItems.forget();
+    // Said again at a second reset: a screen reader only says a text that changes.
+    wasReset = false;
+    await tick();
+    wasReset = true;
   }
 </script>
 
@@ -182,8 +185,10 @@
     transition: border-color var(--time-hover);
   }
 
-  .reset:hover {
-    border-color: var(--color-text);
+  @media (hover: hover) {
+    .reset:hover {
+      border-color: var(--color-text);
+    }
   }
 
   /* On a phone, the preview and the button are parts of the page: the button is held at the foot of

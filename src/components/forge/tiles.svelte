@@ -61,7 +61,11 @@
 </div>
 
 <style>
+  /* `--lit` and `--dim` are how the image of a kind is drawn, and once another answer is given. */
   .tiles {
+    --lit: none;
+    --dim: saturate(0.55) brightness(0.78);
+
     display: grid;
     grid-template-columns: repeat(var(--phone-columns), minmax(0, 1fr));
     gap: var(--space-2);
@@ -69,6 +73,8 @@
   }
 
   label {
+    --shade: var(--lit);
+
     position: relative;
     display: flex;
     flex-direction: column;
@@ -104,6 +110,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
+    filter: var(--shade);
     transition:
       transform 0.45s var(--ease-draw),
       filter var(--time-hover);
@@ -125,12 +132,15 @@
     transform: translateY(var(--nudge-tile));
   }
 
-  label:hover {
-    border-color: var(--color-text);
-  }
+  /* Under a mouse alone: a finger would leave the answer it has just taken off lit. */
+  @media (hover: hover) {
+    label:hover {
+      border-color: var(--color-text);
+    }
 
-  label:hover .art :global(img) {
-    transform: scale(1.06);
+    label:hover .art :global(img) {
+      transform: scale(1.06);
+    }
   }
 
   label:has(:checked) {
@@ -147,8 +157,14 @@
   }
 
   /* Once an answer is given, the others step back, so that the chosen ones stand out. */
-  .tiles:has(:checked) label:not(:has(:checked), :hover) .art :global(img) {
-    filter: saturate(0.55) brightness(0.78);
+  .tiles:has(:checked) label:not(:has(:checked)) {
+    --shade: var(--dim);
+  }
+
+  @media (hover: hover) {
+    .tiles:has(:checked) label:hover {
+      --shade: var(--lit);
+    }
   }
 
   .portraits .art {
@@ -157,6 +173,12 @@
 
   .acts .art {
     aspect-ratio: 5 / 2;
+  }
+
+  .gear,
+  .waystones {
+    --lit: brightness(1.3) drop-shadow(0 3px 5px #000000cc);
+    --dim: saturate(0.7);
   }
 
   .gear .art,
@@ -176,16 +198,15 @@
   .waystones .art :global(img) {
     height: 76px;
     object-fit: contain;
-    filter: brightness(1.3) drop-shadow(0 3px 5px #000000cc);
   }
 
-  .gear:has(:checked) label:not(:has(:checked), :hover) .art :global(img),
-  .waystones:has(:checked) label:not(:has(:checked), :hover) .art :global(img) {
-    filter: saturate(0.7);
+  /* A theme is drawn by its sample, without an image. */
+  .themes {
+    --dim: brightness(0.86);
   }
 
-  .themes:has(:checked) label:not(:has(:checked), :hover) .art {
-    filter: brightness(0.86);
+  .themes .art {
+    filter: var(--shade);
   }
 
   .gear .name {

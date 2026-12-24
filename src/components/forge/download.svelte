@@ -223,7 +223,9 @@
     width: 100%;
     min-height: var(--height-action);
     padding: 0 var(--space-5);
-    border: 0;
+
+    /* Seen only in the high contrast of the system, which takes the ground away. */
+    border: 1px solid transparent;
     background: var(--color-accent);
     color: var(--color-on-accent);
     font: 800 var(--size-action) / var(--line-tight) var(--font-text);
@@ -308,9 +310,14 @@
     transition: color var(--time-hover);
   }
 
-  .one button:hover,
   .one button:focus-visible {
     color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    .one button:hover {
+      color: var(--color-text);
+    }
   }
 
   .one button[aria-disabled="true"] {

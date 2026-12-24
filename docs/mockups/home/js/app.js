@@ -313,6 +313,9 @@ document.addEventListener("click", (event) => {
   if (path) navigator.clipboard?.writeText(path.dataset.copy).then(() => {
     path.lastChild.textContent = text.copied;
     setTimeout(() => { path.lastChild.textContent = text.copy; }, 1600);
+  }, () => {
+    path.lastChild.textContent = text.selected;
+    setTimeout(() => { path.lastChild.textContent = text.copy; }, 6000);
   });
   const { remove } = target.dataset ?? {};
   if (remove) { state.items.splice(Number(remove), 1); answered(); }
