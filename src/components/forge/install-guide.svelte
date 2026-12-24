@@ -1,8 +1,9 @@
 <!--
   The install guide (specs.md, Player install text): one guide per system, the one of the visitor
   shown first. The three are in the page and the field that is ticked shows its own, so that the
-  guide works without the script too, which only finds the system, copies the path, and offers to
-  install the filters where the browser can write them in the folder of the game.
+  guide works without the script too, which only finds the system, copies the path, offers to
+  install the filters where the browser can write them in the folder of the game, and gives the
+  prompt for an AI agent.
 -->
 <script lang="ts">
   import { onDestroy, onMount } from "svelte";
@@ -20,6 +21,7 @@
   import { piecesOf } from "../../lib/text";
   import { copyText } from "../../scripts/copy-text";
   import { canPickFolder } from "../../scripts/pick-folder";
+  import AgentPrompt from "./agent-prompt.svelte";
   import Choices from "./choices.svelte";
   import FolderInstall from "./folder-install.svelte";
   import GroupHeading from "./group-heading.svelte";
@@ -65,12 +67,12 @@
     return ticked && ticked !== BUILT ? ticked : systemOf(navigator.userAgent);
   }
 
-  /** How long the button says that the path is copied, in milliseconds. */
+  /** How long a button says that its text is copied, in milliseconds. */
   const SAID = 1600;
 
   let system = $state(firstSystem());
-  /** The system whose path has just been copied. */
-  let copied = $state<System>();
+  /** What has just been copied: the path of a system, or the prompt for an agent. */
+  let copied = $state<System | "prompt">();
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   /** The names of the texts, in bold. The game lists a filter without its extension. */
@@ -92,8 +94,12 @@
 
   onDestroy(() => clearTimeout(timer));
 
-  async function copy(from: System, path: string, button: HTMLElement) {
-    const isCopied = await copyText(path, button.querySelector("code")!);
+  async function copy(
+    from: System | "prompt",
+    text: string,
+    shown: HTMLElement,
+  ) {
+    const isCopied = await copyText(text, shown);
     copied = isCopied ? from : undefined;
     clearTimeout(timer);
     timer = setTimeout(() => (copied = undefined), SAID);
@@ -121,7 +127,7 @@
           <button
             type="button"
             onclick={({ currentTarget }) =>
-              copy(one, folder.path, currentTarget)}
+              copy(one, folder.path, currentTarget.querySelector("code")!)}
           >
             <code>
               {#each foldersIn(folder.path) as part, index (index)}{part}<wbr
@@ -156,6 +162,15 @@
       onchoose={(chosen) => (system = chosen)}
     />
   </div>
+  <!-- Nothing would be copied before the island runs. -->
+  {#if ready}
+    <AgentPrompt
+      texts={texts.agent}
+      said={texts.copied}
+      copied={copied === "prompt"}
+      oncopy={(prompt, shown) => copy("prompt", prompt, shown)}
+    />
+  {/if}
   <!-- In the page whatever the system looked at, so that what the button says stays. -->
   {#if installs}
     <ol class="windows">

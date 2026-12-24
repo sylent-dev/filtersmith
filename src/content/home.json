@@ -264,6 +264,24 @@
         "only": "Only the six filters are written there: nothing else is changed.",
         "byHand": "Or by hand"
       },
+      "agent": {
+        "title": "Have an AI agent on your computer? Let it do it",
+        "first": "Download your filters first. For Claude Code, Codex and the like.",
+        "copy": "Copy the prompt",
+        "more": "Read it all",
+        "less": "Show less",
+        "prompt": [
+          "Install my Path of Exile 2 loot filters.",
+          "",
+          "1. In my Downloads folder, find the newest archive named {archive} (its name may end in “(1)”) and unzip it: it holds six .filter files.",
+          "2. Copy the six files into the folder of the game, the one that holds {settings}:",
+          "   - Windows: Documents\\My Games\\Path of Exile 2",
+          "   - Linux: {linux}, in my Steam library",
+          "   - Mac: look for that file, and ask me before you copy.",
+          "3. Replace the files that have the same six names. Don’t change or delete anything else.",
+          "4. If you don’t find the archive or the folder, stop and ask me. Otherwise, tell me where you put the files."
+        ]
+      },
       "menu": "Options > Game > Item Filter",
       "copy": "Copy",
       "copied": "Copied"
