@@ -44,7 +44,7 @@ Answer the questionnaire, look at the preview, **download the filters** (the pac
 
 Local filter files **do not update by themselves**: they must be generated again after some patches. The page no longer says so (decided by the owner on 2026-12-23: the install guide holds its steps and nothing else).
 
-**The answers are kept between visits** (decided by the owner on 2026-12-18, open question 16): the `Profile` is saved in the browser (`localStorage`, on this device only, never sent), so that a player who comes back after a patch finds their answers and downloads their filters again at once. A button after the questions, « Reset to defaults », clears them, the items pasted included, and brings back the suggested answers (decided by the owner on 2026-12-23, in place of « Forget my answers », whose name didn’t say what it does; it doesn’t undo itself, decided the same day: one more button is noise). A saved profile that no longer matches the questionnaire (a question added or changed) is read as far as it can be, and the rest takes the suggested answers.
+**The answers are kept between visits** (decided by the owner on 2026-12-18, open question 16): the `Profile` is saved in the browser (`localStorage`, on this device only, never sent), so that a player who comes back after a patch finds their answers and downloads their filters again at once. A button after the questions, « Reset to defaults », clears them, the items pasted included, and brings back the suggested answers (decided by the owner on 2026-12-23, in place of « Forget my answers », whose name didn’t say what it does; it doesn’t undo itself, decided the same day: one more button is noise; a line that only a screen reader reads says that it is done). A saved profile that no longer matches the questionnaire (a question added or changed) is read as far as it can be, and the rest takes the suggested answers.
 
 **The phone visitor** (decided by the owner on 2026-12-18, open question 13): the page stays fully usable at phone width, the download included, but a short note says that the filter is installed on a PC and invites the visitor to open the page on their computer. Since the answers stay on the device, they must be given again there; the profile shareable by link (backlog) would carry them.
 
@@ -533,7 +533,7 @@ Built at step 10b, decided by the owner on 2026-12-23. The preview shows what th
 | An exceptional helmet, of the first family ticked | Always | Never |
 | A rare weapon, of the first weapon ticked; a rare body armour, of the first family ticked | When one is ticked | From Uber Strict; in SSF, in the campaign only |
 | The waystone of the stage (tier 4, 8, 12 or 15) | In the maps | From Uber Strict; tier 15, never |
-| Uncut Skill Gem | Always | In Uber Plus Strict |
+| The uncut skill gem of the stage (level 6, 12, 15, 16, 17 or 18), its level said | Always | In Uber Plus Strict |
 | Ruby Ring, magic | Always | From Uber Strict |
 | A base to craft on, of item level 82 | At tier 15 and up, since the level of an item follows its area | When the player doesn’t craft, and in Uber Plus Strict |
 | Regal Shard | Always | From Semi-Strict; in SSF, never |
@@ -541,7 +541,8 @@ Built at step 10b, decided by the owner on 2026-12-23. The preview shows what th
 | Scroll of Wisdom | Always | When the player asked for it |
 
 - **The gear of the build is drawn on NeverSink’s best tier of bases**, which a strict level hides last. At tier 15 and up, in trade, the suggested Uber Strict hides even these in the areas of level 79 to 81, and shows them in those of level 82: the preview says « hidden » (accepted by the owner on 2026-12-23).
-- **Each stage is read in a typical area**, since NeverSink’s file follows its level: 30, 55, 68, 72, 76 and 79.
+- **Each stage is read in a typical area**, since NeverSink’s file follows its level: 30, 55, 68, 72, 76 and 79. In the other areas of a stage, the filter may show a drop the preview says hidden, never the reverse (measured on every area from 1 to 82 with NeverSink’s 1.0.1a, review of step 10b): in act 1, the gear the build doesn’t use up to Strict and its rares in Uber Strict; in areas 1 to 3, the ordinary piece and the ring in the strictest files; in areas of level 82, the rares of the build and the ring in Uber Strict. The gems of level 19 and 20 stay shown in Uber Plus Strict, which is why the preview says the level of its own.
+- **An example gives way to an item of the player when the block of the item takes it**: the same base and rarity, or the base a runeforged item is made from (a rare Runeforged Slipstrike Vest makes the plain one stand out too). The preview doesn’t know the table of the bases: an item the file leaves out, since a patch took its base away, is still drawn as the others, until step 10c tells it.
 - **The colours are those of the filter**, also where it writes none: a label then keeps the colour the game gives a normal or a magic item. The size of a label without one isn’t documented: the preview draws it at 30.
 
 ## Generation pipeline

@@ -7,9 +7,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import version from "../base/version.json";
 import { generateFilter } from "../generate";
-import { readBaseTable } from "../items/bases";
+import { basesNamed, readBaseTable, RUNE_WORDS } from "../items/bases";
 import data from "../items/exiled-exchange-2/bases.json";
-import type { PastedItem } from "../items/pasted";
+import real from "../items/exiled-exchange-2/preview-bases.json";
+import { ITEM_RARITIES, type PastedItem } from "../items/pasted";
 import type { BaseTableData } from "../items/table";
 import { parseFilter } from "../parser/parse";
 import {
@@ -18,12 +19,12 @@ import {
   ECONOMIES,
   SCROLLS,
   WEAPONS,
-  type Defence,
   type Profile,
 } from "../profile/profile";
 import { SEVERITIES } from "../profile/severity";
 import { shiftTo, STAGES, type StageId } from "../profile/stages";
 import { WEAPON_CLASSES } from "../rules/gear";
+import { ITEM_ICON } from "../rules/items";
 import { applyRules } from "../rules/rules";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
 import { applyTheme } from "../themes/apply";
@@ -38,11 +39,13 @@ import {
 } from "./bases";
 import {
   GAME_TEXT,
+  GEM_LEVELS,
   previewOf,
   UNSIZED,
   WAYSTONE_TIERS,
   type Drop,
 } from "./drops";
+import { GEAR_DRAWN, type RealBase } from "./real-bases";
 
 /** NeverSink's files, from Soft to Uber Plus Strict. */
 const TEXTS = Object.keys(version.files).map((name) =>
@@ -60,16 +63,6 @@ const AREAS: Readonly<Record<StageId, number>> = {
   "maps-tier-6-to-10": 72,
   "maps-tier-11-to-14": 76,
   "maps-tier-15-up": 79,
-};
-
-/** The level of the uncut gem NeverSink singles out in the area of each stage. */
-const GEM_LEVELS: Readonly<Record<StageId, number>> = {
-  "acts-1-to-3": 6,
-  "acts-4-to-6": 12,
-  "maps-tier-1-to-5": 15,
-  "maps-tier-6-to-10": 16,
-  "maps-tier-11-to-14": 17,
-  "maps-tier-15-up": 18,
 };
 
 const GEAR: Item = {
@@ -96,38 +89,53 @@ const GEAR: Item = {
   explicitMods: [],
 };
 
-/** What a family of armour has over 0. */
-const defencesOf = (defence: Defence): Partial<Item> => ({
-  armour: defence.includes("armour") ? 100 : 0,
-  evasion: defence.includes("evasion") ? 100 : 0,
-  energyShield: defence.includes("energy-shield") ? 100 : 0,
-});
+/** The item class of each category of Exiled Exchange 2 the preview draws a base of. */
+const CLASS_OF_CATEGORY: Readonly<Record<string, string>> = {
+  "Body Armour": "Body Armours",
+  Bow: "Bows",
+  Buckler: "Bucklers",
+  Crossbow: "Crossbows",
+  Dagger: "Daggers",
+  Focus: "Foci",
+  Helmet: "Helmets",
+  "One Hand Mace": "One Hand Maces",
+  "One Hand Sword": "One Hand Swords",
+  Quiver: "Quivers",
+  Ring: "Rings",
+  Sceptre: "Sceptres",
+  Shield: "Tower Shields",
+  Spear: "Spears",
+  Staff: "Staves",
+  Talisman: "Talismans",
+  TrapTool: "Traps",
+  "Two Hand Mace": "Two Hand Maces",
+  "Two Hand Sword": "Two Hand Swords",
+  Wand: "Wands",
+  Warstaff: "Quarterstaves",
+};
+
+/** What a base is on the ground, from its line of Exiled Exchange 2, never from bases.ts. */
+function pieceOf({ refName, craftable, w, h, armour }: RealBase) {
+  const itemClass = CLASS_OF_CATEGORY[craftable.category];
+  if (!itemClass) throw new Error(`No class for ${craftable.category}`);
+  return {
+    baseType: refName,
+    class: itemClass,
+    width: w,
+    height: h,
+    armour: armour?.ar?.[0] ?? 0,
+    evasion: armour?.ev?.[0] ?? 0,
+    energyShield: armour?.es?.[0] ?? 0,
+  } satisfies Partial<Item>;
+}
 
 /** What each piece of gear of the preview is, by its name. */
-const PIECES = new Map<string, Partial<Item>>([
-  ...WEAPONS.map(
-    (weapon) =>
-      [BEST_WEAPON[weapon], { class: WEAPON_CLASSES[weapon][0] }] as const,
-  ),
-  ...ORDINARY_WEAPONS.map(
-    ([weapon, name]) => [name, { class: WEAPON_CLASSES[weapon][0] }] as const,
-  ),
-  ...DEFENCES.flatMap((defence) => [
-    [
-      BEST_ARMOUR[defence],
-      { class: "Body Armours", ...defencesOf(defence) },
-    ] as const,
-    [
-      ORDINARY_ARMOUR[defence],
-      { class: "Body Armours", ...defencesOf(defence) },
-    ] as const,
-    [
-      BEST_HELMET[defence],
-      { class: "Helmets", height: 2, ...defencesOf(defence) },
-    ] as const,
+const PIECES = new Map(
+  (real.bases as readonly RealBase[]).map((base) => [
+    base.refName,
+    pieceOf(base),
   ]),
-  ["Ruby Ring", { class: "Rings", width: 1, height: 1 }],
-]);
+);
 
 const CURRENCY: Partial<Item> = {
   class: "Stackable Currency",
@@ -150,6 +158,7 @@ function itemOf({ id, name, note }: Drop, stage: StageId): Item {
       return {
         ...item,
         class: "Uncut Skill Gems",
+        baseType: "Uncut Skill Gem",
         width: 1,
         height: 1,
         gemLevel: GEM_LEVELS[stage],
@@ -268,8 +277,48 @@ const BUILDS: readonly Pick<Profile, "weapons" | "defences">[] = [
   { weapons: WEAPONS, defences: DEFENCES },
 ];
 
+const TABLE = readBaseTable(data as unknown as BaseTableData);
+
 const nameOf = ({ weapons, defences }: (typeof BUILDS)[number]): string =>
   [...weapons, ...defences].join(", ") || "no build";
+
+describe("the bases of the preview", () => {
+  const classOf = (name: string) => PIECES.get(name)?.class;
+  const familyOf = (name: string): string => {
+    const { armour, evasion, energyShield } = PIECES.get(name)!;
+    return [
+      ...(armour > 0 ? ["armour"] : []),
+      ...(evasion > 0 ? ["evasion"] : []),
+      ...(energyShield > 0 ? ["energy-shield"] : []),
+    ].join("-");
+  };
+
+  it("are all in the file of the real ones, at the commit of the table", () => {
+    expect([...PIECES.keys()]).toEqual(GEAR_DRAWN);
+    expect(real.source.commit).toBe(data.source.commit);
+  });
+
+  it("are each of the weapon they stand for", () => {
+    for (const [weapon, name] of [
+      ...WEAPONS.map((one) => [one, BEST_WEAPON[one]] as const),
+      ...ORDINARY_WEAPONS,
+    ])
+      expect(WEAPON_CLASSES[weapon], name).toContain(classOf(name));
+  });
+
+  it("are each of the piece and the family they stand for", () => {
+    for (const defence of DEFENCES)
+      for (const [names, itemClass] of [
+        [BEST_ARMOUR, "Body Armours"],
+        [ORDINARY_ARMOUR, "Body Armours"],
+        [BEST_HELMET, "Helmets"],
+      ] as const) {
+        const name = names[defence];
+        expect(classOf(name), name).toBe(itemClass);
+        expect(familyOf(name), name).toBe(defence);
+      }
+  });
+});
 
 describe("the preview and the filter agree", () => {
   for (const economy of ECONOMIES)
@@ -281,7 +330,7 @@ describe("the preview and the filter agree", () => {
     );
 
   it.each(ECONOMIES)("without craft, in %s", (economy) => {
-    for (const build of [BUILDS[0]!, BUILDS[1]!, ...BUILDS.slice(-4)])
+    for (const build of BUILDS)
       expect(
         wrongDrops({ ...build, economy, craft: false }, DEFAULT_THEME),
       ).toEqual([]);
@@ -393,7 +442,6 @@ describe("the items of the player", () => {
   });
 
   it("have the look the filter gives them, at every loot level", () => {
-    const table = readBaseTable(data as unknown as BaseTableData);
     const items = [
       item("currency", "Regal Shard"),
       item("rare", "Cavalry Bow"),
@@ -413,7 +461,7 @@ describe("the items of the player", () => {
           theme,
           profile,
           date: new Date(2026, 11, 23, 12),
-          table,
+          table: TABLE,
         });
         const see = seeIn(parseFilter(text));
         const [bow, shard] = previewOf(profile, theme).items;
@@ -430,6 +478,95 @@ describe("the items of the player", () => {
           disagreements(shard!, shardOnGround, see(shardOnGround)),
         ).toEqual([]);
       }
+  });
+
+  /**
+   * What the preview keeps or takes off with an item, that the generated filter doesn't agree
+   * with, at every stage: an example kept is drawn as the filter draws it; one taken off is an
+   * item the block of the player's takes, by its icon, which no other block writes.
+   */
+  const LEVEL = "uber-strict";
+  const DATE = new Date(2026, 11, 23, 12);
+  function wrongWith(pasted: PastedItem, answers: Partial<Answers>): string[] {
+    const profile = { ...DEFAULT_PROFILE, ...answers, items: [pasted] };
+    const { text, itemsLeftOut } = generateFilter({
+      base: TEXTS[SEVERITIES.indexOf(LEVEL)]!,
+      theme: DEFAULT_THEME,
+      profile,
+      date: DATE,
+      table: TABLE,
+    });
+    expect(itemsLeftOut).toEqual([]);
+    const see = seeIn(parseFilter(text));
+    return STAGES.flatMap(({ id: stage }) => {
+      const here = { ...profile, stage, lootShift: shiftTo(stage, LEVEL) };
+      const kept = previewOf(here, DEFAULT_THEME).examples;
+      return previewOf({ ...here, items: [] }, DEFAULT_THEME).examples.flatMap(
+        (drop) => {
+          const ground = itemOf(drop, stage);
+          const seen = see(ground);
+          const isTaken =
+            seen.actions.get("MinimapIcon")?.includes(ITEM_ICON.shape) ?? false;
+          const isKept = kept.some(({ id }) => id === drop.id);
+          const wrong =
+            isKept === isTaken
+              ? [
+                  isKept
+                    ? "is taken by the filter"
+                    : "isn't taken by the filter",
+                ]
+              : isKept
+                ? disagreements(drop, ground, seen)
+                : [];
+          return wrong.map(
+            (one) =>
+              `${pasted.rarity} ${pasted.bases.join(" / ")}, ${stage}: ${drop.id} (${drop.name}) ${one}`,
+          );
+        },
+      );
+    });
+  }
+
+  it.each([
+    ["trade", { weapons: ["bow"], defences: ["evasion"] }],
+    // The ordinary piece is an armour, which a runeforged one names too.
+    ["ssf", { weapons: [], defences: ["armour", "energy-shield"] }],
+  ] as const)("take the examples the filter does, in %s", (economy, build) => {
+    const answers = { ...build, economy };
+    const names = new Set(
+      STAGES.flatMap(({ id: stage }) =>
+        previewOf({ ...DEFAULT_PROFILE, ...answers, stage }, DEFAULT_THEME)
+          .examples.map(({ name }) => name)
+          .filter(
+            (name) => basesNamed(TABLE, "en", name)[0]?.kind === "accepted",
+          ),
+      ),
+    );
+    const runeforged = [...names].flatMap((name) =>
+      RUNE_WORDS.map((word) => word + name).filter(
+        (one) => basesNamed(TABLE, "en", one).length > 0,
+      ),
+    );
+    expect(runeforged.length).toBeGreaterThan(0);
+    const pasted = [
+      ...[...names, ...runeforged].map((name) => [name]),
+      ...[...names].map((name) => ["Chain Vestments", name.toUpperCase()]),
+    ];
+    expect(
+      pasted.flatMap((bases) =>
+        ITEM_RARITIES.flatMap((rarity) =>
+          wrongWith({ bases, rarity }, answers),
+        ),
+      ),
+    ).toEqual([]);
+  });
+
+  it("are read in the table under the names of the examples", () => {
+    // The page has no table: a runeforged base takes the example the table would name.
+    for (const name of GEAR_DRAWN)
+      expect(basesNamed(TABLE, "en", name)).toEqual([
+        { english: name, kind: "accepted" },
+      ]);
   });
 
   it("take the place of the example they are, which a level may hide", () => {

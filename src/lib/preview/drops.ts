@@ -6,7 +6,8 @@
 // small table instead (`REACH`), and what the answers change is written once more (`previewOf`).
 // Neither is trusted: drops.test.ts writes the filter of every stage at every level, for builds
 // and answers of every kind, and compares each drop with what that filter does of it.
-import type { ItemRarity, PastedItem } from "../items/pasted";
+import { keyOf, RUNE_WORDS } from "../items/bases";
+import type { PastedItem } from "../items/pasted";
 import {
   DEFENCES,
   showsCraftBases,
@@ -16,7 +17,7 @@ import {
 } from "../profile/profile";
 import { notchesBetween, type Severity } from "../profile/severity";
 import { lootLevelOf, STAGES, type StageId } from "../profile/stages";
-import { ITEM_SIZE } from "../rules/items";
+import { ITEM_SIZE, RARITY_CONDITION } from "../rules/items";
 import { DISCREET_SCROLL_SIZE, SCROLL } from "../rules/scrolls";
 import type { Row } from "../themes/rows";
 import type { GearRarity, Hex, Theme } from "../themes/theme";
@@ -24,6 +25,7 @@ import {
   BEST_ARMOUR,
   BEST_HELMET,
   BEST_WEAPON,
+  MAGIC_RING,
   ORDINARY_ARMOUR,
   ORDINARY_WEAPONS,
 } from "./bases";
@@ -165,6 +167,19 @@ export const WAYSTONE_TIERS: Readonly<Partial<Record<StageId, number>>> = {
   "maps-tier-15-up": 15,
 };
 
+/**
+ * The level of the uncut gem drawn at each stage, the one NeverSink singles out in its area. The
+ * preview says it: he shows the gems of level 19 and 20 where he hides this one.
+ */
+export const GEM_LEVELS: Readonly<Record<StageId, number>> = {
+  "acts-1-to-3": 6,
+  "acts-4-to-6": 12,
+  "maps-tier-1-to-5": 15,
+  "maps-tier-6-to-10": 16,
+  "maps-tier-11-to-14": 17,
+  "maps-tier-15-up": 18,
+};
+
 /** The family and the weapon the examples are drawn with when the player has named none. */
 const ANY_DEFENCE: Defence = "armour";
 const ANY_WEAPON = "bow";
@@ -242,13 +257,13 @@ export function previewOf(profile: Profile, theme: Theme): Preview {
   examples.push(
     {
       id: "gem",
-      name: "Uncut Skill Gem",
+      name: `Uncut Skill Gem (Level ${GEM_LEVELS[profile.stage]})`,
       ...inRow("gem"),
       ...reachOf("gem"),
     },
     {
       id: "ring",
-      name: "Ruby Ring",
+      name: MAGIC_RING,
       note: "magic",
       ...inRow("gear"),
       text: GAME_TEXT.Magic,
@@ -345,20 +360,20 @@ function ordinaryGear({ weapons, defences }: Profile): {
   return { name: ORDINARY_WEAPONS[0]![1], unused: false };
 }
 
-/** The rarity a pasted item has to be of to take an example, by its note; none: any. */
-const RARITY_OF_NOTE: Readonly<Partial<Record<DropNote, ItemRarity>>> = {
-  rare: "rare",
-  exceptional: "normal-magic",
-  magic: "normal-magic",
-  craft: "normal-magic",
-  normal: "normal-magic",
-};
-
-/** Whether the block of an item of the player takes an example (rules/items.ts). */
+/**
+ * Whether the block of an item of the player takes an example (rules/items.ts): it names the
+ * rarities of the item, and its bases with the one a runeforged base is made from.
+ */
 function isDrawnBy(item: PastedItem, { name, note }: Drop): boolean {
-  const rarity = note && RARITY_OF_NOTE[note];
-  return (
-    (rarity === undefined || item.rarity === rarity) &&
-    item.bases.some((base) => base.toLowerCase() === name.toLowerCase())
-  );
+  const rarities = RARITY_CONDITION[item.rarity];
+  // A pasted item is never normal or magic alone: one stands for both.
+  const rarity = note === "rare" ? "Rare" : "Normal";
+  if (rarities.length > 0 && !rarities.includes(rarity)) return false;
+  const drawn = keyOf(name);
+  return item.bases.some((base) => {
+    const key = keyOf(base);
+    return (
+      key === drawn || RUNE_WORDS.some((word) => key === keyOf(word + drawn))
+    );
+  });
 }

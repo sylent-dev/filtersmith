@@ -532,6 +532,18 @@ describe("an exceptional base is worth a lot, and always shown", () => {
     { craft: false, weapons: ["quiver"], defences: ["armour-evasion"] },
     { craft: true, weapons: ["wand"], defences: ["energy-shield"] },
   ];
+  /** What drops with two sockets at most, the rest with one (`oversockt2s3`, `oversockt2s2`). */
+  const TWO_SOCKETS = new Set([
+    "Body Armours",
+    "Bows",
+    "Crossbows",
+    "Quarterstaves",
+    "Staves",
+    "Talismans",
+    "Traps",
+    "Two Hand Maces",
+    "Two Hand Swords",
+  ]);
   /** The defences of a base, over 0 for one family or the other. */
   const families = [
     { armour: 100, evasion: 0, energyShield: 0 },
@@ -540,10 +552,11 @@ describe("an exceptional base is worth a lot, and always shown", () => {
   const areas = [1, 16, 17, 40, 64, 65, 72, 79, 82];
   const exceptional = GEAR_CLASSES.flatMap((name) => [
     { class: name, quality: 21, sockets: 0 },
-    // Three sockets are one more than any item drops with.
-    ...(["Wands", "Quivers"].includes(name)
+    // One socket more than its kind drops with. A quiver has none, and NeverSink names it in
+    // neither of his lists: its quality alone makes it exceptional.
+    ...(name === "Quivers"
       ? []
-      : [{ class: name, quality: 0, sockets: 3 }]),
+      : [{ class: name, quality: 0, sockets: TWO_SOCKETS.has(name) ? 3 : 2 }]),
   ]);
 
   it.each(answers.map((one) => [JSON.stringify(one), one] as const))(

@@ -1,8 +1,7 @@
 // The base types the preview draws (specs.md, The preview): examples, which stand for the gear of
-// the build and for the gear it leaves. Their item classes and defences were read in the items of
-// Exiled Exchange 2 (docs/external-services.md), at the commit of the table of the bases, and
-// their tiers in NeverSink's 1.0.1a. The test of the preview shows each of them to the filters: a
-// base an update moves to another tier fails it.
+// the build and for the gear it leaves. The test of the preview reads what each of them is in the
+// items of Exiled Exchange 2 (real-bases.ts), and shows it to the filters: a base under the wrong
+// weapon or family fails it, and so does one an update of NeverSink's moves to another tier.
 import type { Defence, Weapon } from "../profile/profile";
 
 /** A base of NeverSink's best tier for each weapon: the rares a strict filter hides the last. */
@@ -46,6 +45,9 @@ export const BEST_HELMET: Readonly<Record<Defence, string>> = {
   "armour-energy-shield": "Cryptic Crown",
   "evasion-energy-shield": "Grinning Mask",
 };
+
+/** The magic ring: any base NeverSink gives no look of its own. */
+export const MAGIC_RING = "Ruby Ring";
 
 /** Weapons of NeverSink's last tier: ordinary gear, the first of them the build doesn't use. */
 export const ORDINARY_WEAPONS: readonly (readonly [Weapon, string])[] = [
