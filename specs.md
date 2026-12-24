@@ -481,8 +481,8 @@ A block names the base with `BaseType ==` (the exact name, or the two above) and
   	SetBorderColor 201 164 92
   	SetBackgroundColor 74 26 22
   	PlayAlertSound 1 300
-  	PlayEffect Orange
-  	MinimapIcon 0 Orange Moon
+  	PlayEffect Red
+  	MinimapIcon 0 Red Moon
   ```
 
   A normal or magic item writes `Rarity Normal Magic`, a unique `Rarity Unique`; a stackable, a gem and a quest item no rarity.
@@ -490,7 +490,7 @@ A block names the base with `BaseType ==` (the exact name, or the two above) and
 ### The look
 
 - **The size 45, the three colours of the row « Major currency » of the theme** ([The rows](#the-rows)) for now: a row of its own may come with the mock-up (step 7).
-- **A lasting orange beam** (`PlayEffect Orange`), **a minimap icon of its own**, and **the sound NeverSink gives most of his drops of a red beam** (`PlayAlertSound 1 300`). The owner suggested red, so that it doesn’t clash with the theme; Claude Code recommended orange: red is NeverSink’s top tier, the one lasting beam the theme keeps (44 blocks in Regular), so a pasted item would read as one of his top drops; orange is warm, close to the gold and bronze of the themes, and lasting on 5 of his blocks only; the beams keep the colours the game imposes, whatever the theme. The icon tells the item apart: **`MinimapIcon 0 Orange Moon`** (decided by the owner on 2026-12-23), the largest size, as NeverSink’s drops of a red beam, orange as the beam, and a crescent, a shape of the official reference he doesn’t use in 1.0.1a, the least like his diamonds (601 icons of his 7 files) and kites, where a raindrop could be taken for one on a small minimap. **Orange, green and red are compared in the game** at step 10e, and the owner chooses by seeing.
+- **A lasting red beam** (`PlayEffect Red`), chosen by the owner on 2026-12-24 after comparing orange, green and red in the game; **a minimap icon of its own**; and **the sound NeverSink gives most of his drops of a red beam** (`PlayAlertSound 1 300`). Red is also NeverSink’s top tier, the one lasting beam the theme keeps (44 blocks in Regular), so a pasted item stands out as one of his top drops, which is why Claude Code had recommended orange. The icon tells the item apart: **`MinimapIcon 0 Red Moon`**, the largest size, as NeverSink’s drops of a red beam, red as the beam, and a crescent (the shape decided by the owner on 2026-12-23), which he doesn’t use in 1.0.1a, the least like his diamonds (601 icons of his 7 files) and kites, where a raindrop could be taken for one on a small minimap.
 
 ### The table of the bases
 

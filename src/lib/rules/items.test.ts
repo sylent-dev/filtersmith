@@ -92,8 +92,8 @@ function lookOf(theme: Theme): string[] {
     `\tSetBorderColor ${colourOf(border)}`,
     `\tSetBackgroundColor ${colourOf(background)}`,
     "\tPlayAlertSound 1 300",
-    "\tPlayEffect Orange",
-    "\tMinimapIcon 0 Orange Moon",
+    "\tPlayEffect Red",
+    "\tMinimapIcon 0 Red Moon",
   ];
 }
 
@@ -639,7 +639,7 @@ describe("the lines of the block of an item", () => {
           .flatMap((block) => block.lines.map(shapeOf))
           .filter((shape) => !shapes.has(shape)),
       );
-      expect([...unread], theme.id).toEqual(["MinimapIcon 0 Orange Moon"]);
+      expect([...unread], theme.id).toEqual(["MinimapIcon 0 Red Moon"]);
     }
   });
 });

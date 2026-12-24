@@ -82,8 +82,8 @@ Show # Filtersmith: your item (rare Gemini Bow)
 	SetBorderColor 184 134 11
 	SetBackgroundColor 242 226 184
 	PlayAlertSound 1 300
-	PlayEffect Orange
-	MinimapIcon 0 Orange Moon
+	PlayEffect Red
+	MinimapIcon 0 Red Moon
 #### in front of: Show # %D7 $type->gold $tier->stack3 !gold_pilehuge
 Show # Filtersmith: your item (unique Gothic Quarterstaff)
 	Rarity Unique
@@ -93,8 +93,8 @@ Show # Filtersmith: your item (unique Gothic Quarterstaff)
 	SetBorderColor 184 134 11
 	SetBackgroundColor 242 226 184
 	PlayAlertSound 1 300
-	PlayEffect Orange
-	MinimapIcon 0 Orange Moon
+	PlayEffect Red
+	MinimapIcon 0 Red Moon
 #### in front of: Show # %D7 $type->gold $tier->stack3 !gold_pilehuge
 Show # Filtersmith: your item (Omen of Chance)
 	BaseType == "Omen of Chance"
@@ -103,8 +103,8 @@ Show # Filtersmith: your item (Omen of Chance)
 	SetBorderColor 184 134 11
 	SetBackgroundColor 242 226 184
 	PlayAlertSound 1 300
-	PlayEffect Orange
-	MinimapIcon 0 Orange Moon
+	PlayEffect Red
+	MinimapIcon 0 Red Moon
 #### in front of: Show # %D7 $type->gold $tier->stack3 !gold_pilehuge
 Show # Filtersmith: your item (normal or magic Runeforged Divine Crown)
 	Rarity Normal Magic
@@ -114,8 +114,8 @@ Show # Filtersmith: your item (normal or magic Runeforged Divine Crown)
 	SetBorderColor 184 134 11
 	SetBackgroundColor 242 226 184
 	PlayAlertSound 1 300
-	PlayEffect Orange
-	MinimapIcon 0 Orange Moon
+	PlayEffect Red
+	MinimapIcon 0 Red Moon
 #### in front of: Show # %D7 $type->gold $tier->stack3 !gold_pilehuge
 Show # Filtersmith: rare of the build (weapons)
 	UnidentifiedItemTier >= 2
