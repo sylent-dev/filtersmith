@@ -101,7 +101,7 @@ Sources, read on 2026-12-18: [home page and pricing](https://www.goatcounter.com
 
 - **Consent**: the CNIL exempts an audience measurement tool from consent when it serves only the publisher, produces anonymous statistics only, and allows no tracking across sites nor cross-referencing with other data; it recommends informing the visitors and keeping the data 25 months at most. GoatCounter fits these conditions as described by its privacy page: no consent banner. The legal notice says what is measured, by whom, where, and links to GoatCounter's privacy page; never present the tool as « approved by the CNIL ».
 - **Risks accepted by the owner on 2026-12-18**: the retention of the aggregates is not stated by GoatCounter (the CNIL recommends 25 months at most): the publisher can delete the data from the dashboard, or ask GoatCounter; GoatCounter is run by one person and may stop or change: the site doesn't depend on it (the counter fails silently, and the success criteria lose their figures, nothing else); a content blocker removes the counter for some visitors, so the figures are a lower bound.
-- The script (`count.js`) is loaded from GoatCounter or served by the site itself: chosen in the build (docs/technical-choices.md).
+- The script is loaded from GoatCounter, pinned to one version, on the real domain alone ([technical-choices.md, Visit counter](technical-choices.md#visit-counter)).
 
 ## Other services
 

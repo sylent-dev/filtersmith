@@ -10,6 +10,7 @@ The technical choices of the [roadmap](../roadmap.md), with their reasons and th
 | Static site generator | [Astro](https://astro.build/) 7, static output | Chosen with the owner on 2026-12-18, in place of Svelte and Vite alone: the content pages planned later (guides, gallery of themes, patch notes) and the search ranking need pages rendered as HTML; Astro has routes per language for the i18n to come; and the template was ready (deployment to GitHub Pages, CI, conventions). Built-in redirects, validated content collections, image optimization and zero JavaScript by default. |
 | Interactive island | [Svelte](https://svelte.dev/) 5 with runes, through the official integration [`@astrojs/svelte`](https://docs.astro.build/en/guides/integrations-guide/svelte/): **one island**, `client:load`, for the questionnaire, the live preview and the download | See [Svelte island](#svelte-island). |
 | Business logic | Plain TypeScript in `src/lib/`, with no Svelte and no Astro dependency | The rule of the brief: the parser, the theme, the rules of the profile and the generator are tested alone, and would survive a change of interface. See [Logic and tests](#logic-and-tests). |
+| Visit counter | [GoatCounter](https://www.goatcounter.com/), its script pinned to one version | No cookie, no banner, as on the owner’s two other sites. See [Visit counter](#visit-counter). |
 | Unit tests | [Vitest](https://vitest.dev/) 5, in Node.js | See [Logic and tests](#logic-and-tests). |
 | Runtime and packages | Node.js 24 LTS, npm (`package-lock.json`) | The version is pinned in `.nvmrc` and in `engines` of `package.json`, and CI uses the same one. |
 | Styles | Native CSS, design tokens as CSS custom properties | See [Styles](#styles). |
@@ -269,6 +270,15 @@ Built at step 6d-3b of the roadmap (2026-12-23); what it does: [specs.md, Your i
 - **A browser that refuses its clipboard** gets the path selected, to copy by hand (`src/scripts/copy-text.ts`); tried on 2026-12-24 in Chromium, Firefox and WebKit.
 - **What replaces a name in braces is drawn in bold** (`piecesOf`, `src/lib/text.ts`): the texts stay plain, with no HTML in `home.json`.
 
+## Visit counter
+
+Step 10c-3, 2026-12-24. The service, its limits and the risks accepted: [external-services.md](external-services.md#goatcounter-visit-counter).
+
+- **`count.v5.js`, loaded from GoatCounter by `src/layouts/base-layout.astro`**, as on exile-market and sylent.art: a version that never changes, with its hash (`integrity`), so that the browser refuses a script that isn’t the one read here. Rejected: `count.js`, which changes without a word and can’t have a hash; the script served by the site itself, a copy to update by hand for one request less.
+- **On the real domain alone**: neither the preview (a build under a base) nor the development server loads it; `scripts/check-urls.mjs` checks both. A build opened on a computer (`npm run preview`) loads it, and the script itself counts nothing there.
+- **The event `filter-downloaded`** (`src/scripts/count-event.ts`) is sent once the file is given to the browser, never for a failure. The page never waits for the counter and never fails with it: missing (blocked, not loaded yet, without a network) or throwing (it reads `localStorage`, which a browser may refuse), the event isn’t counted, and that is all.
+- Tried on 2026-12-24 with the real script in Chromium, what it sends intercepted: one visit, one event a download, no cookie, nothing kept in the browser.
+
 ## Honeycomb
 
 The background of the top of every page and of the footer ([branding.md](branding.md#principles)), rewritten from the mock-up (`docs/mockups/home/js/hexagons.js`) at step 9b.
@@ -315,6 +325,7 @@ The weapon that the scroll brings in behind the title of a group, and the torch 
 - A list of similar entries (offers, articles, projects) becomes an Astro content collection, one Markdown file per entry, whose front matter is validated by a schema in `src/content.config.ts`: a missing field fails the build instead of publishing a broken page.
 - `src/data/urls.json`: the former addresses and their redirects.
 - `src/data/links.json`: the other sites the pages link to. A link to another site goes through `src/components/external-link.astro`: it opens in a new tab, so that the answers of the player stay on the screen, and says so to screen readers.
+- **The links in a text** (the legal notice) are written `[words](address)` in the content, cut by `linksIn` (`src/lib/text.ts`) and drawn by `external-link.astro`: no HTML in the content, and the new tab said in one place.
 - `src/lib/url.ts`: every internal link goes through `href("/legal-notice/")`, which adds the base path of the preview.
 
 ## Languages
@@ -329,7 +340,7 @@ Decided with the owner on 2026-12-18, at step 1a: the site is **in English first
 ## Addresses check
 
 - **linkinator** serves the built site (`dist/`) as a static host would and follows every internal link of every page, CSS and anchors included (`linkinator.config.json`). External links are skipped, so that a slow third-party site doesn't break the CI.
-- **`scripts/check-urls.mjs`** checks what no link shows: every former address of `src/data/urls.json` resolves (a page, or a redirect to the given page, which exists), the dropped ones are not built, the not-found page is built, every redirect page is the one of `3xx.astro`, the sitemap lists only pages, and every page has the Open Graph tags of its own title and canonical link and a built image.
+- **`scripts/check-urls.mjs`** checks what no link shows: every former address of `src/data/urls.json` resolves (a page, or a redirect to the given page, which exists), the dropped ones are not built, the not-found page is built, every redirect page is the one of `3xx.astro`, the sitemap lists only pages, and every page has the Open Graph tags of its own title and canonical link and a built image, and loads the visit counter, but on a build under a base.
 - A build under a base is checked with `node scripts/check-urls.mjs dist /<base>`; linkinator needs the build served under the base (copy `dist/` into a `<base>` folder of a temporary directory and run it there).
 - Rejected: **lychee**, faster, but a Rust binary installed apart from npm.
 
@@ -342,7 +353,7 @@ Decided with the owner on 2026-12-18, at step 1a: the site is **in English first
 ## Island check
 
 - **Why**: the logic of `src/lib/` has its unit tests, but nothing checked what the page does with it. Asked by Claude Code and accepted by the owner on 2026-12-23, at step 10a, since every sub-step of step 10 changes the same components.
-- **`scripts/check-island.mjs`** opens the home page of `dist/` and does what a visitor does: the suggested answers, a class that leaves what was changed by hand, the craft in SSF, the answers kept and reset, the preview that follows each answer and stays whole on the screen, a browser that refuses its storage, the slider with the keyboard, the mouse and a finger that scrolls the page from it, every question reached with Tab, whole on the screen and outlined, the titles lit by the scroll, by the keyboard, at the end of the page and with reduced motion, and nothing that runs at rest, every image loaded, the install guide of each system, its path copied and the file it names, and the page without JavaScript or without the script of the island. An error in the console fails it. Each new state of the page (steps 10b to 10e) adds its check there.
+- **`scripts/check-island.mjs`** opens the home page of `dist/` and does what a visitor does: the suggested answers, a class that leaves what was changed by hand, the craft in SSF, the answers kept and reset, the preview that follows each answer and stays whole on the screen, a browser that refuses its storage, the slider with the keyboard, the mouse and a finger that scrolls the page from it, every question reached with Tab, whole on the screen and outlined, the titles lit by the scroll, by the keyboard, at the end of the page and with reduced motion, and nothing that runs at rest, every image loaded, the install guide of each system, its path copied and the file it names, and the page without JavaScript or without the script of the island. An error in the console fails it. The visit counter is stopped in every check, as by a content blocker; one check gives the page a counter of its own, and sees each download counted once. Each new state of the page (steps 10b to 10e) adds its check there.
 - **`node:test`**, the test runner of Node.js, names each check and says which one failed, with no other dependency. Rejected: the test runner of Playwright (`@playwright/test`), a second package to keep in step with the library, for one page; the components tested alone in Vitest, which would see neither the build nor the HTML before the script.
 - `scripts/static-server.mjs` serves `dist/` for this check and for the width check.
 

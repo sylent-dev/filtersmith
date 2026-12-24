@@ -7,7 +7,8 @@
 //   published;
 // - the sitemap lists only pages that exist, no redirect;
 // - every page has the Open Graph tags of its own title and canonical link, and an image built
-//   in the site.
+//   in the site;
+// - every page loads the visit counter, but on a build under a base, the preview.
 // Run after `npm run build`, or on a build under a base: `node scripts/check-urls.mjs <folder> <base>`.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -105,6 +106,9 @@ for (const file of htmlFiles) {
       errors.push(`${file}: a redirect page that isn't the one of 3xx.astro`);
     }
     continue;
+  }
+  if (html.includes("data-goatcounter=") !== (base === "")) {
+    errors.push(`${file}: the visits of the real domain only must be counted`);
   }
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
   if (meta(html, "og:title") !== title) {

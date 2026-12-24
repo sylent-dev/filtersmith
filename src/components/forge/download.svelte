@@ -12,6 +12,7 @@
   import type { Profile } from "../../lib/profile/profile";
   import { fileNameOf } from "../../lib/profile/stages";
   import { fill } from "../../lib/text";
+  import { countEvent } from "../../scripts/count-event";
   import { saveFile } from "../../scripts/save-file";
   import type { ForgeTexts, ReportLink } from "./texts";
 
@@ -77,6 +78,7 @@
     building = false;
     if (build.status === "built") {
       saveFile(build.file.fileName, build.file.text);
+      countEvent("filter-downloaded");
       last = { ...build, answers: asked };
     } else {
       console.error(build.cause);
