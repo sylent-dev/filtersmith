@@ -30,6 +30,14 @@ const FULL_PROFILE = {
   ],
 };
 
+/** The longest names a build gives the preview, the word « hidden » beside them. */
+const LONG_NAMES = {
+  stage: "maps-tier-15-up",
+  weapons: ["shield"],
+  defences: ["armour"],
+  craft: false,
+};
+
 /** How long a check waits for what the page must show, in milliseconds. */
 const PATIENCE = 10_000;
 /** More Tabs than the page has fields and links before the footer. */
@@ -74,6 +82,7 @@ class Tool {
       name: "Reset to defaults",
     });
     this.preview = page.locator("aside", { hasText: "Preview" });
+    this.status = page.getByRole("status");
     this.scriptNeeded = page.getByText("with JavaScript, which is off");
   }
 
@@ -124,6 +133,14 @@ class Tool {
   async reload() {
     await this.page.reload();
     await this.runs();
+  }
+
+  /** Comes back with answers kept from the last visit. */
+  async comeBackWith(profile) {
+    await this.page.evaluate((text) => {
+      window.localStorage.setItem("filtersmith-profile", text);
+    }, JSON.stringify(profile));
+    await this.reload();
   }
 }
 
@@ -229,8 +246,10 @@ describe("the answers", () => {
       assert.deepEqual(await tool.chosen("weapons"), ["bow"]);
       assert.deepEqual(await tool.chosen("theme"), ["grimoire"]);
 
-      // With the keyboard, which stays on the button.
+      // With the keyboard, which stays on the button; said to a screen reader, until an answer.
+      assert.equal(await tool.status.textContent(), "");
       await tool.resetButton.press("Enter");
+      assert.match(await tool.status.textContent(), /back to the defaults/);
       assert.deepEqual(await tool.chosen("stage"), ["acts-1-to-3"]);
       assert.deepEqual(await tool.chosen("weapons"), []);
       assert.deepEqual(await tool.chosen("theme"), ["dark-fantasy"]);
@@ -240,6 +259,8 @@ describe("the answers", () => {
         await tool.resetButton.evaluate((button) => button.matches(":focus")),
         true,
       );
+      await tool.pick("weapons", "bow");
+      assert.equal(await tool.status.textContent(), "");
     }));
 
   it("hold for the visit when the browser refuses its storage", () =>
@@ -338,6 +359,13 @@ describe("the preview", () => {
       assert.ok(drops.includes("Regal Shard hidden"));
       assert.ok(drops.includes("Gemini Bow to craft"));
 
+      assert.ok(drops.includes("Uncut Skill Gem (Level 18)"));
+      await tool.slider.press("ArrowRight");
+      assert.match(await title.innerText(), /Uber Plus Strict/);
+      drops = await tool.drops();
+      assert.ok(drops.includes("Uncut Skill Gem (Level 18) hidden"));
+      await tool.slider.press("ArrowLeft");
+
       await tool.pick("craft", "no");
       assert.ok((await tool.drops()).includes("Gemini Bow to craft hidden"));
       await tool.pick("economy", "ssf");
@@ -360,16 +388,37 @@ describe("the preview", () => {
       assert.match(await title.innerText(), /Dark fantasy · Soft/);
     }));
 
+  for (const width of [320, 1000])
+    it(`holds the longest names in its frame, ${width} px wide`, () =>
+      withTool({ viewport: { width, height: 800 } }, async (tool) => {
+        for (const profile of [LONG_NAMES, FULL_PROFILE]) {
+          await tool.comeBackWith(profile);
+          const out = await tool.preview.locator("ul").evaluate((list) => {
+            const frame = list.getBoundingClientRect();
+            const lines = [...list.querySelectorAll("li")];
+            return lines
+              .filter((line) => {
+                const parts = [...line.children].map((part) =>
+                  part.getBoundingClientRect(),
+                );
+                return parts.some(
+                  ({ left, right }) =>
+                    left < frame.left - 0.5 || right > frame.right + 0.5,
+                );
+              })
+              .map((line) => line.innerText);
+          });
+          assert.deepEqual(out, []);
+        }
+      }));
+
   for (const [screen, viewport] of Object.entries({
     "a laptop": { width: 1280, height: 720 },
     "a large screen": { width: 1440, height: 900 },
   }))
     it(`stays whole on ${screen} while the page scrolls`, () =>
       withTool({ viewport }, async (tool) => {
-        await tool.page.evaluate((profile) => {
-          window.localStorage.setItem("filtersmith-profile", profile);
-        }, JSON.stringify(FULL_PROFILE));
-        await tool.reload();
+        await tool.comeBackWith(FULL_PROFILE);
         const drops = await tool.drops();
         assert.deepEqual(drops.slice(0, 3), [
           "Chain Vestments / Mail Vestments yours",
@@ -668,6 +717,7 @@ describe("without its script", () => {
     openPage({ ...COMPUTER, javaScriptEnabled: false }, async (tool) => {
       assert.equal(await tool.scriptNeeded.isVisible(), true);
       assert.equal(await tool.form.isVisible(), false);
+      assert.equal(await tool.preview.isVisible(), false);
     }));
 
   it("the questions wait, then the page says so when the script doesn’t load", () =>
@@ -679,6 +729,7 @@ describe("without its script", () => {
         await tool.page.clock.fastForward("00:11");
         await tool.scriptNeeded.waitFor();
         assert.equal(await tool.form.isVisible(), false);
+        assert.equal(await tool.preview.isVisible(), false);
       },
       async (page) => {
         await page.clock.install();

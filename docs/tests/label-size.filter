@@ -1,0 +1,21 @@
+# Filtersmith: the size of a label without one (docs/tests/filter-rules-in-game.md, test 13).
+# Not a filter to play with: remove it once the test is done.
+
+Show # No size: the one of the game
+	Rarity Normal
+	Class == "Bows"
+	SetTextColor 255 255 255
+	SetBackgroundColor 0 0 0
+
+Show # Size 30, what the preview of the site draws
+	Rarity Normal
+	Class == "One Hand Maces" "Two Hand Maces"
+	SetFontSize 30
+	SetTextColor 255 255 255
+	SetBackgroundColor 0 0 0
+
+Show # Size 32
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 32
+	SetTextColor 255 255 255
+	SetBackgroundColor 0 0 0

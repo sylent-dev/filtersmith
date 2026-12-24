@@ -177,6 +177,7 @@
       }
     },
     "reset": "Reset to defaults",
+    "resetDone": "Your answers are back to the defaults.",
     "preview": {
       "title": "Preview",
       "notes": {

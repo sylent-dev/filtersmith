@@ -30,6 +30,8 @@
   let ready = $state(false);
   /** Whether the answers come from the last visit. */
   let restored = $state(false);
+  /** Whether the answers have just been reset: said to a screen reader, the page shows it. */
+  let wasReset = $state(false);
 
   // On a computer, what follows the page is held at the middle of the screen, whatever its height.
   let screenHeight = $state(0);
@@ -48,12 +50,14 @@
 
   function answer(answers: Partial<Profile>) {
     profile = { ...profile, ...answers };
+    wasReset = false;
     saveProfile(storageOf, profile);
   }
 
   function reset() {
     profile = DEFAULT_PROFILE;
     restored = false;
+    wasReset = true;
     clearProfile(storageOf);
   }
 </script>
@@ -70,6 +74,7 @@
   {/if}
   <Questionnaire {texts} {profile} onanswer={answer} />
   <button class="reset" type="button" onclick={reset}>{texts.reset}</button>
+  <p class="visually-hidden" role="status">{wasReset ? texts.resetDone : ""}</p>
 </form>
 
 <aside

@@ -131,8 +131,10 @@
   }
 
   /* The size of the filter at the scale of the page; the longest names shrink rather than leave
-     the preview. */
+     the preview, with the word beside them (`--beside`). */
   .label {
+    --beside: 0px;
+
     padding: 0.08em 0.5em 0.16em;
     border: 1.5px solid var(--line);
     background: var(--back);
@@ -140,7 +142,7 @@
     font-family: var(--font-drop);
     font-size: min(
       calc(var(--size) * var(--drop-scale) * 1px),
-      calc(100cqi / (var(--letters) * 0.56 + 1))
+      calc((100cqi - var(--beside)) / (var(--letters) * 0.56 + 1))
     );
     font-weight: 500;
     line-height: var(--line-title);
@@ -154,6 +156,9 @@
   }
 
   .hidden .label {
+    /* The gap, then « hidden ». */
+    --beside: calc(var(--space-2) + 3.6 * var(--size-caption));
+
     border: 1.5px dashed var(--color-hidden-line);
     background: color-mix(in srgb, var(--color-background) 60%, transparent);
     color: var(--color-hidden);
