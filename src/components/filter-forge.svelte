@@ -1,6 +1,6 @@
 <!--
   The island of the home page, loaded with `client:load`: it holds the answers of the player, asks
-  the questions, shows the live preview and gives the download. Astro
+  the questions, shows the live preview, gives the download and says how to install it. Astro
   renders it into the HTML with the suggested answers; the ones kept in the browser come once its
   JavaScript runs. Its texts come from src/content/home.json, as props.
 -->
@@ -13,6 +13,7 @@
     saveProfile,
   } from "../lib/profile/storage";
   import Download from "./forge/download.svelte";
+  import InstallGuide from "./forge/install-guide.svelte";
   import LivePreview from "./forge/live-preview.svelte";
   import Questionnaire from "./forge/questionnaire.svelte";
   import type { ForgeTexts, ReportLink } from "./forge/texts";
@@ -67,7 +68,9 @@
 
 <svelte:window bind:innerHeight={screenHeight} />
 
+<!-- What needs the script gives way to a message when it fails (script-needed.astro). -->
 <form
+  data-needs-script
   autocomplete="off"
   inert={!ready}
   onsubmit={(event) => event.preventDefault()}
@@ -81,12 +84,15 @@
 </form>
 
 <aside
+  data-needs-script
   bind:offsetHeight={sideHeight}
   style:--side-top={ready ? `${sideTop}px` : undefined}
 >
   <LivePreview {texts} {profile} />
   <Download texts={texts.download} {report} {profile} {ready} />
 </aside>
+
+<InstallGuide texts={texts.install} stage={profile.stage} {ready} />
 
 <style>
   .welcome {
@@ -120,12 +126,14 @@
 
   @media (width >= 1000px) {
     form {
-      padding-bottom: var(--space-12);
+      grid-area: 1 / 1;
     }
 
     aside {
       display: block;
       position: sticky;
+      z-index: 1;
+      grid-area: 1 / 2 / 3 / 3;
       top: var(--side-top, var(--space-4));
       margin-block: var(--space-8) var(--space-12);
     }

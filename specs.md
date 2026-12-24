@@ -608,7 +608,7 @@ The filter can't be tested in the game automatically. **Generating a first `.fil
 
 ## Player install text
 
-To show on the site, in English (content of `src/content/`): one guide per system, in four steps, each a short order and one line (rewritten on the mock-up, approved by the owner on 2026-12-23). The system of the visitor is shown first; the two others stay one click away.
+To show on the site, in English (content of `src/content/`): one guide per system, in four steps, each a short order and one line (rewritten on the mock-up, approved by the owner on 2026-12-23). The system of the visitor is shown first; the two others stay one click away. A phone shows Windows, the system of the most players.
 
 | Step | Windows | Linux | Mac |
 |---|---|---|---|
@@ -618,7 +618,7 @@ To show on the site, in English (content of `src/content/`): one guide per syste
 | 4. **Pick your filter** | Press reload, then choose the file of the stage to start | In the game: **Options > Game > Item Filter**, press reload, then choose the file of the stage to start | Press reload, then choose the file of the stage to start |
 
 - **The file of the stage** is the one of the stage chosen in question 1 (`filtersmith-3-maps-tier-1-to-5` for « Tier 1–5 »), and follows the answer.
-- **After the download of one filter alone, the guide has three steps** (decided by the owner on 2026-12-23): « Unzip » goes, since there is no archive, « Drop the six files » becomes « Drop the file », and the numbers follow; a download of the pack brings the four steps back.
+- **After the download of one filter alone, the guide has three steps** (decided by the owner on 2026-12-23): « Unzip » goes, since there is no archive, « Drop the six files » becomes « Drop the file », and the numbers follow; a download of the pack brings the four steps back. Until the pack exists (step 10d), the guide always has these three steps.
 - A path is copied with one click. No path is given for the Mac: Grinding Gear Games writes it nowhere ([docs/external-services.md](docs/external-services.md#path-of-exile-2-grinding-gear-games)).
 - **Left out by the owner on 2026-12-23**, to lighten the guide: the next filter as the player progresses, the other names of the menus in another language, and the reminder to download the files again after a patch.
 

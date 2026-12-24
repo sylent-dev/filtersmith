@@ -49,7 +49,7 @@ Rejected:
 
 ## Svelte island
 
-- **One island**: the questionnaire, the live preview and the download share the `Profile`, so they are one Svelte component tree, `src/components/filter-forge.svelte`, rendered by the home page, its parts in `src/components/forge/` (the questionnaire since step 10a, the preview since step 10b, the download since step 10c; the pasted item comes at step 10e). The rest of the site (header, footer, install text, legal notice, the future content pages) stays in Astro, rendered as HTML with no JavaScript.
+- **One island**: the questionnaire, the live preview and the download share the `Profile`, so they are one Svelte component tree, `src/components/filter-forge.svelte`, rendered by the home page, its parts in `src/components/forge/` (the questionnaire since step 10a, the preview since step 10b, the download and the install guide since step 10c; the pasted item comes at step 10e). The rest of the site (header, footer, legal notice, the future content pages) stays in Astro, rendered as HTML with no JavaScript.
 - **`client:load`**: the tool is the reason of the page, so it runs as soon as the page loads; `client:visible` or `client:idle` would delay the first answer. Astro still renders the island as HTML at build time, so the page shows its first state before the script runs.
 - **Svelte 5 runes** (`$state`, `$derived`, `$props`) everywhere: `compilerOptions.runes` is on in `svelte.config.js`, read by the Astro integration, `svelte-check`, ESLint and Prettier. `vitePreprocess` lets a component use `<script lang="ts">`.
 - **Texts**: no text shown to the visitor in a component; the island receives its texts as props from `src/content/` (or `src/i18n/en.json`), as the Astro components do (CLAUDE.md, Language).
@@ -61,7 +61,7 @@ Rejected:
 - **The form is `inert` until the island runs**, so that no answer is given that the script, once there, would replace by the suggested ones.
 - **The images of the game** (`src/assets/game/`, read by the mock-up too) are loaded when the page comes within 300 px of them (`src/scripts/near-screen.ts`), since `loading="lazy"` takes them all at once; they are already WebP at the size they are shown, so Astro serves them as they are.
 - **The texts**: `ForgeTexts` is the type of the `forge` part of `home.json`, whose answers are named after the ids of `src/lib/profile/`: a text that is missing fails `svelte-check`, but for the names of the themes, whose `id` is a plain text, which `src/content/home.test.ts` holds. A name in braces (`suggested for {stage}`) is replaced by `fill` (`src/lib/text.ts`); the same test lists the ones the page replaces.
-- **Without JavaScript** (`src/components/script-needed.astro`): the HTML shows the message and hides the island; an inline script, right before the island, turns it round, then puts the message back when Astro hasn't started the island (`astro-island[ssr]`) ten seconds after the page is loaded.
+- **Without JavaScript** (`src/components/script-needed.astro`): the HTML shows the message and hides what the island marks `data-needs-script` (the questions, the preview and the download), so that the install guide stays; an inline script, right before the island, turns it round, then puts the message back when Astro hasn't started the island (`astro-island[ssr]`) ten seconds after the page is loaded.
 - **Styles**: as in Astro, the `<style>` block of a Svelte component is scoped to it, and uses the design tokens of `src/styles/tokens.css`.
 - Following the [Astro guide of the Svelte integration](https://docs.astro.build/en/guides/integrations-guide/svelte/) (`npx astro add svelte`), not older projects.
 
@@ -262,6 +262,13 @@ Built at step 6d-3b of the roadmap (2026-12-23); what it does: [specs.md, Your i
 - **On a phone, the button is held at the foot of the screen by `position: sticky`**: its block is a child of the whole column (`display: contents` on the `aside`), so that it is held from the questions on. Its height goes to `scroll-padding-bottom` (`--foot`), so that the keyboard never stops on an answer the button covers.
 - **The checks** (`npm run check:island`): the file saved by the browser is the one of the generator run on the files of the repository, byte for byte (the names of NeverSink hold accents); nothing is loaded before the click; each state of the button, with NeverSink’s file held, cut or changed on its way. Tried on 20 broken versions, then on 8 others by the review: 24 caught, then all once their checks were added. The review also compared 90 files saved by the browser with the ones of the generator, for answers given at random: all the same.
 
+## The install guide
+
+- **In the island** (`src/components/forge/install-guide.svelte`), not in Astro as first planned: its last step names the file of the stage of question 1, which only the island knows.
+- **It works without the script**: the three guides are in the HTML, and CSS alone shows the one whose field is ticked (`:has(:checked)`). The script ticks the system of the visitor (`systemOf`, `src/lib/install.ts`, from the user agent: a phone or an unknown system gets Windows) and copies the path; « Copy » is only shown once it runs.
+- **A browser that refuses its clipboard** gets the path selected, to copy by hand (`src/scripts/copy-text.ts`); tried on 2026-12-24 in Chromium, Firefox and WebKit.
+- **What replaces a name in braces is drawn in bold** (`piecesOf`, `src/lib/text.ts`): the texts stay plain, with no HTML in `home.json`.
+
 ## Honeycomb
 
 The background of the top of every page and of the footer ([branding.md](branding.md#principles)), rewritten from the mock-up (`docs/mockups/home/js/hexagons.js`) at step 9b.
@@ -335,7 +342,7 @@ Decided with the owner on 2026-12-18, at step 1a: the site is **in English first
 ## Island check
 
 - **Why**: the logic of `src/lib/` has its unit tests, but nothing checked what the page does with it. Asked by Claude Code and accepted by the owner on 2026-12-23, at step 10a, since every sub-step of step 10 changes the same components.
-- **`scripts/check-island.mjs`** opens the home page of `dist/` and does what a visitor does: the suggested answers, a class that leaves what was changed by hand, the craft in SSF, the answers kept and reset, the preview that follows each answer and stays whole on the screen, a browser that refuses its storage, the slider with the keyboard, the mouse and a finger that scrolls the page from it, every question reached with Tab, whole on the screen and outlined, the titles lit by the scroll, by the keyboard, at the end of the page and with reduced motion, and nothing that runs at rest, every image loaded, and the page without JavaScript or without the script of the island. An error in the console fails it. Each new state of the page (steps 10b to 10e) adds its check there.
+- **`scripts/check-island.mjs`** opens the home page of `dist/` and does what a visitor does: the suggested answers, a class that leaves what was changed by hand, the craft in SSF, the answers kept and reset, the preview that follows each answer and stays whole on the screen, a browser that refuses its storage, the slider with the keyboard, the mouse and a finger that scrolls the page from it, every question reached with Tab, whole on the screen and outlined, the titles lit by the scroll, by the keyboard, at the end of the page and with reduced motion, and nothing that runs at rest, every image loaded, the install guide of each system, its path copied and the file it names, and the page without JavaScript or without the script of the island. An error in the console fails it. Each new state of the page (steps 10b to 10e) adds its check there.
 - **`node:test`**, the test runner of Node.js, names each check and says which one failed, with no other dependency. Rejected: the test runner of Playwright (`@playwright/test`), a second package to keep in step with the library, for one page; the components tested alone in Vitest, which would see neither the build nor the HTML before the script.
 - `scripts/static-server.mjs` serves `dist/` for this check and for the width check.
 

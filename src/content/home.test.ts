@@ -33,6 +33,11 @@ describe("the texts of the island", () => {
       "preview.moreItems": ["count"],
       "download.leftOutRule": ["name"],
       "download.leftOutItem": ["name"],
+      "install.guides.windows.open": ["menu"],
+      "install.guides.windows.pick": ["file"],
+      "install.guides.linux.pick": ["menu", "file"],
+      "install.guides.mac.open": ["menu"],
+      "install.guides.mac.pick": ["file"],
     });
   });
 });

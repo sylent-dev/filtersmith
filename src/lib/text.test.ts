@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fill } from "./text";
+import { fill, piecesOf } from "./text";
 
 describe("fill", () => {
   it("replaces every name in braces", () => {
@@ -16,5 +16,17 @@ describe("fill", () => {
 
   it("refuses a name it has no value for", () => {
     expect(() => fill("for {stage}", { level: "Soft" })).toThrow("{stage}");
+  });
+});
+
+describe("piecesOf", () => {
+  it("cuts the text at its names, and tells what replaced them", () => {
+    expect(piecesOf("In {a}, then {b}", { a: "One", b: "two" })).toEqual([
+      { text: "In ", replaced: false },
+      { text: "One", replaced: true },
+      { text: ", then ", replaced: false },
+      { text: "two", replaced: true },
+    ]);
+    expect(piecesOf("Plain", {})).toEqual([{ text: "Plain", replaced: false }]);
   });
 });
