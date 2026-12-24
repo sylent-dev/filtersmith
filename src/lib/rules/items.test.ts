@@ -21,7 +21,7 @@ import { darkFantasy } from "../themes/dark-fantasy";
 import { grimoire } from "../themes/grimoire";
 import { inkAndVellum } from "../themes/ink-and-vellum";
 import type { Theme } from "../themes/theme";
-import { itemWords, showItems } from "./items";
+import { itemWords, readInTable, showItems } from "./items";
 import { isOwnBlock, ownRulesOf } from "./own";
 
 const table = readBaseTable(data as unknown as BaseTableData);
@@ -96,6 +96,32 @@ function lookOf(theme: Theme): string[] {
     "\tMinimapIcon 0 Orange Moon",
   ];
 }
+
+describe("readInTable", () => {
+  it("gives the page what the filters write and leave out", () => {
+    const gone: PastedItem = { bases: ["Patched Ring"], rarity: "rare" };
+    const half: PastedItem = {
+      bases: ["Chain Vestments", "Patched Vestments"],
+      rarity: "rare",
+    };
+    const list = [RARE_STAFF, gone, half];
+    const read = readInTable(list, table);
+    expect(read.written).toEqual([
+      RARE_STAFF,
+      { bases: ["Chain Vestments"], rarity: "rare" },
+    ]);
+    expect(read.leftOut).toEqual([gone]);
+    // The item of the list itself, by which the page finds its line.
+    expect(read.leftOut[0]).toBe(gone);
+    const { written, leftOut } = showItems(
+      parseFilter(NEVERSINK.join("\n")),
+      list,
+      table,
+      darkFantasy.rows.majorCurrency,
+    );
+    expect({ written, leftOut }).toEqual(read);
+  });
+});
 
 describe("showItems", () => {
   it("writes one block per item after NeverSink's table of contents, before his first section", () => {

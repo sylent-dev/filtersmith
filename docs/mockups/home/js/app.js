@@ -160,7 +160,7 @@ function download(alone) {
 
 const full = () => state.items.length >= 20;
 const itemLine = (item, index) => `<li><span>${text.rarities[item.rarity] ?? item.rarity} · <b>${item.base}</b>${
-  item.rarity === "Unique" ? `<small>${text.everyUnique}</small>` : ""}</span><button type="button" class="fs-link" data-remove="${index}" aria-label="${text.remove} ${item.base}">${text.remove}</button></li>`;
+  item.gone ? `<small>${text.gone}</small>` : item.rarity === "Unique" ? `<small>${text.everyUnique}</small>` : ""}</span><button type="button" class="fs-link" data-remove="${index}" aria-label="${text.remove} ${item.base}">${text.remove}</button></li>`;
 
 function update() {
   if (moment.noScript || moment.legal || moment.notFound) return;

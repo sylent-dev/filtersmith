@@ -41,6 +41,10 @@ const LONG_NAMES = {
   craft: false,
 };
 
+/** A browser on a Mac. */
+const MAC =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
+
 /** The script of the visit counter, on a site of its own. */
 const COUNTER = "https://gc.zgo.at/";
 
@@ -62,6 +66,7 @@ const QUESTIONS = [
   "scrolls",
   SLIDER,
   "theme",
+  "item",
 ];
 
 let site;
@@ -96,6 +101,13 @@ class Tool {
     this.result = page.locator("main aside [aria-live]");
     /** The link that gives the filter of the stage alone. */
     this.one = page.getByRole("button", { name: "Only the filter" });
+    /** Where an item is pasted, what is said over and under it, and the items added. */
+    this.itemField = page.getByRole("textbox", {
+      name: "Make an item stand out",
+      description: /^(Paste an item here with|20 items at most|.+ pasted$)/,
+    });
+    this.itemHint = page.locator("#items-how");
+    this.itemResult = page.locator("form [aria-live]:not(.card)").last();
     this.guide = page.locator("#install");
     this.scriptNeeded = page.getByText("with JavaScript, which is off");
   }
@@ -126,6 +138,27 @@ class Tool {
   /** The drops of the preview, as they are read: `Gemini Bow rare hidden`. */
   async drops() {
     const lines = await this.preview.getByRole("listitem").allInnerTexts();
+    return lines.map((line) => line.replace(/\s+/g, " ").trim());
+  }
+
+  /** Pastes a text in the field of the items, as Ctrl+V does. */
+  async paste(text) {
+    await this.itemField.evaluate((field, copied) => {
+      const clipboardData = new window.DataTransfer();
+      clipboardData.setData("text/plain", copied);
+      field.dispatchEvent(
+        new window.ClipboardEvent("paste", {
+          clipboardData,
+          bubbles: true,
+          cancelable: true,
+        }),
+      );
+    }, text);
+  }
+
+  /** The lines of the items added, each as it is read. */
+  async items() {
+    const lines = await this.form.getByRole("listitem").allInnerTexts();
     return lines.map((line) => line.replace(/\s+/g, " ").trim());
   }
 
@@ -240,7 +273,10 @@ describe("the answers", () => {
   it("are the suggested ones at the first visit, with nothing kept", () =>
     withTool(COMPUTER, async (tool) => {
       const answers = {};
-      for (const question of QUESTIONS.filter((name) => name !== SLIDER))
+      const asked = QUESTIONS.filter(
+        (name) => ![SLIDER, "item"].includes(name),
+      );
+      for (const question of asked)
         answers[question] = await tool.chosen(question);
       assert.deepEqual(answers, {
         place: ["campaign"],
@@ -514,6 +550,359 @@ describe("the preview", () => {
       }));
 });
 
+describe("the items of the player", () => {
+  /** A copy of the game, among those the reading is tested on. */
+  const copyOf = (name) =>
+    readFile(
+      new URL(`../src/lib/items/test-items/${name}.txt`, import.meta.url),
+      "utf8",
+    );
+  /** The script of the names of the bases. */
+  const BASE_NAMES = /\/bases\.[^/]*\.js$/;
+  const rare = (base) => `Item Class: Bows\nRarity: Rare\nThe Sentry\n${base}`;
+  const TWENTY = [
+    ...["Ruby", "Sapphire", "Topaz", "Gold", "Iron", "Amethyst", "Emerald"].map(
+      (stone) => `${stone} Ring`,
+    ),
+    ...["Gemini", "Obliterator", "Warmonger", "Guardian", "Fanatic"].map(
+      (kind) => `${kind} Bow`,
+    ),
+    ...["Stellar", "Solar", "Lunar", "Jade", "Amber", "Azure"].map(
+      (stone) => `${stone} Amulet`,
+    ),
+    "Divine Crown",
+    "Gothic Quarterstaff",
+  ].map((base) => ({ bases: [base], rarity: "rare" }));
+
+  it("are added as they are pasted, in English and in French", () =>
+    withTool(COMPUTER, async (tool) => {
+      const { itemField, itemHint } = tool;
+      assert.equal(
+        await itemHint.innerText(),
+        "Paste an item here with Ctrl+V",
+      );
+      await tool.paste(await copyOf("en-owner-1-0-unique-quarterstaff"));
+      await itemHint.getByText("Gothic Quarterstaff pasted").waitFor();
+      // Never the copied text, and the hint again after a moment.
+      assert.equal(await itemField.inputValue(), "");
+      await itemHint.getByText("Paste an item here with").waitFor();
+      await tool.paste(await copyOf("fr-1-0-rare-quarterstaff"));
+      await tool.itemResult.getByText("pasted").waitFor({ state: "attached" });
+      await tool.paste(await copyOf("en-owner-rare-helmet-runeforged"));
+
+      await tool.form.getByRole("listitem").nth(2).waitFor();
+      const items = await tool.items();
+      assert.match(
+        items[0],
+        /^Rare · Rune\w+ (.+) every rare \1 stands out, runeforged or not Remove$/,
+      );
+      assert.match(items[1], /^Rare · [A-Z][a-z]+ Quarterstaff Remove$/);
+      assert.equal(
+        items[2],
+        "Unique · Gothic Quarterstaff every unique of this base Remove",
+      );
+      const drops = await tool.drops();
+      assert.match(drops[0], /^Rune\w+ .+ yours$/);
+      assert.equal(drops[2], "+ 1 more of yours");
+      const { items: kept } = await tool.kept();
+      assert.equal(kept.length, 3);
+      assert.deepEqual(kept[0], {
+        bases: ["Gothic Quarterstaff"],
+        rarity: "unique",
+      });
+
+      const { bytes } = await tool.save(tool.one);
+      const blocks = bytes
+        .toString()
+        .match(/^Show # Filtersmith: your item.*/gm);
+      assert.equal(blocks.length, 3);
+      assert.equal(
+        blocks[0],
+        "Show # Filtersmith: your item (unique Gothic Quarterstaff)",
+      );
+    }));
+
+  it("are pasted with the keys of the player, and read when typed or dropped", () =>
+    withTool(
+      { ...COMPUTER, permissions: ["clipboard-read", "clipboard-write"] },
+      async (tool) => {
+        await tool.page.evaluate(
+          (text) => window.navigator.clipboard.writeText(text),
+          rare("Gemini Bow"),
+        );
+        await tool.itemField.press("ControlOrMeta+V");
+        await tool.form.getByText("Gemini Bow").first().waitFor();
+        // Read once: a second time, it would already be there.
+        const said = tool.itemResult.getByText("Gemini Bow pasted");
+        await said.waitFor({ state: "attached" });
+        await tool.itemField.fill(rare("Obliterator Bow"));
+        await tool.form.getByText("Obliterator Bow").first().waitFor();
+        assert.equal(await tool.itemField.inputValue(), "");
+        assert.deepEqual(await tool.items(), [
+          "Rare · Obliterator Bow Remove",
+          "Rare · Gemini Bow Remove",
+        ]);
+      },
+    ));
+
+  it("are refused with one reason, on one line of the narrowest phone", () =>
+    withTool(
+      { ...PHONE, viewport: { width: 320, height: 700 } },
+      async (tool) => {
+        await tool.paste(rare("Gemini Bow"));
+        await tool.form.getByRole("listitem").waitFor();
+        const refused = {
+          "a text of mine": "This isn’t an item copied in the game",
+          "Gegenstandsklasse: Bögen\nSeltenheit: Selten\nX\nY":
+            "Only English and French clients for now",
+          "Rarity: Gem\nFireball": "This gem never drops in the game",
+          [await copyOf("en-owner-rare-waystone")]:
+            "Can’t be added yet: its level matters",
+          [rare("Patched Ring")]: "This base isn’t known yet: try again later",
+          [rare("Gemini Bow")]: "Already in your items",
+        };
+        for (const [text, reason] of Object.entries(refused)) {
+          await tool.paste(text);
+          const said = tool.itemResult.getByText(reason, { exact: true });
+          await said.waitFor();
+          const lines = await said.evaluate(
+            (line) =>
+              line.clientHeight /
+              parseFloat(window.getComputedStyle(line).lineHeight),
+          );
+          assert.ok(lines < 1.5, `${reason}: ${lines} lines`);
+        }
+        assert.equal((await tool.items()).length, 1);
+        // An item added takes the reason off.
+        await tool.paste(rare("Obliterator Bow"));
+        await tool.itemResult.getByText("Obliterator Bow pasted").waitFor({
+          state: "attached",
+        });
+        assert.equal(
+          await tool.itemResult.innerText(),
+          "Obliterator Bow pasted",
+        );
+      },
+    ));
+
+  it("are twenty at most, and removed with a click or with the keyboard", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.comeBackWith({ items: TWENTY });
+      const FULL = "20 items at most: remove one first";
+      assert.equal((await tool.items()).length, 20);
+      assert.equal(await tool.itemField.isEditable(), false);
+      assert.equal(await tool.itemHint.innerText(), FULL);
+
+      const button = (name) =>
+        tool.page.getByRole("button", { name: `Remove ${name}`, exact: true });
+      await button("Divine Crown").click();
+      assert.equal(await tool.itemField.isEditable(), true);
+      assert.match(await tool.itemHint.innerText(), /^Paste/);
+      const bases = async () =>
+        (await tool.kept()).items.map((item) => item.bases[0]);
+      assert.equal((await bases()).includes("Divine Crown"), false);
+
+      // The keyboard goes to the next line, to the last one, then back to the field.
+      const isFocused = (element) => element === document.activeElement;
+      await button("Gothic Quarterstaff").press("Enter");
+      assert.equal(await button("Azure Amulet").evaluate(isFocused), true);
+      await tool.comeBackWith({ items: TWENTY.slice(0, 2) });
+      await button("Ruby Ring").press("Enter");
+      assert.equal(await button("Sapphire Ring").evaluate(isFocused), true);
+      await button("Sapphire Ring").press("Enter");
+      assert.equal(await tool.itemField.evaluate(isFocused), true);
+      assert.deepEqual(await bases(), []);
+
+      // The last one leaves the keyboard in the field, and says that it is full.
+      await tool.comeBackWith({ items: TWENTY.slice(1) });
+      await tool.itemField.focus();
+      await tool.paste(rare("Ruby Ring"));
+      await tool.itemResult
+        .getByText(`Ruby Ring pasted. ${FULL}`)
+        .waitFor({ state: "attached" });
+      assert.equal(await tool.itemField.evaluate(isFocused), true);
+    }));
+
+  it("removed with a finger don’t open the keyboard of a phone", () =>
+    withTool(PHONE, async (tool) => {
+      await tool.comeBackWith({ items: TWENTY.slice(0, 2) });
+      const button = tool.form.getByRole("button", { name: /^Remove/ });
+      await button.first().tap();
+      await button.nth(1).waitFor({ state: "detached" });
+      await button.tap();
+      await button.waitFor({ state: "detached" });
+      const isFocused = (element) => element === document.activeElement;
+      assert.equal(await tool.itemField.evaluate(isFocused), false);
+    }));
+
+  it("are said for a moment each, and no longer than they are true", () =>
+    withTool(COMPUTER, async (tool) => {
+      const { itemHint, itemResult, page } = tool;
+      await page.clock.install();
+      await tool.itemField.focus();
+      await tool.paste(rare("Gemini Bow"));
+      await itemHint.getByText("Gemini Bow pasted").waitFor();
+      await page.clock.runFor(1500);
+      await tool.paste(rare("Fanatic Bow"));
+      await itemHint.getByText("Fanatic Bow pasted").waitFor();
+      await page.clock.runFor(1500);
+      assert.equal(await itemHint.innerText(), "Fanatic Bow pasted");
+      await page.clock.runFor(1500);
+      assert.match(await itemHint.innerText(), /^Paste/);
+
+      await tool.paste(rare("Gemini Bow"));
+      await itemResult.getByText("Already in your items").waitFor();
+      await tool.form.getByRole("button", { name: "Remove Gemini" }).click();
+      assert.equal(await itemResult.innerText(), "");
+    }));
+
+  it("name both bases a runeforged one is made from", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.paste(
+        "Classe d'objet: Gants\nRareté: Rare\nPoigne\nBrassards raffinés runeforgés",
+      );
+      await tool.form
+        .getByText(
+          "every rare Fine Bracers or Refined Bracers stands out, runeforged or not",
+        )
+        .waitFor();
+    }));
+
+  it("are pasted with the key of a Mac", () =>
+    withTool({ ...COMPUTER, userAgent: MAC }, async (tool) => {
+      await tool.itemHint.getByText("⌘V").waitFor();
+    }));
+
+  it("go with the answers when they are reset", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.comeBackWith({ items: TWENTY.slice(0, 3) });
+      await tool.resetButton.click();
+      assert.deepEqual(await tool.items(), []);
+      assert.equal((await tool.drops())[0], "Divine Orb");
+
+      // What the field said of them goes too: a reason, then a name.
+      await tool.paste("not an item");
+      await tool.itemResult.getByText("This isn’t an item").waitFor();
+      await tool.resetButton.click();
+      assert.equal(await tool.itemResult.innerText(), "");
+      await tool.paste(rare("Gemini Bow"));
+      await tool.itemHint.getByText("Gemini Bow pasted").waitFor();
+      await tool.resetButton.click();
+      assert.match(await tool.itemHint.innerText(), /^Paste/);
+      assert.equal(await tool.itemResult.innerText(), "");
+    }));
+
+  it("pasted before a reset don’t come back after it", () =>
+    withTool(COMPUTER, async (tool) => {
+      let release;
+      const held = new Promise((resolve) => (release = resolve));
+      await tool.page.route(BASE_NAMES, async (route) => {
+        await held;
+        await route.continue();
+      });
+      await tool.paste(rare("Gemini Bow"));
+      await tool.resetButton.click();
+      release();
+      // Read after it, once the names are there.
+      await tool.paste(rare("Fanatic Bow"));
+      await tool.form.getByRole("listitem").first().waitFor();
+      assert.deepEqual(await tool.items(), ["Rare · Fanatic Bow Remove"]);
+      assert.equal((await tool.kept()).items.length, 1);
+    }));
+
+  it("have their names loaded as the field is entered", () =>
+    withTool(COMPUTER, async (tool) => {
+      const names = tool.page.waitForResponse(BASE_NAMES);
+      await tool.itemField.focus();
+      await names;
+    }));
+
+  it("are kept and drawn when their names don’t load at the next visit", () =>
+    withTool(
+      COMPUTER,
+      async (tool) => {
+        await tool.page.route(BASE_NAMES, (route) => route.abort());
+        const failed = tool.page.waitForEvent("requestfailed");
+        await tool.comeBackWith({ items: TWENTY.slice(0, 1) });
+        await failed;
+        assert.deepEqual(await tool.items(), ["Rare · Ruby Ring Remove"]);
+        assert.equal((await tool.drops())[0], "Ruby Ring yours");
+      },
+      // Nothing else: a failure that isn’t caught would be one more.
+      [/ERR_FAILED/],
+    ));
+
+  it("whose base is gone are said, and never drawn as the others", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.comeBackWith({
+        items: [
+          { bases: ["Gemini Bow"], rarity: "rare" },
+          { bases: ["Chain Vestments", "Patched Vestments"], rarity: "rare" },
+          { bases: ["Patched Ring"], rarity: "rare" },
+        ],
+      });
+      await tool.form.getByText("no longer knows its base").waitFor();
+      assert.match(
+        (await tool.items())[0],
+        /^Rare · Patched Ring left out of your filters/,
+      );
+      assert.deepEqual((await tool.drops()).slice(0, 3), [
+        "Chain Vestments yours",
+        "Gemini Bow yours",
+        "Divine Orb",
+      ]);
+    }));
+
+  it("are all kept when they are pasted while their names load", () =>
+    withTool(COMPUTER, async (tool) => {
+      let release;
+      const held = new Promise((resolve) => (release = resolve));
+      await tool.page.route(BASE_NAMES, async (route) => {
+        await held;
+        await route.continue();
+      });
+      for (const text of [
+        "not an item",
+        rare("Gemini Bow"),
+        rare("Fanatic Bow"),
+      ])
+        await tool.paste(text);
+      release();
+      await tool.form.getByRole("listitem").nth(1).waitFor();
+      assert.deepEqual(await tool.items(), [
+        "Rare · Fanatic Bow Remove",
+        "Rare · Gemini Bow Remove",
+      ]);
+      assert.equal(await tool.itemResult.innerText(), "Fanatic Bow pasted");
+    }));
+
+  it("say when their names didn’t load, and can be pasted again", () =>
+    withTool(
+      COMPUTER,
+      async (tool) => {
+        await tool.page.route(BASE_NAMES, (route) => route.abort());
+        await tool.paste(rare("Gemini Bow"));
+        await tool.itemResult
+          .getByText("Item names didn’t load: reload the page")
+          .waitFor();
+        assert.deepEqual(await tool.items(), []);
+        await tool.page.unroute(BASE_NAMES);
+        // Taken off as soon as another item is read.
+        let release;
+        const held = new Promise((resolve) => (release = resolve));
+        await tool.page.route(BASE_NAMES, async (route) => {
+          await held;
+          await route.continue();
+        });
+        await tool.paste(rare("Gemini Bow"));
+        assert.equal(await tool.itemResult.innerText(), "");
+        release();
+        await tool.form.getByRole("listitem").waitFor();
+      },
+      [/ERR_FAILED/, /dynamically imported module/],
+    ));
+});
+
 describe("the download", () => {
   const BUILD = {
     stage: "maps-tier-11-to-14",
@@ -579,7 +968,7 @@ describe("the download", () => {
       return Promise.all(files);
     });
 
-  it("gives the files of the generator, byte for byte, and loads nothing before", () =>
+  it("gives the files of the generator, byte for byte, and loads no base before", () =>
     withTool(COMPUTER, async (tool) => {
       const asked = [];
       tool.page.on("request", (request) => {
@@ -587,11 +976,15 @@ describe("the download", () => {
         if (name) asked.push(name);
       });
       await tool.page.clock.setFixedTime(NOW);
-      await tool.comeBackWith(BUILD);
-      await tool.page.waitForLoadState("networkidle");
       const onDemand = () =>
         asked.filter((name) => /^(\d-|bases)/.test(name)).sort();
+      await tool.comeBackWith({ ...BUILD, items: [] });
+      await tool.page.waitForLoadState("networkidle");
       assert.deepEqual(onDemand(), []);
+      // The names of the bases, for a player who has items alone.
+      await tool.comeBackWith(BUILD);
+      await tool.page.waitForLoadState("networkidle");
+      assert.deepEqual(onDemand(), ["bases"]);
 
       const files = await generated(BUILD, BASES);
       const alone = await tool.save(tool.one);
@@ -908,8 +1301,6 @@ describe("the install guide", () => {
   const WINDOWS_PATH = "%userprofile%\\Documents\\My Games\\Path of Exile 2";
   const LINUX_PATH =
     "steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2";
-  const MAC =
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
   const FIRST_FILE = "filtersmith-1-acts-1-to-3";
   const ZIP = "filtersmith-filters.zip";
   const UNZIP_AGAIN =
@@ -1139,6 +1530,7 @@ function focused() {
 describe("the titles of the groups", () => {
   const MIDDLE = "Your loot";
   const LOOK = "The look";
+  const ITEMS = "Add your items";
   const LAST = "Install your filters";
   /** The colours of `--color-unlit` and `--color-text`. */
   const UNLIT = [38, 35, 30];
@@ -1295,7 +1687,7 @@ describe("the titles of the groups", () => {
           read.push(await title.ariaSnapshot());
       assert.deepEqual(
         read,
-        ["Your character", MIDDLE, LOOK, LAST].map(
+        ["Your character", MIDDLE, LOOK, ITEMS, LAST].map(
           (name) => `- heading "${name}" [level=2]`,
         ),
       );

@@ -12,7 +12,8 @@
     "groups": {
       "character": "Your character",
       "loot": "Your loot",
-      "look": "The look"
+      "look": "The look",
+      "items": "Add your items"
     },
     "stage": {
       "title": "Where you play",
@@ -175,6 +176,35 @@
         "gem": "Gem",
         "waystone": "Waystone"
       }
+    },
+    "items": {
+      "title": "Make an item stand out",
+      "hint": "Copy an item in the game with {keys} and paste it here: every item of its base and rarity stands out in every filter, whatever the loot level.",
+      "paste": "Paste an item here with {keys}",
+      "pasted": "{name} pasted",
+      "full": "20 items at most: remove one first",
+      "refused": {
+        "not-an-item": "This isn’t an item copied in the game",
+        "language": "Only English and French clients for now",
+        "gem": "This gem never drops in the game",
+        "levelled": "Can’t be added yet: its level matters",
+        "unknown": "This base isn’t known yet: try again later",
+        "duplicate": "Already in your items",
+        "not-loaded": "Item names didn’t load: reload the page"
+      },
+      "rarities": {
+        "normal-magic": "Normal or magic",
+        "rare": "Rare",
+        "unique": "Unique",
+        "currency": "Currency",
+        "gem": "Gem",
+        "quest": "Quest"
+      },
+      "twoBases": "{one} or {other}",
+      "everyUnique": "every unique of this base",
+      "runeforged": "every {rarity} {base} stands out, runeforged or not",
+      "gone": "left out of your filters: Filtersmith no longer knows its base",
+      "remove": "Remove"
     },
     "install": {
       "title": "Install your filters",
