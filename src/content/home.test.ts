@@ -31,6 +31,8 @@ describe("the texts of the island", () => {
       "lootLevel.suggested": ["stage"],
       "lootLevel.back": ["level"],
       "preview.moreItems": ["count"],
+      "download.leftOutRule": ["name"],
+      "download.leftOutItem": ["name"],
     });
   });
 });

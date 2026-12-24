@@ -77,6 +77,7 @@
     --fade: 122px;
     --veil: color-mix(in srgb, var(--color-background) 30%, transparent);
 
+    margin-block: var(--space-12) var(--space-3);
     padding: var(--space-4);
     border: 1px solid;
     border-image: linear-gradient(
@@ -173,6 +174,14 @@
     text-align: center;
     text-shadow: 0 0 4px var(--color-background);
     text-wrap: balance;
+  }
+
+  /* The download button is its lower edge. */
+  @media (width >= 1000px) {
+    section {
+      margin-block: 0;
+      border-bottom: 0;
+    }
   }
 
   /* A laptop: the preview stays whole on the screen while the questions scroll. */

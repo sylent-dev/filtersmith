@@ -1,10 +1,18 @@
 ---
 // The home page. Its texts are in src/content/home.json.
+import { bugs } from "../../package.json";
 import DiscordMessage from "../components/discord-message.astro";
 import FilterForge from "../components/filter-forge.svelte";
 import ScriptNeeded from "../components/script-needed.astro";
 import page from "../content/home.json";
+import ui from "../i18n/en.json";
 import SiteLayout from "../layouts/site-layout.astro";
+
+const report = {
+  href: bugs.url,
+  label: ui.footer.project.report,
+  newTab: ui.newTab,
+};
 ---
 
 <SiteLayout title={page.title} description={page.description}>
@@ -21,7 +29,7 @@ import SiteLayout from "../layouts/site-layout.astro";
   </div>
   <div class="wrap columns">
     <ScriptNeeded texts={page.noScript} />
-    <FilterForge client:load texts={page.forge} />
+    <FilterForge client:load texts={page.forge} {report} />
   </div>
 </SiteLayout>
 
