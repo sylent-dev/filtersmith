@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 10d. The pack of filters
+
+Pull request [#36](https://github.com/sylent-dev/filtersmith/pull/36), merged on 2026-12-24 (model: Opus 5.6, code review on Fable 5.2; build; 1 pull request expected, 1 opened).
+
+- One filter for each stage of the progression, each with the loot level suggested for it, named in order for the list of the game, in one archive written in the browser, and the link that gives the filter of the stage alone ([specs.md, The pack of filters](../specs.md#the-pack-of-filters)).
+- The install guide in four steps for the pack, its count of steps read from the guide; the line on the `(1)` of a second download said of the archive.
+- The archive read back by the tests, which refuse what `unzip`, `7z` and Python refuse (the review found 8 broken archives that passed).
+- Left to step 10e by its measures: with items, what is said under the download on a low screen, and the foot of a phone.
+- Not tested: « Extract All » on Windows (the owner, at step 12), the pack in the game (test 9 of [the guide](tests/filter-in-game.md)).
+
 ## 10c-3. The legal notice, Ko-fi and the counter
 
 Pull requests [#34](https://github.com/sylent-dev/filtersmith/pull/34) and [#35](https://github.com/sylent-dev/filtersmith/pull/35), merged on 2026-12-24 (model: Opus 5.6; build; 1 pull request expected, 2 opened).
