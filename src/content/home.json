@@ -206,6 +206,7 @@
           "pick": "Press reload, then choose {file} to start"
         }
       },
+      "again": "Updating? Delete the old file first: the new one may end in “(1)”.",
       "menu": "Options > Game > Item Filter",
       "copy": "Copy",
       "copied": "Copied"

@@ -4,7 +4,7 @@
   guide works without the script too, which only finds the system and copies the path.
 -->
 <script lang="ts">
-  import { onDestroy, onMount } from "svelte";
+  import { onDestroy } from "svelte";
   import {
     FOLDERS,
     foldersIn,
@@ -30,11 +30,27 @@
 
   const { texts, stage, ready }: Props = $props();
 
+  /** The system ticked in the HTML of the build, before the script runs. */
+  const BUILT: System = "windows";
+
+  /**
+   * The system of the visitor, or the one they ticked before the script ran: read now, since
+   * Svelte then ticks the fields as it is told.
+   */
+  function firstSystem(): System {
+    if (typeof document === "undefined") return BUILT;
+    const ticked = SYSTEMS.find((one) =>
+      document.querySelector(`#install [value="${one}"]:checked`),
+    );
+    return ticked && ticked !== BUILT ? ticked : systemOf(navigator.userAgent);
+  }
+
   /** How long the button says that the path is copied, in milliseconds. */
   const SAID = 1600;
 
-  let system = $state<System>("windows");
-  let copied = $state(false);
+  let system = $state(firstSystem());
+  /** The system whose path has just been copied. */
+  let copied = $state<System>();
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   /** The names of the texts, in bold. The game lists a filter without its extension. */
@@ -43,15 +59,13 @@
     file: fileNameOf(stage).replace(/\.filter$/, ""),
   });
 
-  onMount(() => {
-    system = systemOf(navigator.userAgent);
-  });
   onDestroy(() => clearTimeout(timer));
 
-  async function copy(path: string, button: HTMLElement) {
-    copied = await copyText(path, button.querySelector("code")!);
+  async function copy(from: System, path: string, button: HTMLElement) {
+    const isCopied = await copyText(path, button.querySelector("code")!);
+    copied = isCopied ? from : undefined;
     clearTimeout(timer);
-    timer = setTimeout(() => (copied = false), SAID);
+    timer = setTimeout(() => (copied = undefined), SAID);
   }
 </script>
 
@@ -81,16 +95,20 @@
           {#if folder?.step === step}
             <button
               type="button"
-              onclick={({ currentTarget }) => copy(folder.path, currentTarget)}
+              onclick={({ currentTarget }) =>
+                copy(one, folder.path, currentTarget)}
             >
               <code>
                 {#each foldersIn(folder.path) as part, index (index)}{part}<wbr
                   />{/each}
               </code>
               {#if ready}
-                <span>{copied ? texts.copied : texts.copy}</span>
+                <span>{copied === one ? texts.copied : texts.copy}</span>
               {/if}
             </button>
+          {/if}
+          {#if step === "drop"}
+            <p class="again">{texts.again}</p>
           {/if}
         </li>
       {/each}
@@ -195,6 +213,11 @@
     max-width: 56ch;
     margin-top: var(--space-1);
     color: var(--color-text-weak);
+  }
+
+  li .again {
+    margin-top: var(--space-3);
+    font-size: var(--size-label);
   }
 
   b {

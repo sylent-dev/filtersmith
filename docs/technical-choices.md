@@ -265,7 +265,7 @@ Built at step 6d-3b of the roadmap (2026-12-23); what it does: [specs.md, Your i
 ## The install guide
 
 - **In the island** (`src/components/forge/install-guide.svelte`), not in Astro as first planned: its last step names the file of the stage of question 1, which only the island knows.
-- **It works without the script**: the three guides are in the HTML, and CSS alone shows the one whose field is ticked (`:has(:checked)`). The script ticks the system of the visitor (`systemOf`, `src/lib/install.ts`, from the user agent: a phone or an unknown system gets Windows) and copies the path; « Copy » is only shown once it runs.
+- **It works without the script**: the three guides are in the HTML, and CSS alone shows the one whose field is ticked (`:has(:checked)`). The script ticks the system of the visitor (`systemOf`, `src/lib/install.ts`, from the user agent: a phone or an unknown system gets Windows), unless another one was ticked before it ran, and copies the path; « Copy » is only shown once it runs.
 - **A browser that refuses its clipboard** gets the path selected, to copy by hand (`src/scripts/copy-text.ts`); tried on 2026-12-24 in Chromium, Firefox and WebKit.
 - **What replaces a name in braces is drawn in bold** (`piecesOf`, `src/lib/text.ts`): the texts stay plain, with no HTML in `home.json`.
 

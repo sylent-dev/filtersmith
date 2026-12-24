@@ -762,26 +762,68 @@ describe("the install guide", () => {
   const MAC =
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
   const FIRST_FILE = "filtersmith-1-acts-1-to-3";
+  const AGAIN =
+    "Updating? Delete the old file first: the new one may end in “(1)”.";
 
   it("shows the system of the visitor first, the others one click away", () =>
     withTool({ ...COMPUTER, userAgent: MAC }, async (tool) => {
       assert.deepEqual(await tool.chosen("system"), ["mac"]);
       assert.deepEqual(await tool.steps(), [
         "Open the folder In the game: Options > Game > Item Filter, then the folder button",
-        "Drop the file Into the folder that opens",
+        `Drop the file Into the folder that opens ${AGAIN}`,
         `Pick your filter Press reload, then choose ${FIRST_FILE} to start`,
       ]);
       await tool.pick("system", "windows");
       assert.deepEqual(await tool.steps(), [
         "Open the folder In the game: Options > Game > Item Filter, then the folder button",
-        `Drop the file Into the folder that opens. It didn’t? Paste this path in the file explorer ${WINDOWS_PATH} Copy`,
+        `Drop the file Into the folder that opens. It didn’t? Paste this path in the file explorer ${WINDOWS_PATH} Copy ${AGAIN}`,
         `Pick your filter Press reload, then choose ${FIRST_FILE} to start`,
       ]);
       await tool.pick("system", "linux");
       assert.deepEqual(await tool.steps(), [
         `Open the folder In your Steam library, on Steam Deck too ${LINUX_PATH} Copy`,
-        "Drop the file Into that folder, next to the settings of the game",
+        `Drop the file Into that folder, next to the settings of the game ${AGAIN}`,
         `Pick your filter In the game: Options > Game > Item Filter, press reload, then choose ${FIRST_FILE} to start`,
+      ]);
+    }));
+
+  it("keeps the system picked before the script runs", async () => {
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    await openPage(
+      { ...COMPUTER, userAgent: MAC },
+      async (tool) => {
+        await tool.pick("system", "linux");
+        release();
+        await tool.runs();
+        // Shown once the script has chosen the system.
+        const button = tool.guide.getByRole("button");
+        await button.getByText("Copy", { exact: true }).waitFor();
+        assert.deepEqual(await tool.chosen("system"), ["linux"]);
+        assert.match((await tool.steps())[0], /steamapps/);
+      },
+      (page) =>
+        page.route(/filter-forge.*\.js$/, async (route) => {
+          await held;
+          await route.continue();
+        }),
+    );
+  });
+
+  it("numbers its steps, and draws in bold what the player looks for", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.pick("system", "linux");
+      const steps = tool.guide.getByRole("listitem");
+      const numbers = await steps.evaluateAll((items) =>
+        items.map((item) => [
+          window.getComputedStyle(item).counterIncrement,
+          window.getComputedStyle(item, "::before").content,
+        ]),
+      );
+      assert.deepEqual(numbers, Array(3).fill(["step 1", "counter(step)"]));
+      assert.deepEqual(await tool.guide.locator(".linux b").allInnerTexts(), [
+        "Options > Game > Item Filter",
+        FIRST_FILE,
       ]);
     }));
 
@@ -813,6 +855,22 @@ describe("the install guide", () => {
           await button.getByText("Copy", { exact: true }).waitFor();
           assert.equal(await said.textContent(), "");
         }
+      },
+    ));
+
+  it("says « Copied » of the path that is copied alone", () =>
+    withTool(
+      { ...COMPUTER, permissions: ["clipboard-read", "clipboard-write"] },
+      async (tool) => {
+        // The time stands still: « Copied » stays.
+        await tool.page.clock.install();
+        await tool.page.clock.pauseAt(Date.now() + 60_000);
+        const button = tool.guide.getByRole("button");
+        await tool.pick("system", "windows");
+        await button.click();
+        await button.getByText("Copied").waitFor();
+        await tool.pick("system", "linux");
+        assert.equal(await button.getByText("Copied").count(), 0);
       },
     ));
 
