@@ -627,6 +627,8 @@ To show on the site, in English (content of `src/content/`): one guide per syste
 - A path is copied with one click. No path is given for the Mac: Grinding Gear Games writes it nowhere ([docs/external-services.md](docs/external-services.md#path-of-exile-2-grinding-gear-games)).
 - **Left out by the owner on 2026-12-23**, to lighten the guide: the next filter as the player progresses, the other names of the menus in another language, and the reminder to download the files again after a patch.
 
+**The language of the game client** (decided by the owner on 2026-12-18, open question 12): the text names the menus in English and gives the path of the folder, which doesn't depend on the language. The French page of cycle 2 names the menus of the French client, « Options > Jeu > Filtre d’objets », read in a French guide on 2026-12-23 and to check in the game. To check in the game at step 4e: that the filter reads the English names of the items whatever the language of the client.
+
 ### The button that installs
 
 « Install in my game folder » (chosen by the owner on 2026-12-24, step 10f-1): the browser asks the player for the folder, then the site writes the six filters there, without an archive.
@@ -645,11 +647,9 @@ To show on the site, in English (content of `src/content/`): one guide per syste
 A text to copy, for the player who has an agent that reaches the files of their computer (Claude Code, Codex…): it unzips the pack and puts the six filters in the folder of the game, and the player only picks one in the options (chosen by the owner on 2026-12-24, step 10f-2).
 
 - **On a computer alone** (from 1000 px), whatever the system, on a card under the systems, « Have an AI agent on your computer? Let it do it »: its first lines, one click anywhere on them to copy it whole, and « Read it all » to unfold the rest in place, since the player should be able to read what they give to an agent. Its look: [docs/branding.md](docs/branding.md). A browser that refuses its clipboard gets the prompt selected, to copy by hand. Nothing of it is shown while the script doesn’t run: it couldn’t be copied, nor the filters downloaded.
-- **Its words** (`src/content/home.json`, approved by the owner on the mock-up) let the agent write the six files of Filtersmith alone, over those of the same names, and change or delete nothing else. The folder is told by `poe2_production_Config.ini`, as for the button. An agent that doesn’t find the archive or the folder asks the player, and always asks on a Mac, where Grinding Gear Games writes the folder nowhere.
-- **It is about the pack**, always: the card says to download first, and the prompt is the same after the download of one filter alone.
+- **Its words** (`src/content/home.json`, approved by the owner on the mock-up) let the agent write the six files of Filtersmith alone, over those of the same names, and change or delete nothing else. The folder is told by `poe2_production_Config.ini`, as for the button. An agent that doesn’t find the archive or the folder, or that finds several folders (two Steam libraries, OneDrive), asks the player, and always asks on a Mac, where Grinding Gear Games writes the folder nowhere. On a Mac, Safari may have unzipped the archive already: the agent then asks too, accepted by the owner on 2026-12-24.
+- **It is about the pack**: the card says to download first, and goes after the download of one filter alone, until the pack is downloaded, or the agent could install an old archive left in the downloads (decided by the owner on 2026-12-24).
 - Nothing runs on the site: no agent, no request. The copy isn’t counted by the visit counter.
-
-**The language of the game client** (decided by the owner on 2026-12-18, open question 12): the text names the menus in English and gives the path of the folder, which doesn't depend on the language. The French page of cycle 2 names the menus of the French client, « Options > Jeu > Filtre d’objets », read in a French guide on 2026-12-23 and to check in the game. To check in the game at step 4e: that the filter reads the English names of the items whatever the language of the client.
 
 ## URLs and redirects
 

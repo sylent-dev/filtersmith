@@ -279,7 +279,7 @@
           "   - Linux: {linux}, in my Steam library",
           "   - Mac: look for that file, and ask me before you copy.",
           "3. Replace the files that have the same six names. Don’t change or delete anything else.",
-          "4. If you don’t find the archive or the folder, stop and ask me. Otherwise, tell me where you put the files."
+          "4. If you don’t find the archive or the folder, or if you find several folders, stop and ask me. Otherwise, tell me where you put the files."
         ]
       },
       "menu": "Options > Game > Item Filter",

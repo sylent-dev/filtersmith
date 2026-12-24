@@ -301,10 +301,10 @@ Step 10f-1, 2026-12-24; what it does: [specs.md, The button that installs](../sp
 
 Step 10f-2, 2026-12-24; what it does: [specs.md, The prompt for an AI agent](../specs.md#the-prompt-for-an-ai-agent).
 
-- **`src/components/forge/agent-prompt.svelte`** fills the words of `home.json` with the name of the archive, the folder on Linux and the file of the settings, each from the module that already holds it: the prompt can’t name another folder than the guide.
+- **`src/components/forge/agent-prompt.svelte`** fills the words of `home.json` with the name of the archive, the folder on Linux and the file of the settings, each from the module that already holds it. The folder on Windows is written in the words themselves: the one of the guide starts with `%userprofile%`, for the file explorer.
 - **The button lies over the text, and doesn’t hold it**, unlike on the mock-up: a screen reader reads the prompt as a text and the button as « Copy the prompt », where a button that held the text would hide it behind its name.
 - **The guide copies** the prompt as it copies a path: one timer and one « Copied » at a time, said once to a screen reader.
-- **Tried on 2026-12-24 on Linux** by two agents of Claude Code on Haiku 5.5, each told to stay in a made-up home folder. In the first (two archives, a Steam library beside the default one, the folder where the game is installed, a filter of another author, a former file of the pack), it took the newest archive, wrote the six files in the right folder and changed nothing else there, checked on the disk. In the second, without the folder of the filters, it copied nothing and asked. Not tried: Windows, a Mac, another agent.
+- **Tried on 2026-12-24 on Linux** by three agents of Claude Code on Haiku 5.5, each told to stay in a made-up home folder. In the first (two archives, a Steam library beside the default one, the folder where the game is installed, a filter of another author, a former file of the pack), it took the newest archive, wrote the six files in the right folder and changed nothing else there, checked on the disk. In the second, without the folder of the filters, it copied nothing and asked. In the third, with the folder in two Steam libraries (a case added to the words after the review), it copied nothing and asked which one. Not tried: Windows, a Mac, another agent.
 
 ## Visit counter
 

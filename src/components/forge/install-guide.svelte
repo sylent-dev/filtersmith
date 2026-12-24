@@ -162,8 +162,8 @@
       onchoose={(chosen) => (system = chosen)}
     />
   </div>
-  <!-- Nothing would be copied before the island runs. -->
-  {#if ready}
+  <!-- Nothing would be copied before the island runs; the prompt is about the pack alone. -->
+  {#if ready && downloaded === "pack"}
     <AgentPrompt
       texts={texts.agent}
       said={texts.copied}

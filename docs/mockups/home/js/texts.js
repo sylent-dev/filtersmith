@@ -75,7 +75,7 @@ const TEXTS = {
    - Linux: ${FOLDERS.linux}, in my Steam library
    - Mac: look for that file, and ask me before you copy.
 3. Replace the files that have the same six names. Don’t change or delete anything else.
-4. If you don’t find the archive or the folder, stop and ask me. Otherwise, tell me where you put the files.`,
+4. If you don’t find the archive or the folder, or if you find several folders, stop and ask me. Otherwise, tell me where you put the files.`,
     copy: "Copy", copied: "Copied",
     guide: {
       windows: [
@@ -176,7 +176,7 @@ const TEXTS = {
    - Linux : ${FOLDERS.linux}, dans ma bibliothèque Steam
    - Mac : cherche ce fichier, et demande-moi avant de copier.
 3. Remplace les fichiers qui portent les mêmes six noms. Ne modifie et ne supprime rien d’autre.
-4. Si tu ne trouves pas l’archive ou le dossier, arrête-toi et demande-moi. Sinon, dis-moi où tu as mis les fichiers.`,
+4. Si tu ne trouves pas l’archive ou le dossier, ou si tu trouves plusieurs dossiers, arrête-toi et demande-moi. Sinon, dis-moi où tu as mis les fichiers.`,
     copy: "Copier", copied: "Copié",
     guide: {
       windows: [

@@ -1589,7 +1589,7 @@ describe("the prompt for an AI agent", () => {
    - Linux: steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2, in my Steam library
    - Mac: look for that file, and ask me before you copy.
 3. Replace the files that have the same six names. Don’t change or delete anything else.
-4. If you don’t find the archive or the folder, stop and ask me. Otherwise, tell me where you put the files.`;
+4. If you don’t find the archive or the folder, or if you find several folders, stop and ask me. Otherwise, tell me where you put the files.`;
   const CLIPBOARD = {
     ...COMPUTER,
     permissions: ["clipboard-read", "clipboard-write"],
@@ -1634,10 +1634,16 @@ describe("the prompt for an AI agent", () => {
     withTool(COMPUTER, async (tool) => {
       const isCut = () =>
         textOf(tool).evaluate((text) => text.scrollHeight > text.clientHeight);
+      const isFaded = () =>
+        textOf(tool).evaluate(
+          (text) => window.getComputedStyle(text).maskImage !== "none",
+        );
       assert.equal(await textOf(tool).innerText(), PROMPT);
       assert.equal(await isCut(), true);
+      assert.equal(await isFaded(), true);
       await tool.guide.getByRole("button", { name: "Read it all" }).click();
       assert.equal(await isCut(), false);
+      assert.equal(await isFaded(), false);
       await tool.guide.getByRole("button", { name: "Show less" }).click();
       assert.equal(await isCut(), true);
     }));
@@ -1653,6 +1659,17 @@ describe("the prompt for an AI agent", () => {
       const selected = () => window.getSelection().toString();
       assert.equal(await tool.page.evaluate(selected), PROMPT);
       assert.equal(await buttonOf(tool).innerText(), "Copy the prompt");
+    }));
+
+  it("goes after the download of one filter, and comes back with the pack", () =>
+    withTool(COMPUTER, async (tool) => {
+      assert.equal(await buttonOf(tool).count(), 1);
+      await tool.save(tool.one);
+      await tool.result.getByText("Now install it: 3 steps").waitFor();
+      assert.equal(await buttonOf(tool).count(), 0);
+      await tool.save();
+      await tool.result.getByText("Now install them: 4 steps").waitFor();
+      assert.equal(await buttonOf(tool).count(), 1);
     }));
 
   it("isn’t shown on a phone", () =>
