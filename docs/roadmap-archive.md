@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 10c-3. The legal notice, Ko-fi and the counter
+
+Pull requests [#34](https://github.com/sylent-dev/filtersmith/pull/34) and [#35](https://github.com/sylent-dev/filtersmith/pull/35), merged on 2026-12-24 (model: Opus 5.6; build; 1 pull request expected, 2 opened).
+
+- The legal notice written from the mock-up, the Ko-fi link and the line supporting NeverSink shown with it ([specs.md, Contact details and legal information](../specs.md#contact-details-and-legal-information)).
+- The visit counter, GoatCounter, on the real domain alone, with its event `filter-downloaded` at each download ([external-services.md](external-services.md#goatcounter-visit-counter)); the site `filtersmith` created by the owner.
+- Pull request #35: the notice on a non-professional basis, in the words of Exile Market, in place of the professional one (the owner, on 2026-12-24).
+
 ## 10c-2. The install guide
 
 Pull request [#33](https://github.com/sylent-dev/filtersmith/pull/33), merged on 2026-12-24 (model: Opus 5.6, code review on Opus 5.6; build; 1 pull request expected, 1 opened).
