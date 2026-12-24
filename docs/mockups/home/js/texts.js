@@ -66,7 +66,7 @@ const TEXTS = {
     folderDone: "✓ Six filters installed", folderWrong: "Nothing was installed: this isn’t the folder of the game. Pick <b>My Games &gt; Path of Exile 2</b>.",
     folderFailed: "The filters couldn’t be written in that folder. Try again, or install them by hand below.",
     byHand: "Or by hand", folderPick: "In the game: <b>Options &gt; Game &gt; Item Filter</b>, press reload, then choose <b data-file></b> to start",
-    agent: "Have an AI agent on your computer? Let it do it", agentLine: "Download your filters first. For Claude Code, Codex and the like.", agentRead: "Read it all", agentLess: "Show less", agentClose: "Close", agentCopy: "Copy the prompt",
+    agent: "Have an AI agent on your computer? Let it do it", agentLine: "Download your filters first. For Claude Code, Codex and the like.", agentRead: "Read it all", agentLess: "Show less", agentCopy: "Copy the prompt",
     agentPrompt: () => `Install my Path of Exile 2 loot filters.
 
 1. In my Downloads folder, find the newest archive named filtersmith-filters.zip (its name may end in “(1)”) and unzip it: it holds six .filter files.
@@ -167,7 +167,7 @@ const TEXTS = {
     folderDone: "✓ Six filtres installés", folderWrong: "Rien n’a été installé : ce n’est pas le dossier du jeu. Choisis <b>My Games &gt; Path of Exile 2</b>.",
     folderFailed: "Impossible d’écrire les filtres dans ce dossier. Réessaie, ou installe-les à la main ci-dessous.",
     byHand: "Ou à la main", folderPick: "Dans le jeu : <b>Options &gt; Jeu &gt; Filtre d’objets</b>, recharge la liste, puis choisis <b data-file></b> pour commencer",
-    agent: "Tu as un agent IA sur ton ordinateur ? Laisse-le faire", agentLine: "Télécharge d’abord tes filtres. Pour Claude Code, Codex et les autres.", agentRead: "Tout lire", agentLess: "Réduire", agentClose: "Fermer", agentCopy: "Copier le prompt",
+    agent: "Tu as un agent IA sur ton ordinateur ? Laisse-le faire", agentLine: "Télécharge d’abord tes filtres. Pour Claude Code, Codex et les autres.", agentRead: "Tout lire", agentLess: "Réduire", agentCopy: "Copier le prompt",
     agentPrompt: () => `Installe mes filtres de loot pour Path of Exile 2.
 
 1. Dans mon dossier Téléchargements, trouve l’archive filtersmith-filters.zip la plus récente (son nom peut finir par « (1) ») et décompresse-la : elle contient six fichiers .filter.
