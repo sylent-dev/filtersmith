@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 10e-2. The heights with items, and the beam
+
+Pull request [#38](https://github.com/sylent-dev/filtersmith/pull/38), merged on 2026-12-24 (model: Opus 5.6, code review on Opus 5.6; mock-up, build; 1 pull request expected, 1 opened).
+
+- With items, the preview keeps its height: they take the place of the two orbs, and the count of the others goes beside the last one, or under it.
+- What is said under the download stays whole on a screen of 650 px: the names left out on one line for the rules and one for the items; the foot of a phone kept low ([specs.md, The preview](../specs.md#the-preview)).
+- The beam and the icon of a pasted item in red, chosen by the owner in the game among orange, green and red.
+- Found by the review: the check of the heights took the most favourable items, and two items of one base left out were counted as one.
+- Left to step 14: the lines of the names left out worded without an agreement, and the heights checked on the French page.
+
 ## 10e-1. The field and the list
 
 Pull request [#37](https://github.com/sylent-dev/filtersmith/pull/37), merged on 2026-12-24 (model: Opus 5.6, code review on Opus 5.6; build; 1 pull request expected, 1 opened).
