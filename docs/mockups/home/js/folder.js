@@ -20,7 +20,8 @@ const agentCard = () => `<section class="fs-agent" aria-labelledby="agent-title"
 const guide = () => {
   const byHand = drawSteps(system, moment.alone);
   const steps = canInstall() ? `${twoSteps()}<details class="fs-by-hand"${moment.download === "done" ? " open" : ""}><summary>${text.byHand}</summary>${byHand}</details>` : byHand;
-  return agentCard() + steps;
+  // The prompt is about the pack: gone after the download of one filter alone (owner, 2026-12-24).
+  return (moment.alone ? "" : agentCard()) + steps;
 };
 
 document.addEventListener("click", ({ target }) => {

@@ -10,7 +10,7 @@ const NAME = "Path of Exile 2";
  * The settings of the game, beside which it reads its filters. The folder where the game itself is
  * installed has the same name, and not this file.
  */
-const SETTINGS = "poe2_production_Config.ini";
+export const SETTINGS = "poe2_production_Config.ini";
 
 /** What is asked of a folder: the handle of the browser, or the one of a test. */
 export type Folder = Pick<FileSystemDirectoryHandle, "name" | "getFileHandle">;

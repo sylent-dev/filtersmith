@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 10f-1. « Install in my game folder »
+
+Pull request [#39](https://github.com/sylent-dev/filtersmith/pull/39), merged on 2026-12-24 (model: Opus 5.6; mock-up, build; 1 pull request expected, 1 opened).
+
+- In Chrome, Edge and Opera on Windows, a button of the install guide writes the six filters straight in the folder of the game, and updates them at the next visit ([specs.md, The button that installs](../specs.md#the-button-that-installs)); the guide then has two steps, the four by hand folded under them.
+- What the browsers accept was read in the code of Chromium instead of tried on a test page ([external-services.md](external-services.md#writing-in-the-folder-of-the-game-file-system-access-api)): Linux and the Mac are refused.
+- Found by the review: the folder where the game is installed has the same name as the one of the filters; the settings of the game now tell them apart.
+- The card of the prompt for an AI agent drawn on the mock-up, for step 10f-2.
+- Not tested: a real Windows, by the owner once the site is online; the archive stays one step away.
+
 ## 10e-2. The heights with items, and the beam
 
 Pull request [#38](https://github.com/sylent-dev/filtersmith/pull/38), merged on 2026-12-24 (model: Opus 5.6, code review on Opus 5.6; mock-up, build; 1 pull request expected, 1 opened).

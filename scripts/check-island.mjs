@@ -121,6 +121,8 @@ class Tool {
     this.itemHint = page.locator("#items-how");
     this.itemResult = page.locator("form [aria-live]:not(.card)").last();
     this.guide = page.locator("#install");
+    /** The button that copies the path of a folder, in a step of the guide. */
+    this.path = this.guide.locator("ol").getByRole("button");
     this.scriptNeeded = page.getByText("with JavaScript, which is off");
   }
 
@@ -1472,7 +1474,7 @@ describe("the install guide", () => {
         release();
         await tool.runs();
         // Shown once the script has chosen the system.
-        const button = tool.guide.getByRole("button");
+        const button = tool.path;
         await button.getByText("Copy", { exact: true }).waitFor();
         assert.deepEqual(await tool.chosen("system"), ["linux"]);
         assert.match((await tool.steps())[1], /steamapps/);
@@ -1516,7 +1518,7 @@ describe("the install guide", () => {
     withTool(
       { ...COMPUTER, permissions: ["clipboard-read", "clipboard-write"] },
       async (tool) => {
-        const button = tool.guide.getByRole("button");
+        const button = tool.path;
         const said = tool.guide.locator("[aria-live]");
         for (const [system, path] of Object.entries({
           windows: WINDOWS_PATH,
@@ -1541,7 +1543,7 @@ describe("the install guide", () => {
         // The time stands still: « Copied » stays.
         await tool.page.clock.install();
         await tool.page.clock.pauseAt(Date.now() + 60_000);
-        const button = tool.guide.getByRole("button");
+        const button = tool.path;
         await tool.pick("system", "windows");
         await button.click();
         await button.getByText("Copied").waitFor();
@@ -1558,7 +1560,7 @@ describe("the install guide", () => {
         }),
       );
       await tool.pick("system", "windows");
-      const button = tool.guide.getByRole("button");
+      const button = tool.path;
       await button.click();
       const selected = () => window.getSelection().toString();
       assert.equal(await tool.page.evaluate(selected), WINDOWS_PATH);
@@ -1576,6 +1578,106 @@ describe("the install guide", () => {
         const { y } = await title.boundingBox();
         assert.ok(y > 0 && y < options.viewport.height / 2, `it is at ${y}`);
       }));
+});
+
+describe("the prompt for an AI agent", () => {
+  const PROMPT = `Install my Path of Exile 2 loot filters.
+
+1. In my Downloads folder, find the newest archive named filtersmith-filters.zip (its name may end in “(1)”) and unzip it: it holds six .filter files.
+2. Copy the six files into the folder of the game, the one that holds poe2_production_Config.ini:
+   - Windows: Documents\\My Games\\Path of Exile 2
+   - Linux: steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2, in my Steam library
+   - Mac: look for that file, and ask me before you copy.
+3. Replace the files that have the same six names. Don’t change or delete anything else.
+4. If you don’t find the archive or the folder, or if you find several folders, stop and ask me. Otherwise, tell me where you put the files.`;
+  const CLIPBOARD = {
+    ...COMPUTER,
+    permissions: ["clipboard-read", "clipboard-write"],
+  };
+  const buttonOf = (tool) =>
+    tool.guide.getByRole("button", { name: /^Cop(y the prompt|ied)$/ });
+  /** The prompt on the page, which the button covers without holding it. */
+  const textOf = (tool) => tool.guide.getByText("Install my Path of Exile 2");
+
+  it("is copied whole by a click on its first lines, which says so for a moment", () =>
+    withTool(CLIPBOARD, async (tool) => {
+      // The mouse clicks a point of the screen, whatever is there: the card is brought there first.
+      await textOf(tool).scrollIntoViewIfNeeded();
+      const { x, y } = await textOf(tool).boundingBox();
+      await tool.page.mouse.click(x + 5, y + 5);
+      await tool.guide.getByRole("button", { name: "Copied" }).waitFor();
+      const said = tool.guide.locator("[aria-live]");
+      assert.equal(await said.textContent(), "Copied");
+      const copied = () => window.navigator.clipboard.readText();
+      assert.equal(await tool.page.evaluate(copied), PROMPT);
+      await tool.guide
+        .getByRole("button", { name: "Copy the prompt" })
+        .waitFor();
+      assert.equal(await said.textContent(), "");
+    }));
+
+  it("says « Copied » apart from the path of the folder", () =>
+    withTool(CLIPBOARD, async (tool) => {
+      // The time stands still: « Copied » stays.
+      await tool.page.clock.install();
+      await tool.page.clock.pauseAt(Date.now() + 60_000);
+      await tool.pick("system", "windows");
+      await buttonOf(tool).click();
+      await buttonOf(tool).getByText("Copied").waitFor();
+      assert.equal(await tool.path.getByText("Copied").count(), 0);
+      await tool.path.click();
+      await tool.path.getByText("Copied").waitFor();
+      assert.equal(await buttonOf(tool).innerText(), "Copy the prompt");
+    }));
+
+  it("unfolds in place, for the player to read it whole", () =>
+    withTool(COMPUTER, async (tool) => {
+      const isCut = () =>
+        textOf(tool).evaluate((text) => text.scrollHeight > text.clientHeight);
+      const isFaded = () =>
+        textOf(tool).evaluate(
+          (text) => window.getComputedStyle(text).maskImage !== "none",
+        );
+      assert.equal(await textOf(tool).innerText(), PROMPT);
+      assert.equal(await isCut(), true);
+      assert.equal(await isFaded(), true);
+      await tool.guide.getByRole("button", { name: "Read it all" }).click();
+      assert.equal(await isCut(), false);
+      assert.equal(await isFaded(), false);
+      await tool.guide.getByRole("button", { name: "Show less" }).click();
+      assert.equal(await isCut(), true);
+    }));
+
+  it("is selected when the browser refuses its clipboard", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.page.evaluate(() =>
+        Object.defineProperty(window.navigator, "clipboard", {
+          value: undefined,
+        }),
+      );
+      await buttonOf(tool).click();
+      const selected = () => window.getSelection().toString();
+      assert.equal(await tool.page.evaluate(selected), PROMPT);
+      assert.equal(await buttonOf(tool).innerText(), "Copy the prompt");
+    }));
+
+  it("goes after the download of one filter, and comes back with the pack", () =>
+    withTool(COMPUTER, async (tool) => {
+      assert.equal(await buttonOf(tool).count(), 1);
+      await tool.save(tool.one);
+      await tool.result.getByText("Now install it: 3 steps").waitFor();
+      assert.equal(await buttonOf(tool).count(), 0);
+      await tool.save();
+      await tool.result.getByText("Now install them: 4 steps").waitFor();
+      assert.equal(await buttonOf(tool).count(), 1);
+    }));
+
+  it("isn’t shown on a phone", () =>
+    withTool(PHONE, async (tool) => {
+      assert.equal(await textOf(tool).count(), 1);
+      assert.equal(await textOf(tool).isVisible(), false);
+      assert.equal(await buttonOf(tool).count(), 0);
+    }));
 });
 
 describe("the button that installs", () => {
@@ -2013,6 +2115,7 @@ describe("the keyboard", () => {
             ...QUESTIONS,
             "Reset to defaults",
             "system",
+            ...(options === PHONE ? [] : ["Copy the prompt", "Read it all"]),
             // The short guide keeps the path folded.
             ...(options === ON_WINDOWS
               ? ["Install in my game folder", "Or by hand"]
