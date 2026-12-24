@@ -93,12 +93,15 @@
     saveProfile(storageOf, profile);
   }
 
+  let yourItems: YourItems;
+
   function reset() {
     // A new one, as any answer: what was said of an earlier download goes with the answers.
     profile = { ...DEFAULT_PROFILE };
     restored = false;
     wasReset = true;
     clearProfile(storageOf);
+    yourItems.forget();
   }
 </script>
 
@@ -116,6 +119,7 @@
   {/if}
   <Questionnaire {texts} {profile} onanswer={answer} />
   <YourItems
+    bind:this={yourItems}
     title={texts.groups.items}
     texts={texts.items}
     items={profile.items}

@@ -41,6 +41,10 @@ const LONG_NAMES = {
   craft: false,
 };
 
+/** A browser on a Mac. */
+const MAC =
+  "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
+
 /** The script of the visit counter, on a site of its own. */
 const COUNTER = "https://gc.zgo.at/";
 
@@ -98,7 +102,10 @@ class Tool {
     /** The link that gives the filter of the stage alone. */
     this.one = page.getByRole("button", { name: "Only the filter" });
     /** Where an item is pasted, what is said over and under it, and the items added. */
-    this.itemField = page.locator('textarea[name="item"]');
+    this.itemField = page.getByRole("textbox", {
+      name: "Make an item stand out",
+      description: /^(Paste an item here with|20 items at most|.+ pasted$)/,
+    });
     this.itemHint = page.locator("#items-how");
     this.itemResult = page.locator("form [aria-live]:not(.card)").last();
     this.guide = page.locator("#install");
@@ -683,13 +690,13 @@ describe("the items of the player", () => {
       await tool.comeBackWith({ items: TWENTY });
       const FULL = "20 items at most: remove one first";
       assert.equal((await tool.items()).length, 20);
-      assert.equal(await tool.itemField.isDisabled(), true);
+      assert.equal(await tool.itemField.isEditable(), false);
       assert.equal(await tool.itemHint.innerText(), FULL);
 
       const button = (name) =>
         tool.page.getByRole("button", { name: `Remove ${name}`, exact: true });
       await button("Divine Crown").click();
-      assert.equal(await tool.itemField.isDisabled(), false);
+      assert.equal(await tool.itemField.isEditable(), true);
       assert.match(await tool.itemHint.innerText(), /^Paste/);
       const bases = async () =>
         (await tool.kept()).items.map((item) => item.bases[0]);
@@ -705,6 +712,65 @@ describe("the items of the player", () => {
       await button("Sapphire Ring").press("Enter");
       assert.equal(await tool.itemField.evaluate(isFocused), true);
       assert.deepEqual(await bases(), []);
+
+      // The last one leaves the keyboard in the field, and says that it is full.
+      await tool.comeBackWith({ items: TWENTY.slice(1) });
+      await tool.itemField.focus();
+      await tool.paste(rare("Ruby Ring"));
+      await tool.itemResult
+        .getByText(`Ruby Ring pasted. ${FULL}`)
+        .waitFor({ state: "attached" });
+      assert.equal(await tool.itemField.evaluate(isFocused), true);
+    }));
+
+  it("removed with a finger don’t open the keyboard of a phone", () =>
+    withTool(PHONE, async (tool) => {
+      await tool.comeBackWith({ items: TWENTY.slice(0, 2) });
+      const button = tool.form.getByRole("button", { name: /^Remove/ });
+      await button.first().tap();
+      await button.nth(1).waitFor({ state: "detached" });
+      await button.tap();
+      await button.waitFor({ state: "detached" });
+      const isFocused = (element) => element === document.activeElement;
+      assert.equal(await tool.itemField.evaluate(isFocused), false);
+    }));
+
+  it("are said for a moment each, and no longer than they are true", () =>
+    withTool(COMPUTER, async (tool) => {
+      const { itemHint, itemResult, page } = tool;
+      await page.clock.install();
+      await tool.itemField.focus();
+      await tool.paste(rare("Gemini Bow"));
+      await itemHint.getByText("Gemini Bow pasted").waitFor();
+      await page.clock.runFor(1500);
+      await tool.paste(rare("Fanatic Bow"));
+      await itemHint.getByText("Fanatic Bow pasted").waitFor();
+      await page.clock.runFor(1500);
+      assert.equal(await itemHint.innerText(), "Fanatic Bow pasted");
+      await page.clock.runFor(1500);
+      assert.match(await itemHint.innerText(), /^Paste/);
+
+      await tool.paste(rare("Gemini Bow"));
+      await itemResult.getByText("Already in your items").waitFor();
+      await tool.form.getByRole("button", { name: "Remove Gemini" }).click();
+      assert.equal(await itemResult.innerText(), "");
+    }));
+
+  it("name both bases a runeforged one is made from", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.paste(
+        "Classe d'objet: Gants\nRareté: Rare\nPoigne\nBrassards raffinés runeforgés",
+      );
+      await tool.form
+        .getByText(
+          "every rare Fine Bracers or Refined Bracers stands out, runeforged or not",
+        )
+        .waitFor();
+    }));
+
+  it("are pasted with the key of a Mac", () =>
+    withTool({ ...COMPUTER, userAgent: MAC }, async (tool) => {
+      await tool.itemHint.getByText("⌘V").waitFor();
     }));
 
   it("go with the answers when they are reset", () =>
@@ -713,7 +779,58 @@ describe("the items of the player", () => {
       await tool.resetButton.click();
       assert.deepEqual(await tool.items(), []);
       assert.equal((await tool.drops())[0], "Divine Orb");
+
+      // What the field said of them goes too: a reason, then a name.
+      await tool.paste("not an item");
+      await tool.itemResult.getByText("This isn’t an item").waitFor();
+      await tool.resetButton.click();
+      assert.equal(await tool.itemResult.innerText(), "");
+      await tool.paste(rare("Gemini Bow"));
+      await tool.itemHint.getByText("Gemini Bow pasted").waitFor();
+      await tool.resetButton.click();
+      assert.match(await tool.itemHint.innerText(), /^Paste/);
+      assert.equal(await tool.itemResult.innerText(), "");
     }));
+
+  it("pasted before a reset don’t come back after it", () =>
+    withTool(COMPUTER, async (tool) => {
+      let release;
+      const held = new Promise((resolve) => (release = resolve));
+      await tool.page.route(BASE_NAMES, async (route) => {
+        await held;
+        await route.continue();
+      });
+      await tool.paste(rare("Gemini Bow"));
+      await tool.resetButton.click();
+      release();
+      // Read after it, once the names are there.
+      await tool.paste(rare("Fanatic Bow"));
+      await tool.form.getByRole("listitem").first().waitFor();
+      assert.deepEqual(await tool.items(), ["Rare · Fanatic Bow Remove"]);
+      assert.equal((await tool.kept()).items.length, 1);
+    }));
+
+  it("have their names loaded as the field is entered", () =>
+    withTool(COMPUTER, async (tool) => {
+      const names = tool.page.waitForResponse(BASE_NAMES);
+      await tool.itemField.focus();
+      await names;
+    }));
+
+  it("are kept and drawn when their names don’t load at the next visit", () =>
+    withTool(
+      COMPUTER,
+      async (tool) => {
+        await tool.page.route(BASE_NAMES, (route) => route.abort());
+        const failed = tool.page.waitForEvent("requestfailed");
+        await tool.comeBackWith({ items: TWENTY.slice(0, 1) });
+        await failed;
+        assert.deepEqual(await tool.items(), ["Rare · Ruby Ring Remove"]);
+        assert.equal((await tool.drops())[0], "Ruby Ring yours");
+      },
+      // Nothing else: a failure that isn’t caught would be one more.
+      [/ERR_FAILED/],
+    ));
 
   it("whose base is gone are said, and never drawn as the others", () =>
     withTool(COMPUTER, async (tool) => {
@@ -770,7 +887,16 @@ describe("the items of the player", () => {
           .waitFor();
         assert.deepEqual(await tool.items(), []);
         await tool.page.unroute(BASE_NAMES);
+        // Taken off as soon as another item is read.
+        let release;
+        const held = new Promise((resolve) => (release = resolve));
+        await tool.page.route(BASE_NAMES, async (route) => {
+          await held;
+          await route.continue();
+        });
         await tool.paste(rare("Gemini Bow"));
+        assert.equal(await tool.itemResult.innerText(), "");
+        release();
         await tool.form.getByRole("listitem").waitFor();
       },
       [/ERR_FAILED/, /dynamically imported module/],
@@ -1175,8 +1301,6 @@ describe("the install guide", () => {
   const WINDOWS_PATH = "%userprofile%\\Documents\\My Games\\Path of Exile 2";
   const LINUX_PATH =
     "steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2";
-  const MAC =
-    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
   const FIRST_FILE = "filtersmith-1-acts-1-to-3";
   const ZIP = "filtersmith-filters.zip";
   const UNZIP_AGAIN =

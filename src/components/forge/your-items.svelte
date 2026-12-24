@@ -68,30 +68,48 @@
   /** What the line of an item adds: why it is left out, or what stands out with it. */
   function noteOf(item: PastedItem): string | undefined {
     if (leftOut.includes(item)) return texts.gone;
-    const plain = table && plainBase(table, item.bases[0]!);
-    if (plain)
+    const plain = item.bases.flatMap((base) => {
+      const found = table && plainBase(table, base);
+      return found ? [found.english] : [];
+    });
+    if (plain.length > 0)
       return fill(texts.runeforged, {
         rarity: texts.rarities[item.rarity].toLowerCase(),
-        base: plain.english,
+        base: nameOf({ ...item, bases: plain }),
       });
     return item.rarity === "unique" ? texts.everyUnique : undefined;
   }
 
-  async function add(copied: string) {
-    if (copied.trim() === "") return;
-    clearTimeout(wait);
+  /** Takes off what was said of the last item. */
+  function quiet() {
     isSaid = false;
-    // Emptied, so that a screen reader says the same reason again.
     pasted = undefined;
     refusal = undefined;
+  }
+
+  /** Counts the resets: what was pasted before one is no longer waited for. */
+  let resets = 0;
+
+  /** The answers are reset: nothing is said any more, and nothing being read is added. */
+  export function forget() {
+    resets++;
+    quiet();
+  }
+
+  async function add(copied: string) {
+    if (copied.trim() === "") return;
+    // Emptied, so that a screen reader says the same reason again.
+    quiet();
+    const before = resets;
     let known: BaseTable;
     try {
       known = await loadTable();
     } catch (cause) {
       console.error(cause);
-      refusal = "not-loaded";
+      if (resets === before) refusal = "not-loaded";
       return;
     }
+    if (resets !== before) return;
     const reading = readItem(known, copied);
     if ("refusal" in reading) {
       refusal = reading.refusal;
@@ -125,9 +143,7 @@
   }
 
   async function remove(index: number, place: number, byKeyboard: boolean) {
-    pasted = undefined;
-    refusal = undefined;
-    isSaid = false;
+    quiet();
     onitems(removeItem(items, index));
     if (!byKeyboard) return;
     // The button is gone with its line: the keyboard goes to the next one, or back to the field.
@@ -154,7 +170,10 @@
         rows="2"
         aria-labelledby="items-title"
         aria-describedby="items-how"
-        disabled={isFull}
+        readonly={isFull}
+        onfocus={() =>
+          // Before the paste, which then waits for nothing. Its failure is said at the paste.
+          loadTable().catch(() => {})}
         {onpaste}
         {oninput}></textarea>
       <p class={["how", { said: isSaid }]} id="items-how">
@@ -176,7 +195,9 @@
         <p class="refusal">{texts.refused[refusal]}</p>
       {:else if pasted !== undefined}
         <!-- The eye reads it in the field. -->
-        <p class="visually-hidden">{fill(texts.pasted, { name: pasted })}</p>
+        <p class="visually-hidden">
+          {fill(texts.pasted, { name: pasted })}{#if isFull}. {texts.full}{/if}
+        </p>
       {/if}
     </div>
     {#if lines.length > 0}
@@ -233,7 +254,7 @@
     overflow: hidden;
   }
 
-  textarea:disabled {
+  textarea:read-only {
     opacity: 0.5;
     cursor: not-allowed;
   }
