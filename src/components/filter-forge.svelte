@@ -57,7 +57,8 @@
   }
 
   function reset() {
-    profile = DEFAULT_PROFILE;
+    // A new one, as any answer: what was said of an earlier download goes with the answers.
+    profile = { ...DEFAULT_PROFILE };
     restored = false;
     wasReset = true;
     clearProfile(storageOf);

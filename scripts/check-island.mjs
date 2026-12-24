@@ -482,7 +482,7 @@ describe("the download", () => {
   /** An item whose base a patch took away: no version of the table holds it. */
   const GONE = { bases: ["Patched Ring"], rarity: "rare" };
   /** The scripts of NeverSink's files. */
-  const BASE_FILES = /\/\d-[a-z-]+\.[^/]*\.js$/;
+  const BASE_FILES = /\/(\d-[a-z-]+)\.[^/]*\.js$/;
   const NOW = new Date(2026, 11, 24, 12);
 
   /** Gives the page NeverSink's files as `change` writes them. */
@@ -559,15 +559,23 @@ describe("the download", () => {
       assert.equal(await tool.result.innerText(), "");
       assert.match(await under.innerText(), new RegExp(`${third}$`));
       assert.equal((await tool.save()).name, third);
+
+      // What was said of the suggested answers doesn't come back with them.
+      await tool.resetButton.click();
+      assert.equal((await tool.save()).name, first);
+      await tool.pick("weapons", "bow");
+      await tool.resetButton.click();
+      assert.equal(await tool.download.innerText(), "Download your filters");
+      assert.equal(await tool.result.innerText(), "");
     }));
 
-  it("is turned off while the file is built, and keeps an answer changed meanwhile", () =>
+  it("is turned off while the file is built, and gives an answer changed meanwhile", () =>
     withTool(COMPUTER, async (tool) => {
       let release;
       const held = new Promise((resolve) => (release = resolve));
-      let asked = 0;
+      const asked = [];
       await tool.page.route(BASE_FILES, async (route) => {
-        asked++;
+        asked.push(BASE_FILES.exec(route.request().url())[1]);
         await held;
         await route.continue();
       });
@@ -584,10 +592,11 @@ describe("the download", () => {
       const done = tool.page.waitForEvent("download");
       release();
       await done;
-      await tool.page.getByText("Download your filters").waitFor();
-      assert.equal(await tool.result.innerText(), "");
-      assert.deepEqual(saved, ["filtersmith-1-acts-1-to-3.filter"]);
-      assert.equal(asked, 1);
+      // One file, the one on the screen.
+      const name = "filtersmith-3-maps-tier-1-to-5.filter";
+      await tool.result.getByText(`✓ Downloaded · ${name}`).waitFor();
+      assert.deepEqual(saved, [name]);
+      assert.deepEqual(asked, ["0-soft", "2-semi-strict"]);
     }));
 
   it("says what was left out of the file", () =>
@@ -629,8 +638,9 @@ describe("the download", () => {
           await route.abort();
         });
         await tool.download.click();
-        await tool.pick("weapons", "bow");
+        // Emptied, so that a screen reader says the same failure again.
         assert.equal(await tool.result.innerText(), "");
+        await tool.pick("weapons", "bow");
         release();
         await tool.result.getByText("then reload the page").waitFor();
         await tool.page.unroute(BASE_FILES);
@@ -661,8 +671,28 @@ describe("the download", () => {
         await tool.pick("weapons", "bow");
         assert.equal(await tool.result.innerText(), "");
       },
-      [/Error/],
+      [/the file isn't given/],
     ));
+
+  it("follows a finger on a phone, and keeps its foot low", () =>
+    withTool(PHONE, async (tool) => {
+      const colour = () =>
+        tool.download.evaluate(
+          (button) => window.getComputedStyle(button).backgroundColor,
+        );
+      const cream = await colour();
+      const saved = tool.page.waitForEvent("download");
+      await tool.download.tap();
+      const name = (await saved).suggestedFilename();
+      assert.equal(name, "filtersmith-1-acts-1-to-3.filter");
+      await tool.result.getByText("✓ Downloaded").waitFor();
+      assert.equal(await tool.result.innerText(), "✓ Downloaded");
+      const { y } = await tool.download.boundingBox();
+      assert.ok(PHONE.viewport.height - y < 120, `the button is at ${y}`);
+      // Once the colour has had the time to change.
+      await tool.page.waitForTimeout(300);
+      assert.equal(await colour(), cream);
+    }));
 
   it("stays at the foot of a phone down to the footer", () =>
     withTool(PHONE, async (tool) => {

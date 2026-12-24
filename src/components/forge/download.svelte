@@ -4,7 +4,11 @@
   preview; on a phone, it stays at the foot of the screen.
 -->
 <script lang="ts">
-  import { buildStageFilter, type DownloadFile } from "../../lib/download";
+  import {
+    buildStageFilter,
+    type Build,
+    type DownloadFile,
+  } from "../../lib/download";
   import type { Profile } from "../../lib/profile/profile";
   import { fileNameOf } from "../../lib/profile/stages";
   import { fill } from "../../lib/text";
@@ -63,12 +67,16 @@
   async function download() {
     if (building) return;
     building = true;
-    const asked = profile;
-    const build = await buildStageFilter(asked, new Date());
+    let asked: Profile;
+    let build: Build;
+    // An answer changed while the file was loading: the player gets the file of what they see.
+    do {
+      asked = profile;
+      build = await buildStageFilter(asked, new Date());
+    } while (build.status === "built" && asked !== profile);
     building = false;
     if (build.status === "built") {
       saveFile(build.file.fileName, build.file.text);
-      // An answer changed meanwhile isn't in this file: the button offers it again.
       last = { ...build, answers: asked };
     } else {
       console.error(build.cause);
@@ -156,9 +164,12 @@
     transform: translateY(var(--nudge-action));
   }
 
-  button:hover {
-    background: var(--color-text);
-    box-shadow: 0 0 28px var(--color-glow);
+  /* Under a mouse alone: a finger would leave the button white. */
+  @media (hover: hover) {
+    button:hover {
+      background: var(--color-text);
+      box-shadow: 0 0 28px var(--color-glow);
+    }
   }
 
   button[aria-disabled="true"] {
