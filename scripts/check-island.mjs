@@ -178,14 +178,19 @@ class Tool {
  * what the browser answers, if need be. The visit counter is always stopped, as by a content
  * blocker: the page must work the same, and no check waits for another site.
  */
-async function openPage(options, visit, prepare = async () => {}) {
+async function openPage(
+  options,
+  visit,
+  prepare = async () => {},
+  waitUntil = "load",
+) {
   const context = await browser.newContext(options);
   context.setDefaultTimeout(PATIENCE);
   try {
     const page = await context.newPage();
     await page.route(`${COUNTER}**`, (route) => route.abort());
     await prepare(page);
-    await page.goto(`${site.origin}/`);
+    await page.goto(`${site.origin}/`, { waitUntil });
     await visit(new Tool(page));
   } finally {
     await context.close();
@@ -1266,5 +1271,21 @@ describe("without its script", () => {
         await page.clock.install();
         await page.route(/filter-forge/, (route) => route.abort());
       },
+    ));
+
+  it("the page says so even while the visit counter never answers", () =>
+    openPage(
+      COMPUTER,
+      async (tool) => {
+        await tool.page.clock.fastForward("00:31");
+        await tool.scriptNeeded.waitFor();
+        assert.equal(await tool.form.isVisible(), false);
+      },
+      async (page) => {
+        await page.clock.install();
+        await page.route(/filter-forge/, (route) => route.abort());
+        await page.route(`${COUNTER}**`, () => {});
+      },
+      "domcontentloaded",
     ));
 });

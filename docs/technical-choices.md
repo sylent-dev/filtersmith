@@ -62,7 +62,7 @@ Rejected:
 - **The form is `inert` until the island runs**, so that no answer is given that the script, once there, would replace by the suggested ones.
 - **The images of the game** (`src/assets/game/`, read by the mock-up too) are loaded when the page comes within 300 px of them (`src/scripts/near-screen.ts`), since `loading="lazy"` takes them all at once; they are already WebP at the size they are shown, so Astro serves them as they are.
 - **The texts**: `ForgeTexts` is the type of the `forge` part of `home.json`, whose answers are named after the ids of `src/lib/profile/`: a text that is missing fails `svelte-check`, but for the names of the themes, whose `id` is a plain text, which `src/content/home.test.ts` holds. A name in braces (`suggested for {stage}`) is replaced by `fill` (`src/lib/text.ts`); the same test lists the ones the page replaces.
-- **Without JavaScript** (`src/components/script-needed.astro`): the HTML shows the message and hides what the island marks `data-needs-script` (the questions, the preview and the download), so that the install guide stays; an inline script, right before the island, turns it round, then puts the message back when Astro hasn't started the island (`astro-island[ssr]`) ten seconds after the page is loaded.
+- **Without JavaScript** (`src/components/script-needed.astro`): the HTML shows the message and hides what the island marks `data-needs-script` (the questions, the preview and the download), so that the install guide stays; an inline script, right before the island, turns it round, then puts the message back when Astro hasn't started the island (`astro-island[ssr]`) ten seconds after the page is loaded, or thirty after it is read, if another site keeps it loading.
 - **Styles**: as in Astro, the `<style>` block of a Svelte component is scoped to it, and uses the design tokens of `src/styles/tokens.css`.
 - Following the [Astro guide of the Svelte integration](https://docs.astro.build/en/guides/integrations-guide/svelte/) (`npx astro add svelte`), not older projects.
 
@@ -275,7 +275,7 @@ Built at step 6d-3b of the roadmap (2026-12-23); what it does: [specs.md, Your i
 Step 10c-3, 2026-12-24. The service, its limits and the risks accepted: [external-services.md](external-services.md#goatcounter-visit-counter).
 
 - **`count.v5.js`, loaded from GoatCounter by `src/layouts/base-layout.astro`**, as on exile-market and sylent.art: a version that never changes, with its hash (`integrity`), so that the browser refuses a script that isn’t the one read here. Rejected: `count.js`, which changes without a word and can’t have a hash; the script served by the site itself, a copy to update by hand for one request less.
-- **On the real domain alone**: neither the preview (a build under a base) nor the development server loads it; `scripts/check-urls.mjs` checks both. A build opened on a computer (`npm run preview`) loads it, and the script itself counts nothing there.
+- **On the real domain alone**: neither the preview (a build under a base) nor the development server loads it; `npm run check:links` checks the build of the domain, and `npm run check:preview` a build under a base. A build opened on a computer (`npm run preview`) loads it, and the script itself counts nothing there.
 - **The event `filter-downloaded`** (`src/scripts/count-event.ts`) is sent once the file is given to the browser, never for a failure. The page never waits for the counter and never fails with it: missing (blocked, not loaded yet, without a network) or throwing (it reads `localStorage`, which a browser may refuse), the event isn’t counted, and that is all.
 - Tried on 2026-12-24 with the real script in Chromium, what it sends intercepted: one visit, one event a download, no cookie, nothing kept in the browser.
 
@@ -341,7 +341,7 @@ Decided with the owner on 2026-12-18, at step 1a: the site is **in English first
 
 - **linkinator** serves the built site (`dist/`) as a static host would and follows every internal link of every page, CSS and anchors included (`linkinator.config.json`). External links are skipped, so that a slow third-party site doesn't break the CI.
 - **`scripts/check-urls.mjs`** checks what no link shows: every former address of `src/data/urls.json` resolves (a page, or a redirect to the given page, which exists), the dropped ones are not built, the not-found page is built, every redirect page is the one of `3xx.astro`, the sitemap lists only pages, and every page has the Open Graph tags of its own title and canonical link and a built image, and loads the visit counter, but on a build under a base.
-- A build under a base is checked with `node scripts/check-urls.mjs dist /<base>`; linkinator needs the build served under the base (copy `dist/` into a `<base>` folder of a temporary directory and run it there).
+- A build under a base is checked by `npm run check:preview`, part of `npm run check` since 2026-12-24 (4 s, accepted by the owner), in `.astro/preview/`; linkinator needs the build served under the base (copy `dist/` into a `<base>` folder of a temporary directory and run it there).
 - Rejected: **lychee**, faster, but a Rust binary installed apart from npm.
 
 ## Width check
@@ -378,6 +378,7 @@ Run `npm ci` first, and `npx playwright install --only-shell chromium` once. The
 | `npm run test:watch` | The unit tests, run again at every save. |
 | `npx vitest run -u` | The snapshots of `src/lib/snapshots/` written again, once their difference is read and accepted, and at each release ([Logic and tests](#logic-and-tests)). |
 | `npm run check:links` | linkinator and `scripts/check-urls.mjs` on `dist/` (after `npm run build`). |
+| `npm run check:preview` | A build under a base path, as the preview, then `scripts/check-urls.mjs` on it. |
 | `npm run check:overflow` | The width of every page on a phone and a computer (after `npm run build`). |
 | `npm run check:island` | What the tool of the home page does in a browser (after `npm run build`). |
 | `npm run check` | Everything run before a commit and in CI: format, lint, tests, build, links, width, island. |

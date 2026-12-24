@@ -107,8 +107,14 @@ for (const file of htmlFiles) {
     }
     continue;
   }
-  if (html.includes("data-goatcounter=") !== (base === "")) {
-    errors.push(`${file}: the visits of the real domain only must be counted`);
+  if (base !== "" && html.includes("data-goatcounter=")) {
+    errors.push(`${file}: the visits of the preview are counted`);
+  }
+  if (
+    base === "" &&
+    !/<script[^>]* data-goatcounter="[^>]* integrity="sha384-/.test(html)
+  ) {
+    errors.push(`${file}: no visit counter, or without its hash`);
   }
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
   if (meta(html, "og:title") !== title) {
