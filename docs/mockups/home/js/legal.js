@@ -13,11 +13,9 @@ const LEGAL = {
     back: "Back to the home page",
     sections: [
       ["Publisher", [
-        "Sylent",
-        "8 Place Roger Salengro, 31000 Toulouse, France",
-        "SIRET 894 104 132 00028",
-        "Director of publication: Sylent",
-        `A problem with the site or with a filter? ${away(ISSUES, "Open an issue on GitHub")}.`,
+        "Sylent, a natural person, publishes this site on a non-professional basis.",
+        "As article 1-1, II of the law of 21 June 2004 (LCEN) allows, the publisher doesn’t show their identity here: the host named below holds it, through the publisher’s account.",
+        `To contact the publisher: ${away(ISSUES, "open an issue on GitHub")}.`,
       ]],
       ["Host", [
         "GitHub, Inc. (GitHub Pages)",
@@ -46,11 +44,9 @@ const LEGAL = {
     back: "Retour à l’accueil",
     sections: [
       ["Éditeur", [
-        "Sylent",
-        "8 Place Roger Salengro, 31000 Toulouse, France",
-        "SIRET 894 104 132 00028",
-        "Directeur de la publication : Sylent",
-        `Un problème avec le site ou avec un filtre ? ${away(ISSUES, "Ouvre un ticket sur GitHub")}.`,
+        "Sylent, personne physique, édite ce site à titre non professionnel.",
+        "Comme le permet l’article 1-1, II de la loi du 21 juin 2004 (LCEN), l’éditeur n’affiche pas ici son identité : l’hébergeur indiqué ci-dessous la détient, par le compte de l’éditeur.",
+        `Pour contacter l’éditeur : ${away(ISSUES, "ouvre un ticket sur GitHub")}.`,
       ]],
       ["Hébergeur", [
         "GitHub, Inc. (GitHub Pages)",

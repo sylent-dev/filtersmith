@@ -64,9 +64,10 @@ Source: [repoe-fork/poe2](https://github.com/repoe-fork/poe2), the data exported
 
 The same choices as on the owner's other site, exile-market.sylent.tools (owner, 2026-12-18), whose `docs/external-services.md` (Legal notice) reads the law of 21 June 2004 (LCEN) on Légifrance, consolidated text read on 2026-11-06.
 
-- **Chosen (owner, 2026-12-18): article 1-1, I**, the notice of a professional publisher, since the site links to the owner's Ko-fi page and the donations are revenue of their individual business (as on exile-market). I asks a natural person for « nom, prénoms, domicile et numéro de téléphone » and the registration number, and the name of the director of publication: the domiciliation address stands in for the home address, which is never shown. Read by Claude Code, not by a lawyer.
-- **What the notice shows (owner, 2026-12-23)**: « Sylent » (without « sole trader », taken off by the owner on 2026-12-24, after their lawyer’s reading), the domiciliation address, the SIRET, « Sylent » as the director of publication, and the issues on GitHub as the contact. The owner's civil name, email address and phone number aren't shown, which the owner accepts: they say that their lawyer validated this version, and the footer links to sylent.art, their main site.
-- **The donation link** appears only with that notice (owner, 2026-12-18; kept on 2026-12-23).
+- **Chosen (owner, 2026-12-24): article 1-1, II**, the notice of exile-market as it is online: a publisher « à titre non professionnel » stays anonymous and names only the host, which holds their identity. The issues on GitHub are the contact.
+- **Its condition**: it holds for a non-professional site; for a professional one, article 1-1, I asks for the identity, the address and the registration number of the publisher. Read by Claude Code, not by a lawyer.
+- **Replaced on 2026-12-24**: the professional notice (article 1-1, I) chosen on 2026-12-18 and put on the preview by pull request [#34](https://github.com/sylent-dev/filtersmith/pull/34), with the domiciliation address and the SIRET. Its words are in the history of `src/content/legal.json`, to take back if the site becomes professional.
+- **The donation link** stays with this notice, as on exile-market (owner, 2026-12-24); it was tied to the professional one until then.
 - **Accepted (owner, 2026-11-06, for sylent.art and exile-market): the phone number of the host**. GitHub's own pages publish none; the notice uses +1 877 448 4820, the number given for GitHub by third-party records ([datarequests.org](https://www.datarequests.org/db/github.json)), public but without an official source.
 
 ## Ko-fi (donations)

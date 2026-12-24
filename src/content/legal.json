@@ -7,11 +7,9 @@
     {
       "heading": "Publisher",
       "lines": [
-        "Sylent",
-        "8 Place Roger Salengro, 31000 Toulouse, France",
-        "SIRET 894\u00a0104\u00a0132\u00a000028",
-        "Director of publication: Sylent",
-        "A problem with the site or with a filter? [Open an issue on GitHub]({issues})."
+        "Sylent, a natural person, publishes this site on a non-professional basis.",
+        "As article 1-1, II of the law of 21 June 2004 (LCEN) allows, the publisher doesn’t show their identity here: the host named below holds it, through the publisher’s account.",
+        "To contact the publisher: [open an issue on GitHub]({issues})."
       ]
     },
     {
