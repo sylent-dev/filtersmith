@@ -1,12 +1,17 @@
 // Where the player puts the filter (specs.md, Player install text): the steps of the guide, and
 // what depends on the system of their computer.
+import type { Choice } from "./download";
 
 export const SYSTEMS = ["windows", "linux", "mac"] as const;
 export type System = (typeof SYSTEMS)[number];
 
-/** The steps of the guide, in order, for one filter alone. */
-export const STEPS = ["open", "drop", "pick"] as const;
+const STEPS = ["unzip", "open", "drop", "pick"] as const;
 export type Step = (typeof STEPS)[number];
+
+/** The steps of the guide, in order, for what was downloaded: one filter alone has no archive. */
+export function stepsOf(choice: Choice): readonly Step[] {
+  return choice === "pack" ? STEPS : STEPS.filter((step) => step !== "unzip");
+}
 
 /** A path to copy, and the step that needs it. */
 export interface FolderPath {

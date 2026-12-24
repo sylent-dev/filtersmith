@@ -135,12 +135,13 @@ function syncInputs() {
 }
 
 // The button and what is said under it: nothing yet, the files being built, downloaded (with what was
-// left out of them), or not built. The button of the failure is the big one, which tries again.
+// left out of them), or not built. The button of the failure is the big one, which tries again; after
+// one filter alone, it still offers the pack.
 const report = () => `<a href="https://github.com/sylent-dev/filtersmith/issues" target="_blank" rel="noopener">${text.report}</a>`;
 function drawDownload() {
   const { download, alone, leftOut } = moment;
   $("#download").disabled = download === "building";
-  $("#download span").textContent = { building: text.building, done: text.again, notLoaded: text.tryAgain }[download] ?? text.download;
+  $("#download span").textContent = { building: text.building, done: alone ? text.download : text.again, notLoaded: text.tryAgain }[download] ?? text.download;
   $("#zip").hidden = Boolean(download);
   const file = alone ? STAGES[stageIndex(state)].file : "filtersmith-filters.zip";
   const warnings = leftOut ? [text.leftOutRule(text.leftOutRuleName), text.leftOutItem("Patched Ring")] : [];
@@ -181,7 +182,7 @@ function update() {
   $("#preview-title").innerHTML = `${text.preview} <span>${text.themes[state.theme]} · ${name}</span>`;
   $("#drops").innerHTML = exampleDrops(state).map((drop) => dropLabel(drop, theme)).join("");
   if ($("#steps [data-file]")) nameFile();
-  $("#one-file").textContent = `${stage.file} · 290 ${text.kb}`;
+  $("#one-file").textContent = stage.file;
   $("#items").innerHTML = state.items.map(itemLine).join("");
   $(".fs-paste").disabled = full();
   if (!$("#paste-how").classList.contains("is-pasted")) $("#paste-how").innerHTML = pasteHow();

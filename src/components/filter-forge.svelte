@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import { onMount } from "svelte";
+  import type { Choice } from "../lib/download";
   import { DEFAULT_PROFILE, type Profile } from "../lib/profile/profile";
   import {
     clearProfile,
@@ -35,6 +36,9 @@
   let restored = $state(false);
   /** Whether the answers have just been reset: said to a screen reader, the page shows it. */
   let wasReset = $state(false);
+
+  /** What the player downloaded last, which the install guide is about: the pack until then. */
+  let downloaded = $state<Choice>("pack");
 
   // On a computer, what follows the page is held at the middle of the screen, whatever its height.
   let screenHeight = $state(0);
@@ -89,10 +93,21 @@
   style:--side-top={ready ? `${sideTop}px` : undefined}
 >
   <LivePreview {texts} {profile} />
-  <Download texts={texts.download} {report} {profile} {ready} />
+  <Download
+    texts={texts.download}
+    {report}
+    {profile}
+    {ready}
+    ondownload={(choice) => (downloaded = choice)}
+  />
 </aside>
 
-<InstallGuide texts={texts.install} stage={profile.stage} {ready} />
+<InstallGuide
+  texts={texts.install}
+  stage={profile.stage}
+  {downloaded}
+  {ready}
+/>
 
 <style>
   .welcome {

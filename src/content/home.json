@@ -185,28 +185,38 @@
         "mac": "Mac"
       },
       "steps": {
+        "unzip": "Unzip",
         "open": "Open the folder",
-        "drop": "Drop the file",
         "pick": "Pick your filter"
+      },
+      "drop": {
+        "pack": "Drop the six files",
+        "stage": "Drop the file"
       },
       "guides": {
         "windows": {
+          "unzip": "Right-click {archive}, then Extract All",
           "open": "In the game: {menu}, then the folder button",
           "drop": "Into the folder that opens. It didn’t? Paste this path in the file explorer",
           "pick": "Press reload, then choose {file} to start"
         },
         "linux": {
+          "unzip": "Right-click {archive}, then Extract",
           "open": "In your Steam library, on Steam Deck too",
           "drop": "Into that folder, next to the settings of the game",
           "pick": "In the game: {menu}, press reload, then choose {file} to start"
         },
         "mac": {
+          "unzip": "Double-click {archive}. Safari may have unzipped it already",
           "open": "In the game: {menu}, then the folder button",
           "drop": "Into the folder that opens",
           "pick": "Press reload, then choose {file} to start"
         }
       },
-      "again": "Updating? Delete the old file first: the new one may end in “(1)”.",
+      "again": {
+        "pack": "Updating? Replace the old files when asked.",
+        "stage": "Updating? Delete the old file first: the new one may end in “(1)”."
+      },
       "menu": "Options > Game > Item Filter",
       "copy": "Copy",
       "copied": "Copied"
@@ -229,9 +239,14 @@
     },
     "download": {
       "start": "Download your filters",
+      "pack": "{archive} · {count} filters",
+      "one": "Only the filter for where I play now",
       "building": "Building your filters…",
       "done": "✓ Downloaded",
-      "next": "Now install it: 3 steps",
+      "next": {
+        "pack": "Now install them: {steps} steps",
+        "stage": "Now install it: {steps} steps"
+      },
       "again": "Download again",
       "leftOutRule": "The rule on {name} couldn’t be written: NeverSink’s base no longer names them.",
       "leftOutItem": "{name} was left out of your items: Filtersmith no longer knows its base.",

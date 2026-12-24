@@ -1,18 +1,36 @@
-// What the player downloads (specs.md, Generation pipeline, step 8): the filter of the stage where
-// they play, from NeverSink's file of its loot level, loaded only then.
+// What the player downloads (specs.md, Generation pipeline, step 8): the pack, one filter for each
+// stage of the progression in one archive, or the filter of the stage where they play alone. Each
+// starts from NeverSink's file of its loot level, loaded only then.
 //
 // Two failures, which the page tells apart: a file that didn't load, which the player can try
-// again, and a filter the generator refused to give, a bug.
+// again, and a filter the generator refused to give, a bug. The pack is given whole or not at all.
 import { loadBaseFile } from "./base-files";
 import { generateFilter, type GeneratedFilter } from "./generate";
 import { loadBaseTable, type BaseTable } from "./items/bases";
 import { themeOf, type Profile } from "./profile/profile";
 import type { Severity } from "./profile/severity";
-import { fileNameOf, lootLevelOf } from "./profile/stages";
+import { fileNameOf, PACK_ARCHIVE, packOf } from "./profile/stages";
+import { zip } from "./zip";
 
-/** A filter ready to be saved, and what its rules left out. */
-export interface DownloadFile extends GeneratedFilter {
+/** The two downloads of the page: the pack, or the filter of the stage alone. */
+export type Choice = "pack" | "stage";
+
+/** A file ready to be saved, and what the rules of its filters left out. */
+export interface DownloadFile extends Pick<
+  GeneratedFilter,
+  "leftOut" | "itemsLeftOut"
+> {
   readonly fileName: string;
+  /** The text of a filter, or the bytes of the archive. */
+  readonly content: string | Uint8Array<ArrayBuffer>;
+}
+
+/** The name of the file of a download, known before it is built. */
+export function downloadNameOf(
+  choice: Choice,
+  { stage }: Pick<Profile, "stage">,
+): string {
+  return choice === "pack" ? PACK_ARCHIVE : fileNameOf(stage);
 }
 
 export type Build =
@@ -31,29 +49,49 @@ export interface Loaders {
 
 const LOADERS: Loaders = { base: loadBaseFile, table: loadBaseTable };
 
-/** The filter of the stage of the profile, dated `date`. It never rejects. */
-export async function buildStageFilter(
+/** Lets the browser draw the page and answer the player between two filters. */
+const breathe = () => new Promise((resolve) => setTimeout(resolve));
+
+/** The file of a download for the answers of the player, dated `date`. It never rejects. */
+export async function buildDownload(
+  choice: Choice,
   profile: Profile,
   date: Date,
   loaders: Loaders = LOADERS,
 ): Promise<Build> {
-  const { stage, lootShift, items } = profile;
-  let base: string;
+  const files = packOf(profile.lootShift).filter(
+    ({ stage }) => choice === "pack" || stage === profile.stage,
+  );
+  let bases: string[];
   let table: BaseTable | undefined;
   try {
-    [base, table] = await Promise.all([
-      loaders.base(lootLevelOf(stage, lootShift)),
-      items.length > 0 ? loaders.table() : undefined,
+    [bases, table] = await Promise.all([
+      Promise.all(files.map(({ severity }) => loaders.base(severity))),
+      profile.items.length > 0 ? loaders.table() : undefined,
     ]);
   } catch (cause) {
     return { status: "not-loaded", cause };
   }
   try {
     const theme = themeOf(profile);
-    const generated = generateFilter({ base, theme, profile, date, table });
+    const filters: GeneratedFilter[] = [];
+    for (const base of bases) {
+      await breathe();
+      filters.push(generateFilter({ base, theme, profile, date, table }));
+    }
+    const texts = filters.map(({ text }, index) => ({
+      name: files[index]!.fileName,
+      text,
+    }));
     return {
       status: "built",
-      file: { ...generated, fileName: fileNameOf(stage) },
+      file: {
+        fileName: downloadNameOf(choice, profile),
+        content: choice === "pack" ? await zip(texts, date) : texts[0]!.text,
+        // The same name may be left out of several files: the page says it once.
+        leftOut: filters.flatMap(({ leftOut }) => leftOut),
+        itemsLeftOut: filters.flatMap(({ itemsLeftOut }) => itemsLeftOut),
+      },
     };
   } catch (cause) {
     return { status: "not-built", cause };

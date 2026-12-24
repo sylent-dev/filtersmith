@@ -1,16 +1,20 @@
 <!--
-  The download (specs.md, Home page, its states): the button, then what happened, said under it.
-  The filter is built by src/lib/download.ts. On a computer, the button is the lower edge of the
+  The download (specs.md, Home page, its states): the button, which gives the pack, then what
+  happened, said under it, then the link that gives the filter of the stage alone. The files are
+  built by src/lib/download.ts. On a computer, the button is the lower edge of the
   preview; on a phone, it stays at the foot of the screen.
 -->
 <script lang="ts">
   import {
-    buildStageFilter,
+    buildDownload,
+    downloadNameOf,
     type Build,
+    type Choice,
     type DownloadFile,
   } from "../../lib/download";
+  import { stepsOf } from "../../lib/install";
   import type { Profile } from "../../lib/profile/profile";
-  import { fileNameOf } from "../../lib/profile/stages";
+  import { PACK_ARCHIVE, STAGES } from "../../lib/profile/stages";
   import { fill } from "../../lib/text";
   import { countEvent } from "../../scripts/count-event";
   import { saveFile } from "../../scripts/save-file";
@@ -22,12 +26,14 @@
     profile: Profile;
     /** Whether the island runs: before, a click would be lost. */
     ready: boolean;
+    /** Called once a file is given to the browser. */
+    ondownload: (choice: Choice) => void;
   }
 
-  const { texts, report, profile, ready }: Props = $props();
+  const { texts, report, profile, ready, ondownload }: Props = $props();
 
   /** What the last click gave, and the answers it stands for: it is gone once one changes. */
-  type Outcome = { readonly answers: Profile } & (
+  type Outcome = { readonly answers: Profile; readonly choice: Choice } & (
     | { readonly status: "built"; readonly file: DownloadFile }
     | { readonly status: "not-loaded" | "not-built" }
   );
@@ -48,7 +54,10 @@
       : outcome === undefined
         ? texts.start
         : outcome.status === "built"
-          ? texts.again
+          ? // The button gives the pack: nothing « again » after one filter alone.
+            outcome.choice === "pack"
+            ? texts.again
+            : texts.start
           : outcome.status === "not-loaded"
             ? texts.retry
             : texts.start,
@@ -65,24 +74,25 @@
     return [...new Set(lines)];
   }
 
-  async function download() {
+  async function download(choice: Choice) {
     if (building) return;
     building = true;
     let asked: Profile;
     let build: Build;
-    // An answer changed while the file was loading: the player gets the file of what they see.
+    // An answer changed while the filters were built: the player gets those of what they see.
     do {
       asked = profile;
-      build = await buildStageFilter(asked, new Date());
+      build = await buildDownload(choice, asked, new Date());
     } while (build.status === "built" && asked !== profile);
     building = false;
     if (build.status === "built") {
-      saveFile(build.file.fileName, build.file.text);
+      saveFile(build.file.fileName, build.file.content);
       countEvent("filter-downloaded");
-      last = { ...build, answers: asked };
+      last = { ...build, choice, answers: asked };
+      ondownload(choice);
     } else {
       console.error(build.cause);
-      last = { status: build.status, answers: profile };
+      last = { status: build.status, choice, answers: profile };
     }
   }
 
@@ -95,7 +105,14 @@
 
 <div class="download" inert={!ready} bind:offsetHeight={height}>
   <!-- Not `disabled`, which would take the keyboard off the button while the file is built. -->
-  <button type="button" aria-disabled={building} onclick={download}>
+  <button
+    class="main"
+    type="button"
+    aria-disabled={building}
+    onclick={() =>
+      // « Try again » asks for what failed.
+      download(outcome?.status === "not-loaded" ? outcome.choice : "pack")}
+  >
     <span>{words}</span>
   </button>
   <div class="result" aria-live="polite">
@@ -104,11 +121,17 @@
     {:else if outcome?.status === "built"}
       {@const lines = leftOutOf(outcome.file)}
       <p>
-        {texts.done}<span class="file-done">
+        {texts.done}<span class="on-computer">
           {` · ${outcome.file.fileName}`}
         </span>
       </p>
-      <p><a class="next" href="#install">{texts.next}</a></p>
+      <p>
+        <a class="next" href="#install">
+          {fill(texts.next[outcome.choice], {
+            steps: String(stepsOf(outcome.choice).length),
+          })}
+        </a>
+      </p>
       {#if lines.length > 0}
         <ul>
           {#each lines as line (line)}<li>{line}</li>{/each}
@@ -124,9 +147,24 @@
     {/if}
   </div>
   {#if !building && !outcome}
-    <p class="file">{fileNameOf(profile.stage)}</p>
+    <p class="pack file on-computer">
+      {fill(texts.pack, {
+        archive: PACK_ARCHIVE,
+        count: String(STAGES.length),
+      })}
+    </p>
   {/if}
 </div>
+<p class="one" inert={!ready}>
+  <button
+    type="button"
+    aria-disabled={building}
+    onclick={() => download("stage")}
+  >
+    {texts.one}
+  </button>
+  <span class="file">{downloadNameOf("stage", profile)}</span>
+</p>
 
 <style>
   .download {
@@ -150,7 +188,7 @@
     scroll-padding-bottom: var(--foot, 0);
   }
 
-  button {
+  .main {
     display: grid;
     place-items: center;
     width: 100%;
@@ -166,19 +204,19 @@
       box-shadow var(--time-hover);
   }
 
-  button span {
+  .main span {
     transform: translateY(var(--nudge-action));
   }
 
   /* Under a mouse alone: a finger would leave the button white. */
   @media (hover: hover) {
-    button:hover {
+    .main:hover {
       background: var(--color-text);
       box-shadow: 0 0 28px var(--color-glow);
     }
   }
 
-  button[aria-disabled="true"] {
+  .main[aria-disabled="true"] {
     background: var(--color-accent);
     box-shadow: none;
     opacity: 0.55;
@@ -192,7 +230,7 @@
   }
 
   .result:not(:empty),
-  .file {
+  .pack {
     margin-top: var(--space-2);
   }
 
@@ -224,9 +262,43 @@
     overflow-wrap: anywhere;
   }
 
-  /* The name of the file is on a computer only: the foot of a phone stays low. */
-  .file,
-  .file-done {
+  .one {
+    padding-top: var(--space-4);
+    text-align: center;
+  }
+
+  /* 44 px to press with a finger, drawn as the one line of its words. */
+  .one button {
+    --around: 14px;
+
+    margin-block: calc(-1 * var(--around));
+    padding: var(--around) 0;
+    border: 0;
+    background: none;
+    color: var(--color-accent);
+    font: 600 var(--size-small) / var(--line-heading) var(--font-text);
+    cursor: pointer;
+    transition: color var(--time-hover);
+  }
+
+  .one button:hover,
+  .one button:focus-visible {
+    color: var(--color-text);
+  }
+
+  .one button[aria-disabled="true"] {
+    color: var(--color-accent);
+    opacity: 0.55;
+    cursor: progress;
+  }
+
+  .one .file {
+    display: block;
+    margin-top: var(--space-1);
+  }
+
+  /* The foot of a phone stays low. */
+  .on-computer {
     display: none;
   }
 
@@ -242,12 +314,15 @@
       scroll-padding-bottom: 0;
     }
 
-    .file {
-      display: block;
+    .on-computer {
+      display: revert;
     }
+  }
 
-    .file-done {
-      display: inline;
+  /* A laptop: the preview and the download stay whole on the screen. */
+  @media (width >= 1000px) and (height <= 800px) {
+    .one {
+      padding-top: var(--space-2);
     }
   }
 </style>

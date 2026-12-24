@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, describe, it } from "node:test";
 import { chromium } from "playwright";
+import { readZip } from "./read-zip.ts";
 import { serveSite } from "./static-server.mjs";
 import { withVite } from "./vite.ts";
 
@@ -88,11 +89,13 @@ class Tool {
     });
     this.preview = page.locator("main aside");
     this.status = page.getByRole("status");
-    /** The button of the download, whatever it says, and what is said under it. */
+    /** The button of the pack, whatever it says, and what is said under it. */
     this.download = page.getByRole("button", {
       name: /^(Download|Building|Try again)/,
     });
     this.result = page.locator("main aside [aria-live]");
+    /** The link that gives the filter of the stage alone. */
+    this.one = page.getByRole("button", { name: "Only the filter" });
     this.guide = page.locator("#install");
     this.scriptNeeded = page.getByText("with JavaScript, which is off");
   }
@@ -126,11 +129,11 @@ class Tool {
     return lines.map((line) => line.replace(/\s+/g, " ").trim());
   }
 
-  /** Clicks the download and gives the file the browser saves: its name and its bytes. */
-  async save() {
+  /** Clicks a download and gives the file the browser saves: its name and its bytes. */
+  async save(button = this.download) {
     const [download] = await Promise.all([
       this.page.waitForEvent("download"),
-      this.download.click(),
+      button.click(),
     ]);
     return {
       name: download.suggestedFilename(),
@@ -518,6 +521,24 @@ describe("the download", () => {
   const BASE_FILES = /\/(\d-[a-z-]+)\.[^/]*\.js$/;
   const NOW = new Date(2026, 11, 24, 12);
 
+  const ARCHIVE = "filtersmith-filters.zip";
+  const NAMES = [
+    "filtersmith-1-acts-1-to-3.filter",
+    "filtersmith-2-acts-4-to-6.filter",
+    "filtersmith-3-maps-tier-1-to-5.filter",
+    "filtersmith-4-maps-tier-6-to-10.filter",
+    "filtersmith-5-maps-tier-11-to-14.filter",
+    "filtersmith-6-maps-tier-15-up.filter",
+  ];
+  const BASES = [
+    "0-soft",
+    "1-regular",
+    "2-semi-strict",
+    "3-strict",
+    "4-very-strict",
+    "5-uber-strict",
+  ];
+
   /** Gives the page NeverSink's files as `change` writes them. */
   const tamper = (page, change) =>
     page.route(BASE_FILES, async (route) => {
@@ -525,29 +546,33 @@ describe("the download", () => {
       await route.fulfill({ response, body: change(await response.text()) });
     });
 
-  /** The file the generator writes, run here on the files of the repository. */
-  const generated = (answers, severity) =>
+  /** The files the generator writes, run here on the files of the repository. */
+  const generated = (answers, severities) =>
     withVite(async (vite) => {
       const load = (path) => vite.ssrLoadModule(`/src/lib/${path}.ts`);
       const { generateFilter } = await load("generate");
       const { readProfile, themeOf } = await load("profile/profile");
       const { loadBaseTable } = await load("items/bases");
       const profile = readProfile(answers);
-      const base = new URL(
-        `../src/lib/base/${severity}.filter`,
-        import.meta.url,
-      );
-      const { text } = generateFilter({
-        base: await readFile(base, "utf8"),
-        theme: themeOf(profile),
-        profile,
-        date: NOW,
-        table: await loadBaseTable(),
+      const table = await loadBaseTable();
+      const files = severities.map(async (severity) => {
+        const base = new URL(
+          `../src/lib/base/${severity}.filter`,
+          import.meta.url,
+        );
+        const { text } = generateFilter({
+          base: await readFile(base, "utf8"),
+          theme: themeOf(profile),
+          profile,
+          date: NOW,
+          table,
+        });
+        return Buffer.from(text);
       });
-      return Buffer.from(text);
+      return Promise.all(files);
     });
 
-  it("gives the file of the generator, byte for byte, and loads nothing before", () =>
+  it("gives the files of the generator, byte for byte, and loads nothing before", () =>
     withTool(COMPUTER, async (tool) => {
       const asked = [];
       tool.page.on("request", (request) => {
@@ -561,76 +586,107 @@ describe("the download", () => {
         asked.filter((name) => /^(\d-|bases)/.test(name)).sort();
       assert.deepEqual(onDemand(), []);
 
-      const { name, bytes } = await tool.save();
-      assert.equal(name, "filtersmith-5-maps-tier-11-to-14.filter");
-      assert.ok(bytes.equals(await generated(BUILD, "4-very-strict")));
+      const files = await generated(BUILD, BASES);
+      const alone = await tool.save(tool.one);
+      assert.equal(alone.name, NAMES[4]);
+      assert.ok(alone.bytes.equals(files[4]));
       assert.deepEqual(onDemand(), ["4-very-strict", "bases"]);
+
+      const pack = await tool.save();
+      assert.equal(pack.name, ARCHIVE);
+      const entries = readZip(pack.bytes);
+      assert.deepEqual(
+        entries.map((entry) => entry.name),
+        NAMES,
+      );
+      for (const [index, { name, bytes, date }] of entries.entries()) {
+        assert.ok(bytes.equals(files[index]), name);
+        assert.equal(date, "2026-12-24 12:00:00");
+      }
+      // Each file is asked for once, whatever is downloaded.
+      assert.deepEqual(onDemand(), [...BASES, "bases"]);
     }));
 
   it("says what is done, until an answer changes", () =>
     withTool(COMPUTER, async (tool) => {
-      const [first, third] = [
-        "filtersmith-1-acts-1-to-3.filter",
-        "filtersmith-3-maps-tier-1-to-5.filter",
-      ];
       const under = tool.page.locator("main aside");
+      const offer = `${ARCHIVE} · 6 filters`;
       assert.equal(await tool.download.innerText(), "Download your filters");
-      assert.match(await under.innerText(), new RegExp(`${first}$`));
+      assert.equal(await under.getByText(offer).isVisible(), true);
+      assert.ok((await under.innerText()).endsWith(NAMES[0]));
       assert.equal(await tool.result.innerText(), "");
 
       // With the keyboard, which stays on the button.
       const saved = tool.page.waitForEvent("download");
       await tool.download.press("Enter");
-      assert.equal((await saved).suggestedFilename(), first);
-      await tool.result.getByText(`✓ Downloaded · ${first}`).waitFor();
+      assert.equal((await saved).suggestedFilename(), ARCHIVE);
+      await tool.result.getByText(`✓ Downloaded · ${ARCHIVE}`).waitFor();
+      await tool.result.getByText("Now install them: 4 steps").waitFor();
       assert.equal(await tool.download.innerText(), "Download again");
+      assert.equal(await under.getByText(offer).count(), 0);
       const isFocused = (button) => button === document.activeElement;
       assert.equal(await tool.download.evaluate(isFocused), true);
 
       await tool.pick("place", "maps");
       assert.equal(await tool.download.innerText(), "Download your filters");
       assert.equal(await tool.result.innerText(), "");
-      assert.match(await under.innerText(), new RegExp(`${third}$`));
-      assert.equal((await tool.save()).name, third);
+      assert.ok((await under.innerText()).endsWith(NAMES[2]));
 
       // What was said of the suggested answers doesn't come back with them.
       await tool.resetButton.click();
-      assert.equal((await tool.save()).name, first);
+      await tool.save();
       await tool.pick("weapons", "bow");
       await tool.resetButton.click();
       assert.equal(await tool.download.innerText(), "Download your filters");
       assert.equal(await tool.result.innerText(), "");
     }));
 
-  it("is turned off while the file is built, and gives an answer changed meanwhile", () =>
+  it("gives the filter of the stage alone, the button still giving the pack", () =>
     withTool(COMPUTER, async (tool) => {
-      let release;
-      const held = new Promise((resolve) => (release = resolve));
-      const asked = [];
-      await tool.page.route(BASE_FILES, async (route) => {
-        asked.push(BASE_FILES.exec(route.request().url())[1]);
-        await held;
-        await route.continue();
-      });
-      const saved = [];
-      tool.page.on("download", (download) =>
-        saved.push(download.suggestedFilename()),
-      );
-      await tool.download.click();
-      assert.equal(await tool.download.innerText(), "Building your filters…");
-      assert.equal(await tool.download.getAttribute("aria-disabled"), "true");
-      // A click on what is turned off: Playwright would wait for the button.
-      await tool.download.dispatchEvent("click");
       await tool.pick("place", "maps");
-      const done = tool.page.waitForEvent("download");
-      release();
-      await done;
-      // One file, the one on the screen.
-      const name = "filtersmith-3-maps-tier-1-to-5.filter";
-      await tool.result.getByText(`✓ Downloaded · ${name}`).waitFor();
-      assert.deepEqual(saved, [name]);
-      assert.deepEqual(asked, ["0-soft", "2-semi-strict"]);
+      assert.equal((await tool.save(tool.one)).name, NAMES[2]);
+      await tool.result.getByText(`✓ Downloaded · ${NAMES[2]}`).waitFor();
+      await tool.result.getByText("Now install it: 3 steps").waitFor();
+      assert.equal(await tool.download.innerText(), "Download your filters");
+      assert.equal((await tool.save()).name, ARCHIVE);
+      assert.equal(await tool.download.innerText(), "Download again");
     }));
+
+  for (const [what, button, name] of [
+    ["the pack is", "download", ARCHIVE],
+    ["one filter is", "one", NAMES[2]],
+  ])
+    it(`waits while ${what} built, and gives an answer changed meanwhile`, () =>
+      withTool(COMPUTER, async (tool) => {
+        let release;
+        const held = new Promise((resolve) => (release = resolve));
+        await tool.page.route(BASE_FILES, async (route) => {
+          await held;
+          await route.continue();
+        });
+        const saved = [];
+        tool.page.on("download", (download) => saved.push(download));
+        await tool[button].click();
+        assert.equal(await tool.download.innerText(), "Building your filters…");
+        for (const off of [tool.download, tool.one]) {
+          assert.equal(await off.getAttribute("aria-disabled"), "true");
+          // A click on what is turned off: Playwright would wait for the button.
+          await off.dispatchEvent("click");
+        }
+        await tool.pick("place", "maps");
+        await tool.pick("weapons", "bow");
+        release();
+        await tool.result.getByText(`✓ Downloaded · ${name}`).waitFor();
+        // One download, the one of what is on the screen.
+        assert.equal(saved.length, 1);
+        assert.equal(saved[0].suggestedFilename(), name);
+        const bytes = await readFile(await saved[0].path());
+        const texts =
+          name === ARCHIVE
+            ? readZip(bytes).map((entry) => entry.bytes.toString())
+            : [bytes.toString()];
+        for (const text of texts) assert.match(text, /^# Weapons: +bow/m);
+      }));
 
   it("says what was left out of the file", () =>
     withTool(COMPUTER, async (tool) => {
@@ -678,13 +734,24 @@ describe("the download", () => {
         await tool.result.getByText("then reload the page").waitFor();
         await tool.page.unroute(BASE_FILES);
 
-        await tool.save();
+        // What failed is what is tried again: the pack here, one filter below.
+        assert.equal((await tool.save()).name, ARCHIVE);
         await tool.result.getByText("✓ Downloaded").waitFor();
 
         await context.setOffline(true);
         await tool.pick("theme", "grimoire");
-        const { bytes } = await tool.save();
-        assert.match(bytes.toString(), /Theme: +Grimoire/i);
+        for (const { bytes } of readZip((await tool.save()).bytes))
+          assert.match(bytes.toString(), /Theme: +Grimoire/i);
+
+        // A file the pack hasn't loaded.
+        await tool.pick("place", "maps");
+        await tool.pick("stage", "maps-tier-15-up");
+        await tool.slider.press("ArrowRight");
+        await tool.one.click();
+        await tool.result.getByText("then reload the page").waitFor();
+        assert.equal(await tool.download.innerText(), "Try again");
+        await context.setOffline(false);
+        assert.equal((await tool.save()).name, NAMES[5]);
       },
       [/ERR_INTERNET_DISCONNECTED|ERR_FAILED/, /dynamically imported module/],
     ));
@@ -716,7 +783,8 @@ describe("the download", () => {
           window.counted = [];
           window.goatcounter = { count: (visit) => window.counted.push(visit) };
         });
-        await tool.page.route(BASE_FILES, (route) => route.abort(), {
+        // One file of the six is enough: no pack is given.
+        await tool.page.route(/\/5-uber-strict\./, (route) => route.abort(), {
           times: 1,
         });
         await tool.download.click();
@@ -736,7 +804,7 @@ describe("the download", () => {
           };
         });
         await tool.pick("weapons", "bow");
-        await tool.save();
+        await tool.save(tool.one);
         await tool.result.getByText("✓ Downloaded").waitFor();
       },
       [/ERR_FAILED/, /dynamically imported module/],
@@ -752,15 +820,20 @@ describe("the download", () => {
       const saved = tool.page.waitForEvent("download");
       await tool.download.tap();
       const name = (await saved).suggestedFilename();
-      assert.equal(name, "filtersmith-1-acts-1-to-3.filter");
+      assert.equal(name, ARCHIVE);
       await tool.result.getByText("✓ Downloaded").waitFor();
       const lines = (await tool.result.innerText()).split(/\n+/);
-      assert.deepEqual(lines, ["✓ Downloaded", "Now install it: 3 steps"]);
+      assert.deepEqual(lines, ["✓ Downloaded", "Now install them: 4 steps"]);
       const { y } = await tool.download.boundingBox();
       assert.ok(PHONE.viewport.height - y < 125, `the button is at ${y}`);
       // Once the colour has had the time to change.
       await tool.page.waitForTimeout(300);
       assert.equal(await colour(), cream);
+      // The link has the room of a finger.
+      const link = await tool.one.boundingBox();
+      assert.ok(link.height >= 44, `the link is ${link.height} px high`);
+      await tool.one.tap();
+      await tool.result.getByText("Now install it: 3 steps").waitFor();
     }));
 
   it("stays at the foot of a phone down to the footer", () =>
@@ -811,29 +884,53 @@ describe("the install guide", () => {
   const MAC =
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
   const FIRST_FILE = "filtersmith-1-acts-1-to-3";
-  const AGAIN =
+  const ZIP = "filtersmith-filters.zip";
+  const AGAIN = "Updating? Replace the old files when asked.";
+  const ONE_AGAIN =
     "Updating? Delete the old file first: the new one may end in “(1)”.";
 
   it("shows the system of the visitor first, the others one click away", () =>
     withTool({ ...COMPUTER, userAgent: MAC }, async (tool) => {
       assert.deepEqual(await tool.chosen("system"), ["mac"]);
       assert.deepEqual(await tool.steps(), [
+        `Unzip Double-click ${ZIP}. Safari may have unzipped it already`,
         "Open the folder In the game: Options > Game > Item Filter, then the folder button",
-        `Drop the file Into the folder that opens ${AGAIN}`,
+        `Drop the six files Into the folder that opens ${AGAIN}`,
         `Pick your filter Press reload, then choose ${FIRST_FILE} to start`,
       ]);
       await tool.pick("system", "windows");
       assert.deepEqual(await tool.steps(), [
+        `Unzip Right-click ${ZIP}, then Extract All`,
         "Open the folder In the game: Options > Game > Item Filter, then the folder button",
-        `Drop the file Into the folder that opens. It didn’t? Paste this path in the file explorer ${WINDOWS_PATH} Copy ${AGAIN}`,
+        `Drop the six files Into the folder that opens. It didn’t? Paste this path in the file explorer ${WINDOWS_PATH} Copy ${AGAIN}`,
         `Pick your filter Press reload, then choose ${FIRST_FILE} to start`,
       ]);
       await tool.pick("system", "linux");
       assert.deepEqual(await tool.steps(), [
+        `Unzip Right-click ${ZIP}, then Extract`,
         `Open the folder In your Steam library, on Steam Deck too ${LINUX_PATH} Copy`,
-        `Drop the file Into that folder, next to the settings of the game ${AGAIN}`,
+        `Drop the six files Into that folder, next to the settings of the game ${AGAIN}`,
         `Pick your filter In the game: Options > Game > Item Filter, press reload, then choose ${FIRST_FILE} to start`,
       ]);
+    }));
+
+  it("follows what was downloaded last, the pack or one filter", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.pick("system", "windows");
+      const whole = await tool.steps();
+      assert.equal(whole.length, 4);
+      await tool.save(tool.one);
+      await tool.result.getByText("✓ Downloaded").waitFor();
+      const [open, drop, pick, ...more] = await tool.steps();
+      assert.deepEqual([open, pick, more], [whole[1], whole[3], []]);
+      assert.ok(drop.startsWith("Drop the file Into the folder"), drop);
+      assert.ok(drop.endsWith(ONE_AGAIN), drop);
+      // An answer changed says nothing of what is to install.
+      await tool.pick("weapons", "bow");
+      assert.equal((await tool.steps()).length, 3);
+      await tool.save();
+      await tool.result.getByText("✓ Downloaded").waitFor();
+      assert.deepEqual(await tool.steps(), whole);
     }));
 
   it("keeps the system picked before the script runs", async () => {
@@ -849,7 +946,7 @@ describe("the install guide", () => {
         const button = tool.guide.getByRole("button");
         await button.getByText("Copy", { exact: true }).waitFor();
         assert.deepEqual(await tool.chosen("system"), ["linux"]);
-        assert.match((await tool.steps())[0], /steamapps/);
+        assert.match((await tool.steps())[1], /steamapps/);
       },
       (page) =>
         page.route(/filter-forge.*\.js$/, async (route) => {
@@ -869,8 +966,9 @@ describe("the install guide", () => {
           window.getComputedStyle(item, "::before").content,
         ]),
       );
-      assert.deepEqual(numbers, Array(3).fill(["step 1", "counter(step)"]));
+      assert.deepEqual(numbers, Array(4).fill(["step 1", "counter(step)"]));
       assert.deepEqual(await tool.guide.locator(".linux b").allInnerTexts(), [
+        ZIP,
         "Options > Game > Item Filter",
         FIRST_FILE,
       ]);
@@ -880,7 +978,7 @@ describe("the install guide", () => {
     withTool(COMPUTER, async (tool) => {
       await tool.pick("place", "maps");
       await tool.pick("stage", "maps-tier-6-to-10");
-      const { name } = await tool.save();
+      const { name } = await tool.save(tool.one);
       const last = (await tool.steps()).at(-1);
       assert.ok(last.includes(` ${name.replace(".filter", "")} `), last);
     }));
@@ -942,7 +1040,9 @@ describe("the install guide", () => {
     it(`is reached from the download (${screen.toLowerCase()})`, () =>
       withTool(options, async (tool) => {
         await tool.save();
-        await tool.result.getByRole("link", { name: "Now install it" }).click();
+        await tool.result
+          .getByRole("link", { name: "Now install them" })
+          .click();
         const title = tool.guide.getByRole("heading", { level: 2 });
         const { y } = await title.boundingBox();
         assert.ok(y > 0 && y < options.viewport.height / 2, `it is at ${y}`);
@@ -985,7 +1085,7 @@ function focused() {
   const tool = field.closest("form, #install");
   const { top, bottom, height } = drawn.getBoundingClientRect();
   // On a phone, the download covers the foot of the screen.
-  const foot = document.querySelector("main aside > :last-child");
+  const foot = document.querySelector("main aside > .download");
   const isHeld = window.getComputedStyle(foot).position === "sticky";
   const end = isHeld ? foot.getBoundingClientRect().top : innerHeight;
   const onScreen = Math.min(bottom, end) - Math.max(top, 0);
@@ -1243,11 +1343,11 @@ describe("without its script", () => {
 
   it("the install guide stays, and shows the system one picks", () =>
     openPage({ ...COMPUTER, javaScriptEnabled: false }, async (tool) => {
-      assert.match((await tool.steps())[1], /%userprofile%/);
+      assert.match((await tool.steps())[2], /%userprofile%/);
       await tool.pick("system", "linux");
       const steps = await tool.steps();
-      assert.equal(steps.length, 3);
-      assert.match(steps[0], /steamapps/);
+      assert.equal(steps.length, 4);
+      assert.match(steps[1], /steamapps/);
       // Nothing would be copied.
       assert.equal(await tool.guide.getByText("Copy").count(), 0);
     }));
@@ -1257,7 +1357,7 @@ describe("without its script", () => {
       COMPUTER,
       async (tool) => {
         assert.equal(await tool.form.isVisible(), true);
-        for (const part of [tool.form, tool.download]) {
+        for (const part of [tool.form, tool.download, tool.one]) {
           const waits = (element) => element.closest("[inert]") !== null;
           assert.equal(await part.evaluate(waits), true);
         }
