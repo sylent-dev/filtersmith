@@ -5,10 +5,9 @@
 -->
 <script lang="ts">
   import { previewOf, type Drop } from "../../lib/preview/drops";
-  import type { Profile } from "../../lib/profile/profile";
+  import { themeOf, type Profile } from "../../lib/profile/profile";
   import { lootLevelOf } from "../../lib/profile/stages";
   import { fill } from "../../lib/text";
-  import { DEFAULT_THEME, THEMES } from "../../lib/themes/themes";
   import { whenNear } from "../../scripts/near-screen";
   import { gameImage } from "./game-images";
   import type { ForgeTexts } from "./texts";
@@ -20,9 +19,7 @@
 
   const { texts, profile }: Props = $props();
 
-  const theme = $derived(
-    THEMES.find(({ id }) => id === profile.theme) ?? DEFAULT_THEME,
-  );
+  const theme = $derived(themeOf(profile));
   const preview = $derived(previewOf(profile, theme));
   const level = $derived(lootLevelOf(profile.stage, profile.lootShift));
   const themeNames: Readonly<Record<string, string>> = $derived(
@@ -80,6 +77,7 @@
     --fade: 122px;
     --veil: color-mix(in srgb, var(--color-background) 30%, transparent);
 
+    margin-block: var(--space-12) var(--space-3);
     padding: var(--space-4);
     border: 1px solid;
     border-image: linear-gradient(
@@ -176,6 +174,14 @@
     text-align: center;
     text-shadow: 0 0 4px var(--color-background);
     text-wrap: balance;
+  }
+
+  /* The download button is its lower edge. */
+  @media (width >= 1000px) {
+    section {
+      margin-block: 0;
+      border-bottom: 0;
+    }
   }
 
   /* A laptop: the preview stays whole on the screen while the questions scroll. */

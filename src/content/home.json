@@ -191,6 +191,17 @@
       "hidden": "hidden",
       "moreItems": "+ {count} more of yours",
       "legend": "Indicative: the exact font and frame come from the game."
+    },
+    "download": {
+      "start": "Download your filters",
+      "building": "Building your filters…",
+      "done": "✓ Downloaded",
+      "again": "Download again",
+      "leftOutRule": "The rule on {name} couldn’t be written: NeverSink’s base no longer names them.",
+      "leftOutItem": "{name} was left out of your items: Filtersmith no longer knows its base.",
+      "notLoaded": "The filters couldn’t be built: NeverSink’s base files didn’t load. Check your connection, then reload the page and try again.",
+      "retry": "Try again",
+      "notBuilt": "The filters couldn’t be built: this is a bug of Filtersmith, not of your answers."
     }
   },
   "noScript": {

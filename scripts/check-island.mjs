@@ -5,9 +5,11 @@
 // Run after `npm run build`: `node scripts/check-island.mjs [dist]`, with the test runner of
 // Node.js and the Chromium of Playwright (`npx playwright install --only-shell chromium`, once).
 import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
 import { after, before, describe, it } from "node:test";
 import { chromium } from "playwright";
 import { serveSite } from "./static-server.mjs";
+import { withVite } from "./vite.ts";
 
 const [dist = "dist"] = process.argv.slice(2);
 
@@ -83,6 +85,11 @@ class Tool {
     });
     this.preview = page.locator("aside", { hasText: "Preview" });
     this.status = page.getByRole("status");
+    /** The button of the download, whatever it says, and what is said under it. */
+    this.download = page.getByRole("button", {
+      name: /^(Download|Building|Try again)/,
+    });
+    this.result = page.locator("aside [aria-live]");
     this.scriptNeeded = page.getByText("with JavaScript, which is off");
   }
 
@@ -113,6 +120,18 @@ class Tool {
   async drops() {
     const lines = await this.preview.getByRole("listitem").allInnerTexts();
     return lines.map((line) => line.replace(/\s+/g, " ").trim());
+  }
+
+  /** Clicks the download and gives the file the browser saves: its name and its bytes. */
+  async save() {
+    const [download] = await Promise.all([
+      this.page.waitForEvent("download"),
+      this.download.click(),
+    ]);
+    return {
+      name: download.suggestedFilename(),
+      bytes: await readFile(await download.path()),
+    };
   }
 
   /** What the browser keeps for the next visit. */
@@ -163,9 +182,9 @@ async function openPage(options, visit, prepare = async () => {}) {
 
 /**
  * Opens the home page and waits for the tool to run. A script that throws, a file that is missing
- * or an error in the console fails the check.
+ * or an error in the console fails the check, but for the ones `expected`, which must come.
  */
-async function withTool(options, visit) {
+async function withTool(options, visit, expected = []) {
   const problems = [];
   await openPage(
     options,
@@ -180,7 +199,16 @@ async function withTool(options, visit) {
       });
     },
   );
-  assert.deepEqual(problems, []);
+  const known = (problem) => expected.some((one) => one.test(problem));
+  assert.deepEqual(
+    problems.filter((problem) => !known(problem)),
+    [],
+  );
+  for (const one of expected)
+    assert.ok(
+      problems.some((problem) => one.test(problem)),
+      `${one} is missing`,
+    );
 }
 
 /* The functions given to `evaluate` run in the page, with the globals of the browser. */
@@ -425,18 +453,284 @@ describe("the preview", () => {
           "Omen of Chance yours",
           "+ 1 more of yours",
         ]);
-        for (const share of [0.3, 0.5, 0.7]) {
-          await tool.page.evaluate((to) => {
-            const { scrollHeight } = document.documentElement;
-            const y = (scrollHeight - window.innerHeight) * to;
-            window.scrollTo({ top: y, behavior: "instant" });
-          }, share);
-          const { y, height } = await tool.preview.boundingBox();
-          assert.ok(y >= 0 && y + height <= viewport.height, `at ${share}`);
-          const middle = y + height / 2;
-          assert.ok(Math.abs(middle - viewport.height / 2) < 2, `${middle}`);
+        // Before a download, then with what is said under the button.
+        for (const download of [false, true]) {
+          if (download) await tool.save();
+          for (const share of [0.3, 0.5, 0.7]) {
+            await tool.page.evaluate((to) => {
+              const { scrollHeight } = document.documentElement;
+              const y = (scrollHeight - window.innerHeight) * to;
+              window.scrollTo({ top: y, behavior: "instant" });
+            }, share);
+            const { y, height } = await tool.preview.boundingBox();
+            assert.ok(y >= 0 && y + height <= viewport.height, `at ${share}`);
+            const middle = y + height / 2;
+            assert.ok(Math.abs(middle - viewport.height / 2) < 2, `${middle}`);
+          }
         }
       }));
+});
+
+describe("the download", () => {
+  const BUILD = {
+    stage: "maps-tier-11-to-14",
+    weapons: ["bow"],
+    defences: ["evasion"],
+    theme: "grimoire",
+    items: [{ bases: ["Gemini Bow"], rarity: "rare" }],
+  };
+  /** An item whose base a patch took away: no version of the table holds it. */
+  const GONE = { bases: ["Patched Ring"], rarity: "rare" };
+  /** The scripts of NeverSink's files. */
+  const BASE_FILES = /\/(\d-[a-z-]+)\.[^/]*\.js$/;
+  const NOW = new Date(2026, 11, 24, 12);
+
+  /** Gives the page NeverSink's files as `change` writes them. */
+  const tamper = (page, change) =>
+    page.route(BASE_FILES, async (route) => {
+      const response = await route.fetch();
+      await route.fulfill({ response, body: change(await response.text()) });
+    });
+
+  /** The file the generator writes, run here on the files of the repository. */
+  const generated = (answers, severity) =>
+    withVite(async (vite) => {
+      const load = (path) => vite.ssrLoadModule(`/src/lib/${path}.ts`);
+      const { generateFilter } = await load("generate");
+      const { readProfile, themeOf } = await load("profile/profile");
+      const { loadBaseTable } = await load("items/bases");
+      const profile = readProfile(answers);
+      const base = new URL(
+        `../src/lib/base/${severity}.filter`,
+        import.meta.url,
+      );
+      const { text } = generateFilter({
+        base: await readFile(base, "utf8"),
+        theme: themeOf(profile),
+        profile,
+        date: NOW,
+        table: await loadBaseTable(),
+      });
+      return Buffer.from(text);
+    });
+
+  it("gives the file of the generator, byte for byte, and loads nothing before", () =>
+    withTool(COMPUTER, async (tool) => {
+      const asked = [];
+      tool.page.on("request", (request) => {
+        const [, name] = /\/([^/]+)\.[^/.]+\.js$/.exec(request.url()) ?? [];
+        if (name) asked.push(name);
+      });
+      await tool.page.clock.setFixedTime(NOW);
+      await tool.comeBackWith(BUILD);
+      await tool.page.waitForLoadState("networkidle");
+      const onDemand = () =>
+        asked.filter((name) => /^(\d-|bases)/.test(name)).sort();
+      assert.deepEqual(onDemand(), []);
+
+      const { name, bytes } = await tool.save();
+      assert.equal(name, "filtersmith-5-maps-tier-11-to-14.filter");
+      assert.ok(bytes.equals(await generated(BUILD, "4-very-strict")));
+      assert.deepEqual(onDemand(), ["4-very-strict", "bases"]);
+    }));
+
+  it("says what is done, until an answer changes", () =>
+    withTool(COMPUTER, async (tool) => {
+      const [first, third] = [
+        "filtersmith-1-acts-1-to-3.filter",
+        "filtersmith-3-maps-tier-1-to-5.filter",
+      ];
+      const under = tool.page.locator("aside");
+      assert.equal(await tool.download.innerText(), "Download your filters");
+      assert.match(await under.innerText(), new RegExp(`${first}$`));
+      assert.equal(await tool.result.innerText(), "");
+
+      // With the keyboard, which stays on the button.
+      const saved = tool.page.waitForEvent("download");
+      await tool.download.press("Enter");
+      assert.equal((await saved).suggestedFilename(), first);
+      await tool.result.getByText(`✓ Downloaded · ${first}`).waitFor();
+      assert.equal(await tool.download.innerText(), "Download again");
+      const isFocused = (button) => button === document.activeElement;
+      assert.equal(await tool.download.evaluate(isFocused), true);
+
+      await tool.pick("place", "maps");
+      assert.equal(await tool.download.innerText(), "Download your filters");
+      assert.equal(await tool.result.innerText(), "");
+      assert.match(await under.innerText(), new RegExp(`${third}$`));
+      assert.equal((await tool.save()).name, third);
+
+      // What was said of the suggested answers doesn't come back with them.
+      await tool.resetButton.click();
+      assert.equal((await tool.save()).name, first);
+      await tool.pick("weapons", "bow");
+      await tool.resetButton.click();
+      assert.equal(await tool.download.innerText(), "Download your filters");
+      assert.equal(await tool.result.innerText(), "");
+    }));
+
+  it("is turned off while the file is built, and gives an answer changed meanwhile", () =>
+    withTool(COMPUTER, async (tool) => {
+      let release;
+      const held = new Promise((resolve) => (release = resolve));
+      const asked = [];
+      await tool.page.route(BASE_FILES, async (route) => {
+        asked.push(BASE_FILES.exec(route.request().url())[1]);
+        await held;
+        await route.continue();
+      });
+      const saved = [];
+      tool.page.on("download", (download) =>
+        saved.push(download.suggestedFilename()),
+      );
+      await tool.download.click();
+      assert.equal(await tool.download.innerText(), "Building your filters…");
+      assert.equal(await tool.download.getAttribute("aria-disabled"), "true");
+      // A click on what is turned off: Playwright would wait for the button.
+      await tool.download.dispatchEvent("click");
+      await tool.pick("place", "maps");
+      const done = tool.page.waitForEvent("download");
+      release();
+      await done;
+      // One file, the one on the screen.
+      const name = "filtersmith-3-maps-tier-1-to-5.filter";
+      await tool.result.getByText(`✓ Downloaded · ${name}`).waitFor();
+      assert.deepEqual(saved, [name]);
+      assert.deepEqual(asked, ["0-soft", "2-semi-strict"]);
+    }));
+
+  it("says what was left out of the file", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tamper(tool.page, (text) =>
+        text.replaceAll('"Bows"', '"Longbows"'),
+      );
+      await tool.comeBackWith({ ...BUILD, items: [GONE] });
+      await tool.save();
+      assert.deepEqual(
+        await tool.result.getByRole("listitem").allInnerTexts(),
+        [
+          "The rule on Bows couldn’t be written: NeverSink’s base no longer names them.",
+          "Patched Ring was left out of your items: Filtersmith no longer knows its base.",
+        ],
+      );
+    }));
+
+  it("tries again when the base didn’t load, then works without a network", () =>
+    withTool(
+      COMPUTER,
+      async (tool) => {
+        const context = tool.page.context();
+        await context.setOffline(true);
+        await tool.download.click();
+        await tool.result.getByText("then reload the page").waitFor();
+        assert.equal(await tool.download.innerText(), "Try again");
+        const report = tool.result.getByRole("link", {
+          name: "Report a problem (opens in a new tab)",
+        });
+        assert.match(await report.getAttribute("href"), /\/issues$/);
+
+        // An answer changed while the file loads: the failure is said all the same.
+        let release;
+        const held = new Promise((resolve) => (release = resolve));
+        await context.setOffline(false);
+        await tool.page.route(BASE_FILES, async (route) => {
+          await held;
+          await route.abort();
+        });
+        await tool.download.click();
+        // Emptied, so that a screen reader says the same failure again.
+        assert.equal(await tool.result.innerText(), "");
+        await tool.pick("weapons", "bow");
+        release();
+        await tool.result.getByText("then reload the page").waitFor();
+        await tool.page.unroute(BASE_FILES);
+
+        await tool.save();
+        await tool.result.getByText("✓ Downloaded").waitFor();
+
+        await context.setOffline(true);
+        await tool.pick("theme", "grimoire");
+        const { bytes } = await tool.save();
+        assert.match(bytes.toString(), /Theme: +Grimoire/i);
+      },
+      [/ERR_INTERNET_DISCONNECTED|ERR_FAILED/, /dynamically imported module/],
+    ));
+
+  it("gives no file that doesn’t read back, and says it is a bug", () =>
+    withTool(
+      COMPUTER,
+      async (tool) => {
+        let saved = 0;
+        tool.page.on("download", () => saved++);
+        // The end of a line for the game, not for the parser.
+        await tamper(tool.page, (text) => text.replace("#", "#\\r"));
+        await tool.download.click();
+        await tool.result.getByText("this is a bug of Filtersmith").waitFor();
+        assert.equal(await tool.download.innerText(), "Download your filters");
+        assert.equal(saved, 0);
+        await tool.pick("weapons", "bow");
+        assert.equal(await tool.result.innerText(), "");
+      },
+      [/the file isn't given/],
+    ));
+
+  it("follows a finger on a phone, and keeps its foot low", () =>
+    withTool(PHONE, async (tool) => {
+      const colour = () =>
+        tool.download.evaluate(
+          (button) => window.getComputedStyle(button).backgroundColor,
+        );
+      const cream = await colour();
+      const saved = tool.page.waitForEvent("download");
+      await tool.download.tap();
+      const name = (await saved).suggestedFilename();
+      assert.equal(name, "filtersmith-1-acts-1-to-3.filter");
+      await tool.result.getByText("✓ Downloaded").waitFor();
+      assert.equal(await tool.result.innerText(), "✓ Downloaded");
+      const { y } = await tool.download.boundingBox();
+      assert.ok(PHONE.viewport.height - y < 120, `the button is at ${y}`);
+      // Once the colour has had the time to change.
+      await tool.page.waitForTimeout(300);
+      assert.equal(await colour(), cream);
+    }));
+
+  it("stays at the foot of a phone down to the footer", () =>
+    withTool(PHONE, async (tool) => {
+      const { height } = PHONE.viewport;
+      const scrollTo = (y) =>
+        tool.page.evaluate(
+          (top) => window.scrollTo({ top, behavior: "instant" }),
+          y,
+        );
+      const bottomOf = (locator) =>
+        locator.evaluate((element) => element.getBoundingClientRect().bottom);
+      const topOf = (locator) =>
+        locator.evaluate((element) => element.getBoundingClientRect().top);
+      const footer = tool.page.locator("footer");
+      const end = (await topOf(footer)) - height;
+      for (const share of [0, 0.25, 0.5, 0.75, 1]) {
+        await scrollTo(end * share);
+        const bottom = await bottomOf(tool.download);
+        assert.ok(bottom > height - 20 && bottom <= height, `at ${share}`);
+      }
+      // The footer pushes it off: it never covers its links.
+      await scrollTo(end + 200);
+      assert.ok((await bottomOf(tool.download)) <= (await topOf(footer)));
+    }));
+
+  it("holds nothing of package.json but what the header says", () =>
+    withTool(COMPUTER, async (tool) => {
+      const scripts = await tool.page.evaluate(async () => {
+        const urls = performance
+          .getEntriesByType("resource")
+          .map(({ name }) => name)
+          .filter((name) => name.endsWith(".js"));
+        const texts = urls.map(async (url) => (await fetch(url)).text());
+        return (await Promise.all(texts)).join("\n");
+      });
+      assert.match(scripts, /Permission is hereby granted/);
+      assert.doesNotMatch(scripts, /stylelint|devDependencies/);
+    }));
 });
 
 describe("the keyboard", () => {
@@ -472,7 +766,11 @@ function focused() {
   const field = document.activeElement;
   const drawn = field.closest("label") ?? field;
   const { top, bottom, height } = drawn.getBoundingClientRect();
-  const onScreen = Math.min(bottom, innerHeight) - Math.max(top, 0);
+  // On a phone, the download covers the foot of the screen.
+  const foot = document.querySelector("aside > :last-child");
+  const isHeld = window.getComputedStyle(foot).position === "sticky";
+  const end = isHeld ? foot.getBoundingClientRect().top : innerHeight;
+  const onScreen = Math.min(bottom, end) - Math.max(top, 0);
   const around = [drawn, ...(drawn.parentElement?.querySelectorAll("*") ?? [])];
   return {
     inForm: field.closest("form") !== null,
@@ -725,7 +1023,10 @@ describe("without its script", () => {
       COMPUTER,
       async (tool) => {
         assert.equal(await tool.form.isVisible(), true);
-        assert.notEqual(await tool.form.getAttribute("inert"), null);
+        for (const part of [tool.form, tool.download]) {
+          const waits = (element) => element.closest("[inert]") !== null;
+          assert.equal(await part.evaluate(waits), true);
+        }
         await tool.page.clock.fastForward("00:11");
         await tool.scriptNeeded.waitFor();
         assert.equal(await tool.form.isVisible(), false);

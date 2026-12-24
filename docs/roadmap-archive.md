@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 10b. Live preview
+
+Pull request [#31](https://github.com/sylent-dev/filtersmith/pull/31), merged on 2026-12-24 (model: Opus 5.6, code review on Fable 5.2; build; 1 pull request expected, 1 opened).
+
+- The example drops drawn as the filter of the stage draws them, the player’s items first, updated at each answer ([specs.md, The preview](../specs.md#the-preview)); « Undo » taken off the reset button.
+- A small table in the page (`src/lib/preview/drops.ts`), not the filter itself; its test compares each drop with the real filter, and reads what each base is in the lines of Exiled Exchange 2.
+- 20 broken versions of the preview and 7 tampered bases tried, all caught; the review found 7 more that passed, all caught since.
+- Left to step 10c by its review: one `themeOf(profile)`; an item the file leaves out told to the preview (moved to step 10e). The sizes the preview reads in the rules stay there, since the generator is loaded with the page.
+
 ## 6e. Review on Fable 5.2 of what Opus 5.5 wrote
 
 Pull request [#29](https://github.com/sylent-dev/filtersmith/pull/29), merged on 2026-12-23 (model: Fable 5.2; review of the filter rules).

@@ -3,3 +3,11 @@
 import type home from "../../content/home.json";
 
 export type ForgeTexts = (typeof home)["forge"];
+
+/** The link to the issues of the repository, in the words of the footer. */
+export interface ReportLink {
+  readonly href: string;
+  readonly label: string;
+  /** Said to a screen reader: the link opens in a new tab. */
+  readonly newTab: string;
+}

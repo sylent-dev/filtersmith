@@ -1,6 +1,6 @@
 <!--
   The island of the home page, loaded with `client:load`: it holds the answers of the player, asks
-  the questions, shows the live preview and will give the download (roadmap.md, step 10). Astro
+  the questions, shows the live preview and gives the download. Astro
   renders it into the HTML with the suggested answers; the ones kept in the browser come once its
   JavaScript runs. Its texts come from src/content/home.json, as props.
 -->
@@ -12,15 +12,17 @@
     loadProfile,
     saveProfile,
   } from "../lib/profile/storage";
+  import Download from "./forge/download.svelte";
   import LivePreview from "./forge/live-preview.svelte";
   import Questionnaire from "./forge/questionnaire.svelte";
-  import type { ForgeTexts } from "./forge/texts";
+  import type { ForgeTexts, ReportLink } from "./forge/texts";
 
   interface Props {
     texts: ForgeTexts;
+    report: ReportLink;
   }
 
-  const { texts }: Props = $props();
+  const { texts, report }: Props = $props();
 
   const storageOf = () => localStorage;
 
@@ -55,7 +57,8 @@
   }
 
   function reset() {
-    profile = DEFAULT_PROFILE;
+    // A new one, as any answer: what was said of an earlier download goes with the answers.
+    profile = { ...DEFAULT_PROFILE };
     restored = false;
     wasReset = true;
     clearProfile(storageOf);
@@ -82,6 +85,7 @@
   style:--side-top={ready ? `${sideTop}px` : undefined}
 >
   <LivePreview {texts} {profile} />
+  <Download texts={texts.download} {report} {profile} {ready} />
 </aside>
 
 <style>
@@ -108,8 +112,10 @@
     border-color: var(--color-text);
   }
 
+  /* On a phone, the preview and the button are parts of the page: the button is held at the foot of
+     the screen from the questions on, not from the preview. */
   aside {
-    margin-block: var(--space-12);
+    display: contents;
   }
 
   @media (width >= 1000px) {
@@ -118,9 +124,10 @@
     }
 
     aside {
+      display: block;
       position: sticky;
       top: var(--side-top, var(--space-4));
-      margin-top: var(--space-8);
+      margin-block: var(--space-8) var(--space-12);
     }
   }
 </style>
