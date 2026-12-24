@@ -453,16 +453,20 @@ describe("the preview", () => {
           "Omen of Chance yours",
           "+ 1 more of yours",
         ]);
-        for (const share of [0.3, 0.5, 0.7]) {
-          await tool.page.evaluate((to) => {
-            const { scrollHeight } = document.documentElement;
-            const y = (scrollHeight - window.innerHeight) * to;
-            window.scrollTo({ top: y, behavior: "instant" });
-          }, share);
-          const { y, height } = await tool.preview.boundingBox();
-          assert.ok(y >= 0 && y + height <= viewport.height, `at ${share}`);
-          const middle = y + height / 2;
-          assert.ok(Math.abs(middle - viewport.height / 2) < 2, `${middle}`);
+        // Before a download, then with what is said under the button.
+        for (const download of [false, true]) {
+          if (download) await tool.save();
+          for (const share of [0.3, 0.5, 0.7]) {
+            await tool.page.evaluate((to) => {
+              const { scrollHeight } = document.documentElement;
+              const y = (scrollHeight - window.innerHeight) * to;
+              window.scrollTo({ top: y, behavior: "instant" });
+            }, share);
+            const { y, height } = await tool.preview.boundingBox();
+            assert.ok(y >= 0 && y + height <= viewport.height, `at ${share}`);
+            const middle = y + height / 2;
+            assert.ok(Math.abs(middle - viewport.height / 2) < 2, `${middle}`);
+          }
         }
       }));
 });
@@ -616,7 +620,21 @@ describe("the download", () => {
         });
         assert.match(await report.getAttribute("href"), /\/issues$/);
 
+        // An answer changed while the file loads: the failure is said all the same.
+        let release;
+        const held = new Promise((resolve) => (release = resolve));
         await context.setOffline(false);
+        await tool.page.route(BASE_FILES, async (route) => {
+          await held;
+          await route.abort();
+        });
+        await tool.download.click();
+        await tool.pick("weapons", "bow");
+        assert.equal(await tool.result.innerText(), "");
+        release();
+        await tool.result.getByText("then reload the page").waitFor();
+        await tool.page.unroute(BASE_FILES);
+
         await tool.save();
         await tool.result.getByText("✓ Downloaded").waitFor();
 
@@ -625,7 +643,7 @@ describe("the download", () => {
         const { bytes } = await tool.save();
         assert.match(bytes.toString(), /Theme: +Grimoire/i);
       },
-      [/ERR_INTERNET_DISCONNECTED/, /dynamically imported module/],
+      [/ERR_INTERNET_DISCONNECTED|ERR_FAILED/, /dynamically imported module/],
     ));
 
   it("gives no file that doesn’t read back, and says it is a bug", () =>
@@ -975,7 +993,10 @@ describe("without its script", () => {
       COMPUTER,
       async (tool) => {
         assert.equal(await tool.form.isVisible(), true);
-        assert.notEqual(await tool.form.getAttribute("inert"), null);
+        for (const part of [tool.form, tool.download]) {
+          const waits = (element) => element.closest("[inert]") !== null;
+          assert.equal(await part.evaluate(waits), true);
+        }
         await tool.page.clock.fastForward("00:11");
         await tool.scriptNeeded.waitFor();
         assert.equal(await tool.form.isVisible(), false);
