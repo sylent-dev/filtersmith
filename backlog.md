@@ -16,6 +16,10 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 - `npm audit` reports 17 advisories (16 moderate, 1 critical) in the packages inherited from the template, all fixable by `npm audit fix`: `astro` (an XSS through dynamic tag names, an image endpoint of `@astrojs/node`, which the site doesn't use), and, in the development tools only, `cross-spawn` (critical, on Windows), `minimatch`, `glob`, `semver`, `css-what`. Update them through the Dependabot pull requests or one `build` pull request, with `npm run check`. Depends on: nothing. Noted on 2026-12-18 (setup).
 
+- `scripts/check-island.mjs` (2,444 lines) split by subject in `scripts/island/`, with its repeated steps in one place, so that one subject runs alone in some seconds: tried by the review (12 files, 94 checks, 49 s). Nothing changes for the player. Depends on: the launch. Noted on 2026-12-24 (step 11, `build`, 5).
+
+- The tests of the rules share their tools and their samples (the 7 files read in 15 test files, the plain item written six times, three lists of states that drifted apart), and the rules build their blocks in one place (`own.ts`) instead of seven. The counts written in the tests change with the samples: with an update of the base. Depends on: the launch. Noted on 2026-12-24 (step 11, `lib-filter`, 5 and 6).
+
 ## Edge cases
 
 <!-- Cases at the margin that need thought before a pull request. -->
