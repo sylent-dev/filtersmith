@@ -5,10 +5,9 @@
 -->
 <script lang="ts">
   import { previewOf, type Drop } from "../../lib/preview/drops";
-  import type { Profile } from "../../lib/profile/profile";
+  import { themeOf, type Profile } from "../../lib/profile/profile";
   import { lootLevelOf } from "../../lib/profile/stages";
   import { fill } from "../../lib/text";
-  import { DEFAULT_THEME, THEMES } from "../../lib/themes/themes";
   import { whenNear } from "../../scripts/near-screen";
   import { gameImage } from "./game-images";
   import type { ForgeTexts } from "./texts";
@@ -20,9 +19,7 @@
 
   const { texts, profile }: Props = $props();
 
-  const theme = $derived(
-    THEMES.find(({ id }) => id === profile.theme) ?? DEFAULT_THEME,
-  );
+  const theme = $derived(themeOf(profile));
   const preview = $derived(previewOf(profile, theme));
   const level = $derived(lootLevelOf(profile.stage, profile.lootShift));
   const themeNames: Readonly<Record<string, string>> = $derived(

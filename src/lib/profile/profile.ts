@@ -5,6 +5,7 @@
 // The suggested answers add no rule that hides an item: what the profile hides is always
 // something the player asked for.
 import { readItems, type PastedItem } from "../items/pasted";
+import type { Theme } from "../themes/theme";
 import { DEFAULT_THEME, THEMES } from "../themes/themes";
 import { MAX_SHIFT, notchesBetween } from "./severity";
 import { DEFAULT_STAGE, lootLevelOf, STAGES, type StageId } from "./stages";
@@ -203,6 +204,14 @@ export function parseProfile(text: string | null): Profile {
   } catch {
     return readProfile(undefined);
   }
+}
+
+/**
+ * The theme of a profile, the one the preview draws and the file is written in. The suggested one
+ * for a name no theme has, which `readProfile` never gives.
+ */
+export function themeOf(profile: Pick<Profile, "theme">): Theme {
+  return THEMES.find(({ id }) => id === profile.theme) ?? DEFAULT_THEME;
 }
 
 function stageIds(): readonly StageId[] {
