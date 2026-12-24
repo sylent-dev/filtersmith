@@ -176,6 +176,41 @@
         "waystone": "Waystone"
       }
     },
+    "install": {
+      "title": "Install your filters",
+      "system": "Your system",
+      "systems": {
+        "windows": "Windows",
+        "linux": "Linux",
+        "mac": "Mac"
+      },
+      "steps": {
+        "open": "Open the folder",
+        "drop": "Drop the file",
+        "pick": "Pick your filter"
+      },
+      "guides": {
+        "windows": {
+          "open": "In the game: {menu}, then the folder button",
+          "drop": "Into the folder that opens. It didn’t? Paste this path in the file explorer",
+          "pick": "Press reload, then choose {file} to start"
+        },
+        "linux": {
+          "open": "In your Steam library, on Steam Deck too",
+          "drop": "Into that folder, next to the settings of the game",
+          "pick": "In the game: {menu}, press reload, then choose {file} to start"
+        },
+        "mac": {
+          "open": "In the game: {menu}, then the folder button",
+          "drop": "Into the folder that opens",
+          "pick": "Press reload, then choose {file} to start"
+        }
+      },
+      "again": "Updating? Delete the old file first: the new one may end in “(1)”.",
+      "menu": "Options > Game > Item Filter",
+      "copy": "Copy",
+      "copied": "Copied"
+    },
     "reset": "Reset to defaults",
     "resetDone": "Your answers are back to the defaults.",
     "preview": {
@@ -196,6 +231,7 @@
       "start": "Download your filters",
       "building": "Building your filters…",
       "done": "✓ Downloaded",
+      "next": "Now install it: 3 steps",
       "again": "Download again",
       "leftOutRule": "The rule on {name} couldn’t be written: NeverSink’s base no longer names them.",
       "leftOutItem": "{name} was left out of your items: Filtersmith no longer knows its base.",

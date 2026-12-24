@@ -106,6 +106,7 @@
           {` · ${outcome.file.fileName}`}
         </span>
       </p>
+      <p><a class="next" href="#install">{texts.next}</a></p>
       {#if lines.length > 0}
         <ul>
           {#each lines as line (line)}<li>{line}</li>{/each}
@@ -130,6 +131,9 @@
     position: sticky;
     z-index: 2;
     bottom: 0;
+
+    /* Under the install guide, which it follows down to the footer. */
+    order: 1;
     margin-inline: calc(-1 * var(--gutter));
     padding: var(--space-3) var(--gutter);
     background: linear-gradient(
@@ -188,6 +192,11 @@
   .result:not(:empty),
   .file {
     margin-top: var(--space-2);
+  }
+
+  .next {
+    font-size: var(--size-answer);
+    font-weight: 700;
   }
 
   .error {

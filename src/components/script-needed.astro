@@ -2,7 +2,8 @@
 // What stands in place of the tool when its JavaScript is off or failed to load (specs.md, Home
 // page, its states): the filter is built in the browser, so nothing can be asked nor downloaded
 // without it. The page starts without the script, which then says that it runs: this message
-// needs none. It goes right before the island, so that nothing flashes. Its texts come from
+// needs none. It goes right before the island, so that nothing flashes, and stands for what the
+// island marks `data-needs-script`: the install guide stays. Its texts come from
 // src/content/home.json.
 import neversink from "../lib/base/version.json";
 import ExternalLink from "./external-link.astro";
@@ -48,7 +49,7 @@ const { texts } = Astro.props;
   }
 
   :global(html[data-tool="on"]) .script-needed,
-  :global(html:not([data-tool="on"])) .script-needed ~ :global(astro-island) {
+  :global(html:not([data-tool="on"]) [data-needs-script]) {
     display: none;
   }
 </style>

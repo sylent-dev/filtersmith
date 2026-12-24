@@ -2,6 +2,18 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 10c-1. The download
+
+Pull request [#32](https://github.com/sylent-dev/filtersmith/pull/32), merged on 2026-12-24 (model: Opus 5.6, code review on Fable 5.2; build; 1 pull request expected, 1 opened).
+
+- The one `.filter` of the stage where the player plays, generated and downloaded in the browser; only the base file of its loot level loaded, and only at the click ([specs.md, Generation pipeline](../specs.md#generation-pipeline)); one `themeOf(profile)` for the preview and the download.
+- The states of the button drawn on the mock-up at step 7b-1, with the warning next to the download when a rule or an item was left out.
+- The button keeps the words of the mock-up, « Download your filters », while it gives one file, until the pack of step 10d (the owner, on 2026-12-24).
+- The file saved by the browser compared byte for byte with the one of the generator (`npm run check:island`), and 90 files for answers at random by the review: all the same.
+- Left by its review: the line on the `… (1).filter` of a second download to step 10c-2; the foot of a phone and the low screens with items to step 10e.
+- Not tested: a real phone, a real screen reader, the file loaded in the game.
+- Step 10c split with the owner on 2026-12-24: 1 pull request expected, then 3.
+
 ## 10b. Live preview
 
 Pull request [#31](https://github.com/sylent-dev/filtersmith/pull/31), merged on 2026-12-24 (model: Opus 5.6, code review on Fable 5.2; build; 1 pull request expected, 1 opened).

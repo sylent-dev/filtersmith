@@ -90,6 +90,7 @@ class Tool {
       name: /^(Download|Building|Try again)/,
     });
     this.result = page.locator("aside [aria-live]");
+    this.guide = page.locator("#install");
     this.scriptNeeded = page.getByText("with JavaScript, which is off");
   }
 
@@ -132,6 +133,12 @@ class Tool {
       name: download.suggestedFilename(),
       bytes: await readFile(await download.path()),
     };
+  }
+
+  /** The steps of the install guide on the screen, each as it is read. */
+  async steps() {
+    const steps = await this.guide.getByRole("listitem").allInnerTexts();
+    return steps.map((step) => step.replace(/\s+/g, " ").trim());
   }
 
   /** What the browser keeps for the next visit. */
@@ -467,6 +474,20 @@ describe("the preview", () => {
             const middle = y + height / 2;
             assert.ok(Math.abs(middle - viewport.height / 2) < 2, `${middle}`);
           }
+          // Down to the end of the install guide, which it stands beside.
+          await tool.guide.evaluate((guide) =>
+            guide.scrollIntoView({ block: "end", behavior: "instant" }),
+          );
+          const { x, y, height } = await tool.preview.boundingBox();
+          assert.ok(
+            y >= 0 && y + height <= viewport.height,
+            `${y}, at the end`,
+          );
+          const guide = await tool.guide.boundingBox();
+          assert.ok(
+            guide.x + guide.width < x,
+            "the guide is under the preview",
+          );
         }
       }));
 });
@@ -686,9 +707,10 @@ describe("the download", () => {
       const name = (await saved).suggestedFilename();
       assert.equal(name, "filtersmith-1-acts-1-to-3.filter");
       await tool.result.getByText("✓ Downloaded").waitFor();
-      assert.equal(await tool.result.innerText(), "✓ Downloaded");
+      const lines = (await tool.result.innerText()).split(/\n+/);
+      assert.deepEqual(lines, ["✓ Downloaded", "Now install it: 3 steps"]);
       const { y } = await tool.download.boundingBox();
-      assert.ok(PHONE.viewport.height - y < 120, `the button is at ${y}`);
+      assert.ok(PHONE.viewport.height - y < 125, `the button is at ${y}`);
       // Once the colour has had the time to change.
       await tool.page.waitForTimeout(300);
       assert.equal(await colour(), cream);
@@ -733,26 +755,172 @@ describe("the download", () => {
     }));
 });
 
+describe("the install guide", () => {
+  const WINDOWS_PATH = "%userprofile%\\Documents\\My Games\\Path of Exile 2";
+  const LINUX_PATH =
+    "steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2";
+  const MAC =
+    "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
+  const FIRST_FILE = "filtersmith-1-acts-1-to-3";
+  const AGAIN =
+    "Updating? Delete the old file first: the new one may end in “(1)”.";
+
+  it("shows the system of the visitor first, the others one click away", () =>
+    withTool({ ...COMPUTER, userAgent: MAC }, async (tool) => {
+      assert.deepEqual(await tool.chosen("system"), ["mac"]);
+      assert.deepEqual(await tool.steps(), [
+        "Open the folder In the game: Options > Game > Item Filter, then the folder button",
+        `Drop the file Into the folder that opens ${AGAIN}`,
+        `Pick your filter Press reload, then choose ${FIRST_FILE} to start`,
+      ]);
+      await tool.pick("system", "windows");
+      assert.deepEqual(await tool.steps(), [
+        "Open the folder In the game: Options > Game > Item Filter, then the folder button",
+        `Drop the file Into the folder that opens. It didn’t? Paste this path in the file explorer ${WINDOWS_PATH} Copy ${AGAIN}`,
+        `Pick your filter Press reload, then choose ${FIRST_FILE} to start`,
+      ]);
+      await tool.pick("system", "linux");
+      assert.deepEqual(await tool.steps(), [
+        `Open the folder In your Steam library, on Steam Deck too ${LINUX_PATH} Copy`,
+        `Drop the file Into that folder, next to the settings of the game ${AGAIN}`,
+        `Pick your filter In the game: Options > Game > Item Filter, press reload, then choose ${FIRST_FILE} to start`,
+      ]);
+    }));
+
+  it("keeps the system picked before the script runs", async () => {
+    let release;
+    const held = new Promise((resolve) => (release = resolve));
+    await openPage(
+      { ...COMPUTER, userAgent: MAC },
+      async (tool) => {
+        await tool.pick("system", "linux");
+        release();
+        await tool.runs();
+        // Shown once the script has chosen the system.
+        const button = tool.guide.getByRole("button");
+        await button.getByText("Copy", { exact: true }).waitFor();
+        assert.deepEqual(await tool.chosen("system"), ["linux"]);
+        assert.match((await tool.steps())[0], /steamapps/);
+      },
+      (page) =>
+        page.route(/filter-forge.*\.js$/, async (route) => {
+          await held;
+          await route.continue();
+        }),
+    );
+  });
+
+  it("numbers its steps, and draws in bold what the player looks for", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.pick("system", "linux");
+      const steps = tool.guide.getByRole("listitem");
+      const numbers = await steps.evaluateAll((items) =>
+        items.map((item) => [
+          window.getComputedStyle(item).counterIncrement,
+          window.getComputedStyle(item, "::before").content,
+        ]),
+      );
+      assert.deepEqual(numbers, Array(3).fill(["step 1", "counter(step)"]));
+      assert.deepEqual(await tool.guide.locator(".linux b").allInnerTexts(), [
+        "Options > Game > Item Filter",
+        FIRST_FILE,
+      ]);
+    }));
+
+  it("names the file of the stage, as it is downloaded", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.pick("place", "maps");
+      await tool.pick("stage", "maps-tier-6-to-10");
+      const { name } = await tool.save();
+      const last = (await tool.steps()).at(-1);
+      assert.ok(last.includes(` ${name.replace(".filter", "")} `), last);
+    }));
+
+  it("copies each path with a click, and says so for a moment", () =>
+    withTool(
+      { ...COMPUTER, permissions: ["clipboard-read", "clipboard-write"] },
+      async (tool) => {
+        const button = tool.guide.getByRole("button");
+        const said = tool.guide.locator("[aria-live]");
+        for (const [system, path] of Object.entries({
+          windows: WINDOWS_PATH,
+          linux: LINUX_PATH,
+        })) {
+          await tool.pick("system", system);
+          await button.click();
+          await button.getByText("Copied").waitFor();
+          assert.equal(await said.textContent(), "Copied");
+          const copied = () => window.navigator.clipboard.readText();
+          assert.equal(await tool.page.evaluate(copied), path);
+          await button.getByText("Copy", { exact: true }).waitFor();
+          assert.equal(await said.textContent(), "");
+        }
+      },
+    ));
+
+  it("says « Copied » of the path that is copied alone", () =>
+    withTool(
+      { ...COMPUTER, permissions: ["clipboard-read", "clipboard-write"] },
+      async (tool) => {
+        // The time stands still: « Copied » stays.
+        await tool.page.clock.install();
+        await tool.page.clock.pauseAt(Date.now() + 60_000);
+        const button = tool.guide.getByRole("button");
+        await tool.pick("system", "windows");
+        await button.click();
+        await button.getByText("Copied").waitFor();
+        await tool.pick("system", "linux");
+        assert.equal(await button.getByText("Copied").count(), 0);
+      },
+    ));
+
+  it("selects the path when the browser refuses its clipboard", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.page.evaluate(() =>
+        Object.defineProperty(window.navigator, "clipboard", {
+          value: undefined,
+        }),
+      );
+      await tool.pick("system", "windows");
+      const button = tool.guide.getByRole("button");
+      await button.click();
+      const selected = () => window.getSelection().toString();
+      assert.equal(await tool.page.evaluate(selected), WINDOWS_PATH);
+      assert.equal(await button.getByText("Copied").count(), 0);
+    }));
+
+  for (const [screen, options] of Object.entries({ COMPUTER, PHONE }))
+    it(`is reached from the download (${screen.toLowerCase()})`, () =>
+      withTool(options, async (tool) => {
+        await tool.save();
+        await tool.result.getByRole("link", { name: "Now install it" }).click();
+        const title = tool.guide.getByRole("heading", { level: 2 });
+        const { y } = await title.boundingBox();
+        assert.ok(y > 0 && y < options.viewport.height / 2, `it is at ${y}`);
+      }));
+});
+
 describe("the keyboard", () => {
   for (const [screen, options] of Object.entries({ COMPUTER, PHONE }))
-    it(`reaches every question, and shows where it is (${screen.toLowerCase()})`, () =>
+    it(`reaches every question and the guide, and shows where it is (${screen.toLowerCase()})`, () =>
       withTool(options, async (tool) => {
         await tool.page.locator("main").focus();
         const reached = new Set();
         const unseen = [];
         for (let tabs = 0; tabs < MOST_TABS; tabs++) {
           await tool.page.keyboard.press("Tab");
-          const { inForm, name, label, visible, outlined } =
+          const { inFooter, inTool, name, label, visible, outlined } =
             await tool.page.evaluate(focused);
-          if (!inForm) {
-            // The Discord link comes before the questions, the footer after them.
-            if (reached.size > 0) break;
-            continue;
-          }
-          reached.add(name || "reset");
+          if (inFooter) break;
+          // The Discord link comes before the questions, the download after them.
+          if (!inTool) continue;
+          reached.add(name || label);
           if (visible < 0.9 || !outlined) unseen.push(label);
         }
-        assert.deepEqual([...reached], [...QUESTIONS, "reset"]);
+        assert.deepEqual(
+          [...reached],
+          [...QUESTIONS, "Reset to defaults", "system", "Copy"],
+        );
         assert.deepEqual(unseen, []);
       }));
 });
@@ -765,6 +933,7 @@ describe("the keyboard", () => {
 function focused() {
   const field = document.activeElement;
   const drawn = field.closest("label") ?? field;
+  const tool = field.closest("form, #install");
   const { top, bottom, height } = drawn.getBoundingClientRect();
   // On a phone, the download covers the foot of the screen.
   const foot = document.querySelector("aside > :last-child");
@@ -773,13 +942,16 @@ function focused() {
   const onScreen = Math.min(bottom, end) - Math.max(top, 0);
   const around = [drawn, ...(drawn.parentElement?.querySelectorAll("*") ?? [])];
   return {
-    inForm: field.closest("form") !== null,
+    inFooter: field.closest("footer") !== null,
+    inTool: tool !== null,
     name: field.getAttribute("name"),
-    label: `${field.getAttribute("name")} ${field.getAttribute("value")}`,
+    label:
+      field.getAttribute("value") ??
+      (field.querySelector("span") ?? field).textContent.trim(),
     visible: onScreen / height,
     outlined: around.some(
       (element) =>
-        element !== field.closest("form") &&
+        element !== tool &&
         element.checkVisibility({ opacityProperty: true }) &&
         window.getComputedStyle(element).outlineStyle === "solid",
     ),
@@ -788,7 +960,8 @@ function focused() {
 
 describe("the titles of the groups", () => {
   const MIDDLE = "Your loot";
-  const LAST = "The look";
+  const LOOK = "The look";
+  const LAST = "Install your filters";
   /** The colours of `--color-unlit` and `--color-text`. */
   const UNLIT = [38, 35, 30];
   const WHITE = [255, 255, 255];
@@ -938,13 +1111,13 @@ describe("the titles of the groups", () => {
 
   it("are read whole by a screen reader", () =>
     withTool(COMPUTER, async (tool) => {
-      const titles = tool.form.getByRole("heading", { level: 2 });
       const read = [];
-      for (const title of await titles.all())
-        read.push(await title.ariaSnapshot());
+      for (const part of [tool.form, tool.guide])
+        for (const title of await part.locator("h2").all())
+          read.push(await title.ariaSnapshot());
       assert.deepEqual(
         read,
-        ["Your character", MIDDLE, LAST].map(
+        ["Your character", MIDDLE, LOOK, LAST].map(
           (name) => `- heading "${name}" [level=2]`,
         ),
       );
@@ -996,14 +1169,15 @@ async function titleAt(h2, height) {
 describe("the images of the game", () => {
   it("all load as the page is scrolled", () =>
     withTool(COMPUTER, async (tool) => {
-      const images = tool.form.locator("img");
+      const images = tool.page.locator("form img, #install img");
       const count = await images.count();
       assert.ok(count > 0);
       for (let index = 0; index < count; index++) {
         await images.nth(index).scrollIntoViewIfNeeded();
         await tool.page.waitForFunction(
           (rank) =>
-            document.querySelectorAll("form img")[rank].naturalWidth > 0,
+            document.querySelectorAll("form img, #install img")[rank]
+              .naturalWidth > 0,
           index,
         );
       }
@@ -1016,6 +1190,17 @@ describe("without its script", () => {
       assert.equal(await tool.scriptNeeded.isVisible(), true);
       assert.equal(await tool.form.isVisible(), false);
       assert.equal(await tool.preview.isVisible(), false);
+    }));
+
+  it("the install guide stays, and shows the system one picks", () =>
+    openPage({ ...COMPUTER, javaScriptEnabled: false }, async (tool) => {
+      assert.match((await tool.steps())[1], /%userprofile%/);
+      await tool.pick("system", "linux");
+      const steps = await tool.steps();
+      assert.equal(steps.length, 3);
+      assert.match(steps[0], /steamapps/);
+      // Nothing would be copied.
+      assert.equal(await tool.guide.getByText("Copy").count(), 0);
     }));
 
   it("the questions wait, then the page says so when the script doesn’t load", () =>
@@ -1031,6 +1216,7 @@ describe("without its script", () => {
         await tool.scriptNeeded.waitFor();
         assert.equal(await tool.form.isVisible(), false);
         assert.equal(await tool.preview.isVisible(), false);
+        assert.equal(await tool.guide.isVisible(), true);
       },
       async (page) => {
         await page.clock.install();

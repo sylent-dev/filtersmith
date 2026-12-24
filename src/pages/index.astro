@@ -87,8 +87,14 @@ const report = {
     text-wrap: balance;
   }
 
+  /* On a phone, one column, whose last block is the button held at the foot of the screen. */
+  .columns {
+    display: flex;
+    flex-direction: column;
+  }
+
   @media (width >= 1000px) {
-    /* The questions on the left, the preview and the download beside them. */
+    /* The questions then the install guide on the left, the preview and the download beside them. */
     .columns {
       display: grid;
       grid-template-columns: minmax(0, var(--width-questions)) minmax(0, 1fr);

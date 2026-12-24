@@ -42,7 +42,7 @@ Decided by the owner on 2026-12-18 (open question 1), checked some weeks after t
 
 Answer the questionnaire, look at the preview, **download the filters** (the pack, or the one `.filter` of the stage where the player plays: [The pack of filters](#the-pack-of-filters)), then install them in the game following the instructions shown on the site ([Player install text](#player-install-text)). The answers are never sent: the files are generated in the browser.
 
-Local filter files **do not update by themselves**: they must be generated again after some patches. The page no longer says so (decided by the owner on 2026-12-23: the install guide holds its steps and nothing else).
+Local filter files **do not update by themselves**: they must be generated again after some patches. The page no longer says so (decided by the owner on 2026-12-23: the install guide holds its steps, and one line for the player who does it).
 
 **The answers are kept between visits** (decided by the owner on 2026-12-18, open question 16): the `Profile` is saved in the browser (`localStorage`, on this device only, never sent), so that a player who comes back after a patch finds their answers and downloads their filters again at once. A button after the questions, « Reset to defaults », clears them, the items pasted included, and brings back the suggested answers (decided by the owner on 2026-12-23, in place of « Forget my answers », whose name didn’t say what it does; it doesn’t undo itself, decided the same day: one more button is noise; a line that only a screen reader reads says that it is done). A saved profile that no longer matches the questionnaire (a question added or changed) is read as far as it can be, and the rest takes the suggested answers.
 
@@ -65,7 +65,7 @@ The layout was agreed on the wireframes ([docs/wireframes/home.excalidraw](docs/
 3. **The questionnaire** ([The questionnaire](#the-questionnaire)), in three groups with a title each: « Your character » (questions 1 to 4), « Your loot » (5 to 8), « The look » (9), without numbers in front of the questions; then the optional group « Add your items », the field where the player pastes an item copied in the game, and the list of the items added ([Your items](#your-items)); then the button « Reset to defaults » ([Main action](#main-action)).
 4. **The live preview** ([The preview](#the-preview)): a set of example drops shown with the theme, the loot level and the profile, updated at each answer; the drops the chosen level hides are drawn dashed and marked « hidden »; the player’s items come first, with their look ([Your items](#your-items)). It is indicative: the exact font and frame come from the game.
 5. **The download** ([The pack of filters](#the-pack-of-filters)): the button « Download your filters », attached under the preview, then the name of the archive, « 6 filters » and its size, then the link “Only the filter for where I play now” with the name of that file.
-6. **The install instructions** ([Player install text](#player-install-text)): one guide per system, Windows, Linux and Mac, the one of the visitor shown first, in four steps and nothing else.
+6. **The install instructions** ([Player install text](#player-install-text)): one guide per system, Windows, Linux and Mac, the one of the visitor shown first, in four steps.
 7. **The footer**, in four columns: « Legal » (the legal notice), « Project » (« Report a problem », the issues of the repository; NeverSink’s filter; « Support NeverSink », once the legal notice allows it), « Community » (“Join us on Discord”) and « Other tools » (Exile Market and Pathweaver, the owner’s two other tools for the game); then the credit, “Built on NeverSink’s loot filter for PoE2 – MIT licence”, and the statement that Filtersmith is not official, with the trademark on a line of its own; then the name of the site and “by Sylent”, which leads to [sylent.art](https://sylent.art), the owner’s main site, over the logo as a watermark. The sentence on what Filtersmith adds to the filter is gone from the page (decided by the owner on 2026-12-23).
 
 **On a computer** (from 1000 px), two columns: the questionnaire then the install instructions on the left, and on the right the preview and the download, which follow the whole page, held at the middle of the screen, so that each answer shows at once and the button is always at hand. **At phone width**, every block stacked in the order above, the download button alone staying at the foot of the screen down to the footer.
@@ -608,7 +608,7 @@ The filter can't be tested in the game automatically. **Generating a first `.fil
 
 ## Player install text
 
-To show on the site, in English (content of `src/content/`): one guide per system, in four steps, each a short order and one line (rewritten on the mock-up, approved by the owner on 2026-12-23). The system of the visitor is shown first; the two others stay one click away.
+To show on the site, in English (content of `src/content/`): one guide per system, in four steps, each a short order and one line (rewritten on the mock-up, approved by the owner on 2026-12-23). The system of the visitor is shown first; the two others stay one click away. A phone shows Windows, the system of the most players.
 
 | Step | Windows | Linux | Mac |
 |---|---|---|---|
@@ -618,7 +618,8 @@ To show on the site, in English (content of `src/content/`): one guide per syste
 | 4. **Pick your filter** | Press reload, then choose the file of the stage to start | In the game: **Options > Game > Item Filter**, press reload, then choose the file of the stage to start | Press reload, then choose the file of the stage to start |
 
 - **The file of the stage** is the one of the stage chosen in question 1 (`filtersmith-3-maps-tier-1-to-5` for « Tier 1–5 »), and follows the answer.
-- **After the download of one filter alone, the guide has three steps** (decided by the owner on 2026-12-23): « Unzip » goes, since there is no archive, « Drop the six files » becomes « Drop the file », and the numbers follow; a download of the pack brings the four steps back.
+- **After the download of one filter alone, the guide has three steps** (decided by the owner on 2026-12-23): « Unzip » goes, since there is no archive, « Drop the six files » becomes « Drop the file », and the numbers follow; a download of the pack brings the four steps back. Until the pack exists (step 10d), the guide always has these three steps.
+- **A line for the player who downloads again** ends the step « Drop the file », on the three systems (decided by the owner on 2026-12-24): “Updating? Delete the old file first: the new one may end in “(1)”.” The browser names a second download `… (1).filter`, and the list of the game would show both files.
 - A path is copied with one click. No path is given for the Mac: Grinding Gear Games writes it nowhere ([docs/external-services.md](docs/external-services.md#path-of-exile-2-grinding-gear-games)).
 - **Left out by the owner on 2026-12-23**, to lighten the guide: the next filter as the player progresses, the other names of the menus in another language, and the reminder to download the files again after a patch.
 
