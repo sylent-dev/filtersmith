@@ -1,10 +1,11 @@
 <!--
   The install guide (specs.md, Player install text): one guide per system, the one of the visitor
   shown first. The three are in the page and the field that is ticked shows its own, so that the
-  guide works without the script too, which only finds the system and copies the path.
+  guide works without the script too, which only finds the system, copies the path, and offers to
+  install the filters where the browser can write them in the folder of the game.
 -->
 <script lang="ts">
-  import { onDestroy } from "svelte";
+  import { onDestroy, onMount } from "svelte";
   import type { Choice } from "../../lib/download";
   import {
     FOLDERS,
@@ -14,28 +15,40 @@
     systemOf,
     type System,
   } from "../../lib/install";
-  import {
-    fileNameOf,
-    PACK_ARCHIVE,
-    type StageId,
-  } from "../../lib/profile/stages";
+  import type { Profile } from "../../lib/profile/profile";
+  import { fileNameOf, PACK_ARCHIVE } from "../../lib/profile/stages";
   import { piecesOf } from "../../lib/text";
   import { copyText } from "../../scripts/copy-text";
+  import { canPickFolder } from "../../scripts/pick-folder";
   import Choices from "./choices.svelte";
+  import FolderInstall from "./folder-install.svelte";
   import GroupHeading from "./group-heading.svelte";
-  import type { ForgeTexts } from "./texts";
+  import type { ForgeTexts, ReportLink } from "./texts";
 
   interface Props {
     texts: ForgeTexts["install"];
-    /** The stage where the player plays: the last step names its file. */
-    stage: StageId;
+    /** The words of the download, for the button that installs the filters. */
+    download: ForgeTexts["download"];
+    report: ReportLink;
+    /** The answers of the player: the last step names the file of their stage. */
+    profile: Profile;
     /** What there is to install: the pack, or one filter alone. */
     downloaded: Choice;
+    /** How many files the player downloaded in this visit. */
+    downloads: number;
     /** Whether the island runs: before, nothing would be copied. */
     ready: boolean;
   }
 
-  const { texts, stage, downloaded, ready }: Props = $props();
+  const {
+    texts,
+    download,
+    report,
+    profile,
+    downloaded,
+    downloads,
+    ready,
+  }: Props = $props();
 
   /** The system ticked in the HTML of the build, before the script runs. */
   const BUILT: System = "windows";
@@ -64,7 +77,17 @@
   const names = $derived({
     archive: PACK_ARCHIVE,
     menu: texts.menu,
-    file: fileNameOf(stage).replace(/\.filter$/, ""),
+    file: fileNameOf(profile.stage).replace(/\.filter$/, ""),
+  });
+
+  /** Whether the browser can write the filters in the folder of the game: known in the page. */
+  let installs = $state(false);
+  onMount(() => (installs = canPickFolder()));
+
+  /** Whether the steps by hand are unfolded: once a file is there to install by hand. */
+  let byHand = $state(false);
+  $effect(() => {
+    if (downloads > 0) byHand = true;
   });
 
   onDestroy(() => clearTimeout(timer));
@@ -76,6 +99,50 @@
     timer = setTimeout(() => (copied = undefined), SAID);
   }
 </script>
+
+{#snippet line(words: string)}
+  <p>
+    {#each piecesOf(words, names) as { text, replaced }, index (index)}{#if replaced}<b>
+          {text}
+        </b>{:else}{text}{/if}{/each}
+  </p>
+{/snippet}
+
+{#snippet stepsBy(one: System)}
+  {@const folder = FOLDERS[one]}
+  <ol class={one}>
+    {#each stepsOf(downloaded) as step (step)}
+      <li>
+        <h3>
+          {step === "drop" ? texts.drop[downloaded] : texts.steps[step]}
+        </h3>
+        {@render line(texts.guides[one][step])}
+        {#if folder?.step === step}
+          <button
+            type="button"
+            onclick={({ currentTarget }) =>
+              copy(one, folder.path, currentTarget)}
+          >
+            <code>
+              {#each foldersIn(folder.path) as part, index (index)}{part}<wbr
+                />{/each}
+            </code>
+            {#if ready}
+              <span>{copied === one ? texts.copied : texts.copy}</span>
+            {/if}
+          </button>
+        {/if}
+        {#if step === "unzip" || step === "drop"}
+          <p class="again">
+            {step === "unzip"
+              ? texts.again.unzip
+              : texts.again.drop[downloaded]}
+          </p>
+        {/if}
+      </li>
+    {/each}
+  </ol>
+{/snippet}
 
 <section id="install">
   <GroupHeading title={texts.title} weapon="blade-star" />
@@ -89,44 +156,33 @@
       onchoose={(chosen) => (system = chosen)}
     />
   </div>
-  {#each SYSTEMS as one (one)}
-    {@const folder = FOLDERS[one]}
-    <ol class={one}>
-      {#each stepsOf(downloaded) as step (step)}
-        <li>
-          <h3>
-            {step === "drop" ? texts.drop[downloaded] : texts.steps[step]}
-          </h3>
-          <p>
-            {#each piecesOf(texts.guides[one][step], names) as { text, replaced }, index (index)}{#if replaced}<b>
-                  {text}
-                </b>{:else}{text}{/if}{/each}
-          </p>
-          {#if folder?.step === step}
-            <button
-              type="button"
-              onclick={({ currentTarget }) =>
-                copy(one, folder.path, currentTarget)}
-            >
-              <code>
-                {#each foldersIn(folder.path) as part, index (index)}{part}<wbr
-                  />{/each}
-              </code>
-              {#if ready}
-                <span>{copied === one ? texts.copied : texts.copy}</span>
-              {/if}
-            </button>
-          {/if}
-          {#if step === "unzip" || step === "drop"}
-            <p class="again">
-              {step === "unzip"
-                ? texts.again.unzip
-                : texts.again.drop[downloaded]}
-            </p>
-          {/if}
-        </li>
-      {/each}
+  <!-- In the page whatever the system looked at, so that what the button says stays. -->
+  {#if installs}
+    <ol class="windows">
+      <li>
+        <h3>{texts.folder.title}</h3>
+        <FolderInstall
+          texts={texts.folder}
+          building={download.building}
+          failures={download}
+          {report}
+          {profile}
+        />
+      </li>
+      <li>
+        <h3>{texts.steps.pick}</h3>
+        {@render line(texts.folder.next)}
+      </li>
     </ol>
+    <details bind:open={byHand}>
+      <summary>{texts.folder.byHand}</summary>
+      {@render stepsBy("windows")}
+    </details>
+  {/if}
+  {#each SYSTEMS as one (one)}
+    {#if !(installs && one === "windows")}
+      {@render stepsBy(one)}
+    {/if}
   {/each}
   <p class="visually-hidden" aria-live="polite">{copied ? texts.copied : ""}</p>
 </section>
@@ -229,15 +285,43 @@
     color: var(--color-text-weak);
   }
 
+  /* The line for an update follows the one above as its next line; under a path, it keeps its room. */
   li .again {
     margin-top: var(--space-3);
-    font-size: var(--size-label);
+  }
+
+  li p + .again {
+    margin-top: 0;
   }
 
   b {
     color: var(--color-text);
     font-weight: 600;
     overflow-wrap: anywhere;
+  }
+
+  details {
+    display: none;
+    margin-top: var(--space-3);
+  }
+
+  section:has(:global([value="windows"]:checked)) details {
+    display: block;
+  }
+
+  summary {
+    width: fit-content;
+    color: var(--color-accent);
+    font-weight: 600;
+
+    /* The room of a finger. */
+    line-height: var(--height-choice);
+    cursor: pointer;
+    transition: color var(--time-hover);
+  }
+
+  summary:hover {
+    color: var(--color-text);
   }
 
   button {

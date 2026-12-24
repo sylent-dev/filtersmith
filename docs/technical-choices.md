@@ -285,6 +285,18 @@ Built at step 6d-3b of the roadmap (2026-12-23); what it does: [specs.md, Your i
 - **A browser that refuses its clipboard** gets the path selected, to copy by hand (`src/scripts/copy-text.ts`); tried on 2026-12-24 in Chromium, Firefox and WebKit.
 - **What replaces a name in braces is drawn in bold** (`piecesOf`, `src/lib/text.ts`): the texts stay plain, with no HTML in `home.json`.
 
+### The button that installs
+
+Step 10f-1, 2026-12-24; what it does: [specs.md, The button that installs](../specs.md#the-button-that-installs).
+
+- **Three parts**: `src/lib/game-folder.ts` writes the filters in a folder and knows the one of the game, tested with a folder in memory; `src/scripts/pick-folder.ts` asks the browser for the folder and keeps it; `src/components/forge/folder-install.svelte` holds the button and what it says. The filters come from `buildFilters` (`src/lib/download.ts`), which the archive is made from too: the two can’t differ.
+- **The folder is asked for first, the filters built after**: Chromium opens its window for 5 seconds after a click, less than a slow connection takes to load NeverSink’s files.
+- **Told by its name and by `poe2_production_Config.ini`**, looked for and never opened, by `isGameFolder`, which `writeFilters` asks too: no caller can write elsewhere. The name alone was the first choice; the review found that the folder where the game is installed (`steamapps\common\Path of Exile 2`) has it too, and that Chromium accepts it on another disk than the one of Windows. Rejected: a link « Pick another folder », which leaves the player to find out why the game lists nothing.
+- **`mode: "readwrite"` at the pick**: one question for the player instead of two. A folder that isn’t the game’s gets the permission too, until the page is closed; nothing is written in it, and it isn’t kept.
+- **Kept in IndexedDB**, the only storage of the browser that holds a folder. A folder that fails is forgotten, so that the next click asks for it again.
+- **The checks** (`scripts/check-island.mjs`) can’t click the window of the browser: a function stands for it and gives a folder of the private storage of the page, whose files are written and read for real. What they don’t cover: the window, the questions and the refusals of a real browser on Windows.
+- Rejected: a small test page tried by the owner first, as planned: they have no Chromium browser on Linux, and the code of Chromium answers; the button on Linux for a Steam library on another disk, which would fail for most players.
+
 ## Visit counter
 
 Step 10c-3, 2026-12-24. The service, its limits and the risks accepted: [external-services.md](external-services.md#goatcounter-visit-counter).

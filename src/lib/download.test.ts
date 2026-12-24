@@ -6,6 +6,8 @@ import { readZip } from "../../scripts/read-zip";
 import { loadBaseFile } from "./base-files";
 import {
   buildDownload,
+  buildFilters,
+  buildForAnswers,
   downloadNameOf,
   type Choice,
   type Loaders,
@@ -188,6 +190,21 @@ describe("the pack", () => {
     expect([file.leftOut, file.itemsLeftOut]).toEqual([[], []]);
   });
 
+  it("holds the very filters written in the folder of the game", async () => {
+    const profile = profileOf({ weapons: ["bow"], items: [BOW, GONE] });
+    const build = await buildFilters("pack", profile, date);
+    if (build.status !== "built") throw build.cause;
+    const { filters, leftOut, itemsLeftOut } = build;
+    const file = await fileOf("pack", profile);
+    expect(filters.map(({ name, text }) => [name, text])).toEqual(
+      filtersIn(file.content),
+    );
+    expect({ leftOut, itemsLeftOut }).toEqual({
+      leftOut: file.leftOut,
+      itemsLeftOut: file.itemsLeftOut,
+    });
+  });
+
   it("moves with the slider, and keeps its six files", async () => {
     const profile = profileOf({ lootShift: 3 });
     const { content } = await fileOf("pack", profile);
@@ -250,6 +267,40 @@ describe("the pack", () => {
     expect(
       await buildDownload("pack", DEFAULT_PROFILE, date, loadersWith({ base })),
     ).toMatchObject({ status: "not-built", cause: expect.any(Error) });
+  });
+});
+
+describe("an answer changed while the filters are built", () => {
+  const BOWS = profileOf({ weapons: ["bow"] });
+
+  it("has them built again, until they are those on the screen", async () => {
+    let shown = DEFAULT_PROFILE;
+    const asked: Profile[] = [];
+    const build = await buildForAnswers(
+      () => shown,
+      async (profile) => {
+        asked.push(profile);
+        shown = BOWS;
+        return buildDownload("stage", profile, date);
+      },
+    );
+    expect(asked).toEqual([DEFAULT_PROFILE, BOWS]);
+    expect(build).toMatchObject({
+      file: { content: expect.stringMatching(/^# Weapons: +bow/m) },
+    });
+  });
+
+  it("doesn’t ask again for what failed", async () => {
+    let shown = DEFAULT_PROFILE;
+    const build = vi.fn(async () => {
+      shown = BOWS;
+      return { status: "not-loaded", cause: "cut" } as const;
+    });
+    expect(await buildForAnswers(() => shown, build)).toEqual({
+      status: "not-loaded",
+      cause: "cut",
+    });
+    expect(build).toHaveBeenCalledOnce();
   });
 });
 

@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { FOLDERS, foldersIn, stepsOf, SYSTEMS, systemOf } from "./install";
+import {
+  FOLDERS,
+  foldersIn,
+  mayWriteOn,
+  stepsOf,
+  SYSTEMS,
+  systemOf,
+} from "./install";
 
 describe("systemOf", () => {
   const BROWSERS = [
@@ -28,6 +35,12 @@ describe("systemOf", () => {
 
   it.each(BROWSERS)("shows the guide of %s for « %s »", (system, agent) => {
     expect(systemOf(agent)).toBe(system);
+  });
+
+  // The phones and an unknown browser get the guide of Windows, not its folder.
+  it("lets the site write in the folder of the game on Windows alone", () => {
+    const allowed = BROWSERS.filter(([, agent]) => mayWriteOn(agent));
+    expect(allowed).toEqual([BROWSERS[0]]);
   });
 });
 

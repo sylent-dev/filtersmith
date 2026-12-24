@@ -1,6 +1,7 @@
 // What the player downloads (specs.md, Generation pipeline, step 8): the pack, one filter for each
-// stage of the progression in one archive, or the filter of the stage where they play alone. Each
-// starts from NeverSink's file of its loot level, loaded only then.
+// stage of the progression in one archive, or the filter of the stage where they play alone; and the
+// filters of the pack as they are, for the folder of the game (game-folder.ts). Each starts from
+// NeverSink's file of its loot level, loaded only then.
 //
 // Two failures, which the page tells apart: a file that didn't load, which the player can try
 // again, and a filter the generator refused to give, a bug. The pack is given whole or not at all.
@@ -15,16 +16,16 @@ import {
   packOf,
   type PackFile,
 } from "./profile/stages";
-import { zip } from "./zip";
+import { zip, type ZipEntry } from "./zip";
 
 /** The two downloads of the page: the pack, or the filter of the stage alone. */
 export type Choice = "pack" | "stage";
 
+/** What the rules of the filters left out. */
+type LeftOut = Pick<GeneratedFilter, "leftOut" | "itemsLeftOut">;
+
 /** A file ready to be saved, and what the rules of its filters left out. */
-export interface DownloadFile extends Pick<
-  GeneratedFilter,
-  "leftOut" | "itemsLeftOut"
-> {
+export interface DownloadFile extends LeftOut {
   readonly fileName: string;
   /** The text of a filter, or the bytes of the archive. */
   readonly content: string | Uint8Array<ArrayBuffer>;
@@ -38,13 +39,22 @@ export function downloadNameOf(
   return choice === "pack" ? PACK_ARCHIVE : fileNameOf(stage);
 }
 
+export interface BuildFailure {
+  readonly status: "not-loaded" | "not-built";
+  /** What was thrown, for the console: the page never shows it. */
+  readonly cause: unknown;
+}
+
 export type Build =
-  | { readonly status: "built"; readonly file: DownloadFile }
-  | {
-      readonly status: "not-loaded" | "not-built";
-      /** What was thrown, for the console: the page never shows it. */
-      readonly cause: unknown;
-    };
+  { readonly status: "built"; readonly file: DownloadFile } | BuildFailure;
+
+/** The filters of a download, each with its name, before any archive. */
+export type FiltersBuild =
+  | (LeftOut & {
+      readonly status: "built";
+      readonly filters: readonly ZipEntry[];
+    })
+  | BuildFailure;
 
 /** What is loaded on demand; the tests give their own. */
 export interface Loaders {
@@ -66,13 +76,13 @@ function filesOf(
 /** Lets the browser draw the page and answer the player between two filters. */
 const breathe = () => new Promise((resolve) => setTimeout(resolve));
 
-/** The file of a download for the answers of the player, dated `date`. It never rejects. */
-export async function buildDownload(
+/** The filters of a download for the answers of the player, dated `date`. It never rejects. */
+export async function buildFilters(
   choice: Choice,
   profile: Profile,
   date: Date,
   loaders: Loaders = LOADERS,
-): Promise<Build> {
+): Promise<FiltersBuild> {
   let files: readonly PackFile[];
   let bases: string[];
   let table: BaseTable | undefined;
@@ -96,21 +106,60 @@ export async function buildDownload(
       await breathe();
       filters.push(generateFilter({ base, theme, profile, date, table }));
     }
-    const texts = filters.map(({ text }, index) => ({
-      name: files[index]!.fileName,
-      text,
-    }));
+    return {
+      status: "built",
+      filters: filters.map(({ text }, index) => ({
+        name: files[index]!.fileName,
+        text,
+      })),
+      // The same name may be left out of several files: the page says it once.
+      leftOut: filters.flatMap(({ leftOut }) => leftOut),
+      itemsLeftOut: filters.flatMap(({ itemsLeftOut }) => itemsLeftOut),
+    };
+  } catch (cause) {
+    return { status: "not-built", cause };
+  }
+}
+
+/** The file of a download for the answers of the player, dated `date`. It never rejects. */
+export async function buildDownload(
+  choice: Choice,
+  profile: Profile,
+  date: Date,
+  loaders: Loaders = LOADERS,
+): Promise<Build> {
+  const build = await buildFilters(choice, profile, date, loaders);
+  if (build.status !== "built") return build;
+  const { filters, leftOut, itemsLeftOut } = build;
+  try {
     return {
       status: "built",
       file: {
         fileName: downloadNameOf(choice, profile),
-        content: choice === "pack" ? await zip(texts, date) : texts[0]!.text,
-        // The same name may be left out of several files: the page says it once.
-        leftOut: filters.flatMap(({ leftOut }) => leftOut),
-        itemsLeftOut: filters.flatMap(({ itemsLeftOut }) => itemsLeftOut),
+        content:
+          choice === "pack" ? await zip(filters, date) : filters[0]!.text,
+        leftOut,
+        itemsLeftOut,
       },
     };
   } catch (cause) {
     return { status: "not-built", cause };
   }
+}
+
+/**
+ * Builds with the answers on the screen, and again when one changed meanwhile: the player gets
+ * the filters of what they see. `answers` gives the profile of the moment, and `build` its build.
+ */
+export async function buildForAnswers<B extends Build | FiltersBuild>(
+  answers: () => Profile,
+  build: (profile: Profile) => Promise<B>,
+): Promise<B> {
+  let asked: Profile;
+  let built: B;
+  do {
+    asked = answers();
+    built = await build(asked);
+  } while (built.status === "built" && asked !== answers());
+  return built;
 }

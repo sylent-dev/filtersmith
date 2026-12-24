@@ -108,15 +108,15 @@ ${moment.notFound ? notFoundPage() : moment.legal ? legalPage() : homePage()}
 </div></footer>`;
 
 
-let system = params.get("system") ?? (/Mac/.test(agent) ? "mac" : /Linux|X11/.test(agent) && !/Android/.test(agent) ? "linux" : "windows");
+let system = params.get("system") ?? (moment.folder ? "windows" : /Mac/.test(agent) ? "mac" : /Linux|X11/.test(agent) && !/Android/.test(agent) ? "linux" : "windows");
 // The last step names the file of the stage chosen in the first question.
-const nameFile = () => { $("#steps [data-file]").textContent = STAGES[stageIndex(state)].file.replace(".filter", ""); };
+const nameFile = () => { for (const name of $$("#steps [data-file]")) name.textContent = STAGES[stageIndex(state)].file.replace(".filter", ""); };
 // The system of the visitor is chosen for them; the guide of the two others stays one click away.
 const showSystem = (chosen) => {
   if (!$("#steps")) return;
   system = chosen;
   $(`input[name=system][value=${system}]`).checked = true;
-  $("#steps").innerHTML = drawSteps(system, moment.alone);
+  $("#steps").innerHTML = guide();
   nameFile();
 };
 
@@ -333,6 +333,6 @@ window.measure = () => {
 // Each state is shown at the place it changes.
 const goToState = () => { showMoment(shown); const place = $(STATES[shown].at ?? "body"); place.scrollIntoView({ block: STATES[shown].at ? "center" : "start", behavior: "instant" }); };
 addEventListener("popstate", () => { const name = new URLSearchParams(location.search).get("state"); if (name in STATES && name !== shown) window.setState("state", name); });
-window.setState = (_, value) => { shown = value; ({ answers: state, moment } = stateOf(shown)); draw(); goToState(); };
+window.setState = (_, value) => { shown = value; ({ answers: state, moment } = stateOf(shown)); if (moment.folder) system = "windows"; draw(); goToState(); };
 if (STATES[shown].at) document.fonts.ready.then(goToState);
 showMoment(shown);

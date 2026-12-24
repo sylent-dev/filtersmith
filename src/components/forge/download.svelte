@@ -7,8 +7,8 @@
 <script lang="ts">
   import {
     buildDownload,
+    buildForAnswers,
     downloadNameOf,
-    type Build,
     type Choice,
     type DownloadFile,
   } from "../../lib/download";
@@ -19,6 +19,7 @@
   import { fill, piecesOf, type Piece } from "../../lib/text";
   import { countEvent } from "../../scripts/count-event";
   import { saveFile } from "../../scripts/save-file";
+  import Failure from "./failure.svelte";
   import type { ForgeTexts, ReportLink } from "./texts";
 
   interface Props {
@@ -107,18 +108,15 @@
   async function download(choice: Choice) {
     if (building) return;
     building = true;
-    let asked: Profile;
-    let build: Build;
-    // An answer changed while the filters were built: the player gets those of what they see.
-    do {
-      asked = profile;
-      build = await buildDownload(choice, asked, new Date());
-    } while (build.status === "built" && asked !== profile);
+    const build = await buildForAnswers(
+      () => profile,
+      (asked) => buildDownload(choice, asked, new Date()),
+    );
     building = false;
     if (build.status === "built") {
       saveFile(build.file.fileName, build.file.content);
       countEvent("filter-downloaded");
-      last = { ...build, choice, answers: asked };
+      last = { ...build, choice, answers: profile };
       ondownload(choice);
     } else {
       console.error(build.cause);
@@ -174,12 +172,7 @@
         </ul>
       {/if}
     {:else if failure}
-      <p class="error">{failure}</p>
-      <p>
-        <a href={report.href} target="_blank" rel="noopener">
-          {report.label}<span class="visually-hidden"> ({report.newTab})</span>
-        </a>
-      </p>
+      <Failure message={failure} {report} />
     {/if}
   </div>
   {#if !building && !outcome}
@@ -273,11 +266,6 @@
   .next {
     font-size: var(--size-answer);
     font-weight: 700;
-  }
-
-  .error {
-    color: var(--color-error);
-    text-wrap: balance;
   }
 
   ul {

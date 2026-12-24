@@ -23,7 +23,7 @@ const LEGAL = {
         "+1 877 448 4820",
       ]],
       ["Personal data", [
-        "Your answers and the items you paste stay in your browser, on this device. They are never sent. “Reset to defaults” puts the suggested answers back in their place.",
+        "Your answers and the items you paste stay in your browser, on this device. They are never sent. “Reset to defaults” puts the suggested answers back in their place. If you let the site install the filters in your game folder, your browser remembers that folder, on this device too.",
         `The site counts its visits and its downloads with GoatCounter, without a cookie and without storing anything in your browser: pages, source of the visit, browser, system, screen size, country, language. The counts are anonymous and hosted by GoatCounter. ${away("https://www.goatcounter.com/help/privacy", "Read its privacy policy")}.`,
         `GitHub, which hosts the site, logs the IP address of each visitor for security purposes. ${away(GITHUB_PRIVACY, "Read its privacy statement")}.`,
         `The publisher holds nothing that tells who you are. For a question about your data, ${away(ISSUES, "open an issue on GitHub")}; you can also complain to the ${away("https://www.cnil.fr/en", "CNIL")}, the French data protection authority.`,
@@ -54,7 +54,7 @@ const LEGAL = {
         "+1 877 448 4820",
       ]],
       ["Données personnelles", [
-        "Tes réponses et les objets que tu colles restent dans ton navigateur, sur cet appareil. Ils ne sont jamais envoyés. « Revenir aux réglages par défaut » remet les réponses suggérées à leur place.",
+        "Tes réponses et les objets que tu colles restent dans ton navigateur, sur cet appareil. Ils ne sont jamais envoyés. « Revenir aux réglages par défaut » remet les réponses suggérées à leur place. Si tu laisses le site installer les filtres dans le dossier du jeu, ton navigateur se souvient de ce dossier, sur cet appareil aussi.",
         `Le site compte ses visites et ses téléchargements avec GoatCounter, sans cookie et sans rien enregistrer dans ton navigateur : pages, provenance de la visite, navigateur, système, taille de l’écran, pays, langue. Ces statistiques sont anonymes et hébergées par GoatCounter. ${away("https://www.goatcounter.com/help/privacy", "Lire sa politique de confidentialité")}.`,
         `GitHub, qui héberge le site, enregistre l’adresse IP de chaque visiteur pour des raisons de sécurité. ${away(GITHUB_PRIVACY, "Lire sa déclaration de confidentialité")}.`,
         `L’éditeur ne détient rien qui dise qui tu es. Pour une question sur tes données, ${away(ISSUES, "ouvre un ticket sur GitHub")} ; tu peux aussi adresser une réclamation à la ${away("https://www.cnil.fr/fr", "CNIL")}.`,

@@ -228,13 +228,34 @@ html { scroll-padding-bottom: 90px; }
 .fs-steps li { position: relative; isolation: isolate; }
 .fs-steps h3 { font: 700 var(--size-step)/var(--line-heading) var(--font-text); letter-spacing: var(--tracking-title); }
 .fs-steps p { max-width: 56ch; margin-top: var(--space-1); color: var(--color-text-weak); }
-.fs-steps .fs-again { margin-top: var(--space-3); font-size: var(--size-label); }
+/* The line for an update follows the one above as its next line; under a path or a button, it keeps its room. */
+.fs-steps .fs-again { margin-top: var(--space-3); }
+.fs-steps p + .fs-again { margin-top: 0; }
 .fs-steps b { color: var(--color-text); font-weight: 600; overflow-wrap: anywhere; }
 .fs-steps li::before { content: attr(data-number); position: absolute; z-index: -1; top: -.12em; right: 0; width: .72em; text-align: center; color: var(--color-accent); font: 800 var(--size-watermark)/1 var(--font-text); font-variant-numeric: lining-nums; opacity: .13; pointer-events: none; }
 .fs-path { display: flex; align-items: stretch; width: 100%; max-width: 540px; margin-top: var(--space-3); padding: 0; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-accent); text-align: left; cursor: pointer; transition: border-color var(--time-hover); }
 .fs-path:hover { border-color: var(--color-accent); }
 .fs-path code { flex: 1; padding: var(--space-3); font: 500 var(--size-small)/var(--line-body) var(--font-code); }
 .fs-path span { display: grid; place-items: center; min-width: 74px; padding: 0 var(--space-3); background: var(--color-surface); color: var(--color-text); font: 700 var(--size-small)/1 var(--font-text); }
+
+/* The button that installs, the first of two steps, and the four by hand, folded (js/folder.js). */
+.fs-folder-button { margin-top: var(--space-3); border-color: var(--color-accent); color: var(--color-accent); }
+#install .fs-folder-done { margin-top: var(--space-3); color: var(--color-accent); font-weight: 700; }
+#install .is-error { margin-top: var(--space-3); color: var(--color-error); }
+.fs-by-hand { margin-top: var(--space-3); }
+.fs-by-hand summary { width: fit-content; color: var(--color-accent); font-weight: 600; line-height: var(--height-choice); cursor: pointer; transition: color var(--time-hover); }
+.fs-by-hand summary:hover { color: var(--color-text); }
+/* The card of the prompt for an AI agent: a phone has none, nor the game. */
+.fs-agent { position: relative; z-index: 1; display: none; max-width: 540px; margin-top: var(--space-8); }
+.fs-agent h3 { padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); border-bottom: 0; background: var(--color-surface); font: 700 var(--size-answer)/var(--line-heading) var(--font-text); }
+.fs-agent-copy { position: relative; display: block; width: 100%; padding: 0; border: 1px solid var(--color-border); background: var(--color-background); color: var(--color-text-soft); text-align: left; cursor: pointer; transition: border-color var(--time-hover); }
+.fs-agent-copy:hover { border-color: var(--color-accent); }
+.fs-agent-start { display: block; max-height: 104px; overflow: hidden; padding: var(--space-3) 130px var(--space-3) var(--space-4); font: 500 var(--size-small)/var(--line-body) var(--font-code); white-space: pre-wrap; overflow-wrap: anywhere; mask-image: linear-gradient(#000 35%, transparent); }
+.fs-agent.is-whole .fs-agent-start { max-height: none; mask-image: none; }
+.fs-agent-says { position: absolute; top: var(--space-3); right: var(--space-3); padding: var(--space-2) var(--space-3); background: var(--color-surface); color: var(--color-text); font: 700 var(--size-small)/1.2 var(--font-text); }
+.fs-agent p { display: flex; justify-content: space-between; gap: var(--space-4); margin-top: var(--space-2); color: var(--color-text-weak); font-size: var(--size-label); }
+.fs-agent p .fs-link { white-space: nowrap; }
+@media (width >= 1000px) { .fs-agent { display: block; } }
 
 /* The footer of Exile Market: its headings on a blade with a cut corner. */
 .fs-footer { position: relative; isolation: isolate; overflow: clip; padding: var(--space-10) 0 var(--space-8); color: var(--color-text-weak); font-size: var(--size-label); }

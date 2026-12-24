@@ -61,6 +61,21 @@ const TEXTS = {
     leftOutRules: (names) => `Rule left out: <b>${names}</b>, gone from NeverSink’s base`, leftOutItems: (names) => `Items left out: <b>${names}</b>`,
     noScript: "Filtersmith builds your filters in your browser, with JavaScript, which is off or failed to load. Turn it on, or try another browser.", noScriptTake: "Or take NeverSink’s filter as it is, on GitHub",
     install: "Install your filters", system: "Your system",
+    folderOrder: "Straight into the game folder", folderLine: "In the window that opens, pick <b>My Games &gt; Path of Exile 2</b>. Your browser then asks if you agree.", folderAdds: "Only the six filters are written there: nothing else is changed.",
+    folderButton: "Install in my game folder", folderUpdate: "Update in my game folder", folderKnown: "Your browser remembers <b>Path of Exile 2</b>: it only asks if you still agree.",
+    folderDone: "✓ Six filters installed", folderWrong: "Nothing was installed: the game doesn’t read its filters there. Pick <b>My Games &gt; Path of Exile 2</b>.",
+    folderFailed: "The filters couldn’t be written in that folder. Try again, or install them by hand below.",
+    byHand: "Or by hand", folderPick: "In the game: <b>Options &gt; Game &gt; Item Filter</b>, press reload, then choose <b data-file></b> to start",
+    agent: "Have an AI agent on your computer? Let it do it", agentLine: "Download your filters first. For Claude Code, Codex and the like.", agentRead: "Read it all", agentLess: "Show less", agentCopy: "Copy the prompt",
+    agentPrompt: () => `Install my Path of Exile 2 loot filters.
+
+1. In my Downloads folder, find the newest archive named filtersmith-filters.zip (its name may end in “(1)”) and unzip it: it holds six .filter files.
+2. Copy the six files into the folder of the game, the one that holds poe2_production_Config.ini:
+   - Windows: Documents\\My Games\\Path of Exile 2
+   - Linux: ${FOLDERS.linux}, in my Steam library
+   - Mac: look for that file, and ask me before you copy.
+3. Replace the files that have the same six names. Don’t change or delete anything else.
+4. If you don’t find the archive or the folder, stop and ask me. Otherwise, tell me where you put the files.`,
     copy: "Copy", copied: "Copied",
     guide: {
       windows: [
@@ -82,7 +97,7 @@ const TEXTS = {
         ["Pick your filter", "Press reload, then choose <b data-file></b> to start"],
       ],
     },
-    dropOne: "Drop the file", againUnzip: "Updating? Unzip the newest one: its name may end in “(1)”.", againDrop: "Updating? Replace the old files when asked.", againOne: "Updating? Delete the old file first: the new one may end in “(1)”.",
+    dropOne: "Drop the file", againUnzip: "Updating? Unzip the newest one.", againDrop: "Updating? Replace the old files when asked.", againOne: "Updating? Delete the old file first.",
     legal: "Legal", legalNotice: "Legal notice", project: "Project", report: "Report a problem", neversink: "NeverSink’s filter", patreon: "Support NeverSink", tools: "Other tools", community: "Community", discord: "Join us on Discord",
     built: "Built on NeverSink’s loot filter for PoE2 – MIT licence<br>Item names from Exiled Exchange 2 – MIT licence",
     affiliation: "Filtersmith isn’t affiliated with or endorsed by Grinding Gear Games or NeverSink in any way<br>Path of Exile is a trademark of Grinding Gear Games",
@@ -147,6 +162,21 @@ const TEXTS = {
     leftOutRules: (names) => `Règle écartée : <b>${names}</b>, absents chez NeverSink`, leftOutItems: (names) => `Objets écartés : <b>${names}</b>`,
     noScript: "Filtersmith crée tes filtres dans ton navigateur, avec JavaScript, qui est désactivé ou n’a pas été chargé. Active-le, ou essaie un autre navigateur.", noScriptTake: "Ou prends le filtre de NeverSink tel quel, sur GitHub",
     install: "Installer tes filtres", system: "Ton système",
+    folderOrder: "Directement dans le dossier du jeu", folderLine: "Dans la fenêtre qui s’ouvre, choisis <b>My Games &gt; Path of Exile 2</b>. Ton navigateur te demande ensuite ton accord.", folderAdds: "Seuls les six filtres y sont écrits : rien d’autre n’est modifié.",
+    folderButton: "Installer dans le dossier du jeu", folderUpdate: "Mettre à jour dans le dossier du jeu", folderKnown: "Ton navigateur se souvient de <b>Path of Exile 2</b> : il te demande seulement si tu es toujours d’accord.",
+    folderDone: "✓ Six filtres installés", folderWrong: "Rien n’a été installé : le jeu ne lit pas ses filtres ici. Choisis <b>My Games &gt; Path of Exile 2</b>.",
+    folderFailed: "Impossible d’écrire les filtres dans ce dossier. Réessaie, ou installe-les à la main ci-dessous.",
+    byHand: "Ou à la main", folderPick: "Dans le jeu : <b>Options &gt; Jeu &gt; Filtre d’objets</b>, recharge la liste, puis choisis <b data-file></b> pour commencer",
+    agent: "Tu as un agent IA sur ton ordinateur ? Laisse-le faire", agentLine: "Télécharge d’abord tes filtres. Pour Claude Code, Codex et les autres.", agentRead: "Tout lire", agentLess: "Réduire", agentCopy: "Copier le prompt",
+    agentPrompt: () => `Installe mes filtres de loot pour Path of Exile 2.
+
+1. Dans mon dossier Téléchargements, trouve l’archive filtersmith-filters.zip la plus récente (son nom peut finir par « (1) ») et décompresse-la : elle contient six fichiers .filter.
+2. Copie les six fichiers dans le dossier du jeu, celui qui contient poe2_production_Config.ini :
+   - Windows : Documents\\My Games\\Path of Exile 2
+   - Linux : ${FOLDERS.linux}, dans ma bibliothèque Steam
+   - Mac : cherche ce fichier, et demande-moi avant de copier.
+3. Remplace les fichiers qui portent les mêmes six noms. Ne modifie et ne supprime rien d’autre.
+4. Si tu ne trouves pas l’archive ou le dossier, arrête-toi et demande-moi. Sinon, dis-moi où tu as mis les fichiers.`,
     copy: "Copier", copied: "Copié",
     guide: {
       windows: [
@@ -168,7 +198,7 @@ const TEXTS = {
         ["Choisis ton filtre", "Recharge la liste, puis choisis <b data-file></b> pour commencer"],
       ],
     },
-    dropOne: "Dépose le fichier", againUnzip: "Tu mets à jour ? Décompresse la plus récente : son nom peut finir par « (1) ».", againDrop: "Tu mets à jour ? Remplace les anciens fichiers quand on te le demande.", againOne: "Tu mets à jour ? Supprime d’abord l’ancien fichier : le nouveau peut finir par « (1) ».",
+    dropOne: "Dépose le fichier", againUnzip: "Tu mets à jour ? Décompresse la plus récente.", againDrop: "Tu mets à jour ? Remplace les anciens fichiers quand on te le demande.", againOne: "Tu mets à jour ? Supprime d’abord l’ancien fichier.",
     legal: "Légal", legalNotice: "Mentions légales", project: "Projet", report: "Signaler un problème", neversink: "Le filtre de NeverSink", patreon: "Soutenir NeverSink", tools: "Autres outils", community: "Communauté", discord: "Rejoins-nous sur Discord",
     built: "Basé sur le filtre de loot de NeverSink pour PoE2 – licence MIT<br>Noms des objets : Exiled Exchange 2 – licence MIT",
     affiliation: "Filtersmith n’est ni affilié à Grinding Gear Games ou à NeverSink, ni approuvé par eux<br>Path of Exile est une marque de Grinding Gear Games",

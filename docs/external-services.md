@@ -105,6 +105,18 @@ Sources, read on 2026-12-18: [home page and pricing](https://www.goatcounter.com
 - **Not counting oneself**: opening the site once with `#toggle-goatcounter` at the end of its address stops the counting in this browser, and once more starts it again. It is the only case where the script writes in the browser (`skipgc`, in `localStorage`), at the request of the visitor.
 - The script is loaded from GoatCounter, pinned to one version, on the real domain alone ([technical-choices.md, Visit counter](technical-choices.md#visit-counter)).
 
+## Writing in the folder of the game (File System Access API)
+
+For step 10f-1. Read on 2026-12-24 in the code of Chromium 159.0.8154.112, the stable version of that day (`chrome/browser/file_system_access/chrome_file_system_access_permission_context.cc`), not tried in a browser:
+
+- **Windows: accepted.** `Documents` itself is refused, not the folders inside it, so `Documents\My Games\Path of Exile 2` can be picked. Still to try on a real Windows, by the owner, once online.
+- **Linux: refused where Steam is by default.** All of `~/.local/share` is blocked, which holds `Steam`, and links are followed (`~/.steam/steam`). The rule isn't in version 156: it is recent. Only a Steam library on another disk would pass.
+- **Mac: `~/Library` is blocked**, with exceptions such as `Library/Containers`. Where the game keeps its filters there isn't known.
+- **The name `.filter`** isn't in Chromium’s list of file types, whose default is « not dangerous »: nothing forbids writing it.
+- **Browsers**: Chrome and Edge from version 86, and Opera ([MDN's data](https://github.com/mdn/browser-compat-data/blob/main/api/Window.json)); neither Firefox nor Safari; Brave keeps it behind a flag ([Chrome's documentation](https://developer.chrome.com/docs/capabilities/web-apis/file-system-access)).
+- **At the next visit**, the site can keep the folder (IndexedDB) and ask again for the permission; since Chrome 122, the visitor may answer « Allow on every visit » ([Chrome's documentation](https://developer.chrome.com/blog/persistent-permissions-for-the-file-system-access-api)).
+- **Risk**: these rules change without notice, as the one of Linux did. The archive and its four steps therefore always stay on the page.
+
 ## Other services
 
 <!-- One section per service the site uses (a form service, analytics, maps, videos…): its documentation, plan and limits, the personal data it collects and where, whether it needs a consent banner, and the alternatives rejected. -->

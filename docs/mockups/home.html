@@ -54,7 +54,7 @@
     }
   };
   setInterval(say, 300);
-  const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en", state: params.get("state") in STATES ? params.get("state") : "answers", screen: SCREENS.includes(params.get("screen")) ? params.get("screen") : "650" };
+  const chosen = { lang: params.get("lang") === "fr" ? "fr" : "en", state: params.get("state") in STATES ? params.get("state") : "folder", screen: SCREENS.includes(params.get("screen")) ? params.get("screen") : "650" };
   const draw = () => {
     document.getElementById("tabs").innerHTML = `<label class="group"><span>State of the page</span><select id="state">${Object.entries(STATES).map(([key, { label }]) => `<option value="${key}"${key === chosen.state ? " selected" : ""}>${label}</option>`).join("")}</select></label><a href="home-site.html?${new URLSearchParams(chosen)}" target="_blank">The page alone, full screen</a><a href="brand.html">The icon and the preview card</a>`;
     document.getElementById("tabs").insertAdjacentHTML("beforeend", tabs("screen", "Height of the computer screen", Object.fromEntries(SCREENS.map((height) => [height, `${height} px`]))));
