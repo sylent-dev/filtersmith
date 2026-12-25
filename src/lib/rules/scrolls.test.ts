@@ -11,7 +11,6 @@ import type { Block, FilterFile } from "../parser/syntax";
 import { writeFilter } from "../parser/write";
 import { SCROLLS, type Scrolls } from "../profile/profile";
 import { seeIn, type Item } from "../testing/evaluator";
-import { shapeOf, shapesReadIn } from "../testing/neversink";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { grimoire } from "../themes/grimoire";
@@ -426,19 +425,6 @@ describe.each(Object.keys(version.files))("the scrolls on %s", (name) => {
       `SetFontSize ${NEVERSINK_SCROLL_SIZE}`,
       "SetTextColor 170 158 130",
     ]);
-  });
-
-  it("writes no line the game doesn't read in a block of his turned on", () => {
-    // By keyword and by shape: a name between quotes after `==`, a size, a colour of three or
-    // four numbers, `DisableDropSound True`.
-    const read = shapesReadIn([base]);
-    for (const answer of SCROLLS) {
-      const [own] = blocksOf(rule(answer).file).filter(isOwnBlock);
-      for (const line of own.lines)
-        expect(read, `${answer}: ${line.keyword}${line.tail}`).toContain(
-          shapeOf(line),
-        );
-    }
   });
 
   it.each(SCROLLS)(

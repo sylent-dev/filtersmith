@@ -12,18 +12,21 @@ import { generateFilter } from "./generate";
 import { headerOf, type HeaderOptions } from "./header";
 import { readBaseTable } from "./items/bases";
 import data from "./items/exiled-exchange-2/bases.json";
-import type { PastedItem } from "./items/pasted";
+import { ITEM_RARITIES, type PastedItem } from "./items/pasted";
 import type { BaseTableData } from "./items/table";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
 import {
   DEFAULT_PROFILE,
+  DEFENCES,
   SCROLLS,
+  WEAPONS,
   type Profile,
   type Scrolls,
 } from "./profile/profile";
-import type { OwnRules } from "./rules/own";
+import { ownRulesOf, type OwnRules } from "./rules/own";
+import { blocksOf, shapeOf, shapesReadIn } from "./testing/neversink";
 import { applyTheme } from "./themes/apply";
 import { darkFantasy } from "./themes/dark-fantasy";
 import type { Hex, Theme } from "./themes/theme";
@@ -578,6 +581,99 @@ describe("generateFilter, given a tree that doesn't read back", () => {
     ).toThrow(
       `This filter doesn't read back as it was built (entry ${last} of ${last}, "#Show everything"): the file isn't given.`,
     );
+  });
+});
+
+describe("the lines of a generated file", () => {
+  /** Answers that write, together, every rule and every line a rule can write. */
+  const EVERY_RULE: readonly Profile[] = [
+    // The two places of the gear left unticked, the craft bases and the scrolls hidden, and an
+    // item of each rarity.
+    {
+      ...BUILD,
+      craft: false,
+      scrolls: "hide",
+      items: [
+        { bases: ["Gemini Bow"], rarity: "normal-magic" },
+        { bases: ["Chain Vestments", "Mail Vestments"], rarity: "rare" },
+        { bases: ["Gothic Quarterstaff"], rarity: "unique" },
+        { bases: ["Omen of Chance"], rarity: "currency" },
+        { bases: ["Amanamu's Gaze"], rarity: "gem" },
+        { bases: ["Bronze Key"], rarity: "quest" },
+      ],
+    },
+    // Every class and family but one hidden, the scrolls small.
+    { ...DEFAULT_PROFILE, weapons: ["wand"], defences: ["energy-shield"] },
+    // SSF, with every tier of rares a strict file turns off.
+    {
+      ...DEFAULT_PROFILE,
+      weapons: WEAPONS,
+      defences: DEFENCES,
+      economy: "ssf",
+      scrolls: "show",
+    },
+  ];
+  const bases = Object.keys(version.files).map((name) =>
+    readFileSync(new URL(`./base/${name}`, import.meta.url), "utf8"),
+  );
+  const table = readBaseTable(data as unknown as BaseTableData);
+  const files = bases.flatMap((base) =>
+    THEMES.flatMap((theme) =>
+      EVERY_RULE.map((answers) => {
+        const { text, leftOut, itemsLeftOut } = generateFilter({
+          base,
+          theme,
+          profile: answers,
+          date,
+          table,
+        });
+        return { file: parseFilter(text), leftOut, itemsLeftOut };
+      }),
+    ),
+  );
+
+  it("come from every rule, with nothing left out", () => {
+    for (const { leftOut, itemsLeftOut } of files)
+      expect([...leftOut, ...itemsLeftOut]).toEqual([]);
+    const rules = files.map(({ file }) => ownRulesOf(file));
+    for (const rule of [
+      "highlight",
+      "hide",
+      "craft",
+      "ssfShards",
+      "ssfRares",
+    ] as const)
+      expect(
+        rules.some((written) => written[rule]),
+        rule,
+      ).toBe(true);
+    expect(new Set(rules.map(({ scrolls }) => scrolls))).toEqual(
+      new Set(SCROLLS),
+    );
+    expect(new Set(EVERY_RULE[0]!.items.map(({ rarity }) => rarity))).toEqual(
+      new Set(ITEM_RARITIES),
+    );
+  });
+
+  it("are read by the game in a block of NeverSink's turned on, but four", () => {
+    // The game refuses a whole file for one line it can't read. This list is closed: a line a
+    // rule or a theme writes that no block turned on of his 7 files holds, by its keyword and
+    // its shape (testing/neversink.ts), is first loaded in the game (specs.md, The lines the
+    // game reads). The four were, on 2026-12-24.
+    const read = shapesReadIn(bases.map((base) => parseFilter(base)));
+    const unread = new Set(
+      files
+        .flatMap(({ file }) => blocksOf(file))
+        .filter((block) => !block.disabled)
+        .flatMap((block) => block.lines.map(shapeOf))
+        .filter((shape) => !read.has(shape)),
+    );
+    expect([...unread].sort()).toEqual([
+      "AlwaysShow False",
+      "MinimapIcon 0 Red Moon",
+      "PlayEffect Brown Temp",
+      "Sockets 0",
+    ]);
   });
 });
 

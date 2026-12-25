@@ -17,7 +17,6 @@ import {
   type Profile,
 } from "../profile/profile";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
-import { shapeOf, shapesReadIn } from "../testing/neversink";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { grimoire } from "../themes/grimoire";
@@ -671,19 +670,6 @@ describe.each(Object.keys(version.files))("SSF on %s", (name) => {
         for (const named of readNames(line.tail)?.names ?? [])
           expect(held.has(named), `${line.keyword} "${named}"`).toBe(true);
       }
-  });
-
-  it("writes no line the game doesn't read in a block of his turned on, in one of his 7 files", () => {
-    // A copy of a tier turned off holds the lines of that tier, which the game reads in the
-    // files where NeverSink turns it on.
-    const lines = shapesReadIn(Object.keys(version.files).map(read));
-    const own = blocksOf(ssf.file).filter(
-      (block) => isOwnBlock(block) && block.tail.includes("SSF"),
-    );
-    expect(own.length > 0).toBe(!SHOWS_SHARDS.includes(name));
-    for (const block of own)
-      for (const line of block.lines)
-        expect(lines, `${line.keyword}${line.tail}`).toContain(shapeOf(line));
   });
 });
 

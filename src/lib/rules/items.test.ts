@@ -16,7 +16,6 @@ import type { Block, FilterFile } from "../parser/syntax";
 import { writeChecked, writeFilter } from "../parser/write";
 import { DEFAULT_PROFILE, type Profile } from "../profile/profile";
 import { seeIn, type Item } from "../testing/evaluator";
-import { blocksOf, shapeOf, shapesReadIn } from "../testing/neversink";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { grimoire } from "../themes/grimoire";
 import { inkAndVellum } from "../themes/ink-and-vellum";
@@ -616,33 +615,6 @@ function generated(base: string, profile: Profile, theme: Theme): FilterFile {
   expect(itemsLeftOut).toEqual([]);
   return parseFilter(text);
 }
-
-describe("the lines of the block of an item", () => {
-  it("are read by the game in NeverSink's files, but the minimap icon", () => {
-    // His icons are never a red moon: the player's items have it to themselves (specs.md, The
-    // look), and only the test in the game validates it.
-    const shapes = shapesReadIn(
-      Object.keys(version.files).map((severity) => parseFilter(read(severity))),
-    );
-    for (const theme of THEMES) {
-      const file = parseFilter(
-        items(
-          NEVERSINK,
-          SWEEP.map(([item]) => item),
-          theme,
-        ).lines.join("\n"),
-      );
-      const own = blocksOf(file).filter(isOwnBlock);
-      expect(own).toHaveLength(SWEEP.length);
-      const unread = new Set(
-        own
-          .flatMap((block) => block.lines.map(shapeOf))
-          .filter((shape) => !shapes.has(shape)),
-      );
-      expect([...unread], theme.id).toEqual(["MinimapIcon 0 Red Moon"]);
-    }
-  });
-});
 
 describe("the player's items on NeverSink's 7 files", () => {
   const profile: Profile = {
