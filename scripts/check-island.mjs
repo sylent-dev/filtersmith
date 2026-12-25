@@ -229,7 +229,10 @@ class Tool {
   /** The same, the names of the bases not loading on arrival; asked again, they load. */
   async comeBackWithoutNames(profile) {
     await this.page.route(BASE_NAMES, (route) => route.abort());
-    const failed = this.page.waitForEvent("requestfailed");
+    // Not the first to fail, which is most often the visit counter.
+    const failed = this.page.waitForEvent("requestfailed", (request) =>
+      BASE_NAMES.test(request.url()),
+    );
     await this.comeBackWith(profile);
     await failed;
     await this.page.unroute(BASE_NAMES);
@@ -1923,6 +1926,11 @@ describe("the button that installs", () => {
       await tool.save();
       await tool.result.getByText("Now install them: 4 steps").waitFor();
       assert.equal((await tool.steps()).length, 6);
+      // Folded again, and unfolded by the next download, the same as the one before.
+      await tool.guide.getByText("Or by hand").click();
+      assert.equal((await tool.steps()).length, 2);
+      await tool.save();
+      await tool.guide.locator("details[open]").waitFor();
       // The guides of the two others are the ones of every browser.
       await tool.pick("system", "linux");
       assert.equal((await tool.steps()).length, 4);
