@@ -14,6 +14,7 @@ import {
   showsCraftBases,
   WEAPONS,
   withAnswer,
+  type Economy,
   type Profile,
 } from "./profile";
 import { STAGES } from "./stages";
@@ -271,6 +272,17 @@ describe("showsCraftBases", () => {
     expect(showsCraftBases(ssf)).toBe(true);
     expect(showsCraftBases({ ...ssf, craft: true })).toBe(true);
     expect(readProfile(JSON.parse(JSON.stringify(ssf))).craft).toBe(false);
+  });
+
+  it("is true for an answer the questionnaire doesn't have: nothing is hidden in doubt", () => {
+    const solo = "solo" as Economy;
+    expect(showsCraftBases({ ...FILLED, economy: solo, craft: false })).toBe(
+      true,
+    );
+    const unsaid = undefined as unknown as boolean;
+    expect(
+      showsCraftBases({ ...FILLED, economy: "trade", craft: unsaid }),
+    ).toBe(true);
   });
 });
 

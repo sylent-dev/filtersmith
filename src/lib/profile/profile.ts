@@ -125,10 +125,11 @@ export const DEFAULT_PROFILE: Profile = Object.freeze({
 
 /**
  * Whether the bases worth crafting on stay shown: when the player crafts, and always in SSF,
- * where everything they use comes from their own drops (specs.md, Trade or SSF).
+ * where everything they use comes from their own drops (specs.md, Trade or SSF). Hidden for a
+ * « No » in trade alone: an answer the questionnaire doesn't have hides nothing.
  */
 export function showsCraftBases(profile: Profile): boolean {
-  return profile.economy === "ssf" || profile.craft;
+  return profile.economy !== "trade" || profile.craft !== false;
 }
 
 /**
