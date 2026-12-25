@@ -237,6 +237,22 @@ describe("the pack", () => {
     expect(file.leftOut).toEqual([{ keyword: "Class", name: "Bows" }]);
   });
 
+  it("says each of the names left out", async () => {
+    const base = async (severity: Severity) =>
+      (await loadBaseFile(severity))
+        .replaceAll('"Bows"', '"Longbows"')
+        .replaceAll('"Wands"', '"Rods"');
+    const file = await fileOf(
+      "pack",
+      profileOf({ weapons: ["bow", "wand"] }),
+      loadersWith({ base }),
+    );
+    expect(file.leftOut.map(({ name }) => name).sort()).toEqual([
+      "Bows",
+      "Wands",
+    ]);
+  });
+
   // The last one: the five others are built by then.
   const last = packOf(0).at(-1)!.severity;
 
