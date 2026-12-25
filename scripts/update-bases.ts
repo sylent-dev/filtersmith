@@ -178,6 +178,10 @@ async function main(): Promise<void> {
     ),
   );
   list("Bases of uniques not in the table", report.uniqueBasesMissing);
+  list(
+    "Bases the RePoE fork doesn't know, whose magic names nothing checked (run the update again once it has them)",
+    checked.unknown,
+  );
   console.log(
     `Names of magic items written with the affixes of the game ${gameVersion} and read back: ${checked.names.en} in English, ${checked.names.fr} in French, each read as its base.`,
   );

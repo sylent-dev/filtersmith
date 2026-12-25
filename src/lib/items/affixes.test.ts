@@ -237,7 +237,11 @@ describe("simulate and checkAffixes", () => {
     ["Chain Mail", ring],
   ]);
   // The limits of the real data, left out but in their own tests.
-  const NO_LIMITS: Limits = { names: { en: 0, fr: 0 }, domainsWithAffixes: [] };
+  const NO_LIMITS: Limits = {
+    names: { en: 0, fr: 0 },
+    domainsWithAffixes: [],
+    unknownBases: Infinity,
+  };
   const affix = (form: string, ...mods: Modifier[]) => ({
     form,
     mods: mods.length > 0 ? mods : [mod(form, "prefix")],
@@ -323,17 +327,26 @@ describe("simulate and checkAffixes", () => {
     expect(simulate(french).names.fr).toBe(7);
   });
 
-  it("stops on a magic base the fork doesn't know", () => {
-    expect(() =>
-      checkAffixes(
-        input(
-          {},
-          {},
-          { en: [{ english: "Gold Ring", name: "Gold Ring" }], fr: [] },
-        ),
-        NO_LIMITS,
-      ),
-    ).toThrow(/doesn't know these bases, .*: Gold Ring/);
+  it("goes on with a few magic bases the fork doesn't know, and names them", () => {
+    // Unknown in both languages, each counted once; the bases it knows are still checked.
+    const unknown = (count: number) => {
+      const names = Array.from({ length: count }, (_, at) => `New Ring ${at}`);
+      const bases = names.map((name) => ({ english: name, name }));
+      return input(
+        { prefix: [affix("Sanguine")] },
+        {},
+        { en: [{ english: "Ring", name: "Ring" }, ...bases], fr: bases },
+      );
+    };
+    const limits: Limits = { ...NO_LIMITS, unknownBases: LIMITS.unknownBases };
+    expect(LIMITS.unknownBases).toBe(5);
+    const { unknown: named, names } = checkAffixes(unknown(5), limits);
+    expect(named).toEqual([0, 1, 2, 3, 4].map((at) => `New Ring ${at}`));
+    expect(names).toEqual({ en: 1, fr: 0 });
+    expect(checkAffixes(unknown(0), limits).unknown).toEqual([]);
+    expect(() => checkAffixes(unknown(6), limits)).toThrow(
+      /doesn't know these 6 bases, more than 5, .*: New Ring 0, .*New Ring 5\./,
+    );
   });
 
   it("stops on French affixes left in English", () => {

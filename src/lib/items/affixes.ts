@@ -60,11 +60,19 @@ export interface Limits {
   readonly names: Readonly<Record<Language, number>>;
   /** The domains whose every base must have a prefix and a suffix that roll on it. */
   readonly domainsWithAffixes: readonly string[];
+  /** The most bases a magic item can have that the fork may not know. */
+  readonly unknownBases: number;
 }
 
+/**
+ * The fork and Exiled Exchange 2 are never at the same patch the same day: a few bases of a patch
+ * are in one and not yet in the other. Five go on, printed by the update, with their magic names
+ * unchecked; more is data cut short, or a patch to wait for.
+ */
 export const LIMITS: Limits = {
   names: { en: 200_000, fr: 350_000 },
   domainsWithAffixes: ["item", "flask"],
+  unknownBases: 5,
 };
 
 /** `<if:MS>{Corsé}<elif:FS>{Corsée}<elif:MP>{Corsés}<elif:FP>{Corsées}`: the forms of each gender. */
@@ -319,9 +327,10 @@ export function simulate(input: CheckInput): CheckResult {
 
 /**
  * The check `npm run update:bases` runs before it writes the table; throws on French affixes left
- * in English, on a base a magic item can have that the fork doesn't know (its names would go
- * unchecked: wait for the fork), on a name read as another base (decide then how the field
- * reads it, and write it in `baseInName`), and on names too few, or a base of the equipment or a
+ * in English, on more bases a magic item can have that the fork doesn't know than the update goes
+ * on with (their names go unchecked: `unknown` names them, for the update to print), on a name
+ * read as another base (decide then how the field reads it, and write it in `baseInName`), and on
+ * names too few, or a base of the equipment or a
  * flask with no prefix or no suffix: the domains, the tags or the weights of the fork are lost
  * (`limits`, the measured ones but in the tests of the check).
  */
@@ -340,9 +349,9 @@ export function checkAffixes(
       `${asEnglish} French forms of affixes are English ones, more than ${MAXIMUM_FRENCH_FORMS_AS_ENGLISH}: the French modifiers of the RePoE fork are not translated.`,
     );
   const result = simulate(input);
-  if (result.unknown.length > 0)
+  if (result.unknown.length > limits.unknownBases)
     throw new Error(
-      `The RePoE fork doesn't know these bases, whose magic names can't be checked: ${result.unknown.join(", ")}. Run the update again once it has them.`,
+      `The RePoE fork doesn't know these ${result.unknown.length} bases, more than ${limits.unknownBases}, whose magic names can't be checked: ${result.unknown.join(", ")}. Run the update again once it has them.`,
     );
   if (result.misread.length > 0) {
     const shown = result.misread
