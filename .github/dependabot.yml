@@ -1,12 +1,19 @@
 # Weekly pull requests to update the npm packages and the GitHub Actions; the minor and patch
-# updates of npm come grouped in one pull request.
+# updates of npm come grouped in one pull request, those of Stylelint, majors included, in another.
 version: 2
 updates:
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: weekly
+    # The types follow the Node.js major of .nvmrc: a new one is a change made by hand.
+    ignore:
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
     groups:
+      # Stylelint and its shared rules refuse each other's former major: updated together.
+      stylelint:
+        patterns: ["stylelint*"]
       npm-minor:
         update-types: [minor, patch]
   - package-ecosystem: github-actions
