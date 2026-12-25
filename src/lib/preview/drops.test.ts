@@ -456,7 +456,7 @@ describe("the items of the player", () => {
     expect(ids(omen, staff, item("rare", "Gemini Crossbow"))).toEqual(both);
 
     // An item that is an example has its place already.
-    const bow = item("rare", "Gemini Bow");
+    const bow = item("rare", BEST_WEAPON.bow);
     expect(ids(bow)).toEqual(without("build-weapon"));
     expect(ids(bow, omen)).toEqual(without("build-weapon", "useful-currency"));
     // Also when the item is counted, not drawn.
@@ -607,11 +607,11 @@ describe("the items of the player", () => {
       previewWith(items, strict).examples.map(({ id }) => id);
     expect(ids([])).toContain("shard");
     expect(ids([item("currency", "regal shard")])).not.toContain("shard");
-    expect(ids([item("rare", "Gemini Bow")])).not.toContain("build-weapon");
+    expect(ids([item("rare", BEST_WEAPON.bow)])).not.toContain("build-weapon");
     // The same base of another rarity is another drop.
-    expect(ids([item("rare", "Gemini Bow")])).toContain("craft");
-    expect(ids([item("normal-magic", "Gemini Bow")])).not.toContain("craft");
-    expect(ids([item("unique", "Gemini Bow")])).toContain("build-weapon");
+    expect(ids([item("rare", BEST_WEAPON.bow)])).toContain("craft");
+    expect(ids([item("normal-magic", BEST_WEAPON.bow)])).not.toContain("craft");
+    expect(ids([item("unique", BEST_WEAPON.bow)])).toContain("build-weapon");
     // Also when it is counted, not drawn.
     expect(
       ids([

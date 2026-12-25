@@ -30,7 +30,7 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
    ✅ In each theme, every label is readable at a glance, text on its background, and looks like its row on the page of the themes. The sizes follow the value: the Divine Orb the largest, the Chaos Orb or the Exalted Orb below it, the Orb of Alchemy below again, the Scroll of Wisdom the smallest of the four. The scroll is Filtersmith's own « discreet »: the text of the common currency, smaller (size 26) and with no border, where the page of the themes draws NeverSink's block; say whether it still reads. No label is too large for the screen nor too small to read.
 
 4. **The beams**: with `filtersmith-dark-fantasy-1-regular`, pick up the Divine Orb and the Chaos Orb (or the Exalted Orb), drop them again, and watch for ten seconds.
-   ✅ The beam of the Divine Orb is red and stays; the beam of the other one (yellow for a Chaos Orb, white for an Exalted Orb) flashes when the item lands, then goes out.
+   ✅ The beam of the Divine Orb is red and stays; the beam of the other one (yellow for a Chaos Orb, white for an Exalted Orb) flashes when the item lands, then goes out. If a unique with a brown beam drops, its beam goes out too: `PlayEffect Brown Temp` is a line NeverSink never writes, which every file holds.
 
 5. **A map with grimoire**: pick up the kit, keep `filtersmith-grimoire-1-regular`, and play the map to its end. When a pack leaves many drops on the ground 📷; there, pick the two other themes in turn 📷 📷, then grimoire again.
    ✅ The small piles of gold, whose label is see-through, stay readable on the ground of the map. The common drops (low currency, gear) stay quiet, and what has value catches the eye before them. Nothing is dark on dark nor light on light.

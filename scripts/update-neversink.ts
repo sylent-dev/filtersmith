@@ -1,7 +1,7 @@
 // Downloads NeverSink's filter for PoE2 at a given version into src/lib/base/: the 7 severities,
 // the LICENSE and version.json (docs/technical-choices.md, NeverSink's base).
 //
-//   npm run update:neversink -- 1.0.1a    a tag of NeverSink's repository
+//   npm run update:neversink -- 1.0.3     a tag of NeverSink's repository
 //   npm run update:neversink -- 8d52bb0   a commit
 //   npm run update:neversink -- latest    the latest release
 //
@@ -41,7 +41,7 @@ async function latestTag(): Promise<string> {
   return release.tag_name;
 }
 
-/** A field of the header NeverSink writes at the top of each filter, e.g. `# VERSION:  1.0.1a`. */
+/** A field of the header NeverSink writes at the top of each filter, e.g. `# VERSION:  1.0.3`. */
 function headerField(bytes: Buffer, field: string, path: string): string {
   const head = bytes.subarray(0, 2048).toString("utf8");
   const match = new RegExp(`^# ${field}:[ \\t]*(\\S+)`, "m").exec(head);

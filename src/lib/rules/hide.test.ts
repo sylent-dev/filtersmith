@@ -18,6 +18,7 @@ import {
 } from "../profile/profile";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
 import {
+  baseTypesOn,
   blocksOf,
   isDecorator,
   placementOf,
@@ -372,11 +373,12 @@ const VARIANTS: readonly Partial<Item>[] = [
 
 /**
  * How many items a file is shown: 46 item classes (20 of weapons, the 4 pieces of armour of 6
- * families, a shield with armour, the rings) × 63 places and bases (7 areas of the campaign on 2
- * bases, 7 drops of the maps on 7) × 52 rarities and states (17 for each of 3 rarities, and the
- * unique): 150,696.
+ * families, a shield with armour, the rings) × 56 places and bases (7 areas of the campaign on 2
+ * bases, 7 drops of the maps on 6) × 52 rarities and states (17 for each of 3 rarities, and the
+ * unique): 133,952; and an economy base in the maps where NeverSink turns some on.
  */
-const SAMPLES = 46 * 63 * 52;
+const SAMPLES = 46 * 56 * 52;
+const ECONOMY_SAMPLES = 46 * 7 * 52;
 
 /** The first name of a tier of the base that none of the tiers before it holds. */
 function firstOf(file: FilterFile, type: string, tier: string): string[] {
@@ -385,11 +387,13 @@ function firstOf(file: FilterFile, type: string, tier: string): string[] {
     const markers = readMarkers(entry.tail);
     if (markers.type?.join("->") !== type || markers.tier !== tier) continue;
     const line = entry.lines.find(({ keyword }) => keyword === "BaseType");
-    return [...(line?.tail ?? "").matchAll(/"([^"]*)"/g)].map(
+    const names = [...(line?.tail ?? "").matchAll(/"([^"]*)"/g)].map(
       ([, name]) => name,
     );
+    // An empty tier would show the sweep items without a base.
+    if (names.length > 0) return names;
   }
-  throw new Error(`No block ${type} ${tier}`);
+  throw new Error(`No base types in a block ${type} ${tier}`);
 }
 
 /**
@@ -403,7 +407,8 @@ function samplesOf(file: FilterFile): Sample[] {
     ({ modifiers }) => modifiers,
   );
   const exotic = firstOf(file, "exoticbases", "superexoticbases");
-  const economy = firstOf(file, "endgame->normalcraft->economy", "group1t1");
+  // The bases that sell: none in a base where he turned them off.
+  const economy = baseTypesOn(file, "endgame->normalcraft->economy");
   const tiers = ["t1_top", "t2_top", "t3_top", "t4_a1"].map((tier) =>
     firstOf(file, "rr", tier),
   );
@@ -415,7 +420,12 @@ function samplesOf(file: FilterFile): Sample[] {
     for (const other of names) taken.add(other);
     return name;
   });
-  const mapBases = [...ordinary, PLAIN.baseType, economy[0], exotic[0]];
+  const mapBases = [
+    ...ordinary,
+    PLAIN.baseType,
+    ...economy.slice(0, 1),
+    exotic[0],
+  ];
   const campaignBases = [PLAIN.baseType, exotic[0]];
   // The area and the item level: the campaign around the limits of NeverSink's own rules (act
   // 1 ends at 16, the magic boots stay until 32), then the maps.
@@ -473,7 +483,9 @@ function samplesOf(file: FilterFile): Sample[] {
                 ...(variant.identified ? { explicitMods } : {}),
               },
             });
-  expect(samples).toHaveLength(SAMPLES);
+  expect(samples).toHaveLength(
+    SAMPLES + (economy.length > 0 ? ECONOMY_SAMPLES : 0),
+  );
   return samples;
 }
 
@@ -933,11 +945,6 @@ describe("the lines of a block that hides, in NeverSink's 7 files", () => {
   const off = new Set(
     lines.filter((line) => line.startsWith("#\t")).map((line) => line.slice(1)),
   );
-  /** `AreaLevel >= 17` → `AreaLevel >= N`: a level changes nothing to what the game reads. */
-  const shapeOf = (line: string): string =>
-    line.replace(/^(\t(?:AreaLevel|UnidentifiedItemTier) [<>]=) \d+$/, "$1 N");
-  const shapes = new Set([...on].map(shapeOf));
-
   /** Every rule a block that hides can hold, but the names of its item classes. */
   const written = new Set(
     hideUnused(parseFilter(files[0]), {
@@ -953,16 +960,11 @@ describe("the lines of a block that hides, in NeverSink's 7 files", () => {
       .map((line) => `${line.indent}${line.keyword}${line.tail}`),
   );
 
-  /**
-   * The two lines the game hasn't read in his files (specs.md, The gear the build doesn't use,
-   * hidden): only the test in the game validates them.
-   */
-  const NOT_READ = ["\tSockets 0", "\tAlwaysShow False"];
-
   it("holds the conditions and the look the test expects", () => {
     expect([...written].sort()).toEqual(
       [
-        ...NOT_READ,
+        "\tSockets 0",
+        "\tAlwaysShow False",
         "\tQuality 0",
         "\tUnidentifiedItemTier <= 1",
         ...["BaseEnergyShield", "BaseEvasion", "BaseArmour"].flatMap(
@@ -978,10 +980,8 @@ describe("the lines of a block that hides, in NeverSink's 7 files", () => {
     );
   });
 
-  it("is read by the game in a block of his turned on, but two", () => {
-    const read = [...written].filter((line) => !NOT_READ.includes(line));
-    expect(read.filter((line) => !shapes.has(shapeOf(line)))).toEqual([]);
-    // A list of exact names of item classes, and a range of areas in two lines of one block.
+  // That the game reads each line is held on the whole file (generate.test.ts, the closed list).
+  it("is written as he writes his: a list of exact classes, a range of areas in one block", () => {
     expect([...on].some((line) => /^\tClass == "[^"]+" "/.test(line))).toBe(
       true,
     );
@@ -998,10 +998,7 @@ describe("the lines of a block that hides, in NeverSink's 7 files", () => {
     expect(ranges.length).toBeGreaterThan(0);
   });
 
-  it("holds two lines the game hasn't read in his files: `Sockets 0` and `AlwaysShow False`", () => {
-    // The day NeverSink turns one of them on, this fails: the documentation and the test in
-    // the game (roadmap.md, step 6c) then have one line less to validate.
-    expect(NOT_READ.filter((line) => on.has(line))).toEqual([]);
+  it("holds two lines he turns on nowhere: `Sockets 0` and `AlwaysShow False`", () => {
     // `Sockets 0` is his own line, in his blocks that hide by weapon and by family, turned off
     // in the 7 files; turned on, he compares the sockets otherwise.
     expect(off.has("\tSockets 0")).toBe(true);

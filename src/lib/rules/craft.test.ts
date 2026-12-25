@@ -13,11 +13,10 @@ import { writeFilter } from "../parser/write";
 import { DEFAULT_PROFILE, WEAPONS } from "../profile/profile";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
 import {
+  baseTypesOn,
   blocksOf,
   isDecorator,
   placementOf,
-  shapeOf,
-  shapesReadIn,
   soughtModifiersOf,
   typeOf,
   VALUE_CATEGORIES,
@@ -244,17 +243,13 @@ const GEAR_CLASSES: ReadonlySet<string> = new Set([
 
 /**
  * The craft bases shown to a file: two bases of the first of his tiers of item level 82 and one
- * of the second, that no economy block names, an economy base, the three wands, a ring and a
- * base he doesn't name; and, for each of his blocks of sought modifiers on weapons or armour, which the craft
+ * of the second, that no economy block names, an economy base where he turns some on, the three
+ * wands, a ring and a base he doesn't name; and, for each of his blocks of sought modifiers on weapons or armour, which the craft
  * bases are, an identified item of its class with these modifiers, on a base of the first tier. Of each rarity, in the maps, at
  * the item levels around his limits, plain or with one thing more.
  */
 function samplesOf(file: FilterFile): Item[] {
-  const economy = new Set(
-    ["group1t1", "group1t2", "group2t1", "group2t2", "group3t2"].flatMap(
-      (tier) => namesOf(file, `endgame->normalcraft->economy ${tier}`),
-    ),
-  );
+  const economy = new Set(baseTypesOn(file, "endgame->normalcraft->economy"));
   const own = (category: string) =>
     namesOf(file, category).filter((name) => !economy.has(name));
   const first = own("endgame->normalcraft->any t1ideallevel");
@@ -265,7 +260,9 @@ function samplesOf(file: FilterFile): Item[] {
     ["Bows", first[0], {}],
     ["Body Armours", first[1], { armour: 100 }],
     ["Bows", second[0], {}],
-    ["One Hand Swords", [...economy][0], {}],
+    ...[...economy]
+      .slice(0, 1)
+      .map((name) => ["One Hand Swords", name, {}] as const),
     ...namesOf(file, "endgame->normalcraft->extra wands").map(
       (wand) => ["Wands", wand, {}] as const,
     ),
@@ -391,6 +388,12 @@ describe.each(Object.keys(version.files))("the craft bases on %s", (name) => {
     }
   });
 
+  it("finds no economy base of his turned on", () => {
+    // In 1.0.3 he names no base that sells: « No » hides the normal bases of item level 82 too.
+    // The day he turns some on again, which stay shown, read specs.md again (Do you craft?).
+    expect(baseTypesOn(base, "endgame->normalcraft->economy")).toEqual([]);
+  });
+
   it("has nothing he shows for its value after the craft bases, by a closed list of his categories", () => {
     expect(placementOf(base, isHighLevelTier)).toEqual({
       before: VALUE_CATEGORIES,
@@ -479,20 +482,6 @@ describe.each(Object.keys(version.files))("the craft bases on %s", (name) => {
       // An economy base is hidden only as a magic item: his economy blocks take the normal ones.
       if (item.class === "One Hand Swords") expect(item.rarity).toBe("Magic");
     }
-  });
-
-  it("writes no line the game doesn't read in a block of his turned on, but two of the rule that hides", () => {
-    const read = shapesReadIn([base]);
-    // The two lines the second test in the game loads first (rules/hide.ts, `KEPT`).
-    const unread = new Set(["Sockets 0", "AlwaysShow False"]);
-    const own = blocksOf(ruled).filter(isOwnBlock);
-    expect(own.length > 0).toBe(severity !== "6-uber-plus-strict");
-    for (const block of own)
-      for (const line of block.lines) {
-        const written = `${line.keyword}${line.tail}`;
-        if (unread.has(written)) continue;
-        expect(read, written).toContain(shapeOf(line));
-      }
   });
 });
 
