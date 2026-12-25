@@ -55,9 +55,14 @@ const { server, join } = ui.discord;
     transition: border-color var(--time-hover);
   }
 
-  .discord:hover,
   .discord:focus-visible {
     border-color: var(--color-accent-deep);
+  }
+
+  @media (hover: hover) {
+    .discord:hover {
+      border-color: var(--color-accent-deep);
+    }
   }
 
   .avatar {

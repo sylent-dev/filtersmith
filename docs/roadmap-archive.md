@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 10f-2. The prompt for an AI agent
+
+Pull request [#40](https://github.com/sylent-dev/filtersmith/pull/40), merged on 2026-12-24 (model: Opus 5.6; mock-up, build; 1 pull request expected, 1 opened).
+
+- On a computer, a card of the install guide gives a prompt to copy with one click, its first lines shown and the rest unfolding in place, for an agent that unzips the pack and puts the six filters in the folder of the game ([specs.md, The prompt for an AI agent](../specs.md#the-prompt-for-an-ai-agent)).
+- Its words, approved on the mock-up, let the agent replace the files of Filtersmith alone and delete nothing; it goes after the download of one filter alone.
+- Nothing runs on the site.
+
 ## 10f-1. « Install in my game folder »
 
 Pull request [#39](https://github.com/sylent-dev/filtersmith/pull/39), merged on 2026-12-24 (model: Opus 5.6; mock-up, build; 1 pull request expected, 1 opened).

@@ -36,6 +36,10 @@ document.addEventListener("click", ({ target }) => {
     const says = copy.querySelector(".fs-agent-says") ?? copy;
     says.textContent = text.copied;
     setTimeout(() => { says.textContent = text.agentCopy; }, 1600);
+  }, () => {
+    const says = copy.querySelector(".fs-agent-says") ?? copy;
+    says.textContent = text.selected;
+    setTimeout(() => { says.textContent = text.agentCopy; }, 6000);
   });
   const read = target.closest?.("[data-read]");
   if (read) {

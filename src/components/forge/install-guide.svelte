@@ -18,7 +18,7 @@
   } from "../../lib/install";
   import type { Profile } from "../../lib/profile/profile";
   import { fileNameOf, PACK_ARCHIVE } from "../../lib/profile/stages";
-  import { piecesOf } from "../../lib/text";
+  import { fill, piecesOf } from "../../lib/text";
   import { copyText } from "../../scripts/copy-text";
   import { canPickFolder } from "../../scripts/pick-folder";
   import AgentPrompt from "./agent-prompt.svelte";
@@ -67,12 +67,12 @@
     return ticked && ticked !== BUILT ? ticked : systemOf(navigator.userAgent);
   }
 
-  /** How long a button says that its text is copied, in milliseconds. */
-  const SAID = 1600;
+  /** How long a button says that its text is copied, or how to copy it, in milliseconds. */
+  const SAID = { copied: 1600, selected: 6000 };
 
   let system = $state(firstSystem());
-  /** What has just been copied: the path of a system, or the prompt for an agent. */
-  let copied = $state<System | "prompt">();
+  /** What a button says after a click, and of which text: a path, or the prompt for an agent. */
+  let said = $state<{ of: System | "prompt"; words: string }>();
   let timer: ReturnType<typeof setTimeout> | undefined;
 
   /** The names of the texts, in bold. The game lists a filter without its extension. */
@@ -94,15 +94,12 @@
 
   onDestroy(() => clearTimeout(timer));
 
-  async function copy(
-    from: System | "prompt",
-    text: string,
-    shown: HTMLElement,
-  ) {
-    const isCopied = await copyText(text, shown);
-    copied = isCopied ? from : undefined;
+  async function copy(of: System | "prompt", text: string, shown: HTMLElement) {
+    const outcome = (await copyText(text, shown)) ? "copied" : "selected";
+    const keys = systemOf(navigator.userAgent) === "mac" ? "⌘C" : "Ctrl+C";
+    said = { of, words: fill(texts[outcome], { keys }) };
     clearTimeout(timer);
-    timer = setTimeout(() => (copied = undefined), SAID);
+    timer = setTimeout(() => (said = undefined), SAID[outcome]);
   }
 </script>
 
@@ -134,7 +131,7 @@
                 />{/each}
             </code>
             {#if ready}
-              <span>{copied === one ? texts.copied : texts.copy}</span>
+              <span>{said?.of === one ? said.words : texts.copy}</span>
             {/if}
           </button>
         {/if}
@@ -166,8 +163,7 @@
   {#if ready && downloaded === "pack"}
     <AgentPrompt
       texts={texts.agent}
-      said={texts.copied}
-      copied={copied === "prompt"}
+      said={said?.of === "prompt" ? said.words : undefined}
       oncopy={(prompt, shown) => copy("prompt", prompt, shown)}
     />
   {/if}
@@ -199,7 +195,10 @@
       {@render stepsBy(one)}
     {/if}
   {/each}
-  <p class="visually-hidden" aria-live="polite">{copied ? texts.copied : ""}</p>
+  <!-- A new text each time: a screen reader says nothing of the same one written again. -->
+  <p class="visually-hidden" aria-live="polite">
+    {#key said}{said?.words ?? ""}{/key}
+  </p>
 </section>
 
 <style>
@@ -335,8 +334,14 @@
     transition: color var(--time-hover);
   }
 
-  summary:hover {
+  summary:focus-visible {
     color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    summary:hover {
+      color: var(--color-text);
+    }
   }
 
   button {
@@ -354,8 +359,10 @@
     transition: border-color var(--time-hover);
   }
 
-  button:hover {
-    border-color: var(--color-accent);
+  @media (hover: hover) {
+    button:hover {
+      border-color: var(--color-accent);
+    }
   }
 
   code {
@@ -372,10 +379,14 @@
     display: grid;
     place-items: center;
     min-width: 74px;
+
+    /* How to copy by hand goes on two lines, and leaves the path its room on a phone. */
+    max-width: 126px;
     padding-inline: var(--space-3);
     background: var(--color-surface);
     color: var(--color-text);
-    font: 700 var(--size-small) / 1 var(--font-text);
+    font: 700 var(--size-small) / var(--line-tight) var(--font-text);
+    text-align: center;
   }
 
   @media (width >= 1000px) {

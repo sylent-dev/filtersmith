@@ -283,6 +283,21 @@ async function withTool(options, visit, expected = []) {
 /* The functions given to `evaluate` run in the page, with the globals of the browser. */
 /* global document, location, window, innerHeight, requestAnimationFrame */
 
+/**
+ * Notes what a live region says from now on: each text put in it. The same text written again in
+ * its place is said by no screen reader, so it isn't noted.
+ */
+const countSaid = (region) =>
+  region.evaluate((element) => {
+    window.said = [];
+    new window.MutationObserver((changes) => {
+      for (const { addedNodes } of changes)
+        for (const { textContent } of addedNodes)
+          if (textContent.trim()) window.said.push(textContent.trim());
+    }).observe(element, { childList: true });
+  });
+const allSaid = (tool) => tool.page.evaluate(() => window.said);
+
 describe("the answers", () => {
   it("are the suggested ones at the first visit, with nothing kept", () =>
     withTool(COMPUTER, async (tool) => {
@@ -363,6 +378,58 @@ describe("the answers", () => {
       assert.equal(await tool.status.textContent(), "");
     }));
 
+  it("taken off with a finger look as the ones never given", () =>
+    withTool(PHONE, async (tool) => {
+      /** What a card or a word looks like: its line, and the shade and the size of its image. */
+      const lookOf = (question, answer) =>
+        tool.field(question, answer).evaluate((field) => {
+          const label = field.closest("label");
+          const line = label.querySelector(".art") ? label : label.lastChild;
+          const image = label.querySelector("img");
+          const { filter, transform } = image
+            ? window.getComputedStyle(image)
+            : {};
+          const { borderColor } = window.getComputedStyle(line);
+          return { borderColor, filter, transform };
+        });
+      for (const [question, chosen, taken, other] of [
+        ["weapons", "bow", "wand", "staff"],
+        ["defences", "armour", "evasion", "energy-shield"],
+      ]) {
+        await tool.page
+          .locator("label", { has: tool.field(question, chosen) })
+          .tap();
+        const label = tool.page.locator("label", {
+          has: tool.field(question, taken),
+        });
+        await label.tap();
+        await label.tap();
+        assert.deepEqual(await tool.chosen(question), [chosen]);
+        // The hover of an emulated finger comes and goes: this one stays.
+        await label.hover();
+        // The styles under a finger are read once they have come to rest.
+        await label.evaluate((element) =>
+          Promise.all(
+            element.getAnimations({ subtree: true }).map((one) => one.finished),
+          ),
+        );
+        assert.deepEqual(
+          await lookOf(question, taken),
+          await lookOf(question, other),
+        );
+      }
+    }));
+
+  it("reset twice are said twice", () =>
+    withTool(COMPUTER, async (tool) => {
+      const words = "Your answers are back to the defaults.";
+      await countSaid(tool.status);
+      await tool.resetButton.click();
+      await tool.status.getByText(words).waitFor();
+      await tool.resetButton.click();
+      assert.deepEqual(await allSaid(tool), [words, words]);
+    }));
+
   it("hold for the visit when the browser refuses its storage", () =>
     withTool(COMPUTER, async (tool) => {
       await tool.page.addInitScript(() =>
@@ -375,6 +442,20 @@ describe("the answers", () => {
       await tool.reload();
       await tool.pick("classes", "monk");
       assert.deepEqual(await tool.chosen("weapons"), ["quarterstaff"]);
+    }));
+});
+
+describe("the note of the phones", () => {
+  const note = (tool) => tool.page.getByText("The filter is installed on a");
+
+  it("is shown on a phone", () =>
+    withTool(PHONE, async (tool) => {
+      assert.equal(await note(tool).isVisible(), true);
+    }));
+
+  it("is hidden on a computer, however narrow its window", () =>
+    withTool({ viewport: { width: 700, height: 700 } }, async (tool) => {
+      assert.equal(await note(tool).isVisible(), false);
     }));
 });
 
@@ -1564,7 +1645,14 @@ describe("the install guide", () => {
       await button.click();
       const selected = () => window.getSelection().toString();
       assert.equal(await tool.page.evaluate(selected), WINDOWS_PATH);
-      assert.equal(await button.getByText("Copied").count(), 0);
+      const words = "Selected: press Ctrl+C";
+      assert.equal(await button.locator("span").innerText(), words);
+      const said = tool.guide.locator("[aria-live]");
+      assert.equal(await said.textContent(), words);
+      // Pressed again, it is said again.
+      await countSaid(said);
+      await button.click();
+      assert.deepEqual(await allSaid(tool), [words]);
     }));
 
   for (const [screen, options] of Object.entries({ COMPUTER, PHONE }))
@@ -1648,8 +1736,8 @@ describe("the prompt for an AI agent", () => {
       assert.equal(await isCut(), true);
     }));
 
-  it("is selected when the browser refuses its clipboard", () =>
-    withTool(COMPUTER, async (tool) => {
+  it("is selected when the browser refuses its clipboard, with the keys of a Mac", () =>
+    withTool({ ...COMPUTER, userAgent: MAC }, async (tool) => {
       await tool.page.evaluate(() =>
         Object.defineProperty(window.navigator, "clipboard", {
           value: undefined,
@@ -1658,7 +1746,9 @@ describe("the prompt for an AI agent", () => {
       await buttonOf(tool).click();
       const selected = () => window.getSelection().toString();
       assert.equal(await tool.page.evaluate(selected), PROMPT);
-      assert.equal(await buttonOf(tool).innerText(), "Copy the prompt");
+      await tool.guide.getByRole("button", { name: "press ⌘C" }).waitFor();
+      // The words go after a while, for the button to say what it does again.
+      await buttonOf(tool).waitFor();
     }));
 
   it("goes after the download of one filter, and comes back with the pack", () =>

@@ -82,7 +82,7 @@ The owner's page [ko-fi.com/sylentdev](https://ko-fi.com/sylentdev), shared with
 
 The server « Sylent », the owner's server for their tools of Path of Exile 2, the same as on exile-market.sylent.tools, whose `docs/external-services.md` (Discord) reads its [brand guidelines](https://discord.com/branding) on 2026-11-28.
 
-- **The invite** `https://discord.gg/nYRxbNankS` never expires and opens the channel `#em-help`, the one of Exile Market: to replace by an invite to a channel of Filtersmith if the owner makes one. If it is deleted, the two links of the page lead nowhere, and no check sees it (linkinator skips the links to other sites).
+- **The invite** `https://discord.gg/nYRxbNankS` never expires and opens the channel `#em-help`, the one of Exile Market: to replace by an invite to `#fs-help`, the channel of Filtersmith made by the owner on 2026-12-25, once there is one that never expires (the first one, checked on that day, ended on 2027-01-23). If it is deleted, the two links of the page lead nowhere, and no check sees it (linkinator skips the links to other sites).
 - **The logo**: « Feel free to use our logo in color, black or white », and « Please do not edit, change, distort, recolor, or reconfigure the Discord logo »: black and whole on a cream square of the site. Its drawing comes from Simple Icons (CC0).
 - **For this site**: a plain link, without a widget nor a call to its API: nothing is loaded from Discord nor sent to it before the click.
 

@@ -60,13 +60,22 @@ const { href } = Astro.props;
       opacity 0s linear 0.25s;
   }
 
-  .outline-button:hover .line,
   .outline-button:focus-visible .line {
     stroke-dashoffset: 0;
     opacity: 1;
     transition:
       stroke-dashoffset var(--time-draw) var(--ease-draw),
       opacity 0s;
+  }
+
+  @media (hover: hover) {
+    .outline-button:hover .line {
+      stroke-dashoffset: 0;
+      opacity: 1;
+      transition:
+        stroke-dashoffset var(--time-draw) var(--ease-draw),
+        opacity 0s;
+    }
   }
 
   /* The colours forced by the system don't reach the stroke of an SVG. */

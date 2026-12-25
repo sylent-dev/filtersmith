@@ -1,7 +1,8 @@
 {
   "$comment": "The legal notice (in France, article 1-1 of the LCEN, which applies to a French publisher whatever the language of the site), in the words settled with the owner (specs.md, Contact details and legal information). A link is written [its words](its address); {issues} and {neversink} are the addresses of the two repositories, read from their own files.",
-  "title": "Legal notice",
+  "title": "Legal notice – Filtersmith",
   "description": "Who publishes and hosts Filtersmith, what the site counts, and its credits.",
+  "heading": "Legal notice",
   "home": "Back to the home page",
   "sections": [
     {
@@ -23,7 +24,7 @@
     {
       "heading": "Personal data",
       "lines": [
-        "Your answers and the items you paste stay in your browser, on this device. They are never sent. “Reset to defaults” puts the suggested answers back in their place. If you let the site install the filters in your game folder, your browser remembers that folder, on this device too.",
+        "Your answers and the items you paste stay in your browser, on this device. They are never sent. “Reset to defaults” puts the suggested answers back in their place. If you let the site install the filters in your game folder, your browser remembers that folder, on this device too. To make it forget the folder, clear the data of this site in your browser.",
         "The site counts its visits and its downloads with GoatCounter, without a cookie and without storing anything in your browser: pages, source of the visit, browser, system, screen size, country, language. The counts are anonymous and hosted by GoatCounter. [Read its privacy policy](https://www.goatcounter.com/help/privacy).",
         "GitHub, which hosts the site, logs the IP address of each visitor for security purposes. [Read its privacy statement](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).",
         "The publisher holds nothing that tells who you are. For a question about your data, [open an issue on GitHub]({issues}); you can also complain to the [CNIL](https://www.cnil.fr/en), the French data protection authority."

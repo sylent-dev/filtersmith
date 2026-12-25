@@ -12,15 +12,13 @@
 
   interface Props {
     texts: ForgeTexts["install"]["agent"];
-    /** What the button says once the prompt is copied. */
-    said: string;
-    /** Whether the prompt has just been copied. */
-    copied: boolean;
+    /** What the button says for a moment, once pressed. */
+    said: string | undefined;
     /** Copies the prompt, which `shown` holds. */
     oncopy: (prompt: string, shown: HTMLElement) => void;
   }
 
-  const { texts, said, copied, oncopy }: Props = $props();
+  const { texts, said, oncopy }: Props = $props();
 
   const prompt = $derived(
     fill(texts.prompt.join("\n"), {
@@ -40,7 +38,7 @@
   <div class="prompt">
     <p class="text" class:whole={isWhole} bind:this={shown}>{prompt}</p>
     <button type="button" class="copy" onclick={() => oncopy(prompt, shown)}>
-      <span>{copied ? said : texts.copy}</span>
+      <span>{said ?? texts.copy}</span>
     </button>
   </div>
   <div class="foot">
@@ -82,8 +80,10 @@
     transition: border-color var(--time-hover);
   }
 
-  .prompt:hover {
-    border-color: var(--color-accent);
+  @media (hover: hover) {
+    .prompt:hover {
+      border-color: var(--color-accent);
+    }
   }
 
   /* Its first lines, which fade; the room of the button on their right. */
@@ -127,12 +127,13 @@
     display: flex;
     justify-content: space-between;
     gap: var(--space-4);
-    margin-top: var(--space-2);
+    align-items: center;
     color: var(--color-text-weak);
     font-size: var(--size-label);
   }
 
   .more {
+    min-height: var(--height-choice);
     padding: 0;
     border: 0;
     background: none;
@@ -143,8 +144,13 @@
     transition: color var(--time-hover);
   }
 
-  .more:hover,
   .more:focus-visible {
     color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    .more:hover {
+      color: var(--color-text);
+    }
   }
 </style>

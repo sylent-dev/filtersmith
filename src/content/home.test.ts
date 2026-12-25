@@ -45,6 +45,7 @@ describe("the texts of the island", () => {
       "install.agent.prompt.2": ["archive"],
       "install.agent.prompt.3": ["settings"],
       "install.agent.prompt.5": ["linux"],
+      "install.selected": ["keys"],
       "install.guides.windows.unzip": ["archive"],
       "items.hint": ["keys"],
       "items.paste": ["keys"],

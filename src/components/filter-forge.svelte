@@ -39,6 +39,8 @@
   let restored = $state(false);
   /** Whether the answers have just been reset: said to a screen reader, the page shows it. */
   let wasReset = $state(false);
+  /** How many times they were reset: each one is said. */
+  let resets = $state(0);
 
   /** What the player downloaded last, which the install guide is about: the pack until then. */
   let downloaded = $state<Choice>("pack");
@@ -101,9 +103,10 @@
     // A new one, as any answer: what was said of an earlier download goes with the answers.
     profile = { ...DEFAULT_PROFILE };
     restored = false;
-    wasReset = true;
     clearProfile(storageOf);
     yourItems.forget();
+    wasReset = true;
+    resets += 1;
   }
 </script>
 
@@ -131,7 +134,10 @@
     onitems={(items) => answer({ items })}
   />
   <button class="reset" type="button" onclick={reset}>{texts.reset}</button>
-  <p class="visually-hidden" role="status">{wasReset ? texts.resetDone : ""}</p>
+  <!-- A new text each time: a screen reader says nothing of the same one written again. -->
+  <p class="visually-hidden" role="status">
+    {#key resets}{wasReset ? texts.resetDone : ""}{/key}
+  </p>
 </form>
 
 <aside
@@ -182,8 +188,10 @@
     transition: border-color var(--time-hover);
   }
 
-  .reset:hover {
-    border-color: var(--color-text);
+  @media (hover: hover) {
+    .reset:hover {
+      border-color: var(--color-text);
+    }
   }
 
   /* On a phone, the preview and the button are parts of the page: the button is held at the foot of

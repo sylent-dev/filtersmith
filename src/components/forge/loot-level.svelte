@@ -268,8 +268,10 @@
     transform: scaleY(1.25);
   }
 
-  input:hover + .track .bar:not(.ghost) {
-    box-shadow: 0 0 14px var(--color-glow);
+  @media (hover: hover) {
+    input:hover + .track .bar:not(.ghost) {
+      box-shadow: 0 0 14px var(--color-glow);
+    }
   }
 
   input:focus-visible + .track .bar:not(.ghost) {
@@ -323,9 +325,14 @@
     transition: color var(--time-hover);
   }
 
-  .card button:hover,
   .card button:focus-visible {
     color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    .card button:hover {
+      color: var(--color-text);
+    }
   }
 
   /* The high contrast of the system takes the grounds away, and they draw the whole slider. */
