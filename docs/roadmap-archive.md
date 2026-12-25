@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 11d-2. What the page computes, in `src/lib/`
+
+Pull request [#52](https://github.com/sylent-dev/filtersmith/pull/52), merged on 2026-12-25 (model: Opus 5.6, code review on Opus 5.6 alone, decided with the owner; build; 1 pull request expected, 1 opened).
+
+- What a download was written without said once by `buildFilters`, where each name came back once per file, and put into words by `src/lib/left-out.ts` instead of the component.
+- The table of the bases loaded once for the whole page (`src/lib/load-once.ts`); a load that fails is run again at the next call.
+- The stages of a place and the name of a filter read in `stages.ts`; the list of the items in its own file, `items/list.ts`; the small points of the quality review.
+- Nothing changes for the player: the filters, archives, previews and lines of what is left out of 300 random profiles the same before and after, 120 others compared by the review its own way.
+- An older fault found by the review, by reading only, written in step 11e: the preview may draw an item the page says is left out.
+
 ## 11d-1. One source for each answer
 
 Pull request [#51](https://github.com/sylent-dev/filtersmith/pull/51), merged on 2026-12-25 (model: Opus 5.6, code review on Fable 5.2; build; 1 pull request expected, 1 opened).
