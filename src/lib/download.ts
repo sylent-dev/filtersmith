@@ -9,13 +9,13 @@ import { loadBaseFile } from "./base-files";
 import { generateFilter, type GeneratedFilter } from "./generate";
 import { loadBaseTable, type BaseTable } from "./items/bases";
 import type { Profile } from "./profile/profile";
-import type { Severity } from "./severity";
 import {
   fileNameOf,
   PACK_ARCHIVE,
   packOf,
   type PackFile,
 } from "./profile/stages";
+import type { Severity } from "./severity";
 import { zip, type ZipEntry } from "./zip";
 
 /** The two downloads of the page: the pack, or the filter of the stage alone. */

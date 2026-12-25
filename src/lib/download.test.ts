@@ -15,12 +15,10 @@ import {
 import { generateFilter } from "./generate";
 import { loadBaseTable } from "./items/bases";
 import type { PastedItem } from "./items/pasted";
-import { DEFAULT_PROFILE, themeOf, type Profile } from "./profile/profile";
-import { baseFileOf, SEVERITIES, type Severity } from "./severity";
+import { DEFAULT_PROFILE, type Profile } from "./profile/profile";
 import { packOf, type StageId } from "./profile/stages";
+import { baseFileOf, SEVERITIES, type Severity } from "./severity";
 import { grimoire } from "./themes/grimoire";
-import type { ThemeId } from "./themes/theme";
-import { THEMES } from "./themes/themes";
 
 const date = new Date(2026, 11, 24);
 
@@ -66,18 +64,6 @@ describe("the files of the base", () => {
 
   it("reject for a severity that has no file", async () => {
     await expect(loadBaseFile("none" as Severity)).rejects.toThrow("none");
-  });
-});
-
-describe("the theme of a profile", () => {
-  it.each(THEMES)("is the one it names: $id", (theme) => {
-    expect(themeOf({ theme: theme.id })).toBe(theme);
-  });
-
-  it("is the suggested one for a name no theme has", () => {
-    expect(themeOf({ theme: "none" as ThemeId }).id).toBe(
-      DEFAULT_PROFILE.theme,
-    );
   });
 });
 

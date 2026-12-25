@@ -6,13 +6,13 @@
   keyboard, the finger and the screen readers use that one.
 -->
 <script lang="ts">
-  import { SEVERITIES } from "../../lib/severity";
   import {
     shiftTo,
     sliderOf,
     suggestedLootLevel,
     type StageId,
   } from "../../lib/profile/stages";
+  import { SEVERITIES } from "../../lib/severity";
   import { fill } from "../../lib/text";
   import type { ForgeTexts } from "./texts";
 

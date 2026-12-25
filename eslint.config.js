@@ -48,6 +48,21 @@ export default defineConfig([
     },
   },
   {
+    // `scripts/update-neversink.ts` reads this file with Node.js alone, which finds no module of
+    // src/lib/ by a name with no extension, and no check runs that script.
+    files: ["src/lib/severity.ts"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        {
+          selector: "ImportDeclaration",
+          message:
+            "severity.ts imports nothing: scripts/update-neversink.ts runs it with Node.js alone.",
+        },
+      ],
+    },
+  },
+  {
     // The configuration files and the check scripts run in Node.js.
     files: ["*.{js,mjs}", "scripts/**/*.{mjs,ts}"],
     languageOptions: { globals: globals.node },

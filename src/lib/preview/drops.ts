@@ -16,10 +16,10 @@ import {
   type Defence,
   type Profile,
 } from "../profile/profile";
-import { notchesBetween, type Severity } from "../severity";
 import { lootLevelOf, STAGES, type StageId } from "../profile/stages";
 import { ITEM_SIZE, RARITY_CONDITION } from "../rules/items";
 import { DISCREET_SCROLL_SIZE, SCROLL } from "../rules/scrolls";
+import { notchesBetween, type Severity } from "../severity";
 import type { Row } from "../themes/rows";
 import type { GearRarity, Hex } from "../themes/theme";
 import {

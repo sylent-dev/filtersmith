@@ -1,5 +1,7 @@
 // The profile: its suggested answers, and a profile read back from what a browser stored.
 import { describe, expect, it } from "vitest";
+import type { ThemeId } from "../themes/theme";
+import { THEMES } from "../themes/themes";
 import {
   CLASSES,
   DEFAULT_PROFILE,
@@ -12,6 +14,7 @@ import {
   readProfile,
   SCROLLS,
   showsCraftBases,
+  themeOf,
   WEAPONS,
   withAnswer,
   type Economy,
@@ -283,6 +286,18 @@ describe("showsCraftBases", () => {
     expect(
       showsCraftBases({ ...FILLED, economy: "trade", craft: unsaid }),
     ).toBe(true);
+  });
+});
+
+describe("the theme of a profile", () => {
+  it.each(THEMES)("is the one it names: $id", (theme) => {
+    expect(themeOf({ theme: theme.id })).toBe(theme);
+  });
+
+  it("is the suggested one for a name no theme has", () => {
+    expect(themeOf({ theme: "none" as ThemeId }).id).toBe(
+      DEFAULT_PROFILE.theme,
+    );
   });
 });
 

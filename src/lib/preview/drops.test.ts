@@ -19,13 +19,14 @@ import {
   ECONOMIES,
   SCROLLS,
   WEAPONS,
+  type Economy,
   type Profile,
 } from "../profile/profile";
-import { SEVERITIES } from "../severity";
 import { shiftTo, STAGES, type StageId } from "../profile/stages";
 import { WEAPON_CLASSES } from "../rules/gear";
 import { ITEM_ICON } from "../rules/items";
 import { applyRules } from "../rules/rules";
+import { SEVERITIES } from "../severity";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
 import { applyTheme } from "../themes/apply";
 import { colourOf, type Hex, type Theme } from "../themes/theme";
@@ -334,6 +335,15 @@ describe("the preview and the filter agree", () => {
       expect(
         wrongDrops({ ...build, economy, craft: false }, DEFAULT_THEME),
       ).toEqual([]);
+  });
+
+  it("on an answer the questionnaire doesn't have, which hides nothing", () => {
+    const solo = "solo" as Economy;
+    const unsaid = undefined as unknown as boolean;
+    expect(wrongDrops({ economy: solo, craft: false }, DEFAULT_THEME)).toEqual(
+      [],
+    );
+    expect(wrongDrops({ craft: unsaid }, DEFAULT_THEME)).toEqual([]);
   });
 
   it.each(SCROLLS)("on the scrolls: %s", (scrolls) => {

@@ -159,7 +159,8 @@ function changedBy(rules: OwnRules): string[] {
 /**
  * The answer about the craft as the header says it: in SSF the question is turned off on
  * « Yes », whatever the player answered before (specs.md, Trade or SSF). With an answer to
- * trade or SSF the questionnaire doesn't have, no rule reads the craft (rules/rules.ts).
+ * trade or SSF the questionnaire doesn't have, no rule reads the craft (`showsCraftBases` in
+ * profile/profile.ts).
  */
 function craftOf(profile: Profile, economy: string | undefined): string[] {
   if (economy === "ssf") return ["yes (always in SSF)"];
