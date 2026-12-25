@@ -21,7 +21,7 @@ import {
   WEAPONS,
   type Profile,
 } from "../profile/profile";
-import { SEVERITIES } from "../profile/severity";
+import { SEVERITIES } from "../severity";
 import { shiftTo, STAGES, type StageId } from "../profile/stages";
 import { WEAPON_CLASSES } from "../rules/gear";
 import { ITEM_ICON } from "../rules/items";

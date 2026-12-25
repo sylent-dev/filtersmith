@@ -1,7 +1,7 @@
 // NeverSink's seven files (src/lib/base/), each loaded when a filter starts from it, never with the
 // page: Vite writes each one as a script of its own, 31 KB compressed (docs/technical-choices.md,
 // NeverSink's base).
-import { baseFileOf, type Severity } from "./profile/severity";
+import { baseFileOf, type Severity } from "./severity";
 
 const LOADERS = import.meta.glob<string>("./base/*.filter", {
   query: "?raw",

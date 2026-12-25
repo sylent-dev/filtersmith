@@ -29,14 +29,6 @@ const TARGET_DIRECTORY = new URL("outputs/filters/", ROOT);
 /** A file this command wrote, now or in an earlier run. */
 const GENERATED = /^filtersmith-.+\.filter$/;
 
-/** The files of the base, by their name here (`0-soft.filter`). */
-async function baseFiles(): Promise<string[]> {
-  const version = JSON.parse(
-    await readFile(new URL("version.json", BASE_DIRECTORY), "utf8"),
-  ) as { files: Record<string, string> };
-  return Object.keys(version.files);
-}
-
 type Profile = import("../src/lib/profile/profile.ts").Profile;
 
 /**
@@ -90,6 +82,9 @@ async function main(): Promise<void> {
     const { DEFAULT_PROFILE, readProfile } = (await vite.ssrLoadModule(
       "/src/lib/profile/profile.ts",
     )) as typeof import("../src/lib/profile/profile.ts");
+    const { baseFileOf, SEVERITIES } = (await vite.ssrLoadModule(
+      "/src/lib/severity.ts",
+    )) as typeof import("../src/lib/severity.ts");
     const { parseFilter } = (await vite.ssrLoadModule(
       "/src/lib/parser/parse.ts",
     )) as typeof import("../src/lib/parser/parse.ts");
@@ -106,7 +101,7 @@ async function main(): Promise<void> {
     const table = profile.items.length > 0 ? await loadBaseTable() : undefined;
 
     const date = new Date();
-    const names = await baseFiles();
+    const names = SEVERITIES.map(baseFileOf);
     // Every file is generated before any is written: a file the generator refuses stops the run
     // and leaves the folder as it was.
     const files: { name: string; text: string }[] = [];

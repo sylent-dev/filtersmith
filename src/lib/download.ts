@@ -9,7 +9,7 @@ import { loadBaseFile } from "./base-files";
 import { generateFilter, type GeneratedFilter } from "./generate";
 import { loadBaseTable, type BaseTable } from "./items/bases";
 import { themeOf, type Profile } from "./profile/profile";
-import type { Severity } from "./profile/severity";
+import type { Severity } from "./severity";
 import {
   fileNameOf,
   PACK_ARCHIVE,

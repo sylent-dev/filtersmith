@@ -10,24 +10,19 @@
 // writing). Run again on the same version, it rewrites nothing.
 
 import { mkdir } from "node:fs/promises";
+import { baseFileOf, SEVERITIES } from "../src/lib/severity.ts";
 import { download, get, resolveCommit, writeIfChanged } from "./github.ts";
 
 const REPOSITORY = "NeverSinkDev/NeverSink-Filter-for-PoE2";
 const BASE_DIRECTORY = new URL("../src/lib/base/", import.meta.url);
 
 /** The 7 severities: the name of the file in NeverSink's repository, and its name here. */
-const SEVERITIES = [
-  { type: "0-SOFT", file: "0-soft.filter" },
-  { type: "1-REGULAR", file: "1-regular.filter" },
-  { type: "2-SEMI-STRICT", file: "2-semi-strict.filter" },
-  { type: "3-STRICT", file: "3-strict.filter" },
-  { type: "4-VERY-STRICT", file: "4-very-strict.filter" },
-  { type: "5-UBER-STRICT", file: "5-uber-strict.filter" },
-  { type: "6-UBER-PLUS-STRICT", file: "6-uber-plus-strict.filter" },
-].map((severity) => ({
-  ...severity,
-  source: `NeverSink's filter 2 - ${severity.type}.filter`,
-}));
+const FILES = SEVERITIES.map((severity) => {
+  const file = baseFileOf(severity);
+  // `2-semi-strict.filter` → `2-SEMI-STRICT`, as the header of the file names it.
+  const type = file.replace(/\.filter$/, "").toUpperCase();
+  return { type, file, source: `NeverSink's filter 2 - ${type}.filter` };
+});
 
 /** The tag of the latest release, for `latest`. */
 async function latestTag(): Promise<string> {
@@ -64,7 +59,7 @@ async function main(): Promise<void> {
 
   const files = new Map<string, Buffer>();
   let version: string | undefined;
-  for (const severity of SEVERITIES) {
+  for (const severity of FILES) {
     const bytes = await download(REPOSITORY, commit, severity.source);
     // The header names the severity and the version: a file renamed or swapped upstream fails
     // here, before anything is written.
@@ -103,7 +98,7 @@ async function main(): Promise<void> {
     repository: `https://github.com/${REPOSITORY}`,
     license: "MIT",
     files: Object.fromEntries(
-      SEVERITIES.map((severity) => [severity.file, severity.source]),
+      FILES.map((severity) => [severity.file, severity.source]),
     ),
   };
   files.set(

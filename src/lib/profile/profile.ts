@@ -7,7 +7,7 @@
 import { readItems, type PastedItem } from "../items/pasted";
 import type { Theme } from "../themes/theme";
 import { DEFAULT_THEME, THEMES } from "../themes/themes";
-import { MAX_SHIFT, notchesBetween } from "./severity";
+import { MAX_SHIFT, notchesBetween } from "../severity";
 import { DEFAULT_STAGE, lootLevelOf, STAGES, type StageId } from "./stages";
 
 /** The 10 classes of question 2: the 8 of the early access, then the 2 that came with the 1.0. */

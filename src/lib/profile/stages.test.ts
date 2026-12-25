@@ -1,7 +1,7 @@
 // The six stages of the pack: their loot levels, their file names, and the slider that moves
 // them together (specs.md, The pack of filters).
 import { describe, expect, it } from "vitest";
-import { SEVERITIES, type Severity } from "./severity";
+import { SEVERITIES, type Severity } from "../severity";
 import {
   DEFAULT_STAGE,
   fileNameOf,

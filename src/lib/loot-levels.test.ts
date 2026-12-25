@@ -17,20 +17,18 @@
 // Scrolls of Wisdom are in no card: the player decides of them (question 7).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import version from "../base/version.json";
-import { readMarkers } from "../parser/markers";
-import { readNames } from "../parser/names";
-import { parseFilter } from "../parser/parse";
-import type { Block, FilterFile } from "../parser/syntax";
-import { SHARDS } from "../rules/ssf";
-import { seeIn, type Item } from "../testing/evaluator";
+import version from "./base/version.json";
+import { readMarkers } from "./parser/markers";
+import { readNames } from "./parser/names";
+import { parseFilter } from "./parser/parse";
+import type { Block, FilterFile } from "./parser/syntax";
+import { SHARDS } from "./rules/ssf";
+import { seeIn, type Item } from "./testing/evaluator";
 
 const FILES = Object.keys(version.files);
 
 const BASES: readonly FilterFile[] = FILES.map((name) =>
-  parseFilter(
-    readFileSync(new URL(`../base/${name}`, import.meta.url), "utf8"),
-  ),
+  parseFilter(readFileSync(new URL(`./base/${name}`, import.meta.url), "utf8")),
 );
 const SEES = BASES.map(seeIn);
 

@@ -6,7 +6,7 @@
   keyboard, the finger and the screen readers use that one.
 -->
 <script lang="ts">
-  import { SEVERITIES } from "../../lib/profile/severity";
+  import { SEVERITIES } from "../../lib/severity";
   import {
     shiftTo,
     sliderOf,

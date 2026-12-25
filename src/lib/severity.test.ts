@@ -1,6 +1,6 @@
 // The seven severities: the files of the base they name, and a severity moved by notches.
 import { describe, expect, it } from "vitest";
-import neversink from "../base/version.json";
+import neversink from "./base/version.json";
 import {
   baseFileOf,
   MAX_SHIFT,
