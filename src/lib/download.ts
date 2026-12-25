@@ -16,16 +16,25 @@ import {
   type PackFile,
 } from "./profile/stages";
 import type { Severity } from "./severity";
-import { zip, type ZipEntry } from "./zip";
+import { zip } from "./zip";
 
 /** The two downloads of the page: the pack, or the filter of the stage alone. */
 export type Choice = "pack" | "stage";
 
-/** What the rules of the filters left out. */
-type LeftOut = Pick<GeneratedFilter, "leftOut" | "itemsLeftOut">;
+/** What the filters of a download were written without, each name and each item once. */
+export type LeftOutOfFilters = Pick<
+  GeneratedFilter,
+  "leftOut" | "itemsLeftOut"
+>;
+
+/** A filter and the name of its file. */
+export interface NamedFilter {
+  readonly name: string;
+  readonly text: string;
+}
 
 /** A file ready to be saved, and what the rules of its filters left out. */
-export interface DownloadFile extends LeftOut {
+export interface DownloadFile extends LeftOutOfFilters {
   readonly fileName: string;
   /** The text of a filter, or the bytes of the archive. */
   readonly content: string | Uint8Array<ArrayBuffer>;
@@ -50,9 +59,9 @@ export type Build =
 
 /** The filters of a download, each with its name, before any archive. */
 export type FiltersBuild =
-  | (LeftOut & {
+  | (LeftOutOfFilters & {
       readonly status: "built";
-      readonly filters: readonly ZipEntry[];
+      readonly filters: readonly NamedFilter[];
     })
   | BuildFailure;
 
@@ -105,15 +114,21 @@ export async function buildFilters(
       await breathe();
       filters.push(generateFilter({ base, profile, date, table }));
     }
+    // Each name once: the six filters of the pack leave out much the same.
+    const names = new Map(
+      filters
+        .flatMap(({ leftOut }) => leftOut)
+        .map((one) => [`${one.keyword} ${one.name}`, one]),
+    );
     return {
       status: "built",
       filters: filters.map(({ text }, index) => ({
         name: files[index]!.fileName,
         text,
       })),
-      // The same name may be left out of several files: the page says it once.
-      leftOut: filters.flatMap(({ leftOut }) => leftOut),
-      itemsLeftOut: filters.flatMap(({ itemsLeftOut }) => itemsLeftOut),
+      leftOut: [...names.values()],
+      // Read in one table for every file: the items it no longer holds are the same in each.
+      itemsLeftOut: filters[0]!.itemsLeftOut,
     };
   } catch (cause) {
     return { status: "not-built", cause };
