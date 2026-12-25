@@ -505,7 +505,6 @@ describe("trade or SSF, and the craft", () => {
     expect(tampered).not.toBe(semiStrict);
     const { text, leftOut } = generateFilter({
       base: tampered,
-      theme: darkFantasy,
       profile: { ...DEFAULT_PROFILE, economy: "ssf" },
       date: new Date("2026-12-22T12:00:00Z"),
       table: undefined,

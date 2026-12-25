@@ -20,10 +20,6 @@ import type { Block, Entry } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
 import { DEFAULT_PROFILE, type Profile } from "./profile/profile";
 import { isOwnBlock } from "./rules/own";
-import { darkFantasy } from "./themes/dark-fantasy";
-import { grimoire } from "./themes/grimoire";
-import { inkAndVellum } from "./themes/ink-and-vellum";
-import type { Theme } from "./themes/theme";
 
 /**
  * The day written in the header of every snapshot. The header writes the day of the local
@@ -38,7 +34,6 @@ interface Snapshot {
   /** The name of its file in src/lib/snapshots/, with no extension. */
   readonly name: string;
   readonly profile: Profile;
-  readonly theme: Theme;
   /** The files of the base it is generated from, by their name in src/lib/base/. */
   readonly severities: readonly string[];
 }
@@ -52,7 +47,6 @@ const SNAPSHOTS: readonly Snapshot[] = [
     // A visitor who downloads at once: one block of Filtersmith's, the scrolls shown small.
     name: "suggested-answers",
     profile: DEFAULT_PROFILE,
-    theme: darkFantasy,
     severities: [
       "0-soft",
       "1-regular",
@@ -74,7 +68,7 @@ const SNAPSHOTS: readonly Snapshot[] = [
       defences: ["evasion"],
       craft: false,
       scrolls: "hide",
-      theme: grimoire.id,
+      theme: "grimoire",
       items: [
         { bases: ["Gemini Bow"], rarity: "rare" },
         { bases: ["Gothic Quarterstaff"], rarity: "unique" },
@@ -82,7 +76,6 @@ const SNAPSHOTS: readonly Snapshot[] = [
         { bases: ["Runeforged Divine Crown"], rarity: "normal-magic" },
       ],
     },
-    theme: grimoire,
     severities: ["1-regular"],
   },
   {
@@ -95,9 +88,8 @@ const SNAPSHOTS: readonly Snapshot[] = [
       defences: ["armour"],
       economy: "ssf",
       scrolls: "show",
-      theme: inkAndVellum.id,
+      theme: "ink-and-vellum",
     },
-    theme: inkAndVellum,
     severities: ["2-semi-strict"],
   },
 ];
@@ -109,14 +101,13 @@ const textOf = (entries: readonly Entry[]): string =>
   writeFilter({ lineEnd: "\n", endsWithLineEnd: false, entries });
 
 /** Filtersmith's header, then its blocks of each file, each with the block it stands before. */
-function snapshotOf({ profile, theme, severities }: Snapshot): string {
+function snapshotOf({ profile, severities }: Snapshot): string {
   const parts: string[] = [];
   let header: string | undefined;
   for (const severity of severities) {
     const base = read(severity);
     const { text, leftOut, itemsLeftOut } = generateFilter({
       base,
-      theme,
       profile,
       date: DATE,
       table,

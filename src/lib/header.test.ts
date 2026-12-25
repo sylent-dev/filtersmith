@@ -20,7 +20,7 @@ import {
 } from "./profile/profile";
 import type { OwnRules } from "./rules/own";
 import { darkFantasy } from "./themes/dark-fantasy";
-import type { Theme } from "./themes/theme";
+import type { Theme, ThemeId } from "./themes/theme";
 import { THEMES } from "./themes/themes";
 
 function read(path: string): string {
@@ -619,6 +619,8 @@ describe("headerOf", () => {
     ["a letter outside ASCII", "grimoïre"],
     ["a typographic apostrophe", "smith’s"],
   ])("refuses a theme whose name holds %s", (_, id) => {
-    expect(() => linesOf({ ...darkFantasy, id })).toThrow(RangeError);
+    expect(() => linesOf({ ...darkFantasy, id: id as ThemeId })).toThrow(
+      RangeError,
+    );
   });
 });

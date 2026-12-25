@@ -1,5 +1,6 @@
-// The generation of a filter: NeverSink's file of the chosen severity, a theme and the answers
-// of the player → the text of the `.filter` they download (specs.md, Generation pipeline).
+// The generation of a filter: NeverSink's file of the chosen severity and the answers of the
+// player, their theme among them → the text of the `.filter` they download (specs.md, Generation
+// pipeline).
 //
 // The generator always starts from NeverSink's file, never from a generated one: a theme
 // applied twice doesn't write the same sizes (themes/apply.ts).
@@ -12,23 +13,17 @@ import type { BaseTable } from "./items/bases";
 import type { PastedItem } from "./items/pasted";
 import { parseFilter } from "./parser/parse";
 import { writeChecked } from "./parser/write";
-import type { Profile } from "./profile/profile";
+import { themeOf, type Profile } from "./profile/profile";
 import { showItems } from "./rules/items";
 import type { LeftOut } from "./rules/names";
 import { ownRulesOf } from "./rules/own";
 import { applyRules } from "./rules/rules";
 import { applyTheme } from "./themes/apply";
-import type { Theme } from "./themes/theme";
 
 export interface GenerateOptions {
   /** The text of NeverSink's file of the chosen severity (src/lib/base/). */
   readonly base: string;
-  /**
-   * The theme the file is drawn in. It decides alone: `profile.theme`, its name among the
-   * answers, isn't read here, and the caller gives the two in agreement.
-   */
-  readonly theme: Theme;
-  /** The answers of the player, whose rules are added to the file. */
+  /** The answers of the player: the theme the file is drawn in, and the rules added to it. */
   readonly profile: Profile;
   /** The day the file is generated, written in its header. */
   readonly date: Date;
@@ -64,7 +59,6 @@ export interface GeneratedFilter {
  */
 export function generateFilter({
   base,
-  theme,
   profile,
   date,
   table,
@@ -73,6 +67,7 @@ export function generateFilter({
     throw new TypeError(
       "The table of the bases is needed to write the items of the player.",
     );
+  const theme = themeOf(profile);
   const themed = applyTheme(parseFilter(base), theme);
   const ruled = applyRules(themed, profile, theme);
   // The items last, at the top: no rule places a block in front of them.

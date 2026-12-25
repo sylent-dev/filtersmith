@@ -683,8 +683,7 @@ describe("SSF through the generator, for every theme", () => {
     (theme) => {
       const { text, leftOut } = generateFilter({
         base: strict,
-        theme,
-        profile: SSF,
+        profile: { ...SSF, theme: theme.id },
         date: new Date("2026-12-22T12:00:00Z"),
         table: undefined,
       });

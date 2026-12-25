@@ -13,13 +13,14 @@
     OFF_HAND_WEAPONS,
     SCROLLS,
     showsCraftBases,
+    themeOf,
     WEAPONS,
     withAnswer,
     type Profile,
     type Weapon,
   } from "../../lib/profile/profile";
   import { STAGES, type Place, type StageId } from "../../lib/profile/stages";
-  import { THEMES } from "../../lib/themes/themes";
+  import { THEME_IDS } from "../../lib/themes/theme";
   import Choices from "./choices.svelte";
   import GameImage from "./game-image.svelte";
   import GroupHeading from "./group-heading.svelte";
@@ -231,7 +232,7 @@
       kind="themes"
       type="radio"
       name="theme"
-      answers={THEMES.map(({ id }) => id)}
+      answers={THEME_IDS}
       labels={texts.theme.answers}
       chosen={[profile.theme]}
       columns={3}
@@ -239,10 +240,7 @@
       onchoose={(theme) => onanswer({ theme })}
     >
       {#snippet art(id)}
-        <ThemeSample
-          theme={THEMES.find((theme) => theme.id === id)!}
-          drops={texts.theme.drops}
-        />
+        <ThemeSample theme={themeOf({ theme: id })} drops={texts.theme.drops} />
       {/snippet}
     </Tiles>
   </Question>

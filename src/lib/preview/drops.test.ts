@@ -224,8 +224,8 @@ function disagreements(
 }
 
 /** The drops of a preview, in the order they are drawn. */
-const dropsOf = (profile: Profile, theme: Theme): Drop[] => {
-  const { items, examples } = previewOf(profile, theme);
+const dropsOf = (profile: Profile): Drop[] => {
+  const { items, examples } = previewOf(profile);
   return [...items, ...examples];
 };
 
@@ -241,15 +241,14 @@ function wrongDrops(answers: Partial<Answers>, theme: Theme): string[] {
     };
     const see = seeIn(applyRules(themed(rank, theme), profile, theme).file);
     return STAGES.flatMap(({ id: stage }) =>
-      dropsOf(
-        { ...profile, stage, lootShift: shiftTo(stage, level) },
-        theme,
-      ).flatMap((drop) => {
-        const item = itemOf(drop, stage);
-        return disagreements(drop, item, see(item)).map(
-          (wrong) => `${stage}, ${level}: ${drop.id} (${drop.name}) ${wrong}`,
-        );
-      }),
+      dropsOf({ ...profile, stage, lootShift: shiftTo(stage, level) }).flatMap(
+        (drop) => {
+          const item = itemOf(drop, stage);
+          return disagreements(drop, item, see(item)).map(
+            (wrong) => `${stage}, ${level}: ${drop.id} (${drop.name}) ${wrong}`,
+          );
+        },
+      ),
     );
   });
 }
@@ -352,13 +351,9 @@ describe("the preview and the filter agree", () => {
 
 describe("the drops of the preview", () => {
   const idsOf = (profile: Partial<Profile>): string[] =>
-    dropsOf({ ...DEFAULT_PROFILE, ...profile }, DEFAULT_THEME).map(
-      ({ id }) => id,
-    );
+    dropsOf({ ...DEFAULT_PROFILE, ...profile }).map(({ id }) => id);
   const dropOf = (id: string, profile: Partial<Profile>): Drop | undefined =>
-    dropsOf({ ...DEFAULT_PROFILE, ...profile }, DEFAULT_THEME).find(
-      (drop) => drop.id === id,
-    );
+    dropsOf({ ...DEFAULT_PROFILE, ...profile }).find((drop) => drop.id === id);
 
   it("follow the build: its first weapon, its first family, and gear it leaves", () => {
     expect(idsOf({})).not.toContain("build-weapon");
@@ -447,7 +442,7 @@ describe("the items of the player", () => {
     rarity,
   });
   const previewWith = (items: PastedItem[], profile: Partial<Profile> = {}) =>
-    previewOf({ ...DEFAULT_PROFILE, ...profile, items }, DEFAULT_THEME);
+    previewOf({ ...DEFAULT_PROFILE, ...profile, items });
 
   it("come first, the last two pasted, then the count of the others", () => {
     const { items, moreItems, examples } = previewWith([
@@ -514,13 +509,12 @@ describe("the items of the player", () => {
         };
         const { text } = generateFilter({
           base: TEXTS[rank]!,
-          theme,
           profile,
           date: new Date(2026, 11, 23, 12),
           table: TABLE,
         });
         const see = seeIn(parseFilter(text));
-        const [bow, shard] = previewOf(profile, theme).items;
+        const [bow, shard] = previewOf(profile).items;
         const ground = { ...GEAR, areaLevel: 79, itemLevel: 79 };
         const bowOnGround: Item = {
           ...ground,
@@ -548,7 +542,6 @@ describe("the items of the player", () => {
     const profile = { ...DEFAULT_PROFILE, ...answers, items: [pasted] };
     const { text, itemsLeftOut } = generateFilter({
       base: TEXTS[SEVERITIES.indexOf(LEVEL)]!,
-      theme: DEFAULT_THEME,
       profile,
       date: DATE,
       table: TABLE,
@@ -557,8 +550,8 @@ describe("the items of the player", () => {
     const see = seeIn(parseFilter(text));
     return STAGES.flatMap(({ id: stage }) => {
       const here = { ...profile, stage, lootShift: shiftTo(stage, LEVEL) };
-      const kept = previewOf(here, DEFAULT_THEME).examples;
-      const drops = previewOf({ ...here, items: [] }, DEFAULT_THEME).examples;
+      const kept = previewOf(here).examples;
+      const drops = previewOf({ ...here, items: [] }).examples;
       const isTaken = (drop: Drop) =>
         see(itemOf(drop, stage))
           .actions.get("MinimapIcon")
@@ -592,7 +585,7 @@ describe("the items of the player", () => {
     const answers = { ...build, economy };
     const names = new Set(
       STAGES.flatMap(({ id: stage }) =>
-        previewOf({ ...DEFAULT_PROFILE, ...answers, stage }, DEFAULT_THEME)
+        previewOf({ ...DEFAULT_PROFILE, ...answers, stage })
           .examples.map(({ name }) => name)
           .filter(
             (name) => basesNamed(TABLE, "en", name)[0]?.kind === "accepted",

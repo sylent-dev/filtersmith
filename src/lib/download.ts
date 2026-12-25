@@ -8,7 +8,7 @@
 import { loadBaseFile } from "./base-files";
 import { generateFilter, type GeneratedFilter } from "./generate";
 import { loadBaseTable, type BaseTable } from "./items/bases";
-import { themeOf, type Profile } from "./profile/profile";
+import type { Profile } from "./profile/profile";
 import type { Severity } from "./severity";
 import {
   fileNameOf,
@@ -100,11 +100,10 @@ export async function buildFilters(
     return { status: "not-loaded", cause };
   }
   try {
-    const theme = themeOf(profile);
     const filters: GeneratedFilter[] = [];
     for (const base of bases) {
       await breathe();
-      filters.push(generateFilter({ base, theme, profile, date, table }));
+      filters.push(generateFilter({ base, profile, date, table }));
     }
     return {
       status: "built",

@@ -120,8 +120,7 @@ async function main(): Promise<void> {
         try {
           const generated = generateFilter({
             base,
-            theme,
-            profile,
+            profile: { ...profile, theme: theme.id },
             date,
             table,
           });

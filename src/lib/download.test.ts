@@ -19,6 +19,7 @@ import { DEFAULT_PROFILE, themeOf, type Profile } from "./profile/profile";
 import { baseFileOf, SEVERITIES, type Severity } from "./severity";
 import { packOf, type StageId } from "./profile/stages";
 import { grimoire } from "./themes/grimoire";
+import type { ThemeId } from "./themes/theme";
 import { THEMES } from "./themes/themes";
 
 const date = new Date(2026, 11, 24);
@@ -34,7 +35,6 @@ const onDisk = (severity: Severity) =>
 const generated = async (profile: Profile, severity: Severity) =>
   generateFilter({
     base: onDisk(severity).toString(),
-    theme: themeOf(profile),
     profile,
     date,
     table: await loadBaseTable(),
@@ -75,7 +75,9 @@ describe("the theme of a profile", () => {
   });
 
   it("is the suggested one for a name no theme has", () => {
-    expect(themeOf({ theme: "none" }).id).toBe(DEFAULT_PROFILE.theme);
+    expect(themeOf({ theme: "none" as ThemeId }).id).toBe(
+      DEFAULT_PROFILE.theme,
+    );
   });
 });
 
