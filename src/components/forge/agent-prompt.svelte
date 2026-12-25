@@ -43,7 +43,11 @@
   </div>
   <div class="foot">
     <p>{texts.first}</p>
-    <button type="button" class="more" onclick={() => (isWhole = !isWhole)}>
+    <button
+      type="button"
+      class="link-button more"
+      onclick={() => (isWhole = !isWhole)}
+    >
       {isWhole ? texts.less : texts.more}
     </button>
   </div>
@@ -55,7 +59,7 @@
     display: none;
     position: relative;
     z-index: 1;
-    max-width: 540px;
+    max-width: var(--width-copy);
     margin-top: var(--space-8);
   }
 
@@ -113,7 +117,6 @@
     padding: var(--space-3);
     border: 0;
     background: none;
-    cursor: pointer;
   }
 
   .copy span {
@@ -133,24 +136,6 @@
   }
 
   .more {
-    min-height: var(--height-choice);
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--color-accent);
-    font: 600 var(--size-small) / var(--line-heading) var(--font-text);
     white-space: nowrap;
-    cursor: pointer;
-    transition: color var(--time-hover);
-  }
-
-  .more:focus-visible {
-    color: var(--color-text);
-  }
-
-  @media (hover: hover) {
-    .more:hover {
-      color: var(--color-text);
-    }
   }
 </style>

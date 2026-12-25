@@ -65,7 +65,7 @@ export type FiltersBuild =
     })
   | BuildFailure;
 
-/** What is loaded on demand; the tests give their own. */
+/** What is loaded on demand; the page gives its own table, and the tests both. */
 export interface Loaders {
   readonly base: (severity: Severity) => Promise<string>;
   readonly table: () => Promise<BaseTable>;
@@ -90,8 +90,9 @@ export async function buildFilters(
   choice: Choice,
   profile: Profile,
   date: Date,
-  loaders: Loaders = LOADERS,
+  loaders: Partial<Loaders> = {},
 ): Promise<FiltersBuild> {
+  const load = { ...LOADERS, ...loaders };
   let files: readonly PackFile[];
   let bases: string[];
   let table: BaseTable | undefined;
@@ -102,8 +103,8 @@ export async function buildFilters(
   }
   try {
     [bases, table] = await Promise.all([
-      Promise.all(files.map(({ severity }) => loaders.base(severity))),
-      profile.items.length > 0 ? loaders.table() : undefined,
+      Promise.all(files.map(({ severity }) => load.base(severity))),
+      profile.items.length > 0 ? load.table() : undefined,
     ]);
   } catch (cause) {
     return { status: "not-loaded", cause };
@@ -140,7 +141,7 @@ export async function buildDownload(
   choice: Choice,
   profile: Profile,
   date: Date,
-  loaders: Loaders = LOADERS,
+  loaders: Partial<Loaders> = {},
 ): Promise<Build> {
   const build = await buildFilters(choice, profile, date, loaders);
   if (build.status !== "built") return build;

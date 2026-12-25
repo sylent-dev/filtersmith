@@ -46,6 +46,7 @@
   {#each answers as answer (answer)}
     <label>
       <input
+        class="covering-field"
         {type}
         {name}
         value={answer}
@@ -86,17 +87,6 @@
     transition:
       border-color var(--time-hover),
       box-shadow var(--time-hover);
-  }
-
-  /* As large as what is drawn, so that the browser shows it whole when the focus comes. */
-  input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: inherit;
   }
 
   .art {

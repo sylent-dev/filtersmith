@@ -42,12 +42,13 @@
   /** How many times they were reset: each one is said. */
   let resets = $state(0);
 
-  /** What the player downloaded last, which the install guide is about: the pack until then. */
-  let downloaded = $state<Choice>("pack");
-  /** How many files they downloaded in this visit. */
-  let downloads = $state(0);
+  /** The last download of the visit, which the install guide is about: a new one each time. */
+  let downloaded = $state.raw<{ choice: Choice }>();
 
-  /** The names of the bases, loaded for the player who has items or pastes one. */
+  /**
+   * The names of the bases, loaded for the player who has items or pastes one. Whoever needs them
+   * loads them here, the downloads too: the page then says of an item what its filters do with it.
+   */
   let table = $state.raw<BaseTable>();
   const loadTable = () => loadBaseTable().then((loaded) => (table = loaded));
 
@@ -121,7 +122,9 @@
     {loadTable}
     onitems={(items) => answer({ items })}
   />
-  <button class="reset" type="button" onclick={reset}>{texts.reset}</button>
+  <button class="small-button reset" type="button" onclick={reset}>
+    {texts.reset}
+  </button>
   <!-- A new text each time: a screen reader says nothing of the same one written again. -->
   <p class="visually-hidden" role="status">
     {#key resets}{wasReset ? texts.resetDone : ""}{/key}
@@ -139,10 +142,8 @@
     {report}
     {profile}
     {ready}
-    ondownload={(choice) => {
-      downloaded = choice;
-      downloads += 1;
-    }}
+    {loadTable}
+    ondownload={(choice) => (downloaded = { choice })}
   />
 </aside>
 
@@ -152,8 +153,8 @@
   {report}
   {profile}
   {downloaded}
-  {downloads}
   {ready}
+  {loadTable}
 />
 
 <style>
@@ -166,20 +167,6 @@
   .reset {
     display: block;
     margin-top: var(--space-8);
-    min-height: var(--height-choice);
-    padding-inline: var(--space-4);
-    border: 1px solid var(--color-line);
-    background: var(--color-background);
-    color: var(--color-text);
-    font: 600 var(--size-answer) / var(--line-body) var(--font-text);
-    cursor: pointer;
-    transition: border-color var(--time-hover);
-  }
-
-  @media (hover: hover) {
-    .reset:hover {
-      border-color: var(--color-text);
-    }
   }
 
   /* On a phone, the preview and the button are parts of the page: the button is held at the foot of

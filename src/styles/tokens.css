@@ -86,11 +86,14 @@
   --tracking-heading: -0.015em;
   --tracking-wide: 0.1em;
 
-  /* Layout: the content, the column of the questions, the one of the legal notice, a line of text. */
+  /* Layout: the content, the column of the questions, the one of the legal notice, a line of text,
+     one of the install guide, and what is copied there (a path, the prompt). */
   --width-content: 1120px;
   --width-questions: 660px;
   --width-notice: 720px;
   --width-text: 68ch;
+  --width-step: 56ch;
+  --width-copy: 540px;
   --gutter: var(--space-5);
 
   /* The donation line, then the header, behind which the honeycomb of the page goes up. */
@@ -101,6 +104,9 @@
   --height-action: 54px;
   --height-button: 46px;
   --height-choice: 44px;
+
+  /* A button while its files are built. */
+  --opacity-busy: 0.55;
 
   /* Tuned by eye by the owner: Manrope looks too high when it is centred by its line box. */
   --nudge-tile: 1.25px;

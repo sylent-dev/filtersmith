@@ -50,6 +50,9 @@ const LONG_NAMES = {
   craft: false,
 };
 
+/** The script of the names of the bases, which the items of the player are read in. */
+const BASE_NAMES = /\/bases\.[^/]*\.js$/;
+
 /** A browser on a Mac. */
 const MAC =
   "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.1 Safari/605.1.15";
@@ -221,6 +224,18 @@ class Tool {
       window.localStorage.setItem("filtersmith-profile", text);
     }, JSON.stringify(profile));
     await this.reload();
+  }
+
+  /** The same, the names of the bases not loading on arrival; asked again, they load. */
+  async comeBackWithoutNames(profile) {
+    await this.page.route(BASE_NAMES, (route) => route.abort());
+    // Not the first to fail, which is most often the visit counter.
+    const failed = this.page.waitForEvent("requestfailed", (request) =>
+      BASE_NAMES.test(request.url()),
+    );
+    await this.comeBackWith(profile);
+    await failed;
+    await this.page.unroute(BASE_NAMES);
   }
 }
 
@@ -665,8 +680,6 @@ describe("the items of the player", () => {
       new URL(`../src/lib/items/test-items/${name}.txt`, import.meta.url),
       "utf8",
     );
-  /** The script of the names of the bases. */
-  const BASE_NAMES = /\/bases\.[^/]*\.js$/;
   const rare = (base) => `Item Class: Bows\nRarity: Rare\nThe Sentry\n${base}`;
   const TWENTY = [
     ...["Ruby", "Sapphire", "Topaz", "Gold", "Iron", "Amethyst", "Emerald"].map(
@@ -929,10 +942,7 @@ describe("the items of the player", () => {
     withTool(
       COMPUTER,
       async (tool) => {
-        await tool.page.route(BASE_NAMES, (route) => route.abort());
-        const failed = tool.page.waitForEvent("requestfailed");
-        await tool.comeBackWith({ items: TWENTY.slice(0, 1) });
-        await failed;
+        await tool.comeBackWithoutNames({ items: TWENTY.slice(0, 1) });
         assert.deepEqual(await tool.items(), ["Rare · Ruby Ring Remove"]);
         assert.equal((await tool.drops())[0], "Ruby Ring yours");
       },
@@ -1231,6 +1241,22 @@ describe("the download", () => {
         ],
       );
     }));
+
+  it("takes off the preview what it leaves out, when the names load with it alone", () =>
+    withTool(
+      COMPUTER,
+      async (tool) => {
+        for (const button of [tool.download, tool.one]) {
+          await tool.comeBackWithoutNames({ ...BUILD, items: [GONE] });
+          assert.equal((await tool.drops())[0], "Patched Ring yours");
+          await tool.save(button);
+          await tool.result.getByText("Items left out: Patched Ring").waitFor();
+          assert.doesNotMatch((await tool.drops()).join(), /yours/);
+          await tool.form.getByText("no longer knows its base").waitFor();
+        }
+      },
+      [/ERR_FAILED/],
+    ));
 
   it("says what was left out on one line for each kind, however many there are", () =>
     withTool(COMPUTER, async (tool) => {
@@ -1900,6 +1926,11 @@ describe("the button that installs", () => {
       await tool.save();
       await tool.result.getByText("Now install them: 4 steps").waitFor();
       assert.equal((await tool.steps()).length, 6);
+      // Folded again, and unfolded by the next download, the same as the one before.
+      await tool.guide.getByText("Or by hand").click();
+      assert.equal((await tool.steps()).length, 2);
+      await tool.save();
+      await tool.guide.locator("details[open]").waitFor();
       // The guides of the two others are the ones of every browser.
       await tool.pick("system", "linux");
       assert.equal((await tool.steps()).length, 4);
@@ -1947,6 +1978,22 @@ describe("the button that installs", () => {
         0,
       );
     }));
+
+  it("says which item it left out, when the names load with it alone", () =>
+    withTool(
+      OPTIONS,
+      async (tool) => {
+        await tool.comeBackWithoutNames({
+          items: [{ bases: ["Patched Ring"], rarity: "rare" }],
+        });
+        await standIn(tool, GAME);
+        await buttonOf(tool).click();
+        await says(tool, "✓ Six filters installed");
+        await tool.form.getByText("no longer knows its base").waitFor();
+        assert.doesNotMatch((await tool.drops()).join(), /yours/);
+      },
+      [/ERR_FAILED/],
+    ));
 
   it("remembers the folder at the next visit", () =>
     withTool(OPTIONS, async (tool) => {
