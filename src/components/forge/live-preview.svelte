@@ -20,11 +20,8 @@
   const { texts, profile }: Props = $props();
 
   const theme = $derived(themeOf(profile));
-  const preview = $derived(previewOf(profile, theme));
+  const preview = $derived(previewOf(profile));
   const level = $derived(lootLevelOf(profile.stage, profile.lootShift));
-  const themeNames: Readonly<Record<string, string>> = $derived(
-    texts.theme.answers,
-  );
 
   let near = $state(false);
 </script>
@@ -64,7 +61,9 @@
 >
   <h2 id="preview-title">
     {texts.preview.title}
-    <span>{themeNames[theme.id]} · {texts.lootLevel.levels[level].name}</span>
+    <span>
+      {texts.theme.answers[theme.id]} · {texts.lootLevel.levels[level].name}
+    </span>
   </h2>
   <ul>
     {#each preview.items as drop, index (drop.id)}

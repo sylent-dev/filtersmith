@@ -167,7 +167,6 @@ describe("generateFilter", () => {
   it("writes the header, then NeverSink's file with the look of the theme", () => {
     const { text, leftOut } = generateFilter({
       base,
-      theme: darkFantasy,
       profile,
       date,
       table: undefined,
@@ -210,7 +209,6 @@ describe("generateFilter", () => {
     ];
     const { text, leftOut } = generateFilter({
       base: scroll.join("\n"),
-      theme: darkFantasy,
       profile,
       date,
       table: undefined,
@@ -243,7 +241,6 @@ describe("generateFilter", () => {
   it("writes the header with the line ends of the base", () => {
     const { text } = generateFilter({
       base: base.replaceAll("\n", "\r\n"),
-      theme: darkFantasy,
       profile,
       date,
       table: undefined,
@@ -251,7 +248,6 @@ describe("generateFilter", () => {
     expect(text).toBe(
       generateFilter({
         base,
-        theme: darkFantasy,
         profile,
         date,
         table: undefined,
@@ -263,7 +259,6 @@ describe("generateFilter", () => {
   it("keeps a base that doesn't end with a line end as it is", () => {
     const { text } = generateFilter({
       base: base.trimEnd(),
-      theme: darkFantasy,
       profile,
       date,
       table: undefined,
@@ -271,11 +266,10 @@ describe("generateFilter", () => {
     expect(text.endsWith("\n\tSetFontSize 18")).toBe(true);
   });
 
-  it("writes the date and the theme it is given", () => {
+  it("writes the date it is given and the theme of the profile", () => {
     const [, , , , generated, theme] = generateFilter({
       base,
-      theme: THEMES[2],
-      profile,
+      profile: { ...profile, theme: "grimoire" },
       date: new Date(2027, 1, 3),
       table: undefined,
     }).text.split("\n");
@@ -287,16 +281,6 @@ describe("generateFilter", () => {
     expect(() =>
       generateFilter({
         base,
-        theme: { ...darkFantasy, id: "dark\nShow" },
-        profile,
-        date,
-        table: undefined,
-      }),
-    ).toThrow(RangeError);
-    expect(() =>
-      generateFilter({
-        base,
-        theme: darkFantasy,
         profile,
         date: new Date(NaN),
         table: undefined,
@@ -320,7 +304,6 @@ describe("generateFilter, with the player's items", () => {
   it("writes the items first of every block, and says them and those left out in the header", () => {
     const generated = generateFilter({
       base: scroll,
-      theme: darkFantasy,
       profile: withItems,
       date,
       table,
@@ -362,7 +345,6 @@ describe("generateFilter, with the player's items", () => {
     });
     const generated = generateFilter({
       base: scroll,
-      theme: darkFantasy,
       profile: { ...DEFAULT_PROFILE, items: stored },
       date,
       table: bases,
@@ -383,7 +365,6 @@ describe("generateFilter, with the player's items", () => {
     expect(() =>
       generateFilter({
         base: scroll,
-        theme: darkFantasy,
         profile: withItems,
         date,
         table: undefined,
@@ -392,7 +373,6 @@ describe("generateFilter, with the player's items", () => {
     expect(
       generateFilter({
         base: scroll,
-        theme: darkFantasy,
         profile,
         date,
         table: undefined,
@@ -415,7 +395,6 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
   it("adds the gear to hide and the rares of the build in front of NeverSink's block", () => {
     const { text, leftOut } = generateFilter({
       base,
-      theme: darkFantasy,
       profile: { ...profile, weapons: ["bow"], defences: ["evasion"] },
       date,
       table: undefined,
@@ -520,7 +499,6 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
     ].join("\n");
     const { text, leftOut } = generateFilter({
       base: `${tier}\n${base}`,
-      theme: darkFantasy,
       profile: { ...profile, weapons: ["bow", "quiver"] },
       date,
       table: undefined,
@@ -573,7 +551,6 @@ describe("generateFilter, given a tree that doesn't read back", () => {
     expect(() =>
       broken.generateFilter({
         base: "# NeverSink's header\n",
-        theme: darkFantasy,
         profile,
         date,
         table: undefined,
@@ -622,8 +599,7 @@ describe("the lines of a generated file", () => {
       EVERY_RULE.map((answers) => {
         const { text, leftOut, itemsLeftOut } = generateFilter({
           base,
-          theme,
-          profile: answers,
+          profile: { ...answers, theme: theme.id },
           date,
           table,
         });
@@ -692,10 +668,12 @@ describe.each(Object.keys(version.files))("%s", (name) => {
   const baseLines = base.split("\n");
 
   describe.each(THEMES)("with the theme $id", (theme) => {
+    /** The suggested answers and the build, in this theme. */
+    const suggested: Profile = { ...profile, theme: theme.id };
+    const build: Profile = { ...BUILD, theme: theme.id };
     const { text, leftOut } = generateFilter({
       base,
-      theme,
-      profile,
+      profile: suggested,
       date,
       table: undefined,
     });
@@ -731,8 +709,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     it.each(SCROLLS)("writes the scrolls as asked: %s", (scrolls) => {
       const asked = generateFilter({
         base,
-        theme,
-        profile: { ...profile, scrolls },
+        profile: { ...suggested, scrolls },
         date,
         table: undefined,
       });
@@ -741,7 +718,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       expect(file.header).toEqual(
         headerLines({
           theme,
-          profile: { ...profile, scrolls },
+          profile: { ...suggested, scrolls },
           rules: { ...NO_RULE, scrolls },
         }),
       );
@@ -778,8 +755,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     describe("and the rules of a build", () => {
       const built = generateFilter({
         base,
-        theme,
-        profile: BUILD,
+        profile: build,
         date,
         table: undefined,
       });
@@ -800,7 +776,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         expect(split(built.text).header).toEqual(
           headerLines({
             theme,
-            profile: BUILD,
+            profile: build,
             rules: {
               ...NO_RULE,
               highlight: rareGear > 0,
@@ -834,7 +810,6 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       });
 
       it("draws Filtersmith's blocks in the rare of the build of this theme", () => {
-        // `BUILD` names dark fantasy as its theme: the theme the generator is given decides.
         const row = theme.rows.buildRare;
         const expected = [
           `\tSetBackgroundColor ${rgb(row.background)}`,

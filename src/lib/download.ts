@@ -8,14 +8,14 @@
 import { loadBaseFile } from "./base-files";
 import { generateFilter, type GeneratedFilter } from "./generate";
 import { loadBaseTable, type BaseTable } from "./items/bases";
-import { themeOf, type Profile } from "./profile/profile";
-import type { Severity } from "./profile/severity";
+import type { Profile } from "./profile/profile";
 import {
   fileNameOf,
   PACK_ARCHIVE,
   packOf,
   type PackFile,
 } from "./profile/stages";
+import type { Severity } from "./severity";
 import { zip, type ZipEntry } from "./zip";
 
 /** The two downloads of the page: the pack, or the filter of the stage alone. */
@@ -100,11 +100,10 @@ export async function buildFilters(
     return { status: "not-loaded", cause };
   }
   try {
-    const theme = themeOf(profile);
     const filters: GeneratedFilter[] = [];
     for (const base of bases) {
       await breathe();
-      filters.push(generateFilter({ base, theme, profile, date, table }));
+      filters.push(generateFilter({ base, profile, date, table }));
     }
     return {
       status: "built",

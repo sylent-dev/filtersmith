@@ -1,5 +1,5 @@
-// What the types can't hold of the texts of the island: the names of the themes, whose `id` is a
-// plain text, and the names in braces, which only throw once the page replaces them.
+// What the types can't hold of the texts of the island: a name no theme has, the order of the
+// names, and the names in braces, which only throw once the page replaces them.
 import { describe, expect, it } from "vitest";
 import { THEMES } from "../lib/themes/themes";
 import home from "./home.json";

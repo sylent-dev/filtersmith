@@ -11,16 +11,17 @@ import type { PastedItem } from "../items/pasted";
 import {
   DEFENCES,
   showsCraftBases,
+  themeOf,
   WEAPONS,
   type Defence,
   type Profile,
 } from "../profile/profile";
-import { notchesBetween, type Severity } from "../profile/severity";
 import { lootLevelOf, STAGES, type StageId } from "../profile/stages";
 import { ITEM_SIZE, RARITY_CONDITION } from "../rules/items";
 import { DISCREET_SCROLL_SIZE, SCROLL } from "../rules/scrolls";
+import { notchesBetween, type Severity } from "../severity";
 import type { Row } from "../themes/rows";
-import type { GearRarity, Hex, Theme } from "../themes/theme";
+import type { GearRarity, Hex } from "../themes/theme";
 import {
   BEST_ARMOUR,
   BEST_HELMET,
@@ -190,8 +191,9 @@ export const GEM_LEVELS: Readonly<Record<StageId, number>> = {
 const ANY_DEFENCE: Defence = "armour";
 const ANY_WEAPON = "bow";
 
-/** The preview of the filter of the stage where the player plays. */
-export function previewOf(profile: Profile, theme: Theme): Preview {
+/** The preview of the filter of the stage where the player plays, in the theme they chose. */
+export function previewOf(profile: Profile): Preview {
+  const theme = themeOf(profile);
   const level = lootLevelOf(profile.stage, profile.lootShift);
   const rank = STAGES.findIndex(({ id }) => id === profile.stage);
   const { place } = STAGES[rank]!;

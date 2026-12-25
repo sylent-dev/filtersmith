@@ -5,9 +5,9 @@
 // The suggested answers add no rule that hides an item: what the profile hides is always
 // something the player asked for.
 import { readItems, type PastedItem } from "../items/pasted";
-import type { Theme } from "../themes/theme";
+import { MAX_SHIFT, notchesBetween } from "../severity";
+import { THEME_IDS, type Theme, type ThemeId } from "../themes/theme";
 import { DEFAULT_THEME, THEMES } from "../themes/themes";
-import { MAX_SHIFT, notchesBetween } from "./severity";
 import { DEFAULT_STAGE, lootLevelOf, STAGES, type StageId } from "./stages";
 
 /** The 10 classes of question 2: the 8 of the early access, then the 2 that came with the 1.0. */
@@ -97,11 +97,8 @@ export interface Profile {
    * file of the pack (stages.ts), and stays when the player changes their stage.
    */
   readonly lootShift: number;
-  /**
-   * Question 9: the `id` of one of `THEMES`. A text, where the other answers are closed lists:
-   * a theme declares its `id` as a text (themes/theme.ts), and `readProfile` keeps a known one.
-   */
-  readonly theme: string;
+  /** Question 9: the name of the theme, which `themeOf` gives. */
+  readonly theme: ThemeId;
   /**
    * Your items, the optional group after the questions (specs.md, Your items): the items the
    * player pasted, in the order they were added, at most `MAX_ITEMS`, each one once.
@@ -128,10 +125,11 @@ export const DEFAULT_PROFILE: Profile = Object.freeze({
 
 /**
  * Whether the bases worth crafting on stay shown: when the player crafts, and always in SSF,
- * where everything they use comes from their own drops (specs.md, Trade or SSF).
+ * where everything they use comes from their own drops (specs.md, Trade or SSF). Hidden for a
+ * « No » in trade alone: an answer the questionnaire doesn't have hides nothing.
  */
 export function showsCraftBases(profile: Profile): boolean {
-  return profile.economy === "ssf" || profile.craft;
+  return profile.economy !== "trade" || profile.craft !== false;
 }
 
 /**
@@ -188,7 +186,7 @@ export function readProfile(value: unknown): Profile {
     lootShift: isShift(stored.lootShift)
       ? stored.lootShift + 0
       : DEFAULT_PROFILE.lootShift,
-    theme: oneOf(themeIds(), stored.theme) ?? DEFAULT_PROFILE.theme,
+    theme: oneOf(THEME_IDS, stored.theme) ?? DEFAULT_PROFILE.theme,
     items: readItems(stored.items),
   };
 }
@@ -216,10 +214,6 @@ export function themeOf(profile: Pick<Profile, "theme">): Theme {
 
 function stageIds(): readonly StageId[] {
   return STAGES.map((stage) => stage.id);
-}
-
-function themeIds(): readonly string[] {
-  return THEMES.map((theme) => theme.id);
 }
 
 /** What may hold answers: a list is one too, and holds none under their names. */

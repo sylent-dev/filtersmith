@@ -1,5 +1,7 @@
 // The profile: its suggested answers, and a profile read back from what a browser stored.
 import { describe, expect, it } from "vitest";
+import type { ThemeId } from "../themes/theme";
+import { THEMES } from "../themes/themes";
 import {
   CLASSES,
   DEFAULT_PROFILE,
@@ -12,8 +14,10 @@ import {
   readProfile,
   SCROLLS,
   showsCraftBases,
+  themeOf,
   WEAPONS,
   withAnswer,
+  type Economy,
   type Profile,
 } from "./profile";
 import { STAGES } from "./stages";
@@ -271,6 +275,29 @@ describe("showsCraftBases", () => {
     expect(showsCraftBases(ssf)).toBe(true);
     expect(showsCraftBases({ ...ssf, craft: true })).toBe(true);
     expect(readProfile(JSON.parse(JSON.stringify(ssf))).craft).toBe(false);
+  });
+
+  it("is true for an answer the questionnaire doesn't have: nothing is hidden in doubt", () => {
+    const solo = "solo" as Economy;
+    expect(showsCraftBases({ ...FILLED, economy: solo, craft: false })).toBe(
+      true,
+    );
+    const unsaid = undefined as unknown as boolean;
+    expect(
+      showsCraftBases({ ...FILLED, economy: "trade", craft: unsaid }),
+    ).toBe(true);
+  });
+});
+
+describe("the theme of a profile", () => {
+  it.each(THEMES)("is the one it names: $id", (theme) => {
+    expect(themeOf({ theme: theme.id })).toBe(theme);
+  });
+
+  it("is the suggested one for a name no theme has", () => {
+    expect(themeOf({ theme: "none" as ThemeId }).id).toBe(
+      DEFAULT_PROFILE.theme,
+    );
   });
 });
 

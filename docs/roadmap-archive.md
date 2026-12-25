@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 11c. Checks
+
+Pull request [#48](https://github.com/sylent-dev/filtersmith/pull/48), merged on 2026-12-25 (model: Opus 5.6; build; 1 pull request expected, 1 opened).
+
+- What a mistake in the build could break without a word, held by a check (`scripts/check-urls.mjs`): the language, the title, the description, the canonical link and the Open Graph tags of every page; only the preview, the not-found page and the redirects hidden from the search engines.
+- A build without its fonts fails, the one of the deployment included (`scripts/built-fonts.mjs`), and `scripts/check-overflow.mjs` fails on a font no page draws.
+- The order of the drops of the preview held by a test; the linters out of `inputs/` and `outputs/`; the address and the cause of an error of the network named by the update scripts; the workflows stopped after 15 minutes.
+- About 30 broken versions tried one at a time, all caught.
+
 ## 11b. NeverSink 1.0.3
 
 Pull request [#47](https://github.com/sylent-dev/filtersmith/pull/47), merged on 2026-12-25 (model: Opus 5.6, code review on Fable 5.2; build; 1 pull request expected, 1 opened).

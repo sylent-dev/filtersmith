@@ -606,8 +606,7 @@ const blockText = (block: Block | undefined): string =>
 function generated(base: string, profile: Profile, theme: Theme): FilterFile {
   const { text, leftOut, itemsLeftOut } = generateFilter({
     base,
-    theme,
-    profile,
+    profile: { ...profile, theme: theme.id },
     date: new Date(2026, 11, 23, 12),
     table,
   });

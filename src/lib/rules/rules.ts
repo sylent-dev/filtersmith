@@ -7,7 +7,12 @@
 // changes.
 import { listNamesRead } from "../parser/names";
 import type { FilterFile } from "../parser/syntax";
-import { DEFENCES, ECONOMIES, WEAPONS, type Profile } from "../profile/profile";
+import {
+  DEFENCES,
+  showsCraftBases,
+  WEAPONS,
+  type Profile,
+} from "../profile/profile";
 import type { Theme } from "../themes/theme";
 import { hideCraftBases } from "./craft";
 import { ARMOUR_CLASSES, weaponClassesOf } from "./gear";
@@ -54,10 +59,7 @@ export function applyRules(
     defences.length > 0
       ? DEFENCES.filter((defence) => !defences.includes(defence))
       : [];
-  // Trade or SSF: an answer the questionnaire doesn't have is neither, and no rule reads it. The
-  // craft bases are hidden only in trade, when the player said « No »: SSF holds them shown.
-  const economy = ECONOMIES.find((one) => one === profile.economy);
-  const hidesCraft = economy === "trade" && profile.craft === false;
+  const isSsf = profile.economy === "ssf";
   const weapons = checkClasses(weaponClassesOf(ticked), names);
   const unused = checkClasses(weaponClassesOf(unticked), names);
   const armour = checkClasses(defences.length > 0 ? ARMOUR_CLASSES : [], names);
@@ -68,7 +70,7 @@ export function applyRules(
     armourClasses: armour.known,
     defences: unusedDefences,
   });
-  const crafted = hidesCraft ? hideCraftBases(hidden) : hidden;
+  const crafted = showsCraftBases(profile) ? hidden : hideCraftBases(hidden);
   const build = {
     weaponClasses: weapons.known,
     armourClasses: armour.known,
@@ -77,14 +79,12 @@ export function applyRules(
   const highlighted = highlightBuild(crafted, build, theme.rows.buildRare);
   // SSF: the rares of the build its level hides, after the highlight, so that each copy stands
   // right before its tier; then the shards.
-  const rares =
-    economy === "ssf"
-      ? showBuildRares(highlighted, build, theme.rows.buildRare)
-      : highlighted;
-  const shards =
-    economy === "ssf"
-      ? showShards(rares, theme, names)
-      : { file: rares, leftOut: [] };
+  const rares = isSsf
+    ? showBuildRares(highlighted, build, theme.rows.buildRare)
+    : highlighted;
+  const shards = isSsf
+    ? showShards(rares, theme, names)
+    : { file: rares, leftOut: [] };
   const scrolls = showScrolls(
     shards.file,
     profile.scrolls,

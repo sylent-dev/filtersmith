@@ -9,6 +9,7 @@ import { ROWS } from "./rows";
 import {
   colourOf,
   LASTING_BEAM,
+  THEME_IDS,
   themedBeam,
   themedFontSize,
   type Hex,
@@ -94,6 +95,10 @@ describe("the themes", () => {
       "grimoire",
     ]);
     expect(DEFAULT_THEME).toBe(darkFantasy);
+  });
+
+  it("are one for each name an answer may hold", () => {
+    expect(THEMES.map((theme) => theme.id)).toEqual(THEME_IDS);
   });
 
   it.each(THEMES)("$id holds the colours of the specifications", (theme) => {

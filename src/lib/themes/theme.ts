@@ -19,9 +19,18 @@ export interface RowColours {
 /** The rarities of a piece of gear the themes have a text colour for; a unique has its own row. */
 export type GearRarity = Exclude<Rarity, "Unique">;
 
+/** The names of the themes, in the order the questionnaire shows them (themes.ts, `THEMES`). */
+export const THEME_IDS = [
+  "dark-fantasy",
+  "ink-and-vellum",
+  "grimoire",
+] as const;
+
+/** The name of a theme in the code and in the answers of the player. */
+export type ThemeId = (typeof THEME_IDS)[number];
+
 export interface Theme {
-  /** The name of the theme in the code and in the answers of the player: `dark-fantasy`. */
-  readonly id: string;
+  readonly id: ThemeId;
   readonly rows: Readonly<Record<Row, RowColours>>;
   /**
    * The text of the row `gear` by the rarity of the item, in muted tones: a block of that row

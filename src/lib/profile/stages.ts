@@ -7,7 +7,7 @@
 // Two words, one a layer: a « severity » names a file of NeverSink (`Severity`, `baseFileOf`,
 // `PackFile.severity`); a « loot level » is what the player sets with the slider, the severity
 // of the file of a stage (`suggestedLootLevel`, `lootLevelOf`, `Profile.lootShift`).
-import { notchesBetween, shiftSeverity, type Severity } from "./severity";
+import { notchesBetween, shiftSeverity, type Severity } from "../severity";
 
 /** The first choice of question 1. */
 export type Place = "campaign" | "maps";

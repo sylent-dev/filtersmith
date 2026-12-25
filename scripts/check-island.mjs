@@ -1056,7 +1056,7 @@ describe("the download", () => {
     withVite(async (vite) => {
       const load = (path) => vite.ssrLoadModule(`/src/lib/${path}.ts`);
       const { generateFilter } = await load("generate");
-      const { readProfile, themeOf } = await load("profile/profile");
+      const { readProfile } = await load("profile/profile");
       const { loadBaseTable } = await load("items/bases");
       const profile = readProfile(answers);
       const table = await loadBaseTable();
@@ -1067,7 +1067,6 @@ describe("the download", () => {
         );
         const { text } = generateFilter({
           base: await readFile(base, "utf8"),
-          theme: themeOf(profile),
           profile,
           date: NOW,
           table,

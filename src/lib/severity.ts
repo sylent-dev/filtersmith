@@ -1,6 +1,9 @@
 // NeverSink's seven severities, which the site calls loot levels: one file of the base each
 // (specs.md, The 7 severities; The loot levels). Their names and what each hides are texts of
-// the site (src/i18n/), not of the logic.
+// the site (src/content/home.json), not of the logic.
+//
+// This file imports nothing: `scripts/update-neversink.ts` reads it with Node.js alone, which
+// doesn't find a module of src/lib/ by a name with no extension.
 
 /** The seven severities, from the one that shows the most to the one that shows the least. */
 export const SEVERITIES = [
