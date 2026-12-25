@@ -47,7 +47,10 @@
   /** How many files they downloaded in this visit. */
   let downloads = $state(0);
 
-  /** The names of the bases, loaded for the player who has items or pastes one. */
+  /**
+   * The names of the bases, loaded for the player who has items or pastes one. Whoever needs them
+   * loads them here, the downloads too: the page then says of an item what its filters do with it.
+   */
   let table = $state.raw<BaseTable>();
   const loadTable = () => loadBaseTable().then((loaded) => (table = loaded));
 
@@ -139,6 +142,7 @@
     {report}
     {profile}
     {ready}
+    {loadTable}
     ondownload={(choice) => {
       downloaded = choice;
       downloads += 1;
@@ -154,6 +158,7 @@
   {downloaded}
   {downloads}
   {ready}
+  {loadTable}
 />
 
 <style>

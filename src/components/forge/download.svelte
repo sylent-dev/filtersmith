@@ -14,6 +14,7 @@
   } from "../../lib/download";
   import { stepsOf } from "../../lib/install";
   import { leftOutLines } from "../../lib/left-out";
+  import type { BaseTable } from "../../lib/items/bases";
   import type { Profile } from "../../lib/profile/profile";
   import { PACK_ARCHIVE, STAGES } from "../../lib/profile/stages";
   import { fill } from "../../lib/text";
@@ -28,11 +29,14 @@
     profile: Profile;
     /** Whether the island runs: before, a click would be lost. */
     ready: boolean;
+    /** Loads the table of the bases, which the preview then reads too. */
+    loadTable: () => Promise<BaseTable>;
     /** Called once a file is given to the browser. */
     ondownload: (choice: Choice) => void;
   }
 
-  const { texts, report, profile, ready, ondownload }: Props = $props();
+  const { texts, report, profile, ready, loadTable, ondownload }: Props =
+    $props();
 
   /** What the last click gave, and the answers it stands for: it is gone once one changes. */
   type Outcome = { readonly answers: Profile; readonly choice: Choice } & (
@@ -70,7 +74,7 @@
     building = true;
     const build = await buildForAnswers(
       () => profile,
-      (asked) => buildDownload(choice, asked, new Date()),
+      (asked) => buildDownload(choice, asked, new Date(), { table: loadTable }),
     );
     building = false;
     if (build.status === "built") {

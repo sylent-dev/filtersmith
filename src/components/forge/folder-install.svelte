@@ -7,6 +7,7 @@
   import { onMount } from "svelte";
   import { buildFilters, buildForAnswers } from "../../lib/download";
   import { isGameFolder, writeFilters } from "../../lib/game-folder";
+  import type { BaseTable } from "../../lib/items/bases";
   import type { Profile } from "../../lib/profile/profile";
   import { piecesOf } from "../../lib/text";
   import { countEvent } from "../../scripts/count-event";
@@ -27,9 +28,12 @@
     failures: Pick<ForgeTexts["download"], "notLoaded" | "notBuilt">;
     report: ReportLink;
     profile: Profile;
+    /** Loads the table of the bases, which the preview and the list then read too. */
+    loadTable: () => Promise<BaseTable>;
   }
 
-  const { texts, building, failures, report, profile }: Props = $props();
+  const { texts, building, failures, report, profile, loadTable }: Props =
+    $props();
 
   type Status =
     "installed" | "wrong" | "not-written" | "not-loaded" | "not-built";
@@ -84,7 +88,8 @@
       isBuilding = true;
       const build = await buildForAnswers(
         () => profile,
-        (answers) => buildFilters("pack", answers, new Date()),
+        (answers) =>
+          buildFilters("pack", answers, new Date(), { table: loadTable }),
       );
       if (build.status !== "built") {
         console.error(build.cause);

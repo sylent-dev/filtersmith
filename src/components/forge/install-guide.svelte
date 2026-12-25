@@ -16,6 +16,7 @@
     systemOf,
     type System,
   } from "../../lib/install";
+  import type { BaseTable } from "../../lib/items/bases";
   import type { Profile } from "../../lib/profile/profile";
   import { filterNameOf, PACK_ARCHIVE } from "../../lib/profile/stages";
   import { fill, piecesOf } from "../../lib/text";
@@ -40,6 +41,8 @@
     downloads: number;
     /** Whether the island runs: before, nothing would be copied. */
     ready: boolean;
+    /** Loads the table of the bases, for the button that installs the filters. */
+    loadTable: () => Promise<BaseTable>;
   }
 
   const {
@@ -50,6 +53,7 @@
     downloaded,
     downloads,
     ready,
+    loadTable,
   }: Props = $props();
 
   /** The system ticked in the HTML of the build, before the script runs. */
@@ -178,6 +182,7 @@
           failures={download}
           {report}
           {profile}
+          {loadTable}
         />
       </li>
       <li>
