@@ -170,7 +170,7 @@ Two values are outside the scale, tuned by eye by the owner on 2026-12-23: the t
 ## Layout and shapes
 
 - **The header** is 56 px high (`--height-header`), under the donation line, 37 px (`--height-donation`).
-- **The content** is 1120 px wide at most (`--width-content`): on a computer, the questions on 660 px (`--width-questions`) and the preview beside them. The legal notice is one column of 720 px (`--width-notice`), a line of text 68 characters at most (`--width-text`).
+- **The content** is 1120 px wide at most (`--width-content`): on a computer, the questions on 660 px (`--width-questions`) and the preview beside them. The legal notice is one column of 720 px (`--width-notice`), a line of text 68 characters at most (`--width-text`). In the install guide, a line is 56 characters at most (`--width-step`), and what is copied there, a path or the prompt, 540 px (`--width-copy`).
 - **Two breakpoints**, written as numbers in the media queries: from **640 px**, more cards on a line and the weapons at their full width; from **1000 px**, the two columns and the sizes of a computer. Under 350 px, three weapons on a line instead of four, so that « Quarterstaff » holds. On a computer screen of 800 px high or less, the preview tightens, so that it stays whole with the download.
 - **Every corner is square**: no radius, but for the dots of the Discord message. The headings of the footer and the labels of the logo are cut at the same angle.
 - **No shadow** to lift a surface: a line, or a black a little lighter. A black shadow only behind a text over an image or over the honeycomb.
@@ -181,14 +181,14 @@ Every state is on [the mock-up](mockups/home.html). The keyboard focus is the sa
 
 | Component | At rest | Under the pointer | Chosen or active | Off |
 |---|---|---|---|---|
-| Download (`--height-action`, 54 px; 46 px on a laptop) | Full cream | White, with a halo | | 55 %, while the files are built |
+| Download (`--height-action`, 54 px; 46 px on a laptop) | Full cream | White, with a halo | | 55 % (`--opacity-busy`), while the files are built |
 | Button (`--height-button`, 46 px) | A line of `--color-line` | A cream line draws itself around it | | |
-| Small button, « Reset to defaults » (`--height-choice`, 44 px) | A line of `--color-line` | A white line | | |
+| Small button (`--height-choice`, 44 px): « Reset to defaults », and « Install in my game folder », in cream | A line of `--color-line`, or cream | A white line | | 55 %, while the files are built |
 | Answer in words (`--height-choice`, 44 px) | A line of `--color-line` | A white line | Full cream, in bold | 45 % |
 | Card with an image | A line of `--color-border`, the name on a band of 35 px | A white line, the image grows by 6 % | A cream line and its halo, the name in bold on cream; the images not chosen step back | |
 | Slider of the loot level | A thread, seven marks, a bar of 3 × 23 px in a zone of 40 px | A halo | The bar grows while it is held | |
 | Field of the items | A dashed line of `--color-text-faint` | | The name of the item in cream, for a moment | 50 %, at 20 items |
-| Link | Cream, 600, never underlined | White | | |
+| Link, and a button that reads as one (44 px): « Remove », « Read it all », « Only the filter… », « Back to… » | Cream, 600, never underlined | White | | |
 | Path to copy | A line of `--color-border` | A cream line | « Copied », for a moment | |
 | Discord message (51 px) | A line of `--color-border`, on `--color-surface` | A line of `--color-accent-deep` | | |
 | Message | A surface with a cream line of 2 px on its left | | | |
