@@ -167,11 +167,6 @@
     color: var(--color-accent);
   }
 
-  button[aria-disabled="true"] {
-    opacity: var(--opacity-busy);
-    cursor: progress;
-  }
-
   .said:not(:empty),
   .only {
     margin-top: var(--space-3);

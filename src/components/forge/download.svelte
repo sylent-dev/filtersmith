@@ -181,7 +181,6 @@
     background: var(--color-accent);
     color: var(--color-on-accent);
     font: 800 var(--size-action) / var(--line-tight) var(--font-text);
-    cursor: pointer;
     transition:
       background var(--time-hover),
       box-shadow var(--time-hover);
@@ -193,17 +192,10 @@
 
   /* Under a mouse alone: a finger would leave the button white. */
   @media (hover: hover) {
-    .main:hover {
+    .main:not([aria-disabled="true"]):hover {
       background: var(--color-text);
       box-shadow: 0 0 28px var(--color-glow);
     }
-  }
-
-  .main[aria-disabled="true"] {
-    background: var(--color-accent);
-    box-shadow: none;
-    opacity: var(--opacity-busy);
-    cursor: progress;
   }
 
   .result {
@@ -248,12 +240,6 @@
   /* Its words, then the name of its file: one outline around both. */
   .one button {
     padding-inline: var(--space-2);
-  }
-
-  .one button[aria-disabled="true"] {
-    color: var(--color-accent);
-    opacity: var(--opacity-busy);
-    cursor: progress;
   }
 
   .one .file {

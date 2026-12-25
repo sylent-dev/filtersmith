@@ -177,7 +177,7 @@ Two values are outside the scale, tuned by eye by the owner on 2026-12-23: the t
 
 ## Components
 
-Every state is on [the mock-up](mockups/home.html). The keyboard focus is the same everywhere: a white line of 2 px, 3 px away.
+Every state is on [the mock-up](mockups/home.html). The keyboard focus is the same everywhere: a white line of 2 px, 3 px away. A button whose files are being built no longer answers the pointer (owner, 2026-12-25).
 
 | Component | At rest | Under the pointer | Chosen or active | Off |
 |---|---|---|---|---|

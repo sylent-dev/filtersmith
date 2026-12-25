@@ -351,7 +351,6 @@
     background: var(--color-background);
     color: var(--color-accent);
     text-align: left;
-    cursor: pointer;
     transition: border-color var(--time-hover);
   }
 

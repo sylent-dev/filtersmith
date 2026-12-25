@@ -117,7 +117,6 @@
     padding: var(--space-3);
     border: 0;
     background: none;
-    cursor: pointer;
   }
 
   .copy span {

@@ -103,6 +103,17 @@ a:focus-visible {
   margin-inline: auto;
 }
 
+button {
+  cursor: pointer;
+}
+
+/* A button while its files are built: `aria-disabled`, since `disabled` would take the keyboard off
+   it. It doesn't answer the pointer either. */
+button[aria-disabled="true"] {
+  opacity: var(--opacity-busy);
+  cursor: progress;
+}
+
 /* A button that reads as a link, with the room of a finger. A component sets its size and place. */
 .link-button {
   min-height: var(--height-choice);
@@ -111,11 +122,10 @@ a:focus-visible {
   background: none;
   color: var(--color-accent);
   font: 600 var(--size-small) / var(--line-heading) var(--font-text);
-  cursor: pointer;
   transition: color var(--time-hover);
 }
 
-.link-button:focus-visible {
+.link-button:not([aria-disabled="true"]):focus-visible {
   color: var(--color-text);
 }
 
@@ -127,16 +137,15 @@ a:focus-visible {
   background: var(--color-background);
   color: var(--color-text);
   font: 600 var(--size-answer) / var(--line-body) var(--font-text);
-  cursor: pointer;
   transition: border-color var(--time-hover);
 }
 
 @media (hover: hover) {
-  .link-button:hover {
+  .link-button:not([aria-disabled="true"]):hover {
     color: var(--color-text);
   }
 
-  .small-button:hover {
+  .small-button:not([aria-disabled="true"]):hover {
     border-color: var(--color-text);
   }
 }
