@@ -6,16 +6,28 @@
 //   falls back to its own page in English if it fails), and Astro's template /3xx.html is not
 //   published;
 // - the sitemap lists only pages that exist, no redirect;
-// - every page has the Open Graph tags of its own title and canonical link, and an image built
-//   in the site;
+// - every page has its language and a title, which no other page has but a redirect page; a page
+//   that isn't a redirect has a description, a canonical link to its own address on the domain of
+//   the site, and the Open Graph tags of these with an image built in the site;
+// - the search engines are kept out (noindex) of the not-found page, of the redirect pages and of
+//   every page of the preview, and of no other; robots.txt closes nothing, and gives the address
+//   of the sitemap;
 // - every page loads the visit counter, but on a build under a base, the preview.
-// Run after `npm run build`, or on a build under a base: `node scripts/check-urls.mjs <folder> <base>`.
+// Run after `npm run build`, or on a build under a base, at another address:
+// `node scripts/check-urls.mjs <folder> <base> <origin>`.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
+import project from "../package.json" with { type: "json" };
 import redirectPage from "../src/content/redirect.json" with { type: "json" };
 import urls from "../src/data/urls.json" with { type: "json" };
 
-const [dist = "dist", base = ""] = process.argv.slice(2);
+// The domain is read in package.json, not in astro.config.mjs, which writes it on its own: the two
+// must agree.
+const [dist = "dist", base = "", origin = new URL(project.homepage).origin] =
+  process.argv.slice(2);
+
+/** The language of every page, until the French ones (roadmap.md, step 14). */
+const LANGUAGE = "en-GB";
 
 /** The file that GitHub Pages serves for a URL path, as written by Astro. */
 const fileOf = (path) => join(dist, path, "index.html");
@@ -94,14 +106,52 @@ if (existsSync(join(dist, "3xx.html"))) {
 const meta = (html, property) =>
   html.match(new RegExp(`<meta property="${property}" content="([^"]*)"`))?.[1];
 
+/** The address of a built page: `legal-notice/index.html` → `<origin><base>/legal-notice/`. */
+const addressOf = (file) =>
+  `${origin}${base}/${file
+    .split(sep)
+    .join("/")
+    .replace(/index\.html$/, "")}`;
+
+/**
+ * Whether a page keeps the search engines out, or Google alone: `noindex` or `none` among the words
+ * of the tag, whatever the others.
+ */
+const isHiddenPage = (html) =>
+  /<meta name="(?:robots|googlebot)" content="(?:[^"]*,)?\s*(?:noindex|none)\b/i.test(
+    html,
+  );
+
 const redirectPages = new Set();
+/** The first page of each title. */
+const titles = new Map();
 const htmlFiles = readdirSync(dist, { recursive: true }).filter((file) =>
   file.endsWith(".html"),
 );
 for (const file of htmlFiles) {
   const html = readFileSync(join(dist, file), "utf8");
+  const lang = html.match(/<html lang="([^"]*)"/)?.[1];
+  if (lang !== LANGUAGE) {
+    errors.push(`${file}: lang ${lang}, instead of ${LANGUAGE}`);
+  }
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
+  if (!title?.trim()) errors.push(`${file}: no title`);
+  const isHidden = isHiddenPage(html);
+  if (isHidden !== (base !== "" || file === "404.html" || isRedirect(html))) {
+    errors.push(
+      isHidden
+        ? `${file}: noindex, which hides it from the search engines`
+        : `${file}: no noindex, so the search engines may list it`,
+    );
+  }
+  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
   if (isRedirect(html)) {
     redirectPages.add(file);
+    // The target itself is checked above.
+    const target = html.match(/url=([^"'\s>]+)/i)?.[1];
+    if (canonical !== `${origin}${target}`) {
+      errors.push(`${file}: canonical link ${canonical}, not its target`);
+    }
     if (!html.includes(redirectPage.text)) {
       errors.push(`${file}: a redirect page that isn't the one of 3xx.astro`);
     }
@@ -116,11 +166,26 @@ for (const file of htmlFiles) {
   ) {
     errors.push(`${file}: no visit counter, or without its hash`);
   }
-  const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
+  if (title && titles.has(title)) {
+    errors.push(`${file}: the same title as ${titles.get(title)}`);
+  } else {
+    titles.set(title, file);
+  }
   if (meta(html, "og:title") !== title) {
     errors.push(`${file}: og:title differs from the title`);
   }
-  const canonical = html.match(/<link rel="canonical" href="([^"]*)"/)?.[1];
+  const description = html.match(
+    /<meta name="description" content="([^"]*)"/,
+  )?.[1];
+  if (!description?.trim()) errors.push(`${file}: no description`);
+  if (meta(html, "og:description") !== description) {
+    errors.push(`${file}: og:description differs from the description`);
+  }
+  // The not-found page answers at any address: it has none of its own.
+  const address = file === "404.html" ? undefined : addressOf(file);
+  if (canonical !== address) {
+    errors.push(`${file}: canonical link ${canonical}, instead of ${address}`);
+  }
   if (meta(html, "og:url") !== canonical) {
     errors.push(`${file}: og:url differs from the canonical link`);
   }
@@ -149,8 +214,19 @@ for (const [, loc] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   }
 }
 
+const robots = readFileSync(join(dist, "robots.txt"), "utf8");
+if (/^Disallow:[ \t]*\S/im.test(robots)) {
+  errors.push("robots.txt: keeps the search engines out");
+}
+const sitemapLine = `Sitemap: ${origin}${base}/sitemap.xml`;
+if (!robots.split("\n").includes(sitemapLine)) {
+  errors.push(`robots.txt: no line « ${sitemapLine} »`);
+}
+
 if (errors.length > 0) {
-  console.error(`Addresses that don't resolve:\n- ${errors.join("\n- ")}`);
+  console.error(
+    `Wrong addresses or tags in ${dist}/:\n- ${errors.join("\n- ")}`,
+  );
   process.exit(1);
 }
 console.log(

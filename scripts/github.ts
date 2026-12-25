@@ -17,11 +17,29 @@ export class HttpError extends Error {
   }
 }
 
+/** Why a request got no answer: `fetch` says « fetch failed » and keeps the reason in its cause. */
+function reasonOf(error: unknown): string {
+  const { message, cause } = error as Error;
+  const { message: detail, code } = (cause ?? {}) as NodeJS.ErrnoException;
+  // The cause has no message of its own when several addresses of the host were tried.
+  return detail || code || message;
+}
+
+/** The answer of an address, read whole: a connection cut on the way fails here too. */
+async function request(url: string, accept?: string): Promise<Response> {
+  try {
+    const response = await fetch(url, {
+      headers: accept ? { ...HEADERS, Accept: accept } : HEADERS,
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    return new Response(await response.arrayBuffer(), response);
+  } catch (error) {
+    throw new Error(`${url}: no answer (${reasonOf(error)})`, { cause: error });
+  }
+}
+
 export async function get(url: string, accept?: string): Promise<Response> {
-  const response = await fetch(url, {
-    headers: accept ? { ...HEADERS, Accept: accept } : HEADERS,
-    signal: AbortSignal.timeout(TIMEOUT_MS),
-  });
+  const response = await request(url, accept);
   if (
     (response.status === 403 || response.status === 429) &&
     response.headers.get("x-ratelimit-remaining") === "0"

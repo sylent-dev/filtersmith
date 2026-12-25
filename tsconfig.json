@@ -5,5 +5,5 @@
     "erasableSyntaxOnly": true
   },
   "include": [".astro/types.d.ts", "**/*"],
-  "exclude": ["dist", "docs"]
+  "exclude": ["dist", "docs", "inputs", "outputs"]
 }

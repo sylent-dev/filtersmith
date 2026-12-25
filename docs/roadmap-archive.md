@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 11b. NeverSink 1.0.3
+
+Pull request [#47](https://github.com/sylent-dev/filtersmith/pull/47), merged on 2026-12-25 (model: Opus 5.6, code review on Fable 5.2; build; 1 pull request expected, 1 opened).
+
+- The base the site goes online with, NeverSink's 1.0.3 (chosen by the owner on 2026-12-24), so that the tests in the game are run on it: the same 547 blocks as 1.0.1a, 31 names more, none gone.
+- NeverSink turned off his blocks of the bases that sell, so « No » to the crafting hides a normal base of item level 82 like a magic one (accepted by the owner).
+- `update:bases` goes on with five bases at most the RePoE fork doesn't know, printed, instead of stopping; the new name of a base renamed by the patch waits for Exiled Exchange 2 (backlog).
+- The lines Filtersmith writes that NeverSink never turns on are held in one closed list, on the generated files; the tests follow a category turned off or empty; the filters of the owner written again.
+- Not tested: the new files in the game (steps 4e and 6c-4, by the owner).
+
 ## 11a. What the visitor sees
 
 Pull request [#41](https://github.com/sylent-dev/filtersmith/pull/41), merged on 2026-12-25 (model: Opus 5.6; build; 1 pull request expected, 1 opened).

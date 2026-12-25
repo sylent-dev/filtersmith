@@ -403,6 +403,30 @@ describe("the drops of the preview", () => {
     expect(stagesWith("craft")).toEqual(["maps-tier-15-up"]);
   });
 
+  // Written a second time here, from the mock-up: no answer moves a drop.
+  it("are drawn in the order of the mock-up", () => {
+    expect(
+      idsOf({
+        stage: "maps-tier-15-up",
+        weapons: ["bow"],
+        defences: ["evasion"],
+      }),
+    ).toEqual([
+      "major-currency",
+      "exceptional",
+      "useful-currency",
+      "build-weapon",
+      "build-armour",
+      "waystone",
+      "gem",
+      "ring",
+      "craft",
+      "shard",
+      "ordinary",
+      "scroll",
+    ]);
+  });
+
   it("each have an id of their own", () => {
     const ids = idsOf({
       stage: "maps-tier-15-up",
