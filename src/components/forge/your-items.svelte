@@ -209,6 +209,7 @@
               {#if note}<small>{note}</small>{/if}
             </span>
             <button
+              class="link-button"
               type="button"
               aria-label="{texts.remove} {name}"
               onclick={({ detail }) => remove(index, place, detail === 0)}
@@ -309,28 +310,12 @@
     font-size: var(--size-small);
   }
 
-  /* A link to the eye, with the room of a finger. */
   button {
     flex: none;
     align-self: stretch;
-    min-height: var(--height-choice);
-    padding: 0 var(--space-4);
-    border: 0;
-    background: none;
-    color: var(--color-accent);
-    font: 600 var(--size-answer) / var(--line-body) var(--font-text);
-    cursor: pointer;
-    transition: color var(--time-hover);
-  }
-
-  button:focus-visible {
-    color: var(--color-text);
-  }
-
-  @media (hover: hover) {
-    button:hover {
-      color: var(--color-text);
-    }
+    padding-inline: var(--space-4);
+    font-size: var(--size-answer);
+    line-height: var(--line-body);
   }
 
   @keyframes said {

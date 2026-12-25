@@ -131,7 +131,12 @@
   {@render line(texts.pick, { folder: texts.path })}
 {/if}
 <!-- Not `disabled`, which would take the keyboard off the button meanwhile. -->
-<button type="button" aria-disabled={busy} onclick={install}>
+<button
+  class="small-button"
+  type="button"
+  aria-disabled={busy}
+  onclick={install}
+>
   {isBuilding ? building : folder ? texts.update : texts.start}
 </button>
 <div class="said" aria-live="polite">
@@ -151,31 +156,19 @@
 
 <style>
   p {
-    max-width: 56ch;
+    max-width: var(--width-step);
     margin-top: var(--space-1);
     color: var(--color-text-weak);
   }
 
   button {
     margin-top: var(--space-3);
-    min-height: var(--height-choice);
-    padding-inline: var(--space-4);
-    border: 1px solid var(--color-accent);
-    background: var(--color-background);
+    border-color: var(--color-accent);
     color: var(--color-accent);
-    font: 600 var(--size-answer) / var(--line-body) var(--font-text);
-    cursor: pointer;
-    transition: border-color var(--time-hover);
-  }
-
-  @media (hover: hover) {
-    button:hover {
-      border-color: var(--color-text);
-    }
   }
 
   button[aria-disabled="true"] {
-    opacity: 0.55;
+    opacity: var(--opacity-busy);
     cursor: progress;
   }
 

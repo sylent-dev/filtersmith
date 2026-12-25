@@ -140,7 +140,7 @@
   {/if}
   {#if slider.changed}
     <p>{texts.allMove}</p>
-    <button type="button" onclick={backToSuggestion}>
+    <button class="link-button" type="button" onclick={backToSuggestion}>
       {fill(texts.back, { level: texts.levels[suggested].name })}
     </button>
   {/if}
@@ -316,23 +316,7 @@
     --around: 14px;
 
     margin-block: calc(var(--space-2) - var(--around)) calc(-1 * var(--around));
-    padding: var(--around) 0;
-    border: 0;
-    background: none;
-    color: var(--color-accent);
-    font: 600 var(--size-small) / var(--line-heading) var(--font-text);
-    cursor: pointer;
-    transition: color var(--time-hover);
-  }
-
-  .card button:focus-visible {
-    color: var(--color-text);
-  }
-
-  @media (hover: hover) {
-    .card button:hover {
-      color: var(--color-text);
-    }
+    padding-block: var(--around);
   }
 
   /* The high contrast of the system takes the grounds away, and they draw the whole slider. */

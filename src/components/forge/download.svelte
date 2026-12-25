@@ -137,6 +137,7 @@
 </div>
 <p class="one" inert={!ready}>
   <button
+    class="link-button"
     type="button"
     aria-disabled={building}
     onclick={() => download("stage")}
@@ -201,7 +202,7 @@
   .main[aria-disabled="true"] {
     background: var(--color-accent);
     box-shadow: none;
-    opacity: 0.55;
+    opacity: var(--opacity-busy);
     cursor: progress;
   }
 
@@ -244,31 +245,14 @@
     text-align: center;
   }
 
-  /* Its words, then the name of its file: the room of a finger, and one outline around both. */
+  /* Its words, then the name of its file: one outline around both. */
   .one button {
-    min-height: var(--height-choice);
-    padding: 0 var(--space-2);
-    border: 0;
-    background: none;
-    color: var(--color-accent);
-    font: 600 var(--size-small) / var(--line-heading) var(--font-text);
-    cursor: pointer;
-    transition: color var(--time-hover);
-  }
-
-  .one button:focus-visible {
-    color: var(--color-text);
-  }
-
-  @media (hover: hover) {
-    .one button:hover {
-      color: var(--color-text);
-    }
+    padding-inline: var(--space-2);
   }
 
   .one button[aria-disabled="true"] {
     color: var(--color-accent);
-    opacity: 0.55;
+    opacity: var(--opacity-busy);
     cursor: progress;
   }
 

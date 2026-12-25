@@ -30,6 +30,7 @@
   {#each answers as answer (answer)}
     <label>
       <input
+        class="covering-field"
         {type}
         {name}
         value={answer}
@@ -54,17 +55,6 @@
   label {
     position: relative;
     cursor: pointer;
-  }
-
-  /* As large as what is drawn, so that the browser shows it whole when the focus comes. */
-  input {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    margin: 0;
-    opacity: 0;
-    cursor: inherit;
   }
 
   span {

@@ -296,7 +296,7 @@
   }
 
   li p {
-    max-width: 56ch;
+    max-width: var(--width-step);
     margin-top: var(--space-1);
     color: var(--color-text-weak);
   }
@@ -344,7 +344,7 @@
     display: flex;
     align-items: stretch;
     width: 100%;
-    max-width: 540px;
+    max-width: var(--width-copy);
     margin-top: var(--space-3);
     padding: 0;
     border: 1px solid var(--color-border);

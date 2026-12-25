@@ -122,7 +122,9 @@
     {loadTable}
     onitems={(items) => answer({ items })}
   />
-  <button class="reset" type="button" onclick={reset}>{texts.reset}</button>
+  <button class="small-button reset" type="button" onclick={reset}>
+    {texts.reset}
+  </button>
   <!-- A new text each time: a screen reader says nothing of the same one written again. -->
   <p class="visually-hidden" role="status">
     {#key resets}{wasReset ? texts.resetDone : ""}{/key}
@@ -165,20 +167,6 @@
   .reset {
     display: block;
     margin-top: var(--space-8);
-    min-height: var(--height-choice);
-    padding-inline: var(--space-4);
-    border: 1px solid var(--color-line);
-    background: var(--color-background);
-    color: var(--color-text);
-    font: 600 var(--size-answer) / var(--line-body) var(--font-text);
-    cursor: pointer;
-    transition: border-color var(--time-hover);
-  }
-
-  @media (hover: hover) {
-    .reset:hover {
-      border-color: var(--color-text);
-    }
   }
 
   /* On a phone, the preview and the button are parts of the page: the button is held at the foot of
