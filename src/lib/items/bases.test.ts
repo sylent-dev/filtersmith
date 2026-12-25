@@ -97,6 +97,7 @@ describe("the table of the bases", () => {
     const loaded = await loadBaseTable();
     expect(loaded.en.size).toBe(table.en.size);
     expect(loaded.fr.size).toBe(table.fr.size);
+    expect(await loadBaseTable()).toBe(loaded);
   });
 });
 

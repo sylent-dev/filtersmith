@@ -1,8 +1,9 @@
 // The lookups a pasted item needs in the table of the bases (specs.md, Your items): the English
 // base of a name in the language of the client, the base inside the name of a magic item, the
-// base a runeforged item is made from. The table is loaded only when the player pastes an item
-// (`loadBaseTable`), never with the page.
+// base a runeforged item is made from. The table is loaded only for a player who has items or goes
+// to paste one (`loadBaseTable`), never with the page.
 
+import { loadOnce } from "../load-once";
 import type { BaseKind, BaseTableData } from "./table";
 
 /** The languages of the clients read (decided by the owner on 2026-12-22). */
@@ -76,15 +77,16 @@ export function readBaseTable(data: BaseTableData): BaseTable {
 
 /**
  * The table, loaded on demand: Vite writes `bases.json` as a script of its own, fetched the first
- * time this is called (about 150 KB, 30 KB compressed).
+ * time this is called (about 150 KB, 30 KB compressed). One table for the whole page: the field,
+ * the preview and the download read the same.
  */
-export async function loadBaseTable(): Promise<BaseTable> {
+export const loadBaseTable = loadOnce(async (): Promise<BaseTable> => {
   // TypeScript reads the rows of the JSON as arrays, not as the tuples `BaseRow` names: the file
   // is written by `npm run update:bases` alone, and its tests read it as the table.
   const data = (await import("./exiled-exchange-2/bases.json"))
     .default as unknown as BaseTableData;
   return readBaseTable(data);
-}
+});
 
 /**
  * The bases of a whole name in the language: none for a name the table doesn't know; two for the

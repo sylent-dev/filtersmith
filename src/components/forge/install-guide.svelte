@@ -17,7 +17,7 @@
     type System,
   } from "../../lib/install";
   import type { Profile } from "../../lib/profile/profile";
-  import { fileNameOf, PACK_ARCHIVE } from "../../lib/profile/stages";
+  import { filterNameOf, PACK_ARCHIVE } from "../../lib/profile/stages";
   import { fill, piecesOf } from "../../lib/text";
   import { copyText } from "../../scripts/copy-text";
   import { canPickFolder } from "../../scripts/pick-folder";
@@ -79,7 +79,7 @@
   const names = $derived({
     archive: PACK_ARCHIVE,
     menu: texts.menu,
-    file: fileNameOf(profile.stage).replace(/\.filter$/, ""),
+    file: filterNameOf(profile.stage),
   });
 
   /** Whether the browser can write the filters in the folder of the game: known in the page. */

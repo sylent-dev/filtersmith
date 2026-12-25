@@ -19,7 +19,12 @@
     type Profile,
     type Weapon,
   } from "../../lib/profile/profile";
-  import { STAGES, type Place, type StageId } from "../../lib/profile/stages";
+  import {
+    placeOf,
+    PLACES,
+    stagesOf,
+    type StageId,
+  } from "../../lib/profile/stages";
   import { THEME_IDS } from "../../lib/themes/theme";
   import Choices from "./choices.svelte";
   import GameImage from "./game-image.svelte";
@@ -38,7 +43,6 @@
 
   const { texts, profile, onanswer }: Props = $props();
 
-  const PLACES: readonly Place[] = ["campaign", "maps"];
   const YES_NO = ["yes", "no"] as const;
 
   const STAGE_IMAGES: Readonly<Record<StageId, string>> = {
@@ -50,12 +54,7 @@
     "maps-tier-15-up": "tier-15-up",
   };
 
-  const stagesOf = (place: Place): StageId[] =>
-    STAGES.filter((stage) => stage.place === place).map(({ id }) => id);
-
-  const place = $derived(
-    PLACES.find((one) => stagesOf(one).includes(profile.stage))!,
-  );
+  const place = $derived(placeOf(profile.stage));
   const isSsf = $derived(profile.economy === "ssf");
 </script>
 
