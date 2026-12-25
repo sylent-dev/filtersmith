@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DISCLAIMER, headerOf, type HeaderOptions } from "./header";
-import type { PastedItem } from "./items/pasted";
+import type { PastedItem } from "./items/list";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";

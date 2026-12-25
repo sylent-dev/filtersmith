@@ -5,15 +5,16 @@
 -->
 <script lang="ts">
   import { onMount, tick } from "svelte";
-  import { plainBase, type BaseTable } from "../../lib/items/bases";
+  import type { BaseTable } from "../../lib/items/bases";
   import {
     addItem,
     MAX_ITEMS,
-    readItem,
     removeItem,
     type PastedItem,
-  } from "../../lib/items/pasted";
+  } from "../../lib/items/list";
+  import { readItem } from "../../lib/items/pasted";
   import { systemOf } from "../../lib/install";
+  import { plainBasesOf } from "../../lib/rules/items";
   import { fill, piecesOf } from "../../lib/text";
   import GroupHeading from "./group-heading.svelte";
   import Question from "./question.svelte";
@@ -68,10 +69,7 @@
   /** What the line of an item adds: why it is left out, or what stands out with it. */
   function noteOf(item: PastedItem): string | undefined {
     if (leftOut.includes(item)) return texts.gone;
-    const plain = item.bases.flatMap((base) => {
-      const found = table && plainBase(table, base);
-      return found ? [found.english] : [];
-    });
+    const plain = table ? plainBasesOf(table, item) : [];
     if (plain.length > 0)
       return fill(texts.runeforged, {
         rarity: texts.rarities[item.rarity].toLowerCase(),

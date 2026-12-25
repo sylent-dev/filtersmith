@@ -14,7 +14,7 @@ import {
 } from "./download";
 import { generateFilter } from "./generate";
 import { loadBaseTable } from "./items/bases";
-import type { PastedItem } from "./items/pasted";
+import type { PastedItem } from "./items/list";
 import { DEFAULT_PROFILE, type Profile } from "./profile/profile";
 import { packOf, type StageId } from "./profile/stages";
 import { baseFileOf, type Severity } from "./severity";

@@ -1,7 +1,7 @@
 // The lines under a download written without something, in the words of the page.
 import { describe, expect, it } from "vitest";
 import home from "../content/home.json";
-import type { PastedItem } from "./items/pasted";
+import type { PastedItem } from "./items/list";
 import { leftOutLines } from "./left-out";
 import type { LeftOut } from "./rules/names";
 

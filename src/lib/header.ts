@@ -17,7 +17,7 @@ import { bugs, homepage, version } from "../../package.json";
 import license from "./base/LICENSE?raw";
 import neversink from "./base/version.json";
 import { EMPTY_LINE } from "./parser/build";
-import type { PastedItem } from "./items/pasted";
+import type { PastedItem } from "./items/list";
 import type { CommentLine, EmptyLine } from "./parser/syntax";
 import {
   DEFENCES,

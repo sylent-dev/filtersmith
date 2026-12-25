@@ -10,7 +10,7 @@
 // out, for one file of the pack at a time.
 import { headerOf } from "./header";
 import type { BaseTable } from "./items/bases";
-import type { PastedItem } from "./items/pasted";
+import type { PastedItem } from "./items/list";
 import { parseFilter } from "./parser/parse";
 import { writeChecked } from "./parser/write";
 import { themeOf, type Profile } from "./profile/profile";

@@ -33,7 +33,7 @@ export const CRAFT_TYPES: readonly (readonly string[])[] = [
  * A block of NeverSink, turned on, that shows craft bases of a high item level and stops them:
  * one of the craft categories, with a condition on the item level.
  */
-export function isHighLevelCraft(entry: Entry): entry is Block {
+function isHighLevelCraft(entry: Entry): entry is Block {
   if (entry.kind !== "block" || entry.keyword !== "Show" || entry.disabled)
     return false;
   // A block of Filtersmith's has no category: it is never taken for one of his.

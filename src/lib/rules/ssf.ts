@@ -24,7 +24,7 @@ import type { RowColours, Theme } from "../themes/theme";
 import type { Gear } from "./gear";
 import { FIRST_AREA_OF_MAPS } from "./hide";
 import { GEAR_ROW, GEAR_TIERS_TYPE, narrowedToBuild } from "./highlight";
-import { checkBaseTypes, type LeftOut } from "./names";
+import { checkBaseTypes, type RuledFilter } from "./names";
 import { isOwnBlock, ownTail, SSF_RARES, SSF_SHARDS } from "./own";
 
 /** The four currency shards NeverSink's strict levels hide, in his order. */
@@ -56,12 +56,6 @@ function namesShard(block: Block): boolean {
   });
 }
 
-/** A filter with a rule of SSF, and the names the rule had to leave out. */
-export interface SsfRule {
-  readonly file: FilterFile;
-  readonly leftOut: readonly LeftOut[];
-}
-
 /**
  * The same filter with the currency shards shown where NeverSink's first block that names them
  * doesn't show them. The file it is given is left as it was.
@@ -75,7 +69,7 @@ export function showShards(
   file: FilterFile,
   theme: Theme,
   names: FileNames,
-): SsfRule {
+): RuledFilter {
   const { known, leftOut } = checkBaseTypes([...SHARDS], names);
   const first = file.entries.findIndex(
     (entry) =>

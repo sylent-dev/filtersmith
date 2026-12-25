@@ -8,11 +8,22 @@
 // the owner on 2026-12-20, open question 18). Leaving a name out never hides more: a rule that
 // hides loses an item class to hide, a rule that shows or highlights loses one to draw.
 import type { FileNames } from "../parser/names";
+import type { FilterFile } from "../parser/syntax";
 
 /** A name a rule asked for and the base doesn't hold: the rule was written without it. */
 export interface LeftOut {
   readonly keyword: "Class" | "BaseType";
   readonly name: string;
+}
+
+/** A filter with one rule of the profile or all of them, and the names they had to leave out. */
+export interface RuledFilter {
+  readonly file: FilterFile;
+  /**
+   * Empty for a base the rules were tested on: a name of a rule that no block turned on of
+   * the file names exactly.
+   */
+  readonly leftOut: readonly LeftOut[];
 }
 
 /** The names of a rule sorted by the base: those it holds, in their order, and the others. */

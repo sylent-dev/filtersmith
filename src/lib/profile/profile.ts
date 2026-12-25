@@ -4,7 +4,7 @@
 //
 // The suggested answers add no rule that hides an item: what the profile hides is always
 // something the player asked for.
-import { readItems, type PastedItem } from "../items/pasted";
+import { readItems, type PastedItem } from "../items/list";
 import { MAX_SHIFT, notchesBetween } from "../severity";
 import { THEME_IDS, type Theme, type ThemeId } from "../themes/theme";
 import { DEFAULT_THEME, THEMES } from "../themes/themes";
