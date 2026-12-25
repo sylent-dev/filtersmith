@@ -36,7 +36,7 @@
   <h3>{texts.title}</h3>
   <!-- The button covers the text without holding it, so that a screen reader reads the prompt. -->
   <div class="prompt">
-    <p class="text" class:whole={isWhole} bind:this={shown}>{prompt}</p>
+    <p class={["text", { whole: isWhole }]} bind:this={shown}>{prompt}</p>
     <button type="button" class="copy" onclick={() => oncopy(prompt, shown)}>
       <span>{said ?? texts.copy}</span>
     </button>

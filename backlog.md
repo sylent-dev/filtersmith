@@ -14,7 +14,7 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 - The mark of the decorators that give only a border (the 16 blocks of the waystones of a higher tier, some rares: corrupted, exceptional), lost since the themes write a border on every block (specs.md, What the theme writes): carry it another way, such as a size one step larger written on the decorator, where the block that follows writes none. Depends on: the themes tested in the game (step 4e). Noted on 2026-12-19.
 
-- `npm audit` reports 17 advisories (16 moderate, 1 critical) in the packages inherited from the template, all fixable by `npm audit fix`: `astro` (an XSS through dynamic tag names, an image endpoint of `@astrojs/node`, which the site doesn't use), and, in the development tools only, `cross-spawn` (critical, on Windows), `minimatch`, `glob`, `semver`, `css-what`. Update them through the Dependabot pull requests or one `build` pull request, with `npm run check`. Depends on: nothing. Noted on 2026-12-18 (setup).
+- `npm audit` reports 11 advisories (6 high, 5 moderate) in packages brought by others: `svgo`, `css-select`, `css-what`, `domutils` (by `astro`), `htmlparser2` (by `postcss-html`), `glob` and `minimatch` (by `linkinator`). They run at build or in the checks, on the files of the project, and none reaches the visitors. `npm audit fix` changes nothing more, and `--force` would go back to `astro` 5: they go with the updates of Dependabot. Depends on: their maintainers. Noted on 2026-12-18 (setup), updated on 2026-12-25 (dependency review).
 
 - `scripts/check-island.mjs` (2,444 lines) split by subject in `scripts/island/`, with its repeated steps in one place, so that one subject runs alone in some seconds: tried by the review (12 files, 94 checks, 49 s). Nothing changes for the player. Depends on: the launch. Noted on 2026-12-24 (step 11, `build`, 5).
 
@@ -53,6 +53,8 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 ## Waiting on others
 
 <!-- What depends on someone else than the owner and Claude Code; say on whom and on what. -->
+
+- TypeScript 7: updated by hand, since Dependabot now ignores this major, with `typescript-eslint`, `@astrojs/check` (or what replaces `astro check`) and `@astrojs/svelte` in one `build` pull request; the lint commands may change. Depends on: these three accepting TypeScript 7 in their peer dependencies ([typescript-eslint, 13457](https://github.com/typescript-eslint/typescript-eslint/issues/13457)). Noted on 2026-12-25 (dependency review).
 
 - The patch 1.0.1 of the game in the table of the bases: run `npm run update:bases -- latest` again once Exiled Exchange 2 has it. `Runemastered Torment Jacket` then goes out and `Runemastered Reckoner Jacket` comes in (refused until then), the five new bases get their French name, and the list of `src/lib/items/bases.test.ts` (« Runemastered Torment Jacket ») follows. Depends on: Exiled Exchange 2, whose items haven't changed since 2026-12-17. Noted on 2026-12-25 (step 11b).
 

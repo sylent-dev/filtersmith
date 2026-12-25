@@ -203,8 +203,8 @@
     {#if lines.length > 0}
       <ul bind:this={list}>
         {#each lines as { item, index }, place (`${item.rarity} ${item.bases.join()}`)}
-          {@const name = nameOf(item)}
-          {@const note = noteOf(item)}
+          {const name = $derived(nameOf(item))}
+          {const note = $derived(noteOf(item))}
           <li>
             <span>
               {texts.rarities[item.rarity]} · <b>{name}</b>

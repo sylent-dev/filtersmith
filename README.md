@@ -12,11 +12,11 @@ Filtersmith is not an official tool of Grinding Gear Games or of NeverSink, and 
 
 | Part | Choice | Version |
 |---|---|---|
-| Static site | [Astro](https://astro.build/), static output, hosted on GitHub Pages | 7.4 |
-| Interactive island (questionnaire, preview, download) | [Svelte](https://svelte.dev/) 5 with runes, through [`@astrojs/svelte`](https://docs.astro.build/en/guides/integrations-guide/svelte/), `client:load` | Svelte 5.61, `@astrojs/svelte` 9.1 |
-| Language | TypeScript, strict; the business logic in `src/lib/`, plain TypeScript with no Svelte dependency | 6.0 |
-| Unit tests | [Vitest](https://vitest.dev/) | 5.1 |
-| Checks | Prettier, ESLint, Stylelint, `astro check`, `svelte-check`, linkinator, Playwright (page width) | Prettier 3.9, ESLint 10, Stylelint 17 |
+| Static site | [Astro](https://astro.build/), static output, hosted on GitHub Pages | 7 |
+| Interactive island (questionnaire, preview, download) | [Svelte](https://svelte.dev/) 5 with runes, through [`@astrojs/svelte`](https://docs.astro.build/en/guides/integrations-guide/svelte/), `client:load` | Svelte 5, `@astrojs/svelte` 9 |
+| Language | TypeScript, strict; the business logic in `src/lib/`, plain TypeScript with no Svelte dependency | 6 |
+| Unit tests | [Vitest](https://vitest.dev/) | 5 |
+| Checks | Prettier, ESLint, Stylelint, `astro check`, `svelte-check`, linkinator, Playwright (page width) | Prettier 3, ESLint 10, Stylelint 18 |
 | Runtime | Node.js, npm | 24 LTS |
 
 The reasons for each choice are in [docs/technical-choices.md](docs/technical-choices.md).

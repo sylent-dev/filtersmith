@@ -30,7 +30,7 @@
   {@attach (element) => whenNear(element, () => (near = true))}
 >
   {#each ROWS as row (row)}
-    {@const { text, background, border } = theme.rows[row]}
+    {const { text, background, border } = $derived(theme.rows[row])}
     <span
       class="drop"
       style:color={text}

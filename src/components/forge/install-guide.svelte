@@ -112,7 +112,7 @@
 {/snippet}
 
 {#snippet stepsBy(one: System)}
-  {@const folder = FOLDERS[one]}
+  {const folder = $derived(FOLDERS[one])}
   <ol class={one}>
     {#each stepsOf(downloaded) as step (step)}
       <li>

@@ -31,7 +31,7 @@
 
 <!-- `more`: how many other items the last one drawn stands for. -->
 {#snippet label(drop: Drop, more = 0)}
-  {@const note = drop.note && texts.preview.notes[drop.note]}
+  {const note = $derived(drop.note && texts.preview.notes[drop.note])}
   <li class={{ hidden: drop.hidden, counted: more > 0 }}>
     <span
       class="label"
@@ -68,7 +68,7 @@
   </h2>
   <ul>
     {#each preview.items as drop, index (drop.id)}
-      {@const isLast = index === preview.items.length - 1}
+      {const isLast = $derived(index === preview.items.length - 1)}
       {@render label(drop, isLast ? preview.moreItems : 0)}
     {/each}
     {#each preview.examples as drop (drop.id)}{@render label(drop)}{/each}
