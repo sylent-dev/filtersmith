@@ -115,7 +115,7 @@ export const CATEGORIES: Readonly<Record<string, BaseKind>> = {
  * would only leave its bases out of the names written, so it holds the categories of what stacks
  * alone.
  */
-export const NEVER_MAGIC_CATEGORIES: readonly string[] = [
+const NEVER_MAGIC_CATEGORIES: readonly string[] = [
   "Currency",
   "Omen",
   "SoulCore",
@@ -126,13 +126,13 @@ export const NEVER_MAGIC_CATEGORIES: readonly string[] = [
  * Bases refused although their category is added: their area level matters, as a waystone's
  * (decided by the owner on 2026-12-22), and Exiled Exchange 2 files them with the Barya.
  */
-export const LEVELLED_NAMES: readonly string[] = ["Inscribed Ultimatum"];
+const LEVELLED_NAMES: readonly string[] = ["Inscribed Ultimatum"];
 
 /**
  * The names of the bases refused, for those Exiled Exchange 2 doesn't file yet: after a patch,
  * NeverSink may name `Waystone (Tier 17)` before its data have it (review of step 6d-2).
  */
-export const LEVELLED_PATTERN =
+const LEVELLED_PATTERN =
   /^(Waystone \(Tier \d+\)|Uncut \w+ Gem( \(Level \d+\))?|.+ Tablet|Expedition Logbook|Inscribed Ultimatum)$/;
 
 /**
@@ -145,7 +145,7 @@ export const MINIMUM_BASES = 2000;
 export const MAXIMUM_ADDED_FROM_NEVERSINK = 50;
 export const MAXIMUM_FRENCH_AS_ENGLISH = 200;
 
-export const RIGHTS =
+const RIGHTS =
   "The names of the items are those of Path of Exile 2, which belong to Grinding Gear Games. Filtersmith is not affiliated with Grinding Gear Games.";
 
 /** What the update prints, to read after a patch of the game. */

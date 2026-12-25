@@ -16,6 +16,7 @@ describe("fill", () => {
 
   it("refuses a name it has no value for", () => {
     expect(() => fill("for {stage}", { level: "Soft" })).toThrow("{stage}");
+    expect(() => fill("for {toString}", {})).toThrow("{toString}");
   });
 });
 

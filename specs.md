@@ -503,7 +503,7 @@ A block names the base with `BaseType ==` (the exact name, or the two above) and
 
 ### The look
 
-- **The size 45, the three colours of the row « Major currency » of the theme** ([The rows](#the-rows)) for now: a row of its own may come with the mock-up (step 7).
+- **The size 45, the three colours of the row « Major currency » of the theme** ([The rows](#the-rows)).
 - **A lasting red beam** (`PlayEffect Red`), chosen by the owner on 2026-12-24 after comparing orange, green and red in the game; **a minimap icon of its own**; and **the sound NeverSink gives most of his drops of a red beam** (`PlayAlertSound 1 300`). Red is also NeverSink’s top tier, the one lasting beam the theme keeps (44 blocks in Regular), so a pasted item stands out as one of his top drops, which is why Claude Code had recommended orange. The icon tells the item apart: **`MinimapIcon 0 Red Moon`**, the largest size, as NeverSink’s drops of a red beam, red as the beam, and a crescent (the shape decided by the owner on 2026-12-23), which he doesn’t use in 1.0.1a, the least like his diamonds (601 icons of his 7 files) and kites, where a raindrop could be taken for one on a small minimap.
 
 ### The table of the bases

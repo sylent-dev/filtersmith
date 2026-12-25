@@ -5,12 +5,16 @@ import { SEVERITIES, type Severity } from "../severity";
 import {
   DEFAULT_STAGE,
   fileNameOf,
+  filterNameOf,
   lootLevelOf,
   PACK_ARCHIVE,
   packOf,
+  placeOf,
+  PLACES,
   shiftTo,
   sliderOf,
   STAGES,
+  stagesOf,
   suggestedLootLevel,
   type StageId,
 } from "./stages";
@@ -70,8 +74,33 @@ describe("the stages", () => {
   });
 });
 
+describe("the places of question 1", () => {
+  it("share the stages between them, in their order", () => {
+    expect(PLACES).toEqual(["campaign", "maps"]);
+    expect(stagesOf("campaign")).toEqual(["acts-1-to-3", "acts-4-to-6"]);
+    expect(stagesOf("maps")).toEqual([
+      "maps-tier-1-to-5",
+      "maps-tier-6-to-10",
+      "maps-tier-11-to-14",
+      "maps-tier-15-up",
+    ]);
+  });
+
+  it("are told from a stage", () => {
+    for (const place of PLACES)
+      for (const id of stagesOf(place)) expect(placeOf(id)).toBe(place);
+  });
+});
+
 describe("the file names", () => {
   const names = IDS.map(fileNameOf);
+
+  it("are those the game lists, with their extension", () => {
+    expect(filterNameOf("maps-tier-1-to-5")).toBe(
+      "filtersmith-3-maps-tier-1-to-5",
+    );
+    expect(names).toEqual(IDS.map((id) => `${filterNameOf(id)}.filter`));
+  });
 
   it("hold small letters, digits and hyphens only", () => {
     for (const name of names) {
@@ -198,6 +227,7 @@ describe("a value forced past the types", () => {
 
   it("is refused rather than read as the first stage", () => {
     expect(() => fileNameOf(forced)).toThrow(RangeError);
+    expect(() => placeOf(forced)).toThrow(RangeError);
     expect(() => suggestedLootLevel(forced)).toThrow(RangeError);
     expect(() => lootLevelOf(forced, 0)).toThrow(RangeError);
     expect(() => shiftTo(forced, "soft")).toThrow(RangeError);

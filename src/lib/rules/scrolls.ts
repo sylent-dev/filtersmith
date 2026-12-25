@@ -17,7 +17,7 @@ import { SCROLLS, type Scrolls } from "../profile/profile";
 import { withRowColours } from "../themes/apply";
 import { colourOf, themedFontSize, type RowColours } from "../themes/theme";
 import { HIDDEN_LOOK, NO_BORDER } from "./look";
-import { checkBaseTypes, checkClasses, type LeftOut } from "./names";
+import { checkBaseTypes, checkClasses, type RuledFilter } from "./names";
 import { isOwnBlock, ownTail } from "./own";
 
 /** The item class of the scroll, as NeverSink names it in his blocks of the campaign. */
@@ -77,12 +77,6 @@ function lookOf(answer: Scrolls, row: RowColours): readonly RuleLine[] {
   ];
 }
 
-/** A filter with the rule of the scrolls, and the names the rule had to leave out. */
-export interface ScrollsRule {
-  readonly file: FilterFile;
-  readonly leftOut: readonly LeftOut[];
-}
-
 /**
  * The same filter with the Scrolls of Wisdom as the player asked for them, drawn in `row` (the
  * common currency of the theme). The file it is given is left as it was.
@@ -98,7 +92,7 @@ export function showScrolls(
   answer: Scrolls,
   row: RowColours,
   names: FileNames,
-): ScrollsRule {
+): RuledFilter {
   if (!SCROLLS.includes(answer)) return { file, leftOut: [] };
   const classes = checkClasses([SCROLL_CLASS], names);
   const baseTypes = checkBaseTypes([SCROLL], names);

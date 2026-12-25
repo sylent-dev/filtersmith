@@ -10,7 +10,7 @@ import { generateFilter } from "../generate";
 import { basesNamed, readBaseTable, RUNE_WORDS } from "../items/bases";
 import data from "../items/exiled-exchange-2/bases.json";
 import real from "../items/exiled-exchange-2/preview-bases.json";
-import { ITEM_RARITIES, type PastedItem } from "../items/pasted";
+import { ITEM_RARITIES, type PastedItem } from "../items/list";
 import type { BaseTableData } from "../items/table";
 import { parseFilter } from "../parser/parse";
 import {

@@ -7,7 +7,7 @@
 // Neither is trusted: drops.test.ts writes the filter of every stage at every level, for builds
 // and answers of every kind, and compares each drop with what that filter does of it.
 import { keyOf, RUNE_WORDS } from "../items/bases";
-import type { PastedItem } from "../items/pasted";
+import type { PastedItem } from "../items/list";
 import {
   DEFENCES,
   showsCraftBases,
@@ -76,7 +76,7 @@ export interface Preview {
 }
 
 /** The items of the player the preview draws: more would push the button off the screen. */
-export const ITEMS_DRAWN = 2;
+const ITEMS_DRAWN = 2;
 
 /**
  * The examples whose place the items of the player take, in this order, so that the preview keeps
@@ -163,7 +163,10 @@ const CRAFT_STAGE: StageId = "maps-tier-15-up";
 /** The size of a rare of the build that SSF shows where the level hides its tier (rules/ssf.ts). */
 const SSF_RARE_SIZE = 30;
 
-/** The size of a scroll shown as a common currency (rules/scrolls.ts, `NEVERSINK_SCROLL_SIZE`). */
+/**
+ * The size of a scroll shown as a common currency: NeverSink's own (rules/scrolls.ts,
+ * `NEVERSINK_SCROLL_SIZE`), once the theme has resized it.
+ */
 const SCROLL_SIZE = 32;
 
 /** The tier of the waystone drawn at each stage of the maps. */

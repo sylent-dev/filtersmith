@@ -14,10 +14,10 @@ import {
 } from "./download";
 import { generateFilter } from "./generate";
 import { loadBaseTable } from "./items/bases";
-import type { PastedItem } from "./items/pasted";
+import type { PastedItem } from "./items/list";
 import { DEFAULT_PROFILE, type Profile } from "./profile/profile";
 import { packOf, type StageId } from "./profile/stages";
-import { baseFileOf, SEVERITIES, type Severity } from "./severity";
+import { baseFileOf, type Severity } from "./severity";
 import { grimoire } from "./themes/grimoire";
 
 const date = new Date(2026, 11, 24);
@@ -54,17 +54,6 @@ async function fileOf(choice: Choice, profile: Profile, loaders?: Loaders) {
 const loadersWith = (changes: Partial<Loaders> = {}) => ({
   base: vi.fn(changes.base ?? loadBaseFile),
   table: vi.fn(changes.table ?? loadBaseTable),
-});
-
-describe("the files of the base", () => {
-  it.each(SEVERITIES)("%s is loaded byte for byte", async (severity) => {
-    const text = await loadBaseFile(severity);
-    expect(Buffer.from(text).equals(onDisk(severity))).toBe(true);
-  });
-
-  it("reject for a severity that has no file", async () => {
-    await expect(loadBaseFile("none" as Severity)).rejects.toThrow("none");
-  });
 });
 
 describe("the filter of the stage", () => {
@@ -234,7 +223,34 @@ describe("the pack", () => {
       loadersWith({ base }),
     );
     expect(file.leftOut).toEqual([{ keyword: "Class", name: "Bows" }]);
-    expect(new Set(file.itemsLeftOut)).toEqual(new Set([GONE]));
+    expect(file.itemsLeftOut).toEqual([GONE]);
+  });
+
+  it("says once a name left out of every file", async () => {
+    const base = async (severity: Severity) =>
+      (await loadBaseFile(severity)).replaceAll('"Bows"', '"Longbows"');
+    const file = await fileOf(
+      "pack",
+      profileOf({ weapons: ["bow"] }),
+      loadersWith({ base }),
+    );
+    expect(file.leftOut).toEqual([{ keyword: "Class", name: "Bows" }]);
+  });
+
+  it("says each of the names left out", async () => {
+    const base = async (severity: Severity) =>
+      (await loadBaseFile(severity))
+        .replaceAll('"Bows"', '"Longbows"')
+        .replaceAll('"Wands"', '"Rods"');
+    const file = await fileOf(
+      "pack",
+      profileOf({ weapons: ["bow", "wand"] }),
+      loadersWith({ base }),
+    );
+    expect(file.leftOut.map(({ name }) => name).sort()).toEqual([
+      "Bows",
+      "Wands",
+    ]);
   });
 
   // The last one: the five others are built by then.

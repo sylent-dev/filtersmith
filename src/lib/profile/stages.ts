@@ -10,7 +10,8 @@
 import { notchesBetween, shiftSeverity, type Severity } from "../severity";
 
 /** The first choice of question 1. */
-export type Place = "campaign" | "maps";
+export const PLACES = ["campaign", "maps"] as const;
+export type Place = (typeof PLACES)[number];
 
 /**
  * The stages in the order the player goes through them, each with the loot level suggested for
@@ -49,6 +50,16 @@ function stageOf(id: StageId): Stage {
   // The type holds every id: only a value forced past it gets here.
   if (stage === undefined) throw new RangeError(`No stage is named ${id}.`);
   return stage;
+}
+
+/** The stages of a place, in their order: the second choice of question 1. */
+export function stagesOf(place: Place): readonly StageId[] {
+  return STAGES.filter((stage) => stage.place === place).map(({ id }) => id);
+}
+
+/** Where a stage is: the first choice of question 1 that goes with it. */
+export function placeOf(id: StageId): Place {
+  return stageOf(id).place;
 }
 
 /** The loot level suggested for a stage. */
@@ -97,12 +108,18 @@ export function sliderOf(id: StageId, shift: number): Slider {
 }
 
 /**
- * The name of the file of a stage: small letters, digits and hyphens, with its rank in front so
- * that the list of the game shows the stages in order (`filtersmith-3-maps-tier-1-to-5.filter`).
+ * The name of the filter of a stage, as the list of the game shows it: small letters, digits and
+ * hyphens, with its rank in front so that the list shows the stages in order
+ * (`filtersmith-3-maps-tier-1-to-5`).
  */
-export function fileNameOf(id: StageId): string {
+export function filterNameOf(id: StageId): string {
   const rank = STAGES.indexOf(stageOf(id)) + 1;
-  return `filtersmith-${rank}-${id}.filter`;
+  return `filtersmith-${rank}-${id}`;
+}
+
+/** The name of the file of a stage (`filtersmith-3-maps-tier-1-to-5.filter`). */
+export function fileNameOf(id: StageId): string {
+  return `${filterNameOf(id)}.filter`;
 }
 
 /** A file of the pack: its stage, the severity of the base it starts from, its name. */

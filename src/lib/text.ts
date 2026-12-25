@@ -18,7 +18,8 @@ export function piecesOf(
   // A pattern with a group gives the names between the texts: one text, one name, and so on.
   const pieces = text.split(/\{(\w+)\}/).map((piece, index) => {
     if (index % 2 === 0) return { text: piece, replaced: false };
-    const value = values[piece];
+    // `Object.hasOwn`: `{toString}` is a name no text is given, not the function of every object.
+    const value = Object.hasOwn(values, piece) ? values[piece] : undefined;
     if (value === undefined)
       throw new Error(`No value for {${piece}}: ${text}`);
     return { text: value, replaced: true };

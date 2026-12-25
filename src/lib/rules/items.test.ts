@@ -7,7 +7,7 @@ import version from "../base/version.json";
 import { generateFilter } from "../generate";
 import { basesNamed, readBaseTable, type BaseTable } from "../items/bases";
 import data from "../items/exiled-exchange-2/bases.json";
-import type { ItemRarity, PastedItem } from "../items/pasted";
+import type { ItemRarity, PastedItem } from "../items/list";
 import type { BaseTableData } from "../items/table";
 import { readNames } from "../parser/names";
 import { parseFilter } from "../parser/parse";
@@ -20,7 +20,7 @@ import { darkFantasy } from "../themes/dark-fantasy";
 import { grimoire } from "../themes/grimoire";
 import { inkAndVellum } from "../themes/ink-and-vellum";
 import type { Theme } from "../themes/theme";
-import { itemWords, readInTable, showItems } from "./items";
+import { itemWords, plainBasesOf, readInTable, showItems } from "./items";
 import { isOwnBlock, ownRulesOf } from "./own";
 
 const table = readBaseTable(data as unknown as BaseTableData);
@@ -357,6 +357,23 @@ describe("showItems", () => {
       bases,
     ).lines;
     expect(lines[9]).toBe('\tBaseType == "Runeforged Abyss Tablet"');
+    expect(
+      plainBasesOf(bases, {
+        bases: ["Runeforged Abyss Tablet"],
+        rarity: "rare",
+      }),
+    ).toEqual([]);
+  });
+
+  it("says apart the plain bases its block names beside its own", () => {
+    const plain = (...bases: string[]) =>
+      plainBasesOf(table, { bases, rarity: "rare" });
+    expect(plain("Runeforged Divine Crown")).toEqual(["Divine Crown"]);
+    // As its block does, whatever the capitals of a stored name.
+    expect(plain("runeforged divine crown")).toEqual(["Divine Crown"]);
+    expect(plain("Runeforged Divine Crown", "Divine Crown")).toEqual([]);
+    expect(plain("Gothic Quarterstaff")).toEqual([]);
+    expect(plain("Patched Ring")).toEqual([]);
   });
 
   it("goes before the first block when no section stands before it, and at the end with none", () => {

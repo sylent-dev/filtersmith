@@ -18,19 +18,9 @@ import { hideCraftBases } from "./craft";
 import { ARMOUR_CLASSES, weaponClassesOf } from "./gear";
 import { hideUnused } from "./hide";
 import { highlightBuild } from "./highlight";
-import { checkClasses, type LeftOut } from "./names";
+import { checkClasses, type RuledFilter } from "./names";
 import { showScrolls } from "./scrolls";
 import { showBuildRares, showShards } from "./ssf";
-
-/** A filter with the rules of a profile, and the names its rules had to leave out. */
-export interface RuledFilter {
-  readonly file: FilterFile;
-  /**
-   * Empty for a base the rules were tested on: a name of a rule that no block turned on of
-   * the file names exactly.
-   */
-  readonly leftOut: readonly LeftOut[];
-}
 
 /**
  * The themed filter with the rules of the profile. The file it is given is left as it was. A

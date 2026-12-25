@@ -41,7 +41,7 @@ import { isOwnBlock, ownTail } from "./own";
  * catch-all of the campaign (`leveling->rare->remaining`), which only the rares of act 1 of Uber
  * Strict reach. The test of the base holds the list of the categories closed.
  */
-export const RARE_GEAR_TYPES: readonly (readonly string[])[] = [
+const RARE_GEAR_TYPES: readonly (readonly string[])[] = [
   ["rr"],
   ["ut", "rare"],
   ["leveling", "rare", "weapons"],

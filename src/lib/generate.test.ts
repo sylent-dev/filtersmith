@@ -12,7 +12,7 @@ import { generateFilter } from "./generate";
 import { headerOf, type HeaderOptions } from "./header";
 import { readBaseTable } from "./items/bases";
 import data from "./items/exiled-exchange-2/bases.json";
-import { ITEM_RARITIES, type PastedItem } from "./items/pasted";
+import { ITEM_RARITIES, type PastedItem } from "./items/list";
 import type { BaseTableData } from "./items/table";
 import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";

@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 11d-1. One source for each answer
+
+Pull request [#51](https://github.com/sylent-dev/filtersmith/pull/51), merged on 2026-12-25 (model: Opus 5.6, code review on Fable 5.2; build; 1 pull request expected, 1 opened).
+
+- The theme read in the profile alone by `generateFilter` and `previewOf`, its name a closed list (`ThemeId`): a file and its preview can't be drawn in two themes any more.
+- The seven severities written once, in `src/lib/severity.ts`, read by the site and by the scripts; ESLint refuses an import in that file, which Node.js runs alone.
+- One function for « Do you craft? » (`showsCraftBases`), which hides nothing when in doubt; the preview held to the filter on an answer the questionnaire doesn't have.
+- Nothing changes for the player: 1,200 filters and 600 previews of random profiles the same before and after, compared by the review apart from the author's own comparison.
+
 ## 11c. Checks
 
 Pull request [#48](https://github.com/sylent-dev/filtersmith/pull/48), merged on 2026-12-25 (model: Opus 5.6; build; 1 pull request expected, 1 opened).

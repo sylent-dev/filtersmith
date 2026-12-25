@@ -49,19 +49,7 @@
 
   /** The names of the bases, loaded for the player who has items or pastes one. */
   let table = $state.raw<BaseTable>();
-  /** One load for whoever waits for it, so that items pasted meanwhile are read in their order. */
-  let loading: Promise<BaseTable> | undefined;
-  function loadTable(): Promise<BaseTable> {
-    loading ??= loadBaseTable().then(
-      (loaded) => (table = loaded),
-      (cause: unknown) => {
-        // Asked for again at the next paste.
-        loading = undefined;
-        throw cause;
-      },
-    );
-    return loading;
-  }
+  const loadTable = () => loadBaseTable().then((loaded) => (table = loaded));
 
   const hasItems = $derived(profile.items.length > 0);
   $effect(() => {

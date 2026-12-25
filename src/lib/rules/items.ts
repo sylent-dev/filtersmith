@@ -7,7 +7,7 @@
 // patch took away, a value written by anything else) is left out and reported, so that the
 // filter never names a base that doesn't exist (decided by the owner on 2026-12-22).
 import { basesNamed, plainBase, type BaseTable } from "../items/bases";
-import { sameItem, type ItemRarity, type PastedItem } from "../items/pasted";
+import { sameItem, type ItemRarity, type PastedItem } from "../items/list";
 import { bare, buildRule, EMPTY_LINE, quoted } from "../parser/build";
 import type { Rarity } from "../parser/rarity";
 import {
@@ -29,13 +29,13 @@ export const ITEM_SIZE = 45;
  * The sound NeverSink gives most of his drops of a red beam (23 of his 44 blocks in Regular,
  * 1.0.1a), at his volume.
  */
-export const ITEM_SOUND = ["1", "300"] as const;
+const ITEM_SOUND = ["1", "300"] as const;
 
 /**
  * A lasting red beam, as NeverSink's top drops: orange, green and red were compared in the game by
  * the owner, who chose red on 2026-12-24. The crescent of the icon tells the item apart.
  */
-export const ITEM_BEAM: Beam = { colour: "Red", temporary: false };
+const ITEM_BEAM: Beam = { colour: "Red", temporary: false };
 
 /**
  * The largest minimap icon, red as the beam, in a shape NeverSink doesn't use in his 7 files
@@ -117,6 +117,18 @@ function namesOf(
     if (plain?.kind === "accepted") add(names, plain.english);
   }
   return { own, names };
+}
+
+/**
+ * What the block of an item names beside the bases of the item: the bases its runeforged ones are
+ * made from, which the page says stand out too.
+ */
+export function plainBasesOf(
+  table: BaseTable,
+  item: PastedItem,
+): readonly string[] {
+  const { own, names } = namesOf(table, item);
+  return names.filter((name) => !own.includes(name));
 }
 
 /** The block of an item: its rarity, its bases, and the look of a pasted item. */

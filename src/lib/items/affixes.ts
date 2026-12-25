@@ -53,7 +53,7 @@ export const MINIMUM_FORMS: Readonly<Record<Language, number>> = {
   fr: 3000,
 };
 export const MAXIMUM_FRENCH_FORMS_AS_ENGLISH = 500;
-export const MINIMUM_SHARE_WITH_WEIGHT = 0.4;
+const MINIMUM_SHARE_WITH_WEIGHT = 0.4;
 
 export interface Limits {
   /** The fewest names the check must write in each language. */

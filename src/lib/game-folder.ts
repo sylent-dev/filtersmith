@@ -1,7 +1,7 @@
 // The filters written straight in the folder of the game (specs.md, Player install text), which the
 // player picked in the window of their browser. Only the files given are written: nothing else of
 // the folder is opened, changed or deleted.
-import type { ZipEntry } from "./zip";
+import type { NamedFilter } from "./download";
 
 /** The name of the folder, the last of its path on every system (`FOLDERS`, install.ts). */
 const NAME = "Path of Exile 2";
@@ -35,7 +35,7 @@ export async function isGameFolder(folder: Folder): Promise<boolean> {
  */
 export async function writeFilters(
   folder: Folder,
-  filters: readonly ZipEntry[],
+  filters: readonly NamedFilter[],
 ): Promise<void> {
   if (!(await isGameFolder(folder)))
     throw new Error(`The game doesn’t read its filters in ${folder.name}.`);
