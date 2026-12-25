@@ -147,7 +147,7 @@
     {#if building}
       <!-- Nothing: the button says it. -->
     {:else if outcome?.status === "built"}
-      {@const lines = leftOutOf(outcome.file)}
+      {const lines = $derived(leftOutOf(outcome.file))}
       <p>
         {texts.done}<span class="on-computer">
           {` · ${outcome.file.fileName}`}
