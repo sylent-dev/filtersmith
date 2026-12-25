@@ -65,9 +65,10 @@ export interface Limits {
 }
 
 /**
- * The fork and Exiled Exchange 2 are never at the same patch the same day: a few bases of a patch
- * are in one and not yet in the other. Five go on, printed by the update, with their magic names
- * unchecked; more is data cut short, or a patch to wait for.
+ * The fork and Exiled Exchange 2 are never at the same patch the same day. A base the fork doesn't
+ * know is one it doesn't have yet, or one a patch renamed or removed that Exiled Exchange 2 still
+ * has (`Runemastered Torment Jacket`, renamed by the patch 1.0.1). Five go on, printed by the
+ * update, with their magic names unchecked; more is data cut short, or a patch to wait for.
  */
 export const LIMITS: Limits = {
   names: { en: 200_000, fr: 350_000 },
@@ -351,7 +352,7 @@ export function checkAffixes(
   const result = simulate(input);
   if (result.unknown.length > limits.unknownBases)
     throw new Error(
-      `The RePoE fork doesn't know these ${result.unknown.length} bases, more than ${limits.unknownBases}, whose magic names can't be checked: ${result.unknown.join(", ")}. Run the update again once it has them.`,
+      `The RePoE fork doesn't know these ${result.unknown.length} bases, more than ${limits.unknownBases}, whose magic names can't be checked: ${result.unknown.join(", ")}. Run the update again once the fork has them, or, if a patch renamed or removed them, once Exiled Exchange 2 has that patch.`,
     );
   if (result.misread.length > 0) {
     const shown = result.misread

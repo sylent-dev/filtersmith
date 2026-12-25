@@ -177,7 +177,8 @@ function itemOf({ id, name, note }: Drop, stage: StageId): Item {
   const gear = { ...item, ...piece };
   if (note === "rare") return { ...gear, rarity: "Rare" };
   if (note === "magic") return { ...gear, rarity: "Magic" };
-  // A magic base: NeverSink shows some normal ones for what they sell, whatever the player says.
+  // A magic base: NeverSink may show some normal ones for what they sell, whatever the player
+  // says (on in 1.0.1a, off in 1.0.3).
   if (note === "craft") return { ...gear, rarity: "Magic", itemLevel: 82 };
   if (note === "exceptional") return { ...gear, quality: 28 };
   return gear;

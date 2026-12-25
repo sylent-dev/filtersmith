@@ -20,6 +20,8 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 - The tests of the rules share their tools and their samples (the 7 files read in 15 test files, the plain item written six times, three lists of states that drifted apart), and the rules build their blocks in one place (`own.ts`) instead of seven. The counts written in the tests change with the samples: with an update of the base. Depends on: the launch. Noted on 2026-12-24 (step 11, `lib-filter`, 5 and 6).
 
+- A unit test that passes the items the guides of the tests in the game name (`docs/tests/`) through the generated files, so that an update of the base names the guide to correct: at 1.0.3, three expected results had become wrong without a word. One more test to keep up to date with the guides. Depends on: nothing. Noted on 2026-12-25 (review of step 11b).
+
 ## Edge cases
 
 <!-- Cases at the margin that need thought before a pull request. -->
@@ -51,6 +53,8 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 ## Waiting on others
 
 <!-- What depends on someone else than the owner and Claude Code; say on whom and on what. -->
+
+- The patch 1.0.1 of the game in the table of the bases: run `npm run update:bases -- latest` again once Exiled Exchange 2 has it. `Runemastered Torment Jacket` then goes out and `Runemastered Reckoner Jacket` comes in (refused until then), the five new bases get their French name, and the list of `src/lib/items/bases.test.ts` (« Runemastered Torment Jacket ») follows. Depends on: Exiled Exchange 2, whose items haven't changed since 2026-12-17. Noted on 2026-12-25 (step 11b).
 
 ## Explorations kept
 

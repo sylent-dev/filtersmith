@@ -13,7 +13,7 @@ About an hour. Tests 1 and 6 start by loading the files; test 4 needs an area of
    - an Orb of Alchemy and a Scroll of Wisdom;
    - a normal one-hand mace with no socket and no quality, and a second one with a socket or some quality (an Artificer's Orb adds a socket, a Blacksmith's Whetstone some quality);
    - a normal bow of item level 81 or less (from 82, some bows are bases worth crafting on, which profile A hides);
-   - a normal or magic bow or quiver of item level 82 or more, not corrupted, of one of these bases: Fanatic Bow, Guardian Bow, Penetrating Quiver, Primed Quiver, Visceral Quiver, Volant Quiver (the item level shows on the item when you hold Alt over it); and, if you can, a second one of these with some quality.
+   - a normal or magic bow or quiver of item level 82 or more, not corrupted, of one of these bases: Guardian Bow, Penetrating Quiver, Primed Quiver, Visceral Quiver, Volant Quiver (the item level shows on the item when you hold Alt over it); and, if you can, a second one of these with some quality.
 5. For **profile B**: a currency shard (Transmutation Shard, Regal Shard, Alchemy Shard or Artificer's Shard), a Scroll of Wisdom, and a rare of item level 75 or more of one of these bases, which NeverSink ranks low: Blunt Quiver, Cavalry Bow, Closed Helm, Corsair Cap, Covered Sabatons, Buckled Wraps.
 6. When the tests are done, remove the files: `rm "<the folder of the game>"/filtersmith-*.filter`, and pick your own filter again in the game.
 

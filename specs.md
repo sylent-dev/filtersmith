@@ -232,7 +232,7 @@ A card says what NeverSink’s level hides, and never names what an answer of th
 ## The NeverSink base
 
 - Repository: <https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2>. **MIT license**: the files may be embedded and modified, publicly too, **provided the license notice is kept**: its `LICENSE` in the repository, the credit in the README, on the site, and in the header of every generated `.filter`.
-- Version used: **1.0.3** (2026-12-23), since step 11b: the bases of the patch 1.0.1 of the game added (31 names more, none gone), the tiers of the gear sorted again, his economy bases turned off ([Do you craft?](#do-you-craft)); the same 547 blocks in the same order as in **1.0.1a** (2026-12-17), the version first examined, on which these specifications were measured: the tests hold these facts on the files of the day. The game came out in 1.0 on 2026-12-11.
+- Version used: **1.0.3** (2026-12-23), since step 11b: 31 names more, among them the 5 bases of the patch 1.0.1 of the game, and none gone; the tiers of the gear and of the currency sorted again (the Orb of Alchemy goes up one, and stays shown in Uber Plus Strict); his economy bases turned off ([Do you craft?](#do-you-craft)), and a few tiers turned on or off where he moved their items (the unsorted items, the essences, the fragments, the emotions, the catalysts); the same 547 blocks in the same order as in **1.0.1a** (2026-12-17), the version first examined, on which these specifications were measured: the tests hold these facts on the files of the day. The game came out in 1.0 on 2026-12-11.
 - Patch **1.0.0c** renamed three currencies (Crimson Copper/Leather/Silver → Sanguar Resin/Thread/Oil) and broke filters; NeverSink fixed it in 1.0.1 at once. **The item names change with the patches: the base must be easy to update.** A script downloads the 7 files and the `LICENSE` into the project, versioned, with the NeverSink version written next to them; the site loads **only** the files of the loot levels of the pack, when the player downloads ([The pack of filters](#the-pack-of-filters)).
 
 ### The 7 severities, 7 files (about 290 KB each)
@@ -361,7 +361,7 @@ The `Hide` blocks are kept as they are, with NeverSink's colours: the strict fil
   |---|---|---|---|---|---|---|---|---|---|
   | Theme | 45 | 40 | 36 | 34 | 32 | 30 | 28 | 26 | 18 |
 
-- **The beams** (`PlayEffect`): in the blocks of a row, a lasting beam stays only where NeverSink's is red (his top tier: 44 blocks in Regular, turned on or off); every other lasting beam becomes `Temp` (it flashes when the item drops, then goes out); a `Temp` beam and `PlayEffect None` stay. The brown beam of some of his uniques thus becomes `PlayEffect Brown Temp`, a line he never writes ([The lines the game reads](#the-lines-the-game-reads)). The colours stay NeverSink's: the game imposes them. The warning on an unknown item, which keeps NeverSink's look, keeps its lasting pink beam (11 blocks).
+- **The beams** (`PlayEffect`): in the blocks of a row, a lasting beam stays only where NeverSink's is red (his top tier: 44 blocks in Regular, turned on or off); every other lasting beam becomes `Temp` (it flashes when the item drops, then goes out); a `Temp` beam and `PlayEffect None` stay. The brown beam of some of his uniques and of his lineage gems thus becomes `PlayEffect Brown Temp`, a line he never writes ([The lines the game reads](#the-lines-the-game-reads)). The colours stay NeverSink's: the game imposes them. The warning on an unknown item, which keeps NeverSink's look, keeps its lasting pink beam (11 blocks).
 - **The minimap icons** (`MinimapIcon`) stay as NeverSink writes them: they show where a drop is, and the game imposes their colours.
 - The preview of the site is indicative: the exact font and frame come from the game.
 
@@ -383,7 +383,7 @@ The game refuses a whole file for one line it can't read. So every line Filtersm
 |---|---|
 | `Sockets 0`, `AlwaysShow False` | The blocks that hide ([The gear the build doesn't use, hidden](#the-gear-the-build-doesnt-use-hidden)) |
 | `MinimapIcon 0 Red Moon` | The items of the player ([Your items](#your-items)) |
-| `PlayEffect Brown Temp` | Every theme, on the uniques NeverSink gives a lasting brown beam ([What the theme writes](#what-the-theme-writes)) |
+| `PlayEffect Brown Temp` | Every theme, on the uniques and the lineage gems NeverSink gives a lasting brown beam ([What the theme writes](#what-the-theme-writes)) |
 
 The game has read all four: on 2026-12-24, the settings it writes itself said that a file of the owner that holds them had loaded. A line added to the list is first loaded in the game.
 

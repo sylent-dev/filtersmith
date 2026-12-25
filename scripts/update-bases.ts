@@ -179,7 +179,7 @@ async function main(): Promise<void> {
   );
   list("Bases of uniques not in the table", report.uniqueBasesMissing);
   list(
-    "Bases the RePoE fork doesn't know, whose magic names nothing checked (run the update again once it has them)",
+    `Bases the RePoE fork doesn't know at the game ${gameVersion}, whose magic names nothing checked (new in Exiled Exchange 2: run the update again once the fork has them; renamed or removed by a patch: once Exiled Exchange 2 has it)`,
     checked.unknown,
   );
   console.log(

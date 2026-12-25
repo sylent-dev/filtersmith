@@ -244,9 +244,10 @@ const GEAR_CLASSES: ReadonlySet<string> = new Set([
 /**
  * The craft bases shown to a file: two bases of the first of his tiers of item level 82 and one
  * of the second, that no economy block names, an economy base where he turns some on, the three
- * wands, a ring and a base he doesn't name; and, for each of his blocks of sought modifiers on weapons or armour, which the craft
- * bases are, an identified item of its class with these modifiers, on a base of the first tier. Of each rarity, in the maps, at
- * the item levels around his limits, plain or with one thing more.
+ * wands, a ring and a base he doesn't name; and, for each of his blocks of sought modifiers on
+ * weapons or armour, which the craft bases are, an identified item of its class with these
+ * modifiers, on a base of the first tier. Of each rarity, in the maps, at the item levels around
+ * his limits, plain or with one thing more.
  */
 function samplesOf(file: FilterFile): Item[] {
   const economy = new Set(baseTypesOn(file, "endgame->normalcraft->economy"));
@@ -470,7 +471,7 @@ describe.each(Object.keys(version.files))("the craft bases on %s", (name) => {
     expect(takers.length > 0).toBe(severity !== "6-uber-plus-strict");
   });
 
-  it("never hides an economy base, a ring or a base he doesn't name", () => {
+  it("never hides a ring or a base he doesn't name, nor a normal economy base where he turns some on", () => {
     const after = seeIn(ruled);
     for (const item of samplesOf(base)) {
       const seen = after(item);
@@ -480,6 +481,7 @@ describe.each(Object.keys(version.files))("the craft bases on %s", (name) => {
       expect(item.rarity === "Normal" || item.rarity === "Magic").toBe(true);
       expect(item.itemLevel).toBeGreaterThanOrEqual(81);
       // An economy base is hidden only as a magic item: his economy blocks take the normal ones.
+      // No sample is one in 1.0.3 (« finds no economy base of his turned on »).
       if (item.class === "One Hand Swords") expect(item.rarity).toBe("Magic");
     }
   });

@@ -25,7 +25,7 @@ import {
   type Profile,
   type Scrolls,
 } from "./profile/profile";
-import { ownRulesOf, type OwnRules } from "./rules/own";
+import { isOwnBlock, ownRulesOf, type OwnRules } from "./rules/own";
 import { blocksOf, shapeOf, shapesReadIn } from "./testing/neversink";
 import { applyTheme } from "./themes/apply";
 import { darkFantasy } from "./themes/dark-fantasy";
@@ -659,21 +659,30 @@ describe("the lines of a generated file", () => {
     // The game refuses a whole file for one line it can't read. This list is closed: a line a
     // rule or a theme writes that no block turned on of his 7 files holds, by its keyword and
     // its shape (testing/neversink.ts), is first loaded in the game (specs.md, The lines the
-    // game reads). The four were, on 2026-12-24.
+    // game reads). The four were, on 2026-12-24. Each is held with what writes it: a rule that
+    // starts to write one of them fails too.
     const read = shapesReadIn(bases.map((base) => parseFilter(base)));
-    const unread = new Set(
-      files
-        .flatMap(({ file }) => blocksOf(file))
-        .filter((block) => !block.disabled)
-        .flatMap((block) => block.lines.map(shapeOf))
-        .filter((shape) => !read.has(shape)),
-    );
-    expect([...unread].sort()).toEqual([
-      "AlwaysShow False",
-      "MinimapIcon 0 Red Moon",
-      "PlayEffect Brown Temp",
-      "Sockets 0",
-    ]);
+    const unread: Record<string, string[]> = {};
+    for (const block of files.flatMap(({ file }) => blocksOf(file))) {
+      if (block.disabled) continue;
+      // ` # Filtersmith: your item (rare Gemini Bow)` → `your item`.
+      const writer = isOwnBlock(block)
+        ? (/: ([^(]+) \(/.exec(block.tail)?.[1] ?? block.tail)
+        : "the theme";
+      for (const shape of block.lines.map(shapeOf)) {
+        if (read.has(shape)) continue;
+        const writers = (unread[shape] ??= []);
+        if (!writers.includes(writer)) writers.push(writer);
+      }
+    }
+    for (const writers of Object.values(unread)) writers.sort();
+    const hiding = ["bases worth crafting on", "gear the build doesn't use"];
+    expect(unread).toEqual({
+      "AlwaysShow False": hiding,
+      "MinimapIcon 0 Red Moon": ["your item"],
+      "PlayEffect Brown Temp": ["the theme"],
+      "Sockets 0": hiding,
+    });
   });
 });
 
