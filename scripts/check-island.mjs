@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { after, before, describe, it } from "node:test";
 import { chromium } from "playwright";
+import { BEST_WEAPON } from "../src/lib/preview/bases.ts";
 import { readZip } from "./read-zip.ts";
 import { serveSite } from "./static-server.mjs";
 import { withVite } from "./vite.ts";
@@ -528,7 +529,7 @@ describe("the preview", () => {
       await tool.pick("weapons", "bow");
       await tool.pick("defences", "evasion");
       let drops = await tool.drops();
-      assert.ok(drops.includes("Gemini Bow rare"));
+      assert.ok(drops.includes(`${BEST_WEAPON.bow} rare`));
       assert.ok(drops.includes("Slipstrike Vest rare"));
       assert.ok(drops.includes("Mail Breaker normal hidden"));
 
@@ -536,9 +537,9 @@ describe("the preview", () => {
       await tool.pick("stage", "maps-tier-15-up");
       assert.match(await title.innerText(), /Dark fantasy · Uber Strict/);
       drops = await tool.drops();
-      assert.ok(drops.includes("Gemini Bow rare hidden"));
+      assert.ok(drops.includes(`${BEST_WEAPON.bow} rare hidden`));
       assert.ok(drops.includes("Regal Shard hidden"));
-      assert.ok(drops.includes("Gemini Bow to craft"));
+      assert.ok(drops.includes(`${BEST_WEAPON.bow} to craft`));
 
       assert.ok(drops.includes("Uncut Skill Gem (Level 18)"));
       await tool.slider.press("ArrowRight");
@@ -548,10 +549,12 @@ describe("the preview", () => {
       await tool.slider.press("ArrowLeft");
 
       await tool.pick("craft", "no");
-      assert.ok((await tool.drops()).includes("Gemini Bow to craft hidden"));
+      assert.ok(
+        (await tool.drops()).includes(`${BEST_WEAPON.bow} to craft hidden`),
+      );
       await tool.pick("economy", "ssf");
       drops = await tool.drops();
-      for (const kept of ["Gemini Bow rare", "Regal Shard"])
+      for (const kept of [`${BEST_WEAPON.bow} rare`, "Regal Shard"])
         assert.ok(drops.includes(kept), kept);
       await tool.pick("scrolls", "hide");
       assert.ok((await tool.drops()).includes("Scroll of Wisdom hidden"));

@@ -1,6 +1,6 @@
 {
-  "version": "1.0.1a",
-  "commit": "8d52bb0f8c2134739cc06bf99bd8d16dda0f1941",
+  "version": "1.0.3",
+  "commit": "35db8ea8158f295b7a20671d70e9bb7fccc12f3c",
   "repository": "https://github.com/NeverSinkDev/NeverSink-Filter-for-PoE2",
   "license": "MIT",
   "files": {

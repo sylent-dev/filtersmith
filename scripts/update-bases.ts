@@ -178,6 +178,10 @@ async function main(): Promise<void> {
     ),
   );
   list("Bases of uniques not in the table", report.uniqueBasesMissing);
+  list(
+    `Bases the RePoE fork doesn't know at the game ${gameVersion}, whose magic names nothing checked (new in Exiled Exchange 2: run the update again once the fork has them; renamed or removed by a patch: once Exiled Exchange 2 has it)`,
+    checked.unknown,
+  );
   console.log(
     `Names of magic items written with the affixes of the game ${gameVersion} and read back: ${checked.names.en} in English, ${checked.names.fr} in French, each read as its base.`,
   );

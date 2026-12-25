@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 11a. What the visitor sees
+
+Pull request [#41](https://github.com/sylent-dev/filtersmith/pull/41), merged on 2026-12-25 (model: Opus 5.6; build; 1 pull request expected, 1 opened).
+
+- From the quality review of the whole site area by area (five notes, 37 recommendations, none on what a filter hides), what a visitor meets: every hover under a mouse alone, so that no answer stays lit under a finger; the note of the phones hidden on a computer, however narrow its window; the name of the site in every title.
+- A copy the browser refuses says what to press for six seconds; a second reset or a second copy is said again to a screen reader; the legal notice says how to make the browser forget the game folder.
+- The budget of the page measured again on the built site and accepted by the owner: 195 KB on a phone, 273 KB on a laptop, 318 KB from 1440 px.
+- Not tested: a real phone, a real screen reader (the events of accessibility were read in Firefox).
+
 ## 10f-2. The prompt for an AI agent
 
 Pull request [#40](https://github.com/sylent-dev/filtersmith/pull/40), merged on 2026-12-24 (model: Opus 5.6; mock-up, build; 1 pull request expected, 1 opened).

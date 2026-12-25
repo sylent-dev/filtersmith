@@ -1,6 +1,6 @@
 # The rules of a profile, in Path of Exile 2 on PC: the tests (step 6c-3, first run at 6c-4; test 12 since step 6d-3b, test 13 since step 10b)
 
-Since the first test in the game, the filter holds the rules of the player's answers: the gear the build doesn't use hidden, the bases worth crafting on hidden for a player who doesn't craft, more shown in SSF, the Scrolls of Wisdom as the player chose. The unit tests prove what each item meets in the file; only the game says whether it reads the lines Filtersmith writes that NeverSink's files never hold (`AlwaysShow False`, `Sockets 0`), whether it loads the largest file, and how the labels look. Two profiles, one after the other: their files have the same names in the folder of the game. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
+Since the first test in the game, the filter holds the rules of the player's answers: the gear the build doesn't use hidden, the bases worth crafting on hidden for a player who doesn't craft, more shown in SSF, the Scrolls of Wisdom as the player chose. The unit tests prove what each item meets in the file; only the game says whether it reads the lines Filtersmith writes that NeverSink's files never hold (`AlwaysShow False`, `Sockets 0`; one file that holds them has loaded, on 2026-12-24), whether it loads the largest file, and how the labels look. Two profiles, one after the other: their files have the same names in the folder of the game. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
 
 About an hour. Tests 1 and 6 start by loading the files; test 4 needs an area of the campaign from act 2; every other test needs a map (an area of level 65 or more). Skip what your character can't reach yet, and say which.
 
@@ -13,7 +13,7 @@ About an hour. Tests 1 and 6 start by loading the files; test 4 needs an area of
    - an Orb of Alchemy and a Scroll of Wisdom;
    - a normal one-hand mace with no socket and no quality, and a second one with a socket or some quality (an Artificer's Orb adds a socket, a Blacksmith's Whetstone some quality);
    - a normal bow of item level 81 or less (from 82, some bows are bases worth crafting on, which profile A hides);
-   - a normal or magic bow or quiver of item level 82 or more, not corrupted, of one of these bases: Fanatic Bow, Guardian Bow, Penetrating Quiver, Primed Quiver, Visceral Quiver, Volant Quiver (the item level shows on the item when you hold Alt over it); and, if you can, a second one of these with some quality.
+   - a normal or magic bow or quiver of item level 82 or more, not corrupted, of one of these bases: Guardian Bow, Penetrating Quiver, Primed Quiver, Visceral Quiver, Volant Quiver (the item level shows on the item when you hold Alt over it); and, if you can, a second one of these with some quality.
 5. For **profile B**: a currency shard (Transmutation Shard, Regal Shard, Alchemy Shard or Artificer's Shard), a Scroll of Wisdom, and a rare of item level 75 or more of one of these bases, which NeverSink ranks low: Blunt Quiver, Cavalry Bow, Closed Helm, Corsair Cap, Covered Sabatons, Buckled Wraps.
 6. When the tests are done, remove the files: `rm "<the folder of the game>"/filtersmith-*.filter`, and pick your own filter again in the game.
 

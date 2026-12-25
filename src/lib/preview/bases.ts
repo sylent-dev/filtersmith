@@ -7,9 +7,9 @@ import type { Defence, Weapon } from "../profile/profile";
 /** A base of NeverSink's best tier for each weapon: the rares a strict filter hides the last. */
 export const BEST_WEAPON: Readonly<Record<Weapon, string>> = {
   crossbow: "Desolate Crossbow",
-  bow: "Gemini Bow",
+  bow: "Obliterator Bow",
   spear: "Akoyan Spear",
-  quarterstaff: "Bolting Quarterstaff",
+  quarterstaff: "Razor Quarterstaff",
   "one-hand-mace": "Marauding Mace",
   "two-hand-mace": "Massive Greathammer",
   "one-hand-sword": "Dark Blade",
@@ -33,7 +33,7 @@ export const BEST_ARMOUR: Readonly<Record<Defence, string>> = {
   "energy-shield": "Vile Robe",
   "armour-evasion": "Death Mail",
   "armour-energy-shield": "Conjurer Mantle",
-  "evasion-energy-shield": "Sleek Jacket",
+  "evasion-energy-shield": "Falconer's Jacket",
 };
 
 /** A helmet of the best tier for each family: the exceptional base. */

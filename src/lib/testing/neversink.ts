@@ -49,6 +49,19 @@ export const isDecorator = (block: Block): boolean =>
 export const typeOf = (block: Block): string =>
   readMarkers(block.tail).type?.join("->") ?? block.tail;
 
+/**
+ * The base types of the blocks of a category turned on, each once, in the order of the file: none
+ * where he turns the category off, which he then leaves without a name (his economy bases in
+ * 1.0.3).
+ */
+export const baseTypesOn = (file: FilterFile, type: string): string[] => [
+  ...new Set(
+    blocksOf(file)
+      .filter((block) => !block.disabled && typeOf(block) === type)
+      .flatMap((block) => quotedOf(block, "BaseType")),
+  ),
+];
+
 /** What stands around a place of NeverSink's file. */
 export interface Placement {
   /** The categories of the blocks before the place, each once, in the order of the file. */

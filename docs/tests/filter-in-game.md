@@ -12,7 +12,7 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
    - on Linux with Steam (Proton): `<Steam library>/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2`, where `2694490` is the number of the game in Steam: `cp outputs/filters/filtersmith-*.filter "<that folder>/"`.
 3. Open the page of the themes, the reference of the look of each row: `python3 docs/mockups/serve.py 8747`, then `http://127.0.0.1:8747/docs/mockups/theme.html`.
 4. In the game, put this kit in the inventory of the character, from the stash. Cheap items are enough, one of each is enough, and what you don't have is skipped (say which):
-   - currency: an Orb of Alchemy, a Scroll of Wisdom, a Chaos Orb or an Exalted Orb, and a Divine Orb if you accept to drop one (it lies in your own instance, but an instance that closes loses what is on the ground);
+   - currency: a Regal Orb, a Scroll of Wisdom, a Chaos Orb or an Exalted Orb, and a Divine Orb if you accept to drop one (it lies in your own instance, but an instance that closes loses what is on the ground);
    - a unique, a rare weapon or armour, a rare ring or amulet;
    - an uncut gem, a waystone, a splinter or a fragment, a jewel, a charm.
 5. The screenshots are taken with the key of the game (F8 unless you changed it) and land in the `Screenshots` folder of the folder of the game. One is asked where a 📷 is: they are how the colours are compared with the themes afterwards.
@@ -27,10 +27,10 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
    ✅ None shows an error, in the chat or in a window, and each stays picked in the list. For an error: the name of the file and the whole message (it names the line).
 
 3. **The rows, one theme after the other**: pick `filtersmith-dark-fantasy-1-regular`, open a map, and drop the kit on the ground next to the entrance. 📷 Then, without moving, pick `filtersmith-ink-and-vellum-1-regular` 📷, then `filtersmith-grimoire-1-regular` 📷.
-   ✅ In each theme, every label is readable at a glance, text on its background, and looks like its row on the page of the themes. The sizes follow the value: the Divine Orb the largest, the Chaos Orb or the Exalted Orb below it, the Orb of Alchemy below again, the Scroll of Wisdom the smallest of the four. The scroll is Filtersmith's own « discreet »: the text of the common currency, smaller (size 26) and with no border, where the page of the themes draws NeverSink's block; say whether it still reads. No label is too large for the screen nor too small to read.
+   ✅ In each theme, every label is readable at a glance, text on its background, and looks like its row on the page of the themes. The sizes follow the value: the Divine Orb the largest, the Chaos Orb or the Exalted Orb below it, the Regal Orb below again, the Scroll of Wisdom the smallest of the four. The scroll is Filtersmith's own « discreet »: the text of the common currency, smaller (size 26) and with no border, where the page of the themes draws NeverSink's block; say whether it still reads. No label is too large for the screen nor too small to read.
 
 4. **The beams**: with `filtersmith-dark-fantasy-1-regular`, pick up the Divine Orb and the Chaos Orb (or the Exalted Orb), drop them again, and watch for ten seconds.
-   ✅ The beam of the Divine Orb is red and stays; the beam of the other one (yellow for a Chaos Orb, white for an Exalted Orb) flashes when the item lands, then goes out.
+   ✅ The beam of the Divine Orb is red and stays; the beam of the other one (yellow for a Chaos Orb, white for an Exalted Orb) flashes when the item lands, then goes out. If a unique or a lineage gem with a brown beam drops, its beam goes out too: `PlayEffect Brown Temp` is a line NeverSink never writes, which every file holds.
 
 5. **A map with grimoire**: pick up the kit, keep `filtersmith-grimoire-1-regular`, and play the map to its end. When a pack leaves many drops on the ground 📷; there, pick the two other themes in turn 📷 📷, then grimoire again.
    ✅ The small piles of gold, whose label is see-through, stay readable on the ground of the map. The common drops (low currency, gear) stay quiet, and what has value catches the eye before them. Nothing is dark on dark nor light on light.
@@ -38,7 +38,7 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
 6. **A white or blue item of level 82**: only if the map drops items of level 82, or if the stash holds a normal or magic item of item level 82 or more that Regular shows (not corrupted). With `filtersmith-grimoire-1-regular`, look at it on the ground of a map.
    ✅ Its name is in the game's white (normal) or blue (magic) on a dark background with a thin dark border, as readable as the other gear. Never a dark text on that dark background, nor a white text on a light one.
 
-7. **The hidden items and the highlight key**: in the map, pick `filtersmith-dark-fantasy-6-uber-plus-strict` and drop the Orb of Alchemy and the Scroll of Wisdom. Then hold the highlight key (Alt unless you changed it). 📷 with the key held. Hold it again where a pack died, with `filtersmith-dark-fantasy-1-regular`. 📷
+7. **The hidden items and the highlight key**: in the map, pick `filtersmith-dark-fantasy-6-uber-plus-strict` and drop the Regal Orb and the Scroll of Wisdom. Then hold the highlight key (Alt unless you changed it). 📷 with the key held. Hold it again where a pack died, with `filtersmith-dark-fantasy-1-regular`. 📷
    ✅ Without the key, the orb has no label, and the scroll keeps its small one: NeverSink hides the scrolls at this level, and Filtersmith shows them small at every loot level. With the key, say what the game draws of the orb: nothing; NeverSink's own colours (black on orange); or something else. With Regular, the white and blue gear that the filter hides shows with the key as tiny names with no background: say whether they can be told from the drops the filter shows.
 
 8. **The language of the client**: no action.
