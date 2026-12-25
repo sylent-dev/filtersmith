@@ -1,7 +1,7 @@
 # The checks run before every commit (docs/technical-choices.md, Commands), on every pull
-# request: format, lint and types, the unit tests of src/lib/ (Vitest), production build,
-# internal links, former URLs and the width of the pages on a phone, which needs the Chromium of
-# Playwright.
+# request: format, lint and types, the unit tests (Vitest), production build, internal links,
+# addresses and tags of the pages, on the domain and under a base as the preview, then the width of
+# the pages and the tool of the home page in the Chromium of Playwright.
 name: CI
 
 on:
@@ -18,6 +18,8 @@ concurrency:
 jobs:
   check:
     runs-on: ubuntu-latest
+    # A run takes 5 minutes at most; a process that hangs would hold it for 6 hours.
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

@@ -8,7 +8,7 @@ import tseslint from "typescript-eslint";
 import svelteConfig from "./svelte.config.js";
 
 export default defineConfig([
-  globalIgnores(["dist/", ".astro/", "docs/mockups/"]),
+  globalIgnores(["dist/", ".astro/", "docs/mockups/", "inputs/", "outputs/"]),
   js.configs.recommended,
   tseslint.configs.recommended,
   astro.configs.recommended,

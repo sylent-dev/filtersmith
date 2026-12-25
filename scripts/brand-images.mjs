@@ -57,7 +57,7 @@ try {
   for (const size of sizes) images.push({ size, png: await drawIcon(size) });
   writeFileSync("public/favicon.ico", ico(images));
 
-  // The color of the top left pixel of the icon, under its rounded corners if any.
+  // The color of the middle of the top edge of the icon, clear of its rounded corners.
   const corner = await page.evaluate(async (url) => {
     const image = new Image();
     image.src = url;

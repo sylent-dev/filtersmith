@@ -4,7 +4,7 @@
     "stylelint-config-html/astro",
     "stylelint-config-html/svelte"
   ],
-  "ignoreFiles": ["dist/**", "docs/mockups/**"],
+  "ignoreFiles": ["dist/**", "docs/mockups/**", "inputs/**", "outputs/**"],
   "rules": {
     "color-hex-length": "long",
     "selector-pseudo-class-no-unknown": [
