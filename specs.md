@@ -544,8 +544,9 @@ Built at step 10b, decided by the owner on 2026-12-23. The preview shows what th
 | Drop, in the order of the preview | When | Hidden |
 |---|---|---|
 | The player’s items ([In the header and the preview](#in-the-header-and-the-preview)) | When there are some; an example that is the same item gives way | Never |
-| Divine Orb, Exalted Orb | Until the player’s items take their place: the Exalted Orb first, then the Divine Orb | Never |
+| Divine Orb | Until the player has two items, which take its place | Never |
 | An exceptional helmet, of the first family ticked | Always | Never |
+| Exalted Orb | Until the player has an item, which takes its place | Never |
 | A rare weapon, of the first weapon ticked; a rare body armour, of the first family ticked | When one is ticked | From Uber Strict; in SSF, in the campaign only |
 | The waystone of the stage (tier 4, 8, 12 or 15) | In the maps | From Uber Strict; tier 15, never |
 | The uncut skill gem of the stage (level 6, 12, 15, 16, 17 or 18), its level said | Always | In Uber Plus Strict |
