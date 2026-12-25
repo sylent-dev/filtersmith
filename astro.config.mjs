@@ -2,6 +2,7 @@
 import { rmSync } from "node:fs";
 import svelte from "@astrojs/svelte";
 import { defineConfig, fontProviders } from "astro/config";
+import builtFonts from "./scripts/built-fonts.mjs";
 import sitemap from "./scripts/sitemap.mjs";
 import urls from "./src/data/urls.json" with { type: "json" };
 
@@ -36,6 +37,7 @@ export default defineConfig({
       },
     },
     sitemap(),
+    builtFonts(),
     // The questionnaire, the live preview and the download: one Svelte 5 island
     // (docs/technical-choices.md, Svelte island).
     svelte(),
