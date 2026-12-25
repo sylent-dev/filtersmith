@@ -3,7 +3,8 @@
 // on Android widen the page to show it, which the build and linkinator can't see: only a browser
 // that lays the page out does. Each page is loaded in the Chromium of Playwright, then scrolled to
 // the bottom, since some blocks move with the scroll. It also fails on an element marked
-// `data-one-line` (a large title) that takes more than one line.
+// `data-one-line` (a large title) that takes more than one line, and on a font of the site that no
+// page draws: a name written wrong in the styles shows the font of the system without a word.
 // Run after `npm run build`: `node scripts/check-overflow.mjs [dist]`. Install the browser once
 // with `npx playwright install --only-shell chromium`.
 import { readdirSync, readFileSync, statSync } from "node:fs";
@@ -66,6 +67,18 @@ const wrapped = () =>
       : [];
   });
 
+// The fonts the page declares, with whether it drew a text in them: the browser loads the file of a
+// font only then. The fallbacks of Astro are fonts of the system. Runs in the page.
+const fontsOf = async () => {
+  await document.fonts.ready;
+  return [...document.fonts]
+    .map(({ family, status }) => ({
+      family: family.replaceAll('"', ""),
+      isDrawn: status === "loaded",
+    }))
+    .filter(({ family }) => !family.includes(" fallback: "));
+};
+
 const pages = pagesOf(dist);
 if (pages.length === 0) {
   console.error(`No page in ${dist}/: build the site first.`);
@@ -73,6 +86,8 @@ if (pages.length === 0) {
 }
 const browser = await chromium.launch();
 const errors = [];
+/** The fonts of the site, each with whether a page draws it: the labels are on the home page alone. */
+const fonts = new Map();
 
 try {
   for (const width of [...phones, ...desktops]) {
@@ -110,6 +125,9 @@ try {
           for (const element of await page.evaluate(wrapped)) {
             errors.push(`${path}: ${element} at ${width} px`);
           }
+          for (const { family, isDrawn } of await page.evaluate(fontsOf)) {
+            fonts.set(family, isDrawn || fonts.get(family) === true);
+          }
         } catch (error) {
           errors.push(`${path}: not checked at ${width} px, ${error.message}`);
         }
@@ -123,13 +141,18 @@ try {
   close();
 }
 
+if (fonts.size === 0) errors.push("no page declares a font");
+for (const [family, isDrawn] of fonts) {
+  if (!isDrawn) errors.push(`${family}: a font that no page draws`);
+}
+
 if (errors.length > 0) {
   const report = errors.sort().join("\n- ");
   console.error(
-    `Pages wider than the screen, elements on several lines, or pages not checked:\n- ${report}`,
+    `Pages wider than the screen, elements on several lines, fonts not drawn, or pages not checked:\n- ${report}`,
   );
   process.exit(1);
 }
 console.log(
-  `${pages.length} pages fit a screen of ${[...phones, ...desktops].join(", ")} px.`,
+  `${pages.length} pages fit a screen of ${[...phones, ...desktops].join(", ")} px, in their ${fonts.size} fonts.`,
 );

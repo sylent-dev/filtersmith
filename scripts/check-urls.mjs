@@ -6,10 +6,12 @@
 //   falls back to its own page in English if it fails), and Astro's template /3xx.html is not
 //   published;
 // - the sitemap lists only pages that exist, no redirect;
-// - every page has its language, a title and a description, a canonical link to its own address
-//   on the domain of the site, and the Open Graph tags of both with an image built in the site;
+// - every page has its language and a title, which no other page has but a redirect page; a page
+//   that isn't a redirect has a description, a canonical link to its own address on the domain of
+//   the site, and the Open Graph tags of these with an image built in the site;
 // - the search engines are kept out (noindex) of the not-found page, of the redirect pages and of
-//   every page of the preview, and of no other;
+//   every page of the preview, and of no other; robots.txt closes nothing, and gives the address
+//   of the sitemap;
 // - every page loads the visit counter, but on a build under a base, the preview.
 // Run after `npm run build`, or on a build under a base, at another address:
 // `node scripts/check-urls.mjs <folder> <base> <origin>`.
@@ -111,7 +113,18 @@ const addressOf = (file) =>
     .join("/")
     .replace(/index\.html$/, "")}`;
 
+/**
+ * Whether a page keeps the search engines out, or Google alone: `noindex` or `none` among the words
+ * of the tag, whatever the others.
+ */
+const isHiddenPage = (html) =>
+  /<meta name="(?:robots|googlebot)" content="(?:[^"]*,)?\s*(?:noindex|none)\b/i.test(
+    html,
+  );
+
 const redirectPages = new Set();
+/** The first page of each title. */
+const titles = new Map();
 const htmlFiles = readdirSync(dist, { recursive: true }).filter((file) =>
   file.endsWith(".html"),
 );
@@ -121,7 +134,9 @@ for (const file of htmlFiles) {
   if (lang !== LANGUAGE) {
     errors.push(`${file}: lang ${lang}, instead of ${LANGUAGE}`);
   }
-  const isHidden = /<meta name="robots" content="noindex"/.test(html);
+  const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
+  if (!title?.trim()) errors.push(`${file}: no title`);
+  const isHidden = isHiddenPage(html);
   if (isHidden !== (base !== "" || file === "404.html" || isRedirect(html))) {
     errors.push(
       isHidden
@@ -151,8 +166,11 @@ for (const file of htmlFiles) {
   ) {
     errors.push(`${file}: no visit counter, or without its hash`);
   }
-  const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
-  if (!title?.trim()) errors.push(`${file}: no title`);
+  if (title && titles.has(title)) {
+    errors.push(`${file}: the same title as ${titles.get(title)}`);
+  } else {
+    titles.set(title, file);
+  }
   if (meta(html, "og:title") !== title) {
     errors.push(`${file}: og:title differs from the title`);
   }
@@ -194,6 +212,15 @@ for (const [, loc] of sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)) {
   } else if (redirectPages.has(file)) {
     errors.push(`sitemap.xml: ${loc} is a redirect`);
   }
+}
+
+const robots = readFileSync(join(dist, "robots.txt"), "utf8");
+if (/^Disallow:[ \t]*\S/im.test(robots)) {
+  errors.push("robots.txt: keeps the search engines out");
+}
+const sitemapLine = `Sitemap: ${origin}${base}/sitemap.xml`;
+if (!robots.split("\n").includes(sitemapLine)) {
+  errors.push(`robots.txt: no line « ${sitemapLine} »`);
 }
 
 if (errors.length > 0) {

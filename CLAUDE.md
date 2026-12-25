@@ -139,8 +139,8 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 - Before committing, make sure `npm run check` passes:
   - the formatter (Prettier) and the linters (`astro check`, ESLint, Stylelint);
   - the production build, without errors or warnings;
-  - linkinator on the built site, and `scripts/check-urls.mjs`: every former URL resolves (page or redirect), the redirect, not-found and sitemap are right, every page has its language, title, description, canonical link and Open Graph tags, only the preview, the not-found page and the redirects are hidden from the search engines, the visits of the real domain alone are counted;
-  - `scripts/check-overflow.mjs`: no page is wider than a phone or computer screen, and no element marked `data-one-line` breaks on two lines;
+  - linkinator on the built site, and `scripts/check-urls.mjs`: every former URL resolves (page or redirect), the redirect, not-found and sitemap are right, every page has its language, title, description, canonical link and Open Graph tags, `robots.txt` closes nothing, only the preview, the not-found page and the redirects are hidden from the search engines, the visits of the real domain alone are counted;
+  - `scripts/check-overflow.mjs`: no page is wider than a phone or computer screen, and no element marked `data-one-line` breaks on two lines, and the fonts of the site are drawn;
   - `scripts/check-island.mjs`: what the tool of the home page does in a browser (the answers, the keyboard, the finger, the page without its script).
 - The same checks run in CI (`.github/workflows/ci.yml`) on every pull request.
 - When a bug reaches the owner that a check could have caught, add the check in the same pull request as the fix.
