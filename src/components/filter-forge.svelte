@@ -42,10 +42,8 @@
   /** How many times they were reset: each one is said. */
   let resets = $state(0);
 
-  /** What the player downloaded last, which the install guide is about: the pack until then. */
-  let downloaded = $state<Choice>("pack");
-  /** How many files they downloaded in this visit. */
-  let downloads = $state(0);
+  /** The last download of the visit, which the install guide is about: a new one each time. */
+  let downloaded = $state.raw<{ choice: Choice }>();
 
   /**
    * The names of the bases, loaded for the player who has items or pastes one. Whoever needs them
@@ -143,10 +141,7 @@
     {profile}
     {ready}
     {loadTable}
-    ondownload={(choice) => {
-      downloaded = choice;
-      downloads += 1;
-    }}
+    ondownload={(choice) => (downloaded = { choice })}
   />
 </aside>
 
@@ -156,7 +151,6 @@
   {report}
   {profile}
   {downloaded}
-  {downloads}
   {ready}
   {loadTable}
 />

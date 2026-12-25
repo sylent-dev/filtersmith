@@ -320,9 +320,11 @@
       "andOthers": "{first} and {others}",
       "oneOther": "1 other",
       "others": "{count} others",
-      "notLoaded": "NeverSink’s files didn’t load. Check your connection, then reload the page and try again.",
       "retry": "Try again",
-      "notBuilt": "The filters couldn’t be built: this is a bug of Filtersmith, not of your answers."
+      "failures": {
+        "not-loaded": "NeverSink’s files didn’t load. Check your connection, then reload the page and try again.",
+        "not-built": "The filters couldn’t be built: this is a bug of Filtersmith, not of your answers."
+      }
     }
   },
   "noScript": {

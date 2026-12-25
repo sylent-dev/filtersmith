@@ -8,6 +8,7 @@
   import {
     buildDownload,
     buildForAnswers,
+    type BuildFailure,
     downloadNameOf,
     type Choice,
     type DownloadFile,
@@ -21,6 +22,7 @@
   import { countEvent } from "../../scripts/count-event";
   import { saveFile } from "../../scripts/save-file";
   import Failure from "./failure.svelte";
+  import Pieces from "./pieces.svelte";
   import type { ForgeTexts, ReportLink } from "./texts";
 
   interface Props {
@@ -41,33 +43,20 @@
   /** What the last click gave, and the answers it stands for: it is gone once one changes. */
   type Outcome = { readonly answers: Profile; readonly choice: Choice } & (
     | { readonly status: "built"; readonly file: DownloadFile }
-    | { readonly status: "not-loaded" | "not-built" }
+    | Pick<BuildFailure, "status">
   );
 
   let building = $state(false);
   let last = $state.raw<Outcome>();
   const outcome = $derived(last?.answers === profile ? last : undefined);
-  const failure = $derived(
-    outcome?.status === "not-loaded"
-      ? texts.notLoaded
-      : outcome?.status === "not-built"
-        ? texts.notBuilt
-        : undefined,
-  );
-  const words = $derived(
-    building
-      ? texts.building
-      : outcome === undefined
-        ? texts.start
-        : outcome.status === "built"
-          ? // The button gives the pack: nothing « again » after one filter alone.
-            outcome.choice === "pack"
-            ? texts.again
-            : texts.start
-          : outcome.status === "not-loaded"
-            ? texts.retry
-            : texts.start,
-  );
+  const words = $derived.by(() => {
+    if (building) return texts.building;
+    if (outcome?.status === "not-loaded") return texts.retry;
+    // The button gives the pack: nothing « again » after one filter alone.
+    if (outcome?.status === "built" && outcome.choice === "pack")
+      return texts.again;
+    return texts.start;
+  });
 
   async function download(choice: Choice) {
     if (building) return;
@@ -128,15 +117,13 @@
         <ul>
           {#each lines as line, index (index)}
             <li>
-              {#each line as piece, place (place)}
-                {#if piece.replaced}<b>{piece.text}</b>{:else}{piece.text}{/if}
-              {/each}
+              <Pieces pieces={line} />
             </li>
           {/each}
         </ul>
       {/if}
-    {:else if failure}
-      <Failure message={failure} {report} />
+    {:else if outcome}
+      <Failure message={texts.failures[outcome.status]} {report} />
     {/if}
   </div>
   {#if !building && !outcome}
@@ -244,11 +231,6 @@
     color: var(--color-text-soft);
     font-size: var(--size-small);
     text-align: left;
-  }
-
-  li b {
-    color: var(--color-text);
-    font-weight: 600;
   }
 
   .file {

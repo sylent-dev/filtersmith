@@ -26,6 +26,7 @@
   import Choices from "./choices.svelte";
   import FolderInstall from "./folder-install.svelte";
   import GroupHeading from "./group-heading.svelte";
+  import Pieces from "./pieces.svelte";
   import type { ForgeTexts, ReportLink } from "./texts";
 
   interface Props {
@@ -35,10 +36,8 @@
     report: ReportLink;
     /** The answers of the player: the last step names the file of their stage. */
     profile: Profile;
-    /** What there is to install: the pack, or one filter alone. */
-    downloaded: Choice;
-    /** How many files the player downloaded in this visit. */
-    downloads: number;
+    /** The last download of the player in this visit, a new one each time. */
+    downloaded: { readonly choice: Choice } | undefined;
     /** Whether the island runs: before, nothing would be copied. */
     ready: boolean;
     /** Loads the table of the bases, for the button that installs the filters. */
@@ -51,7 +50,6 @@
     report,
     profile,
     downloaded,
-    downloads,
     ready,
     loadTable,
   }: Props = $props();
@@ -79,6 +77,9 @@
   let said = $state<{ of: System | "prompt"; words: string }>();
   let timer: ReturnType<typeof setTimeout> | undefined;
 
+  /** What there is to install: the pack until a download, then what it gave. */
+  const choice = $derived(downloaded?.choice ?? "pack");
+
   /** The names of the texts, in bold. The game lists a filter without its extension. */
   const names = $derived({
     archive: PACK_ARCHIVE,
@@ -93,7 +94,7 @@
   /** Whether the steps by hand are unfolded: once a file is there to install by hand. */
   let byHand = $state(false);
   $effect(() => {
-    if (downloads > 0) byHand = true;
+    if (downloaded) byHand = true;
   });
 
   onDestroy(() => clearTimeout(timer));
@@ -109,19 +110,17 @@
 
 {#snippet line(words: string)}
   <p>
-    {#each piecesOf(words, names) as { text, replaced }, index (index)}{#if replaced}<b>
-          {text}
-        </b>{:else}{text}{/if}{/each}
+    <Pieces pieces={piecesOf(words, names)} />
   </p>
 {/snippet}
 
 {#snippet stepsBy(one: System)}
   {const folder = $derived(FOLDERS[one])}
   <ol class={one}>
-    {#each stepsOf(downloaded) as step (step)}
+    {#each stepsOf(choice) as step (step)}
       <li>
         <h3>
-          {step === "drop" ? texts.drop[downloaded] : texts.steps[step]}
+          {step === "drop" ? texts.drop[choice] : texts.steps[step]}
         </h3>
         {@render line(texts.guides[one][step])}
         {#if folder?.step === step}
@@ -141,9 +140,7 @@
         {/if}
         {#if step === "unzip" || step === "drop"}
           <p class="again">
-            {step === "unzip"
-              ? texts.again.unzip
-              : texts.again.drop[downloaded]}
+            {step === "unzip" ? texts.again.unzip : texts.again.drop[choice]}
           </p>
         {/if}
       </li>
@@ -164,7 +161,7 @@
     />
   </div>
   <!-- Nothing would be copied before the island runs; the prompt is about the pack alone. -->
-  {#if ready && downloaded === "pack"}
+  {#if ready && choice === "pack"}
     <AgentPrompt
       texts={texts.agent}
       said={said?.of === "prompt" ? said.words : undefined}
@@ -179,7 +176,7 @@
         <FolderInstall
           texts={texts.folder}
           building={download.building}
-          failures={download}
+          failures={download.failures}
           {report}
           {profile}
           {loadTable}
@@ -311,12 +308,6 @@
 
   li p + .again {
     margin-top: 0;
-  }
-
-  b {
-    color: var(--color-text);
-    font-weight: 600;
-    overflow-wrap: anywhere;
   }
 
   details {

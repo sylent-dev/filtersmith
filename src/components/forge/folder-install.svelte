@@ -5,7 +5,11 @@
 -->
 <script lang="ts">
   import { onMount } from "svelte";
-  import { buildFilters, buildForAnswers } from "../../lib/download";
+  import {
+    buildFilters,
+    buildForAnswers,
+    type BuildFailure,
+  } from "../../lib/download";
   import { isGameFolder, writeFilters } from "../../lib/game-folder";
   import type { BaseTable } from "../../lib/items/bases";
   import type { Profile } from "../../lib/profile/profile";
@@ -19,13 +23,14 @@
     pickFolder,
   } from "../../scripts/pick-folder";
   import Failure from "./failure.svelte";
+  import Pieces from "./pieces.svelte";
   import type { ForgeTexts, ReportLink } from "./texts";
 
   interface Props {
     texts: ForgeTexts["install"]["folder"];
     /** The words of the download for what this button shares with it. */
     building: string;
-    failures: Pick<ForgeTexts["download"], "notLoaded" | "notBuilt">;
+    failures: ForgeTexts["download"]["failures"];
     report: ReportLink;
     profile: Profile;
     /** Loads the table of the bases, which the preview and the list then read too. */
@@ -35,8 +40,7 @@
   const { texts, building, failures, report, profile, loadTable }: Props =
     $props();
 
-  type Status =
-    "installed" | "wrong" | "not-written" | "not-loaded" | "not-built";
+  type Status = "installed" | "wrong" | "not-written" | BuildFailure["status"];
 
   /** The folder of the last visit, or of the last click: the browser asks for it once. */
   let folder = $state.raw<FileSystemDirectoryHandle>();
@@ -117,9 +121,7 @@
 
 {#snippet line(text: string, values: Readonly<Record<string, string>>)}
   <p>
-    {#each piecesOf(text, values) as piece, index (index)}{#if piece.replaced}<b>
-          {piece.text}
-        </b>{:else}{piece.text}{/if}{/each}
+    <Pieces pieces={piecesOf(text, values)} />
   </p>
 {/snippet}
 
@@ -141,10 +143,8 @@
     </div>
   {:else if status === "not-written"}
     <div class="error"><p>{texts.notWritten}</p></div>
-  {:else if status === "not-loaded"}
-    <Failure message={failures.notLoaded} {report} />
-  {:else if status === "not-built"}
-    <Failure message={failures.notBuilt} {report} />
+  {:else if status}
+    <Failure message={failures[status]} {report} />
   {/if}
 </div>
 <p class="only">{texts.only}</p>
@@ -154,11 +154,6 @@
     max-width: 56ch;
     margin-top: var(--space-1);
     color: var(--color-text-weak);
-  }
-
-  b {
-    color: var(--color-text);
-    font-weight: 600;
   }
 
   button {
