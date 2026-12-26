@@ -16,7 +16,7 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
    - a unique, a rare weapon or armour, a rare ring or amulet;
    - an uncut gem, a waystone, a splinter or a fragment, a jewel, a charm.
 5. The screenshots are taken with the key of the game (F8 unless you changed it) and land in the `Screenshots` folder of the folder of the game. One is asked where a 📷 is: they are how the colours are compared with the themes afterwards.
-6. When the tests are done, remove the files: `rm "<the folder of the game>"/filtersmith-*.filter`, and pick your own filter again in the game.
+6. When the tests are done, remove the files of the test alone: `rm "<the folder of the game>"/filtersmith-{dark-fantasy,ink-and-vellum,grimoire}-[0-6]-*.filter`, never every `filtersmith-*`, which would take your own filters too, and pick your own filter again in the game.
 
 ## The tests
 
@@ -44,7 +44,7 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
 8. **The language of the client**: no action.
    ✅ Say the language of your client. If it isn't English, tests 3 to 5 passed there: the items got the rows above, though the game shows them under other names.
 
-9. **The pack**: on the site, choose « Endgame », « Tier 6–10 », leave the other answers as they are, and press « Download your filters ». Follow the install guide of the page to its end, then open the list of the filters in the game.
+9. **The pack**: if your folder of the game already holds a pack of Filtersmith, first copy its six files elsewhere, to put them back at the end: this test replaces them. On the site, choose « Endgame », « Tier 6–10 », leave the other answers as they are, and press « Download your filters ». Follow the install guide of the page to its end, then open the list of the filters in the game.
    ✅ The archive opens with the tool of your system, without a message, and holds six files. Before a release, open it on Windows too, with a right-click then Extract All: most players do. The list of the game shows the six names whole, or say where they are cut, in the order of their numbers, from `filtersmith-1-acts-1-to-3` to `filtersmith-6-maps-tier-15-up`; each loads without an error when it is picked. Then press « Download again » and follow the guide once more: the system asks to replace the files, and the list still shows six files of the pack.
 
 10. **Your own scenarios**: whatever else you want to try (a softer or a stricter file while you play, another kind of map, a boss, a theme kept for a whole session).

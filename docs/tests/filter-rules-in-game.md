@@ -15,7 +15,7 @@ About an hour. Tests 1 and 6 start by loading the files; test 4 needs an area of
    - a normal bow of item level 81 or less (from 82, some bows are bases worth crafting on, which profile A hides);
    - a normal or magic bow or quiver of item level 82 or more, not corrupted, of one of these bases: Guardian Bow, Penetrating Quiver, Primed Quiver, Visceral Quiver, Volant Quiver (the item level shows on the item when you hold Alt over it); and, if you can, a second one of these with some quality.
 5. For **profile B**: a currency shard (Transmutation Shard, Regal Shard, Alchemy Shard or Artificer's Shard), a Scroll of Wisdom, and a rare of item level 75 or more of one of these bases, which NeverSink ranks low: Blunt Quiver, Cavalry Bow, Closed Helm, Corsair Cap, Covered Sabatons, Buckled Wraps.
-6. When the tests are done, remove the files: `rm "<the folder of the game>"/filtersmith-*.filter`, and pick your own filter again in the game.
+6. When the tests are done, remove the files of the test alone: `rm "<the folder of the game>"/filtersmith-{dark-fantasy,ink-and-vellum,grimoire}-[0-6]-*.filter`, never every `filtersmith-*`, which would take your own filters too, and pick your own filter again in the game.
 
 ## Profile A: a bow build in trade, which doesn't craft
 

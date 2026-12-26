@@ -159,12 +159,15 @@ class Tool {
     return lines.map((line) => line.replace(/\s+/g, " ").trim());
   }
 
-  /** Pastes a text in the field of the items, as Ctrl+V does. */
+  /**
+   * Pastes a text in the field of the items, as Ctrl+V does, or something without a text, such as
+   * an image. Says whether the page left the paste to the browser.
+   */
   async paste(text) {
-    await this.itemField.evaluate((field, copied) => {
+    return this.itemField.evaluate((field, copied) => {
       const clipboardData = new window.DataTransfer();
-      clipboardData.setData("text/plain", copied);
-      field.dispatchEvent(
+      if (copied !== undefined) clipboardData.setData("text/plain", copied);
+      return field.dispatchEvent(
         new window.ClipboardEvent("paste", {
           clipboardData,
           bubbles: true,
@@ -765,6 +768,22 @@ describe("the items of the player", () => {
         ]);
       },
     ));
+
+  it("stop a paste only to read its text", () =>
+    withTool(COMPUTER, async (tool) => {
+      // The paste Lighthouse sends, without any data, to tell a field that blocks the pastes.
+      const isLeft = await tool.itemField.evaluate((field) =>
+        field.dispatchEvent(
+          new window.ClipboardEvent("paste", { cancelable: true }),
+        ),
+      );
+      assert.equal(isLeft, true);
+      // An image, whose data hold no text.
+      assert.equal(await tool.paste(undefined), true);
+      assert.equal(await tool.paste(rare("Gemini Bow")), false);
+      await tool.form.getByText("Gemini Bow").first().waitFor();
+      assert.equal(await tool.itemField.inputValue(), "");
+    }));
 
   it("are refused with one reason, on one line of the narrowest phone", () =>
     withTool(

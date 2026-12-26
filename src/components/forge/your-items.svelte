@@ -129,8 +129,12 @@
   }
 
   function onpaste(event: ClipboardEvent) {
+    const copied = event.clipboardData?.getData("text/plain") ?? "";
+    // Without a text to read, the paste is left to the browser: a field that stops every paste is
+    // told to block them (Lighthouse).
+    if (copied === "") return;
     event.preventDefault();
-    void add(event.clipboardData?.getData("text/plain") ?? "");
+    void add(copied);
   }
 
   /** What comes without a paste, typed or dropped, is read the same way, and doesn't stay either. */
