@@ -2,7 +2,7 @@
 // itself once when the page opens (three dots, the words letter by letter, then the dot of an unread
 // message). The logo stays whole and black on the cream square: Discord allows its logo in colour, in
 // black or in white, never recoloured. Its drawing comes from Simple Icons (CC0).
-const DISCORD = "https://discord.gg/nYRxbNankS";
+const DISCORD = "https://discord.gg/ACYSWVZsV9";
 let discordTyped = false;
 const discordMessage = () => {
   const typing = discordTyped ? "" : " is-typing";
