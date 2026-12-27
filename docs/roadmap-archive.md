@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 14c-1. The French names of the game today
+
+Pull request [#58](https://github.com/sylent-dev/filtersmith/pull/58), merged on 2026-12-27 (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected, 1 opened).
+
+- The table of the bases takes its French names from the RePoE fork, exported from the files of the game, where Exiled Exchange 2 still has those of before the patch 1.0.1 (`Dark Blade`, « Lame sombre »): a French client’s copy of about 100 bases was refused, and 12 were read as another base ([technical-choices.md, The table of the bases](technical-choices.md#the-table-of-the-bases)).
+- The runeforged and runemastered bases of the patch, and two essences, taken from the fork too.
+- From the code review: the update refuses an export older than the one of the table, a changed licence and two sources that disagree too much, and prints what differs.
+- The fork credited on the site, in the legal notice.
+
 ## 14b. The French pages
 
 Pull request [#57](https://github.com/sylent-dev/filtersmith/pull/57), merged on 2026-12-27 (model: Opus 5.6; build; 1 pull request expected, 1 opened).
