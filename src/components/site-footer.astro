@@ -42,9 +42,9 @@ const columns = [
 ---
 
 <footer>
-  <Cubes id="cubes-footer" class="cubes-footer" />
-  <div class="wrap">
-    <div class="columns">
+  <div class="links">
+    <Cubes id="cubes-footer" class="cubes-footer" />
+    <div class="wrap columns">
       <div>
         <h2>
           <span data-one-line>{legal.heading}</span>
@@ -72,6 +72,8 @@ const columns = [
         </div>
       ))}
     </div>
+  </div>
+  <div class="wrap">
     <div class="notes">
       <p>
         {credit.map((sentence) => (
@@ -108,9 +110,15 @@ const columns = [
     font-size: var(--size-label);
   }
 
-  /* The cubes of the header, the other way round: they come in towards the bottom. */
+  .links {
+    position: relative;
+  }
+
+  /* Behind the links alone: from the top of the footer to its notes, coming in then fading out, so
+     that the watermark stands on a plain ground. */
   .cubes-footer {
-    mask-image: linear-gradient(transparent, #000000 75%);
+    inset-block: calc(-1 * var(--space-10));
+    mask-image: linear-gradient(transparent, #000000 50%, transparent);
   }
 
   .columns {

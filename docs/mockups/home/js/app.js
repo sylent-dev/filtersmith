@@ -96,13 +96,12 @@ const page = () => `
     <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
   ${moment.notFound ? "" : moment.legal ? legalTitle() : homeTitle()}</div>
 ${moment.notFound ? notFoundPage() : moment.legal ? legalPage() : homePage()}
-<footer class="fs-footer">${cubes("cubes-footer")}<div class="fs-wrap">
-  <div class="fs-footer-columns">
+<footer class="fs-footer"><div class="fs-footer-links">${cubes("cubes-footer")}<div class="fs-wrap fs-footer-columns">
     <div><h2>${text.legal}</h2><ul><li><a href="${pageOf("legal")}" data-state="legal"${moment.legal ? ` aria-current="page"` : ""}>${text.legalNotice}</a></li></ul></div>
     <div><h2>${text.project}</h2><ul><li><a href="#top">${text.report}</a></li><li><a href="#top">${text.neversink}</a></li><li><a href="#top">${text.patreon}</a></li></ul></div>
     <div><h2>${text.community}</h2><ul><li><a href="${DISCORD}" target="_blank" rel="noopener">${text.discord}</a></li></ul></div>
     <div><h2>${text.tools}</h2><ul><li><a href="https://exile-market.sylent.tools/${lang === "fr" ? "fr/" : ""}" target="_blank" rel="noopener">Exile Market</a></li><li><a href="https://pathweaver.sylent.tools" target="_blank" rel="noopener">Pathweaver</a></li></ul></div>
-  </div>
+  </div></div><div class="fs-wrap">
   <div class="fs-footer-notes"><p>${text.built}</p><p>${text.affiliation}</p></div>
   <p class="fs-brand"><span class="fs-watermark" aria-hidden="true">${logo(320)}</span>${homeLink("Filtersmith")}<br>${text.by} <a href="https://sylent.art" target="_blank" rel="noopener">Sylent</a></p>
 </div></footer>`;

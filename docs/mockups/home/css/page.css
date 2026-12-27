@@ -41,7 +41,7 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: var(--
 .fs-hero { padding: var(--space-6) 0 var(--space-10); text-align: center; }
 .fs-hero h1 { font: 800 var(--size-display)/var(--line-title) var(--font-text); letter-spacing: var(--tracking-title); text-wrap: balance; text-shadow: 0 2px 18px #000; }
 /* The game over the title, as on the first page of Pathweaver: small, spaced, rising to its place. */
-.fs-game { display: block; margin-bottom: var(--space-5); color: var(--color-text-soft); font-size: var(--size-lead); font-weight: 200; line-height: var(--line-heading); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
+.fs-game { display: block; margin-bottom: var(--space-12); color: var(--color-text-soft); font-size: var(--size-lead); font-weight: 200; line-height: var(--line-heading); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
 .fs-game.is-arriving { animation: fs-rise 1.4s var(--ease-rise) .35s both, fs-flash 1.1s ease-out 1.3s; }
 /* Once in its place, the name of the game lights up once, so that the visitor knows which game this is. */
 @keyframes fs-flash { 25% { color: var(--color-text); text-shadow: 0 0 8px var(--color-accent), 0 0 26px var(--color-torch-halo), 0 0 44px var(--color-torch-halo); } }
@@ -51,7 +51,7 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: var(--
 .fs-hero .fs-phone-note { margin-top: var(--space-5); padding: var(--space-3) var(--space-4); border: 1px solid var(--color-border); background: var(--color-surface); font-size: var(--size-label); }
 
 /* The Discord message of Exile Market, in cream (js/discord.js). */
-.fs-discord { position: relative; display: inline-flex; align-items: center; gap: var(--space-3); min-height: 51px; margin-top: var(--space-12); padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); line-height: var(--line-tight); text-align: left; transition: border-color var(--time-hover); }
+.fs-discord { position: relative; display: inline-flex; align-items: center; gap: var(--space-3); min-height: 51px; margin-top: var(--space-8); padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2); border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); line-height: var(--line-tight); text-align: left; transition: border-color var(--time-hover); }
 .fs-discord:hover, .fs-discord:focus-visible { border-color: var(--color-accent-deep); }
 .fs-discord-avatar { display: grid; flex: none; place-items: center; width: 30px; height: 30px; background: var(--color-accent); }
 .fs-discord-avatar svg { width: 16px; height: 16px; }
@@ -259,8 +259,9 @@ html { scroll-padding-bottom: 90px; }
 
 /* The footer of Exile Market: its headings on a blade with a cut corner. */
 .fs-footer { position: relative; isolation: isolate; overflow: clip; padding: var(--space-10) 0 var(--space-8); color: var(--color-text-weak); font-size: var(--size-label); }
-/* The honeycomb of the header, the other way round: it comes in towards the bottom. */
-.fs-footer .fs-cubes { mask-image: linear-gradient(transparent, #000 75%); }
+/* The cubes stand behind the links alone, down to the notes: the watermark is on a plain ground. */
+.fs-footer-links { position: relative; }
+.fs-footer .fs-cubes { inset: calc(-1 * var(--space-10)) 0; height: auto; mask-image: linear-gradient(transparent, #000 50%, transparent); }
 .fs-footer-columns { display: grid; gap: var(--space-8) var(--space-20); }
 .fs-footer h2 { position: relative; isolation: isolate; display: inline-block; padding: 6px 18px 6px 10px; color: var(--color-on-accent); font: 800 var(--size-caption)/var(--line-tight) var(--font-text); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
 .fs-footer h2::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--color-accent); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }
@@ -310,7 +311,7 @@ html { scroll-padding-bottom: 90px; }
 @media (width >= 1000px), (hover: hover) and (pointer: fine) { .fs-phone-note { display: none; } }
 @media (width >= 1000px) {
   .fs-footer-columns { grid-template-columns: repeat(4, max-content); }
-  .fs-hero { padding: var(--space-10) 0 var(--space-6); }
+  .fs-hero { padding: var(--space-10) 0; }
   .fs-legal-head h1 { text-align: center; }
   .fs-legal { padding-bottom: var(--space-20); }
   .fs-not-found { justify-content: flex-end; min-height: 560px; }
