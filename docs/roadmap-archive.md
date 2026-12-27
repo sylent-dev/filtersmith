@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 16a. First feedback: mock-up and specifications
+
+Pull request [#61](https://github.com/sylent-dev/filtersmith/pull/61), merged on 2026-12-27 (model: Opus 5.6; mock-up, specifications; 1 pull request expected, 1 opened).
+
+- What the owner noticed on the site online: « Progression » changes nothing in the six files, and the slider that moves them stood seven questions lower. The two are one block: the six stages at once, each with the loot level of its filter, the slider right under them.
+- Chosen by the owner on the mock-up, among three layouts: one row of small tiles; a slider whose middle is « Suggested », with three notches on each side, which no longer jumps with the stage.
+- « Download the filters » rather than « your filters »; the gear asked under « Weapons » and « Defensive layer »; the stage in place of the theme in the title of the preview.
+- Set aside: the question « Progression » taken off, which Claude Code recommended ([branding.md, Set aside](branding.md#set-aside)).
+
 ## 15. Polish of the top of the page
 
 Pull request [#60](https://github.com/sylent-dev/filtersmith/pull/60), merged on 2026-12-27 (model: Opus 5.6; mock-up, build; 1 pull request expected, 1 opened).
