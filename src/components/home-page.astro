@@ -2,6 +2,7 @@
 // The home page, in the language of its address. Its texts are in src/content/<language>/home.json.
 import { bugs } from "../../package.json";
 import en from "../content/en/home.json";
+import fr from "../content/fr/home.json";
 import { type Lang, langOf, ui } from "../lib/i18n";
 import DiscordMessage from "./discord-message.astro";
 import FilterForge from "./filter-forge.svelte";
@@ -9,7 +10,7 @@ import ScriptNeeded from "./script-needed.astro";
 // Last, as its styles come after the ones of the components.
 import SiteLayout from "../layouts/site-layout.astro";
 
-const texts: Record<Lang, typeof en> = { en };
+const texts: Record<Lang, typeof en> = { en, fr };
 const lang = langOf(Astro.currentLocale);
 const page = texts[lang];
 const { footer, newTab } = ui(lang);

@@ -1,29 +1,51 @@
 ---
-// The header of every page: the logo and the name, which lead to the home page. The two languages
-// come on the right with the French version (roadmap.md, step 14b).
+// The header of every page: the logo and the name, which lead to the home page, then the page in
+// each language, the one shown marked. The not-found page holds both languages and has no such link.
 import logo from "../assets/brand/logo.svg?raw";
 import { langOf, ROUTES, ui } from "../lib/i18n";
-import { currentOf, href } from "../lib/url";
+import { currentOf, href, translationsOf } from "../lib/url";
 
 const lang = langOf(Astro.currentLocale);
 const home = ROUTES.home[lang];
+const { site, languages } = ui(lang);
+const translations = translationsOf(Astro.url.pathname);
 ---
 
 <header class="wrap">
-  <a href={href(home)} aria-current={currentOf(home, Astro.url.pathname)}>
+  <a
+    class="home"
+    href={href(home)}
+    aria-current={currentOf(home, Astro.url.pathname)}
+  >
     <Fragment set:html={logo} />
-    {ui(lang).site.name}
+    {site.name}
   </a>
+  {translations.length > 0 && (
+    <nav aria-label={languages}>
+      {translations.map(({ lang: one, path }) => (
+        <a
+          href={path}
+          hreflang={one}
+          lang={one}
+          aria-label={ui(one).site.languageName}
+          aria-current={one === lang ? "page" : undefined}
+        >
+          {one.toUpperCase()}
+        </a>
+      ))}
+    </nav>
+  )}
 </header>
 
 <style>
   header {
     display: flex;
     align-items: center;
+    justify-content: space-between;
     height: var(--height-header);
   }
 
-  a {
+  .home {
     display: inline-flex;
     align-items: center;
     gap: var(--space-2);
@@ -36,14 +58,45 @@ const home = ROUTES.home[lang];
     text-transform: uppercase;
   }
 
-  a :global(svg) {
+  .home :global(svg) {
     width: 26px;
     height: 26px;
   }
 
+  /* The words end on the right edge of the content, the room of a finger around them. */
+  nav {
+    display: flex;
+    margin-right: -13px;
+  }
+
+  nav a {
+    display: grid;
+    place-items: center;
+    width: var(--height-choice);
+    height: var(--height-choice);
+    color: var(--color-text-weak);
+    font-size: var(--size-label);
+    font-weight: 700;
+  }
+
+  nav [aria-current] {
+    color: var(--color-accent);
+    font-weight: 800;
+  }
+
+  nav a:focus-visible {
+    color: var(--color-text);
+  }
+
+  @media (hover: hover) {
+    nav a:not([aria-current]):hover {
+      color: var(--color-text);
+    }
+  }
+
   /* The white of the logo would vanish on a light theme of the system. */
   @media (forced-colors: active) {
-    a :global(path) {
+    .home :global(path) {
       fill: LinkText;
     }
   }

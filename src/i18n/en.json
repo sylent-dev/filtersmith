@@ -1,12 +1,14 @@
 {
-  "$comment": "The interface texts shared by every page, in English, the first language of the site: no text shown to the visitor is written in a layout or a component (CLAUDE.md, Language). Read by src/lib/i18n.ts. lang and ogLocale are the language of the page, for the browser and for the networks.",
+  "$comment": "The interface texts shared by every page, in English, the first language of the site (in French: fr.json): no text shown to the visitor is written in a layout or a component (CLAUDE.md, Language). Read by src/lib/i18n.ts. lang and ogLocale are the language of the page, for the browser and for the networks; languageName is its name, in itself, for the link to it.",
   "site": {
     "name": "Filtersmith",
     "lang": "en-GB",
     "ogLocale": "en_GB",
+    "languageName": "English",
     "cardAlt": "The Filtersmith logo, name and address, among loot labels of Path of Exile 2."
   },
   "skipLink": "Skip to content",
+  "languages": "Language",
   "newTab": "opens in a new tab",
   "discord": { "server": "Sylent", "join": "Join us on Discord" },
   "donation": {

@@ -1,23 +1,36 @@
 ---
 // The not-found page, written as 404.html, which GitHub Pages serves for every path without a
-// page: no canonical link and noindex. A huge 404 stands behind the words, as on Exile Market
-// (docs/branding.md, Principles). Its texts are in src/content/en/not-found.json.
+// page, whatever its language: it holds both, English first, without a script. No canonical link
+// and noindex. A huge 404 stands behind the words, as on Exile Market (docs/branding.md,
+// Principles). Its texts are in src/content/<language>/not-found.json.
 import OutlineButton from "../components/outline-button.astro";
-import page from "../content/en/not-found.json";
+import en from "../content/en/not-found.json";
+import fr from "../content/fr/not-found.json";
 import SiteLayout from "../layouts/site-layout.astro";
-import { ROUTES } from "../lib/i18n";
+import { ROUTES, ui } from "../lib/i18n";
 import { href } from "../lib/url";
 ---
 
-<SiteLayout title={page.title} description={page.description} noindex>
+<SiteLayout
+  title={`${en.title} · ${fr.title} – ${ui("en").site.name}`}
+  description={`${en.description} ${fr.description}`}
+  noindex
+>
   <div class="wrap">
     <p class="code" aria-hidden="true">
       404
     </p>
     <div class="words">
-      <h1>{page.heading}</h1>
-      <p class="lead">{page.lead}</p>
-      <OutlineButton href={href(ROUTES.home.en)}>{page.home}</OutlineButton>
+      <div>
+        <h1>{en.heading}</h1>
+        <p class="lead">{en.lead}</p>
+        <OutlineButton href={href(ROUTES.home.en)}>{en.home}</OutlineButton>
+      </div>
+      <div lang="fr">
+        <h2>{fr.heading}</h2>
+        <p class="lead">{fr.lead}</p>
+        <OutlineButton href={href(ROUTES.home.fr)}>{fr.home}</OutlineButton>
+      </div>
     </div>
   </div>
 </SiteLayout>
@@ -49,11 +62,22 @@ import { href } from "../lib/url";
 
   .words {
     display: grid;
-    justify-items: start;
+    gap: var(--space-12);
     width: 100%;
   }
 
+  /* The same title in each language. */
+  h2 {
+    font-size: var(--size-page);
+    font-weight: 800;
+    letter-spacing: var(--tracking-title);
+    line-height: var(--line-tight);
+    text-transform: uppercase;
+    text-wrap: balance;
+  }
+
   h1,
+  h2,
   .lead {
     text-shadow: 0 2px 18px var(--color-background);
   }

@@ -3,6 +3,7 @@
 // Market (docs/branding.md, Principles). Its texts are in src/content/<language>/legal.json.
 import { bugs } from "../../package.json";
 import en from "../content/en/legal.json";
+import fr from "../content/fr/legal.json";
 import neversink from "../lib/base/version.json";
 import { type Lang, langOf, ROUTES } from "../lib/i18n";
 import { fill, linksIn } from "../lib/text";
@@ -12,7 +13,7 @@ import OutlineButton from "./outline-button.astro";
 // Last, as its styles come after the ones of the components.
 import SiteLayout from "../layouts/site-layout.astro";
 
-const texts: Record<Lang, typeof en> = { en };
+const texts: Record<Lang, typeof en> = { en, fr };
 const lang = langOf(Astro.currentLocale);
 const page = texts[lang];
 const addresses = { issues: bugs.url, neversink: neversink.repository };

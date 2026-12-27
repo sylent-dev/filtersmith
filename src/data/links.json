@@ -3,7 +3,10 @@
   "koFi": "https://ko-fi.com/sylentdev",
   "neversinkPatreon": "https://www.patreon.com/Neversink",
   "discord": "https://discord.gg/ACYSWVZsV9",
-  "exileMarket": "https://exile-market.sylent.tools/",
+  "exileMarket": {
+    "en": "https://exile-market.sylent.tools/",
+    "fr": "https://exile-market.sylent.tools/fr/"
+  },
   "pathweaver": "https://pathweaver.sylent.tools",
   "author": "https://sylent.art"
 }
