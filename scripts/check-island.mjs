@@ -617,20 +617,20 @@ describe("the slider of the loot level", () => {
         await tool.slider.press("End");
         const { name } = tool.texts.lootLevel.levels["uber-plus-strict"];
         assert.equal((await tool.levels()).at(-1), name);
-        const cut = await tool.page
-          .locator("label small")
-          .evaluateAll((levels) =>
-            levels
-              .map((level) => {
-                const words = document.createRange();
-                words.selectNodeContents(level);
-                const card = level.closest("label").clientWidth;
-                return [words.getBoundingClientRect().width, card];
-              })
-              .filter(([words, card]) => words > card),
-          );
-        assert.deepEqual(cut, []);
+        assert.deepEqual(await tool.page.evaluate(levelsOutOfPlace, 1), []);
       }));
+
+  // The spacing a reader may set, which no text may be cut by (WCAG 1.4.12).
+  it("wraps the longest level rather than cut it when the text is spaced", () =>
+    withTool({ viewport: { width: 320, height: 800 } }, async (tool) => {
+      await tool.page.addStyleTag({
+        content:
+          "* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; line-height: 1.5 !important; }",
+      });
+      await tool.slider.press("End");
+      assert.equal((await tool.levels()).at(-1), "Uber Plus Strict");
+      assert.deepEqual(await tool.page.evaluate(levelsOutOfPlace, 2), []);
+    }));
 
   it("follows the mouse", () =>
     withTool(COMPUTER, async (tool) => {
@@ -2444,6 +2444,22 @@ describe("the keyboard", () => {
         assert.deepEqual(unseen, []);
       }));
 });
+
+// The stages whose level sticks out of its card, or takes more lines than it may. Runs in the page.
+function levelsOutOfPlace(mostLines) {
+  return [...document.querySelectorAll("label:has(small)")]
+    .filter((card) => {
+      const words = document.createRange();
+      words.selectNodeContents(card.querySelector("small"));
+      const { left, right } = card.getBoundingClientRect();
+      const lines = [...words.getClientRects()];
+      return (
+        lines.length > mostLines ||
+        lines.some((line) => line.left < left || line.right > right)
+      );
+    })
+    .map((card) => card.innerText);
+}
 
 /**
  * Runs in the page: what has the focus, how much of what is drawn for it is on the screen, and

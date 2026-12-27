@@ -1,5 +1,5 @@
 {
-  "$comment": "The texts of the home page. The game stands over the title, whose end is in cream. A name in braces, as {stage}, is replaced by the page (src/lib/text.ts). The answers are named after the ids of src/lib/profile/.",
+  "$comment": "The texts of the home page. The game stands over the title, whose end is in cream. A name in braces, as {count}, is replaced by the page (src/lib/text.ts). The answers are named after the ids of src/lib/profile/.",
   "title": "Filtersmith – Path of Exile 2 loot filter generator",
   "description": "Your personalised Path of Exile 2 loot filter in a minute, built on NeverSink’s: answer a few questions, see your drops, download it for free.",
   "game": "Path of Exile 2",

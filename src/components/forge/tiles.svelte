@@ -225,9 +225,10 @@
     object-fit: contain;
   }
 
+  /* To the edges of the card: the longest level takes all of it on the smallest phones. */
   .stages .name {
     flex: 1;
-    padding-block: 7px;
+    padding: 7px 0;
   }
 
   small {
@@ -237,7 +238,6 @@
     font-size: var(--size-tile);
     font-weight: 700;
     letter-spacing: -0.035em;
-    white-space: nowrap;
   }
 
   label:has(:checked) small {
