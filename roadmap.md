@@ -106,13 +106,13 @@ Before the first retrospective (decided by the owner on 2026-12-27); the steps k
   - [x] **14c. The names of the items in French** (2 pull requests, split with the owner on 2026-12-27: the names of the table were those of before the patch 1.0.1 of the game, a bug online, and the rest needs them right):
     - [x] **14c-1. The French names of the game today**. Pull request [#58](https://github.com/sylent-dev/filtersmith/pull/58).
     - [x] **14c-2. The names on the French page**. Pull request [#59](https://github.com/sylent-dev/filtersmith/pull/59).
-- [x] **15. Polish of the top of the page** (model: Opus 5.6; mock-up, build; 1 pull request expected; asked by the owner on 2026-12-27, before the retrospective): the texture behind the title and the spaces between its lines, chosen with sliders on the mock-up: upright cubes in place of the honeycomb, at the top of every page and in the footer, the subtitle right under the title, no cubes behind the watermark of the footer, the first question named « Progression » ([docs/branding.md, Principles](docs/branding.md#principles)). Pull request [#60](https://github.com/sylent-dev/filtersmith/pull/60).
+- [x] **15. Polish of the top of the page** (model: Opus 5.6). Pull request [#60](https://github.com/sylent-dev/filtersmith/pull/60).
 
 ### First feedback
 
 - [ ] **16. First feedback** (model: Opus 5.6; specifications, mock-up, build; 2 pull requests expected; asked by the owner on 2026-12-27, before the retrospective): what the owner noticed while using the site once online, gathered here as it comes:
-  - [ ] **16a. Mock-up and specifications**: the progression and the loot level in one block, since the progression changes nothing in the six files of the pack and the slider that moves them stands seven questions lower: the six stages at once, each with the loot level of its filter, the slider right under them, which still moves the six together. Chosen by the owner on the mock-up: the six in one row of small tiles, and a slider whose middle is the suggestion.
-  - [ ] **16b. Build**: the block on the page, in its two languages; « Download the filters » and « Télécharger les filtres » instead of « your filters » and « tes filtres », since a player may take them for someone else, in the button, its progress and the title of the install guide.
+  - [x] **16a. Mock-up and specifications**: the progression and the loot level in one block, since the progression changes nothing in the six files of the pack and the slider that moves them stands seven questions lower: the six stages at once, each with the loot level of its filter, the slider right under them, which still moves the six together. Chosen by the owner on the mock-up: the six in one row of small tiles, and a slider whose middle is the suggestion.
+  - [ ] **16b. Build**: the block on the page, in its two languages; « Download the filters » and « Télécharger les filtres » instead of « your filters » and « tes filtres », since a player may take them for someone else, in the button, its progress and the title of the install guide; « Weapons » and « Defensive layer » (« Armes », « Couche défensive ») as the titles of questions 3 and 4, and in the line of the classes; the line of « Progression » on two lines, one sentence each.
 
 ### The first retrospective
 

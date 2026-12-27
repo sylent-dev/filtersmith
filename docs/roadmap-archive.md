@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 15. Polish of the top of the page
+
+Pull request [#60](https://github.com/sylent-dev/filtersmith/pull/60), merged on 2026-12-27 (model: Opus 5.6; mock-up, build; 1 pull request expected, 1 opened).
+
+- Asked by the owner before the retrospective, and chosen with sliders on the mock-up: upright cubes of 25 px a side in place of the honeycomb turned by 15°, at the top of every page and in the footer, the light of the mouse along their lines.
+- The title of the home page: « Path of Exile 2 » 48 px over it, the subtitle right under it, then 32 px before the Discord message and 40 px under it, on every screen.
+- The cubes of the footer stand behind its links and fade out behind the first line of the notes, so that the watermark is on a plain ground.
+- The first question is named « Progression » in both languages.
+- Every line of the pattern is tested against its edge, and the other way round.
+
 ## 14c-2. The names on the French page
 
 Pull request [#59](https://github.com/sylent-dev/filtersmith/pull/59), merged on 2026-12-27 (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected, 1 opened).
