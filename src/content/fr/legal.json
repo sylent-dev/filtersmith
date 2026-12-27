@@ -34,7 +34,7 @@
       "heading": "Crédits",
       "lines": [
         "Les filtres reposent sur [le filtre de loot de NeverSink pour PoE2]({neversink}), © 2026 NeverSink, sous [licence MIT]({neversink}/blob/main/LICENSE).",
-        "Les noms des objets viennent d’[Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), © 2020 Alexander Drozdov, sous licence MIT.",
+        "Les noms des objets viennent d’[Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), © 2020 Alexander Drozdov, et leurs noms français du [fork de RePoE](https://github.com/repoe-fork/poe2), tous deux sous licence MIT.",
         "Manrope et Alegreya SC, sous licence SIL Open Font License."
       ]
     },

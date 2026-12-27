@@ -24,14 +24,13 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 - The small points of the quality review done nowhere, which change nothing for the player: the shadow of the `h1` written in three pages, the outline of the focus written four times, `stroke="#ffffff"` in `honeycomb.astro` where `--color-text` exists (`pages`, 5); the redirect pages found the same way in three scripts (`check-overflow.mjs`, `check-urls.mjs`, `sitemap.mjs`), and `ssrLoadModule`, which Vite plans to remove, written 14 times instead of once in `withVite` (`build`, 9). Depends on: the launch. Noted on 2026-12-26 (step 12).
 
-- An item of two bases (7 French names) reads « Chain Vestments or Mail Vestments » in the list and in the header of the file, and « Chain Vestments / Mail Vestments » under the button and in the preview: proposed, « or » under the button, which sends back to the list, and « / » kept in the preview, where a long name shrinks, and written in `specs.md`. Depends on: the owner's choice of the text. Noted on 2026-12-26 (step 12; quality review, `island`, 9).
+- An item of two bases (8 French names) reads « Chain Vestments or Mail Vestments » in the list and in the header of the file, and « Chain Vestments / Mail Vestments » under the button and in the preview: proposed, « or » under the button, which sends back to the list, and « / » kept in the preview, where a long name shrinks, and written in `specs.md`. Depends on: the owner's choice of the text. Noted on 2026-12-26 (step 12; quality review, `island`, 9).
 
 ## Edge cases
 
 <!-- Cases at the margin that need thought before a pull request. -->
 
 - The `Hide` blocks keep NeverSink's colours (specs.md, From NeverSink's styles to the rows): if the game draws a hidden item with them while the player holds the highlight key, give the `Hide` blocks of a row the colours of the theme, without touching their size, or write the limit in `specs.md`. Depends on: the test in the game (step 4e). Noted on 2026-12-19 (review of step 4b).
-- Your items: NeverSink's 21 names that Exiled Exchange 2 doesn't have (`Gold`, `Alchemy Shard`…) are in English alone in the table, so a French client that pastes one (`Or`) reads “This base isn't known yet (a patch?)”, which is wrong: give them their French name by hand, or a reason of their own. Depends on: step 10e (the texts of the field); the French names, copied in the game. Noted on 2026-12-22 (step 6d-3a).
 
 ## Features
 
@@ -60,7 +59,7 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 - TypeScript 7: updated by hand, since Dependabot now ignores this major, with `typescript-eslint`, `@astrojs/check` (or what replaces `astro check`) and `@astrojs/svelte` in one `build` pull request; the lint commands may change. Depends on: these three accepting TypeScript 7 in their peer dependencies ([typescript-eslint, 13457](https://github.com/typescript-eslint/typescript-eslint/issues/13457)). Noted on 2026-12-25 (dependency review).
 
-- The patch 1.0.1 of the game in the table of the bases: run `npm run update:bases -- latest` again once Exiled Exchange 2 has it. `Runemastered Torment Jacket` then goes out and `Runemastered Reckoner Jacket` comes in (refused until then), the five new bases get their French name, and the list of `src/lib/items/bases.test.ts` (« Runemastered Torment Jacket ») follows. Depends on: Exiled Exchange 2, whose items haven't changed since 2026-12-17. Noted on 2026-12-25 (step 11b).
+- The patch 1.0.1 of the game in the table of the bases: run `npm run update:bases -- latest` again once Exiled Exchange 2 has it. `Runemastered Torment Jacket` then goes out and `Runemastered Reckoner Jacket` comes in (refused until then), and the list of `src/lib/items/bases.test.ts` (« Runemastered Torment Jacket ») follows. Depends on: Exiled Exchange 2, whose items haven't changed since 2026-12-17. Noted on 2026-12-25 (step 11b).
 
 ## Explorations kept
 
