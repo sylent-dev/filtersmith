@@ -1,7 +1,7 @@
 {
   "$comment": "The texts of the home page in French, under the keys of src/content/en/home.json, with the names in braces of each text (src/content/languages.test.ts). A no-break space stands before « : ; ? ! » and inside « ». The loot levels keep NeverSink’s names.",
   "title": "Filtersmith – Générateur de filtre de loot pour Path of Exile 2",
-  "description": "Ton filtre de loot personnalisé pour Path of Exile 2 en une minute, basé sur celui de NeverSink : réponds à quelques questions, vois tes drops, télécharge-le gratuitement.",
+  "description": "Ton filtre de loot personnalisé pour Path of Exile 2, basé sur celui de NeverSink : réponds à quelques questions, regarde l’aperçu, télécharge. Gratuit, en une minute.",
   "game": "Path of Exile 2",
   "heading": "Ton filtre de loot",
   "headingEnd": "en une minute",
@@ -87,7 +87,7 @@
     },
     "economy": {
       "title": "Trade ou SSF",
-      "hint": "Le SSF en montre plus : les petits éclats, les rares de ton build, les bases à craft.",
+      "hint": "Le SSF en montre plus : les éclats d’orbe, les rares de ton build, les bases à craft.",
       "answers": {
         "trade": "Trade",
         "ssf": "SSF (solo self-found)"
@@ -121,8 +121,8 @@
       "allMove": "Tes six filtres se décalent tous d’autant de crans.",
       "back": "Revenir à la proposition ({level})",
       "ssf": {
-        "shards": "En SSF, les éclats de monnaie restent affichés.",
-        "shards-and-rares": "En SSF, les éclats de monnaie restent affichés, tout comme les rares de ton build en maps."
+        "shards": "En SSF, les éclats d’orbe restent affichés.",
+        "shards-and-rares": "En SSF, les éclats d’orbe restent affichés ; en maps, les rares de ton build aussi."
       },
       "levels": {
         "soft": {
@@ -137,22 +137,22 @@
         },
         "semi-strict": {
           "name": "Semi-Strict",
-          "hides": "Masque les plus petits éclats ; en maps, les rares des paliers les plus bas.",
+          "hides": "Masque les plus petits éclats d’orbe ; en maps, les rares des paliers les plus bas.",
           "forWhom": "Pour tes premières maps : le choix de NeverSink pour débuter."
         },
         "strict": {
           "name": "Strict",
-          "hides": "Masque plus d’équipement normal et magique, les charmes simples, plus de rares de bas palier.",
+          "hides": "Masque davantage d’équipement normal et magique, les charmes simples, davantage de rares de bas palier.",
           "forWhom": "Pour les maps à partir du palier 6."
         },
         "very-strict": {
           "name": "Very Strict",
-          "hides": "Masque les petits tas d’or et presque tout l’équipement sous les meilleurs paliers ; en maps, les runes courantes.",
+          "hides": "Masque les petits tas d’or et l’essentiel de l’équipement sous les meilleurs paliers ; en maps, les runes courantes.",
           "forWhom": "Pour les maps à partir du palier 11. Pas pour la campagne."
         },
         "uber-strict": {
           "name": "Uber Strict",
-          "hides": "Masque presque tous les rares, l’équipement de leveling, les pierres de téléportation sous le palier 14.",
+          "hides": "Masque la plupart des rares, l’équipement de leveling, les pierres de téléportation sous le palier 14.",
           "forWhom": "Pour les maps à partir du palier 15."
         },
         "uber-plus-strict": {
@@ -202,7 +202,7 @@
       },
       "twoBases": "{one} ou {other}",
       "everyUnique": "tous les uniques de cette base",
-      "runeforged": "{base} ({rarity}) : ressort toujours, version runeforgée ou non",
+      "runeforged": "{base} ({rarity}) : chaque exemplaire ressort, runeforgé ou non",
       "gone": "pas dans tes filtres : Filtersmith ne connaît plus sa base",
       "remove": "Retirer"
     },
@@ -244,7 +244,7 @@
         }
       },
       "again": {
-        "unzip": "Tu mets à jour ? Décompresse la plus récente.",
+        "unzip": "Tu mets à jour ? Décompresse l’archive la plus récente.",
         "drop": {
           "pack": "Tu mets à jour ? Remplace les anciens fichiers quand on te le demande.",
           "stage": "Tu mets à jour ? Supprime d’abord l’ancien fichier."
@@ -288,7 +288,7 @@
       "selected": "Sélectionné : fais {keys}"
     },
     "reset": "Revenir aux réglages par défaut",
-    "resetDone": "Tes réponses sont revenues aux réglages par défaut.",
+    "resetDone": "Les réglages par défaut sont rétablis.",
     "preview": {
       "title": "Aperçu",
       "notes": {
@@ -307,7 +307,7 @@
     "download": {
       "start": "Télécharger tes filtres",
       "pack": "{archive} · {count} filtres",
-      "one": "Seulement le filtre de l’étape où je joue",
+      "one": "Seulement le filtre pour l’endroit où je joue",
       "building": "Création de tes filtres…",
       "done": "✓ Téléchargé",
       "next": {

@@ -1,7 +1,7 @@
 {
   "$comment": "The legal notice in French, in the words settled with the owner (specs.md, Contact details and legal information). The links and the names in braces are written as in src/content/en/legal.json.",
   "title": "Mentions légales – Filtersmith",
-  "description": "Qui édite et héberge Filtersmith, ce que le site compte, et ses crédits.",
+  "description": "Qui édite et héberge Filtersmith, les statistiques de visite qu’il mesure, et ses crédits.",
   "heading": "Mentions légales",
   "home": "Retour à l’accueil",
   "sections": [
