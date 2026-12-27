@@ -1,6 +1,7 @@
 // The lines under a download written without something, in the words of the page.
 import { describe, expect, it } from "vitest";
 import home from "../content/en/home.json";
+import { inEnglish, namesAmong } from "./items/names";
 import type { PastedItem } from "./items/list";
 import { leftOutLines } from "./left-out";
 import type { LeftOut } from "./rules/names";
@@ -13,8 +14,12 @@ const rares = (...names: string[]): PastedItem[] =>
   names.map((name) => ({ bases: [name], rarity: "rare" }));
 
 /** The lines, what is drawn in bold between stars. */
-const said = (leftOut: LeftOut[], itemsLeftOut: PastedItem[]) =>
-  leftOutLines({ leftOut, itemsLeftOut }, TEXTS).map((line) =>
+const said = (
+  leftOut: LeftOut[],
+  itemsLeftOut: PastedItem[],
+  namesOf = inEnglish,
+) =>
+  leftOutLines({ leftOut, itemsLeftOut }, TEXTS, namesOf).map((line) =>
     line.map(({ text, replaced }) => (replaced ? `*${text}*` : text)).join(""),
   );
 
@@ -66,6 +71,14 @@ describe("the lines of what is left out", () => {
       ),
     ).toEqual([
       "Items left out: *Chain Vestments / Mail Vestments* and *1 other*",
+    ]);
+  });
+
+  it("name an item the table refuses as the page does, and the rules as NeverSink", () => {
+    const namesOf = namesAmong({ Bows: "Arcs", "Abyss Tablet": "Tablette" });
+    expect(said(classes("Bows"), rares("Abyss Tablet"), namesOf)).toEqual([
+      "Rule left out: *Bows*, gone from NeverSink’s base",
+      "Items left out: *Tablette*",
     ]);
   });
 });

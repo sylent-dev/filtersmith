@@ -4,6 +4,8 @@ import { bugs } from "../../package.json";
 import en from "../content/en/home.json";
 import fr from "../content/fr/home.json";
 import { type Lang, langOf, ui } from "../lib/i18n";
+import { loadBaseTable } from "../lib/items/bases";
+import { exampleNames } from "../lib/preview/names";
 import DiscordMessage from "./discord-message.astro";
 import FilterForge from "./filter-forge.svelte";
 import ScriptNeeded from "./script-needed.astro";
@@ -19,6 +21,7 @@ const report = {
   label: footer.project.report,
   newTab,
 };
+const names = exampleNames(await loadBaseTable(), lang);
 ---
 
 <SiteLayout title={page.title} description={page.description}>
@@ -35,7 +38,13 @@ const report = {
   </div>
   <div class="wrap columns">
     <ScriptNeeded texts={page.noScript} />
-    <FilterForge client:load texts={page.forge} {report} />
+    <FilterForge
+      client:load
+      texts={page.forge}
+      {report}
+      {lang}
+      exampleNames={names}
+    />
   </div>
 </SiteLayout>
 

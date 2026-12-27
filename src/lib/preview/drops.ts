@@ -8,6 +8,7 @@
 // and answers of every kind, and compares each drop with what that filter does of it.
 import { keyOf, RUNE_WORDS } from "../items/bases";
 import type { PastedItem } from "../items/list";
+import { inEnglish, type NamesOf } from "../items/names";
 import {
   DEFENCES,
   showsCraftBases,
@@ -27,8 +28,11 @@ import {
   BEST_HELMET,
   BEST_WEAPON,
   MAGIC_RING,
+  MAJOR_CURRENCY,
   ORDINARY_ARMOUR,
   ORDINARY_WEAPONS,
+  SHARD,
+  USEFUL_CURRENCY,
 } from "./bases";
 
 /** What is said beside the name of a drop: whose it is, or what it is. */
@@ -54,7 +58,7 @@ export type ExampleId =
 export interface Drop {
   /** One of `ExampleId`, or `item-0` for the items of the player: each one once. */
   readonly id: string;
-  /** Its base type, in the English of the game. */
+  /** Its base type, in the language of the page. */
   readonly name: string;
   readonly note?: DropNote;
   readonly text: Hex;
@@ -190,12 +194,22 @@ export const GEM_LEVELS: Readonly<Record<StageId, number>> = {
   "maps-tier-15-up": 18,
 };
 
+/** The bases of a waystone and of an uncut skill gem, which the game names by their tier or level. */
+export const waystoneOf = (tier: number) => `Waystone (Tier ${tier})`;
+export const gemOf = (level: number) => `Uncut Skill Gem (Level ${level})`;
+
 /** The family and the weapon the examples are drawn with when the player has named none. */
 const ANY_DEFENCE: Defence = "armour";
 const ANY_WEAPON = "bow";
 
-/** The preview of the filter of the stage where the player plays, in the theme they chose. */
-export function previewOf(profile: Profile): Preview {
+/**
+ * The preview of the filter of the stage where the player plays, in the theme they chose, its drops
+ * under the names of the page.
+ */
+export function previewOf(
+  profile: Profile,
+  namesOf: NamesOf = inEnglish,
+): Preview {
   const theme = themeOf(profile);
   const level = lootLevelOf(profile.stage, profile.lootShift);
   const rank = STAGES.findIndex(({ id }) => id === profile.stage);
@@ -223,7 +237,7 @@ export function previewOf(profile: Profile): Preview {
   const examples: (Drop & { readonly id: ExampleId })[] = [
     {
       id: "major-currency",
-      name: "Divine Orb",
+      name: MAJOR_CURRENCY,
       ...inRow("majorCurrency"),
       ...reachOf("major-currency"),
     },
@@ -236,7 +250,7 @@ export function previewOf(profile: Profile): Preview {
     },
     {
       id: "useful-currency",
-      name: "Exalted Orb",
+      name: USEFUL_CURRENCY,
       ...inRow("usefulCurrency"),
       ...reachOf("useful-currency"),
     },
@@ -261,14 +275,14 @@ export function previewOf(profile: Profile): Preview {
   if (tier !== undefined)
     examples.push({
       id: "waystone",
-      name: `Waystone (Tier ${tier})`,
+      name: waystoneOf(tier),
       ...inRow("waystone"),
       ...reachOf("waystone"),
     });
   examples.push(
     {
       id: "gem",
-      name: `Uncut Skill Gem (Level ${GEM_LEVELS[profile.stage]})`,
+      name: gemOf(GEM_LEVELS[profile.stage]),
       ...inRow("gem"),
       ...reachOf("gem"),
     },
@@ -296,7 +310,7 @@ export function previewOf(profile: Profile): Preview {
   examples.push(
     {
       id: "shard",
-      name: "Regal Shard",
+      name: SHARD,
       ...inRow("commonCurrency"),
       size: reachOf("shard").size,
       hidden: reachOf("shard").hidden && !isSsf,
@@ -334,14 +348,17 @@ export function previewOf(profile: Profile): Preview {
   return {
     items: items.map((item, index) => ({
       id: `item-${index}`,
-      name: item.bases.join(" / "),
+      name: namesOf(item.bases).join(" / "),
       note: "yours",
       ...inRow("majorCurrency"),
       size: ITEM_SIZE,
       hidden: false,
     })),
     moreItems: profile.items.length - items.length,
-    examples: others.filter(({ id }) => !givingWay.includes(id)),
+    // Named last: what comes before compares the English bases.
+    examples: others
+      .filter(({ id }) => !givingWay.includes(id))
+      .map((drop) => ({ ...drop, name: namesOf([drop.name])[0]! })),
   };
 }
 

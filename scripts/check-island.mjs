@@ -45,6 +45,12 @@ const MANY_ITEMS = [
   { bases: ["Chain Vestments", "Mail Vestments"], rarity: "rare" },
 ];
 
+/** The same on the French page, where a name of two bases has the English one beside it. */
+const MANY_ITEMS_IN_FRENCH = [
+  ...MANY_ITEMS.slice(0, 3),
+  { bases: ["Mail Vestments"], rarity: "rare" },
+];
+
 /** The longest names a build gives the preview, the word « hidden » beside them. */
 const LONG_NAMES = {
   stage: "maps-tier-15-up",
@@ -88,10 +94,33 @@ const QUESTIONS = [
   "item",
 ];
 
-/** The home page in each language: its address, and the words the tool is found by. */
+/**
+ * The home page in each language: its address, the words the tool is found by, and the names it
+ * gives the items of the checks, written here and not read in the table the page reads.
+ */
 const HOMES = {
-  en: { path: "/", texts: english.forge },
-  fr: { path: "/fr/", texts: french.forge },
+  en: {
+    path: "/",
+    texts: english.forge,
+    manyItems: MANY_ITEMS,
+    names: {
+      omen: "Omen of Chance",
+      bow: "Obliterator Bow",
+      vestments: "Chain Vestments / Mail Vestments",
+      longest: "Chain Vestments / Mail Vestments",
+    },
+  },
+  fr: {
+    path: "/fr/",
+    texts: french.forge,
+    manyItems: MANY_ITEMS_IN_FRENCH,
+    names: {
+      omen: "Présage de Chance",
+      bow: "Arc oblitérateur",
+      vestments: "Habits en mailles",
+      longest: "Habits en mailles (Mail Vestments)",
+    },
+  },
 };
 /** What depends on the length of the words is checked in every language. */
 const LANGUAGES = Object.keys(HOMES);
@@ -630,9 +659,13 @@ describe("the preview", () => {
     it(`holds the longest names in its frame, ${width} px wide (${lang})`, () =>
       withTool({ lang, viewport: { width, height: 800 } }, async (tool) => {
         const { notes, moreItems } = tool.texts.preview;
-        const counted = { ...FULL_PROFILE, items: MANY_ITEMS };
+        const { manyItems, names } = HOMES[lang];
+        const counted = { ...FULL_PROFILE, items: manyItems };
         for (const profile of [LONG_NAMES, FULL_PROFILE, counted]) {
           await tool.comeBackWith(profile);
+          // Said in French once the table of the names is there.
+          if (profile.items)
+            await tool.preview.getByText(names.vestments).waitFor();
           const out = await tool.preview.locator("ul").evaluate((list) => {
             const frame = list.getBoundingClientRect();
             const lines = [...list.querySelectorAll("li")];
@@ -652,7 +685,7 @@ describe("the preview", () => {
         }
         // The count of the other items doesn't shrink the name it is beside.
         const [last] = await tool.drops();
-        assert.equal(last, `Chain Vestments / Mail Vestments ${notes.yours}`);
+        assert.equal(last, `${names.longest} ${notes.yours}`);
         const label = tool.preview.locator("li .label").nth(1);
         const beside = tool.preview.locator("li", {
           hasText: fill(moreItems, { count: "2" }),
@@ -672,11 +705,13 @@ describe("the preview", () => {
     it(`stays whole on ${screen} while the page scrolls (${lang})`, () =>
       withTool({ lang, viewport }, async (tool) => {
         const { notes, oneMoreItem } = tool.texts.preview;
+        const { names } = HOMES[lang];
         await tool.comeBackWith(FULL_PROFILE);
+        await tool.preview.getByText(names.vestments).waitFor();
         const drops = await tool.drops();
         assert.deepEqual(drops.slice(0, 2), [
-          `Chain Vestments / Mail Vestments ${notes.yours}`,
-          `Omen of Chance ${notes.yours} ${oneMoreItem}`,
+          `${names.vestments} ${notes.yours}`,
+          `${names.omen} ${notes.yours} ${oneMoreItem}`,
         ]);
         // Before a download, then with what is said under the button.
         for (const download of [false, true]) {
@@ -857,7 +892,7 @@ describe("the items of the player", () => {
           assert.equal((await tool.items()).length, 1);
           // An item added takes the reason off.
           await tool.paste(rare("Obliterator Bow"));
-          const said = fill(pasted, { name: "Obliterator Bow" });
+          const said = fill(pasted, { name: HOMES[lang].names.bow });
           await tool.itemResult.getByText(said).waitFor({ state: "attached" });
           assert.equal(await tool.itemResult.innerText(), said);
         },
@@ -2640,10 +2675,97 @@ describe("the two languages", () => {
       assert.equal(await logo.getAttribute("aria-current"), null);
     }));
 
+  it("name the drops of the preview in French, without loading the table of the names", () =>
+    withTool({ lang: "fr", ...COMPUTER }, async (tool) => {
+      await tool.pick("weapons", "bow");
+      await tool.pick("place", "maps");
+      await tool.pick("stage", "maps-tier-15-up");
+      assert.deepEqual(await tool.drops(), [
+        "Orbe divin",
+        "Heaume impérial exceptionnel",
+        "Orbe exalté",
+        "Arc oblitérateur rare masqué",
+        "Pierre de téléportation (Palier 15)",
+        "Gemme d'aptitude brute (Niveau 18)",
+        "Bague de rubis magique masqué",
+        "Arc oblitérateur à craft",
+        "Éclat royal masqué",
+        "Brise-mailles normal masqué",
+        "Parchemin de sagesse",
+      ]);
+      const loaded = await tool.page.evaluate(() =>
+        performance.getEntriesByType("resource").map(({ name }) => name),
+      );
+      assert.ok(loaded.length > 0);
+      assert.deepEqual(
+        loaded.filter((name) => BASE_NAMES.test(name)),
+        [],
+      );
+    }));
+
+  it("name the items in French, whatever the client they are copied in", () =>
+    withTool({ lang: "fr", ...COMPUTER }, async (tool) => {
+      const { itemHint, form, preview } = tool;
+      const copyOfRare = (base) => `Rarity: Rare\nThe Sentry\n${base}`;
+      await tool.paste(copyOfRare("Runeforged Refined Bracers"));
+      await tool.paste(copyOfRare("Mail Vestments"));
+      await tool.paste(
+        "Classe d'objet: Armures\nRareté: Rare\nPeau\nHabits en mailles",
+      );
+      await itemHint
+        .getByText("Collé : Habits en mailles", { exact: true })
+        .waitFor();
+      await form.getByRole("listitem").nth(2).waitFor();
+      // The name of two bases once, and with the English one beside it for one of them.
+      assert.deepEqual(await tool.items(), [
+        "Rare · Habits en mailles Retirer",
+        "Rare · Habits en mailles (Mail Vestments) Retirer",
+        "Rare · Brassards raffinés runeforgés (Runeforged Refined Bracers) Brassards raffinés (Refined Bracers) (rare) : chaque exemplaire ressort, runeforgé ou non Retirer",
+      ]);
+      assert.deepEqual((await tool.drops()).slice(0, 2), [
+        "Habits en mailles à toi",
+        "Habits en mailles (Mail Vestments) à toi + 1 autre objet",
+      ]);
+      assert.deepEqual((await tool.kept()).items[1].bases, ["Mail Vestments"]);
+      const { bytes } = await tool.save(tool.one);
+      assert.match(
+        bytes.toString(),
+        /your item \(rare Chain Vestments or Mail Vestments\)/,
+      );
+
+      // Two helmets of the game under one English name: both stand out.
+      await tool.paste(copyOfRare("Runeforged Gladiatorial Helm"));
+      const both = "Casque cassis runeforgé ou Casque de gladiateur runeforgé";
+      await itemHint.getByText(`Collé : ${both}`, { exact: true }).waitFor();
+      const remove = form.getByRole("button", { name: `Retirer ${both}` });
+      await remove.click();
+      await remove.waitFor({ state: "detached" });
+
+      // Back at the next visit, in English until the names are there.
+      let release;
+      const held = new Promise((resolve) => (release = resolve));
+      await tool.page.route(BASE_NAMES, async (route) => {
+        await held;
+        await route.continue();
+      });
+      await tool.reload();
+      await preview.getByText("Chain Vestments / Mail Vestments").waitFor();
+      assert.ok((await tool.drops()).includes("Brise-mailles normal"));
+      release();
+      await preview.getByText("Habits en mailles").first().waitFor();
+      assert.match(
+        (await tool.items())[0],
+        /^Rare · Habits en mailles Retirer$/,
+      );
+    }));
+
   it("give the same filter, in English", async () => {
     const files = [];
     for (const lang of LANGUAGES)
       await withTool({ lang, ...COMPUTER }, async (tool) => {
+        await tool.comeBackWith({
+          items: [{ bases: ["Ruby Ring"], rarity: "rare" }],
+        });
         await tool.pick("classes", "ranger");
         const { name, bytes } = await tool.save(tool.one);
         files.push(`${name}\n${bytes}`);

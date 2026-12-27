@@ -9,6 +9,8 @@
   import { onMount } from "svelte";
   import type { Choice } from "../lib/download";
   import { loadBaseTable, type BaseTable } from "../lib/items/bases";
+  import { namesAmong, namesIn } from "../lib/items/names";
+  import type { Lang } from "../lib/i18n";
   import { DEFAULT_PROFILE, type Profile } from "../lib/profile/profile";
   import {
     clearProfile,
@@ -26,9 +28,12 @@
   interface Props {
     texts: ForgeTexts;
     report: ReportLink;
+    lang: Lang;
+    /** The names of the examples of the preview in this language, by their English base. */
+    exampleNames: Readonly<Record<string, string>>;
   }
 
-  const { texts, report }: Props = $props();
+  const { texts, report, lang, exampleNames }: Props = $props();
 
   const storageOf = () => localStorage;
 
@@ -52,6 +57,12 @@
    */
   let table = $state.raw<BaseTable>();
   const loadTable = () => loadBaseTable().then((loaded) => (table = loaded));
+
+  // Until the table is there, an item kept from the last visit has its English name, unless its base
+  // is one of the examples.
+  const namesOf = $derived(
+    table ? namesIn(table, lang) : namesAmong(exampleNames),
+  );
 
   const hasItems = $derived(profile.items.length > 0);
   $effect(() => {
@@ -121,6 +132,7 @@
     leftOut={read?.leftOut ?? []}
     {table}
     {loadTable}
+    {namesOf}
     onitems={(items) => answer({ items })}
   />
   <button class="small-button reset" type="button" onclick={reset}>
@@ -137,13 +149,14 @@
   bind:offsetHeight={sideHeight}
   style:--side-top={ready ? `${sideTop}px` : undefined}
 >
-  <LivePreview {texts} profile={previewed} />
+  <LivePreview {texts} profile={previewed} {namesOf} />
   <Download
     texts={texts.download}
     {report}
     {profile}
     {ready}
     {loadTable}
+    {namesOf}
     ondownload={(choice) => (downloaded = { choice })}
   />
 </aside>
