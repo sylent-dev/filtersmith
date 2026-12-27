@@ -77,7 +77,7 @@ export function readBaseTable(data: BaseTableData): BaseTable {
 
 /**
  * The table, loaded on demand: Vite writes `bases.json` as a script of its own, fetched the first
- * time this is called (about 150 KB, 30 KB compressed). One table for the whole page: the field,
+ * time this is called (about 156 KB, 31 KB compressed). One table for the whole page: the field,
  * the preview and the download read the same.
  */
 export const loadBaseTable = loadOnce(async (): Promise<BaseTable> => {
@@ -90,7 +90,7 @@ export const loadBaseTable = loadOnce(async (): Promise<BaseTable> => {
 
 /**
  * The bases of a whole name in the language: none for a name the table doesn't know; two for the
- * seven French names of two English bases (`Habits en mailles`: `Chain Vestments` and `Mail
+ * few French names of two English bases (`Habits en mailles`: `Chain Vestments` and `Mail
  * Vestments`), which the copied text can't tell apart.
  */
 export function basesNamed(
@@ -205,8 +205,8 @@ export const RUNE_WORDS = ["Runeforged ", "Runemastered "] as const;
 
 /**
  * The base a runeforged item is made from: `Runeforged Divine Crown` → `Divine Crown`, when the
- * table has it (727 of the 732 names of the table that start with these words at commit
- * 66029a3; the others are four bases and a skill gem, `Runeforged Blades`). The owner
+ * table has it (763 of the 769 names of the table that start with these words at commits
+ * 66029a3 and a81cb43; the others are five bases and a skill gem, `Runeforged Blades`). The owner
  * never saw one drop, and NeverSink names none: a pasted one makes both stand out (decided by the
  * owner on 2026-12-22).
  */

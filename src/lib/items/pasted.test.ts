@@ -279,6 +279,19 @@ describe("the text of a copy", () => {
     ).toBe("normal-magic: Divine Crown");
   });
 
+  it("reads the French names of the game since its patch 1.0.1, from the copies of before", () => {
+    const rare = (base: string) =>
+      FRENCH_RARE.replace("Arbalète encombrante", base);
+    expect(read(rare("Lame sombre"))).toBe("rare: Dark Blade");
+    // Read as a Clamping Trap before the table took the names of the game.
+    expect(read(rare("Piège à mâchoires"))).toBe("rare: Jaw Trap");
+    // Magic, read as a Shortsword then.
+    const magic = copy("fr-1-0-magic-two-hand-sword.txt");
+    expect(read(magic.replace("Claymore", "Épée courte incandescente"))).toBe(
+      "normal-magic: Molten Shortsword",
+    );
+  });
+
   it("takes off every form of the French words of quality", () => {
     for (const [name, base] of [
       [
@@ -514,12 +527,6 @@ describe("a text refused", () => {
       plate("Item Class: Rings", "Rarity: Mythic", "Iron Ring"),
       plate("Item Class: Rings", "Rarity: constructor", "Iron Ring"),
       plate("Item Class: Rings", "Rarity: toString", "Iron Ring"),
-      // NeverSink's names that Exiled Exchange 2 doesn't have are in English alone.
-      plate(
-        "Classe d'objet: Objets monétaires empilables",
-        "Rareté: Objet monétaire",
-        "Or",
-      ),
       // A name of the other language isn't read.
       plate(
         "Classe d'objet: Bâtons",

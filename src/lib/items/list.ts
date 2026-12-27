@@ -20,7 +20,7 @@ export type ItemRarity = (typeof ITEM_RARITIES)[number];
 /** An item of the list: what the profile keeps of it, never the text pasted. */
 export interface PastedItem {
   /**
-   * The English bases the copied name is, as the table writes them: one, or two for the seven
+   * The English bases the copied name is, as the table writes them: one, or two for the few
    * French names of two bases (`Habits en mailles`), which the text can't tell apart.
    */
   readonly bases: readonly string[];

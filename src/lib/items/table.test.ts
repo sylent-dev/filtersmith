@@ -3,14 +3,30 @@ import {
   buildBaseTable,
   CATEGORIES,
   MAXIMUM_ADDED_FROM_NEVERSINK,
+  isOlderVersion,
   MAXIMUM_FRENCH_AS_ENGLISH,
+  MAXIMUM_FRENCH_CHANGED,
+  MAXIMUM_NOT_IN_GAME,
   MINIMUM_BASES,
+  readGameNames,
+  readNewBases,
   writeBaseTable,
   type BaseTableInput,
 } from "./table";
 
 const LICENSE =
   "MIT License\n\nCopyright (c) 2020 Someone\n\nPermission is hereby granted, free of charge, to any person…\n";
+
+/** The one of the RePoE fork: the same permission, without its title. */
+const GAME_LICENSE =
+  "Copyright <YEAR> <COPYRIGHT HOLDER>\n\nPermission is hereby granted, free of charge, to any person…\n";
+const GAME_SOURCE = {
+  repository: "g",
+  commit: "d",
+  files: ["bases", "French bases"],
+  game: "1.0.1",
+  license: GAME_LICENSE,
+};
 
 type Line = Record<string, unknown>;
 
@@ -35,6 +51,13 @@ function input(
   const all = [...pairs, ...FILLER];
   const text = (side: 0 | 1) =>
     all.map((pair) => JSON.stringify(pair[side])).join("\n") + "\n";
+  // The game writes the names as the items do, but where a test says otherwise.
+  const gameNames = new Map<string, Set<string>>();
+  for (const [{ refName }, { name }] of all) {
+    if (typeof refName !== "string" || typeof name !== "string") continue;
+    const key = refName.trim().toLowerCase();
+    gameNames.set(key, (gameNames.get(key) ?? new Set()).add(name.trim()));
+  }
   return {
     english: text(0),
     french: text(1),
@@ -42,6 +65,9 @@ function input(
     license: LICENSE,
     neverSinkNames: new Set(),
     neverSinkVersion: "1.0.1a",
+    gameNames,
+    newBases: [],
+    gameSource: GAME_SOURCE,
     ...changes,
   };
 }
@@ -148,7 +174,149 @@ describe("buildBaseTable", () => {
     ]);
   });
 
-  it("adds NeverSink's names the data don't have, in English alone", () => {
+  it("takes the French names of the game, not those of before a patch", () => {
+    const pairs = [
+      item("Dark Blade", "Dark Blade", "One Hand Sword"),
+      item("Clamping Trap", "Piège à mâchoires", "TrapTool"),
+      item("Jaw Trap", "Jaw Trap", "TrapTool"),
+      item("Torment Jacket", "Veste de tourment", "Body Armour"),
+      gem("Fist Of Kalguur", "Poing"),
+    ];
+    const gameNames = new Map(input([]).gameNames)
+      .set("dark blade", new Set(["Lame sombre"]))
+      .set("clamping trap", new Set(["Piège mordant"]))
+      .set("jaw trap", new Set(["Piège à mâchoires"]))
+      .set("fist of kalguur", new Set(["Poing de Kalguur"]))
+      .set("gold", new Set(["Or"]))
+      .set("reckoner jacket", new Set(["Veste de justicier"]));
+    const neverSinkNames = new Set(["Fist of Kalguur", "Gold"]);
+    const { table, report, magicBases } = buildBaseTable(
+      input(pairs, { gameNames, neverSinkNames }),
+    );
+    expect(table.bases.filter(([name]) => !name.startsWith("Filler"))).toEqual([
+      ["Clamping Trap", "Piège mordant"],
+      ["Dark Blade", "Lame sombre"],
+      ["Fist of Kalguur", "Poing de Kalguur"],
+      ["Gold", "Or"],
+      ["Jaw Trap", "Piège à mâchoires"],
+      // Renamed by the patch: the export has it under its new name alone, which isn't an item yet.
+      ["Torment Jacket", "Veste de tourment"],
+    ]);
+    expect(report.notInGame).toEqual(["Torment Jacket"]);
+    expect(report.frenchChanged).toEqual([
+      {
+        english: "Clamping Trap",
+        from: ["Piège à mâchoires"],
+        to: ["Piège mordant"],
+      },
+      { english: "Dark Blade", from: ["Dark Blade"], to: ["Lame sombre"] },
+      { english: "Fist of Kalguur", from: ["Poing"], to: ["Poing de Kalguur"] },
+      { english: "Jaw Trap", from: ["Jaw Trap"], to: ["Piège à mâchoires"] },
+    ]);
+    expect(report.englishOnly).toBe(0);
+    // The check of the affixes writes the names of the table.
+    expect(magicBases.fr).toContainEqual({
+      english: "Dark Blade",
+      name: "Lame sombre",
+    });
+    expect(magicBases.fr.some(({ name }) => name === "Dark Blade")).toBe(false);
+  });
+
+  it("keeps every French name the game gives a base", () => {
+    const pairs = [item("Rune Helm", "Casque", "Helmet")];
+    const gameNames = new Map(input([]).gameNames).set(
+      "rune helm",
+      new Set(["Casque runique", "Casque de rune"]),
+    );
+    expect(rowOf(pairs, "Rune Helm", { gameNames })).toEqual([
+      ["Rune Helm", "Casque de rune"],
+      ["Rune Helm", "Casque runique"],
+    ]);
+    const { report } = buildBaseTable(input(pairs, { gameNames }));
+    expect(report.severalFrench).toEqual([
+      { english: "Rune Helm", french: ["Casque de rune", "Casque runique"] },
+    ]);
+  });
+
+  it("tells a French name the game also gives to a base the table doesn't have", () => {
+    const pairs = [
+      item("Reefsteel Greaves", "Grèves en acier récifal", "Boots"),
+    ];
+    const gameNames = new Map(input(pairs).gameNames).set(
+      "runemastered reefsteel greaves",
+      new Set(["Grèves en acier récifal"]),
+    );
+    const { table, report } = buildBaseTable(input(pairs, { gameNames }));
+    expect(report.sharedWithUnknown).toEqual([
+      {
+        french: "Grèves en acier récifal",
+        others: ["runemastered reefsteel greaves"],
+      },
+    ]);
+    // Told, not added: the export holds bases the game doesn't have.
+    expect(table.bases).toHaveLength(MINIMUM_BASES + 1);
+  });
+
+  it("leaves a base the game no longer has without a French name it gives to another", () => {
+    const pairs = [
+      item("Old Trap", "Piège à mâchoires", "TrapTool"),
+      item("Jaw Trap", "Jaw Trap", "TrapTool"),
+    ];
+    const gameNames = new Map(input([]).gameNames).set(
+      "jaw trap",
+      new Set(["Piège à mâchoires"]),
+    );
+    const changes = { gameNames };
+    expect(rowOf(pairs, "Old Trap", changes)).toEqual([["Old Trap", null]]);
+    const { report } = buildBaseTable(input(pairs, changes));
+    expect(report.englishOnly).toBe(1);
+    expect(report.notInGame).toEqual(["Old Trap"]);
+  });
+
+  it("adds the new bases of the game Exiled Exchange 2 doesn't have yet, with their French name", () => {
+    const pairs = [
+      item("Reefsteel Greaves", "Grèves en acier récifal", "Boots"),
+      item("Runeforged Helm", "Heaume runeforgé", "Helmet"),
+    ];
+    const gameNames = new Map(input(pairs).gameNames)
+      .set(
+        "runemastered reefsteel greaves",
+        new Set(["Grèves en acier récifal"]),
+      )
+      .set("perfect coalesced essence", new Set(["Essence amalgamée parfaite"]))
+      .set("runeforged named", new Set(["Nommé"]));
+    const newBases = [
+      "Perfect Coalesced Essence",
+      "Runeforged Helm",
+      "Runeforged Named",
+      "Runemastered Reefsteel Greaves",
+    ];
+    // One Exiled Exchange 2 has, and one NeverSink names, are there already.
+    const neverSinkNames = new Set(["Runeforged Named"]);
+    const { table, report, magicBases } = buildBaseTable(
+      input(pairs, { gameNames, newBases, neverSinkNames }),
+    );
+    expect(table.bases.filter(([name]) => !name.startsWith("Filler"))).toEqual([
+      ["Perfect Coalesced Essence", "Essence amalgamée parfaite"],
+      ["Reefsteel Greaves", "Grèves en acier récifal"],
+      ["Runeforged Helm", "Heaume runeforgé"],
+      ["Runeforged Named", "Nommé"],
+      ["Runemastered Reefsteel Greaves", "Grèves en acier récifal"],
+    ]);
+    expect(report.addedFromGame).toEqual([
+      "Perfect Coalesced Essence",
+      "Runemastered Reefsteel Greaves",
+    ]);
+    // Both stand out for a French copy: nothing is read as another base any more.
+    expect(report.ambiguousFrench).toHaveLength(1);
+    expect(report.sharedWithUnknown).toEqual([]);
+    // The gear may be magic, which the check of the affixes reads; what stacks may not.
+    const magic = magicBases.en.map(({ english }) => english);
+    expect(magic).toContain("Runemastered Reefsteel Greaves");
+    expect(magic).not.toContain("Perfect Coalesced Essence");
+  });
+
+  it("adds NeverSink's names no data have, in English alone", () => {
     const changes = { neverSinkNames: new Set(["Gold", "Filler 3"]) };
     const { table, report } = buildBaseTable(input([], changes));
     expect(table.bases).toContainEqual(["Gold", null]);
@@ -278,6 +446,7 @@ describe("buildBaseTable", () => {
       commit: "c",
       files: ["en", "fr"],
     });
+    expect(table.french).toEqual(GAME_SOURCE);
     expect(table.neverSink).toBe("1.0.1a");
     expect(table.license).toBe(LICENSE);
     expect(table.rights).toMatch(/Grinding Gear Games/);
@@ -294,6 +463,23 @@ describe("buildBaseTable", () => {
       expect(() => buildBaseTable(input(pairs, { license: other }))).toThrow(
         /no longer the MIT licence/,
       );
+      const gameSource = { ...GAME_SOURCE, license: "All rights reserved" };
+      expect(() => buildBaseTable(input(pairs, { gameSource }))).toThrow(
+        /licence of the RePoE fork is no longer the MIT licence/,
+      );
+    });
+
+    it("on too many bases the game doesn't have: an export cut short", () => {
+      const { gameNames } = input([]);
+      const without = (count: number) => ({
+        gameNames: new Map([...gameNames].slice(count)),
+      });
+      expect(() =>
+        buildBaseTable(input([], without(MAXIMUM_NOT_IN_GAME + 1))),
+      ).toThrow(/51 bases aren't in the RePoE fork, more than 50/);
+      expect(() =>
+        buildBaseTable(input([], without(MAXIMUM_NOT_IN_GAME))),
+      ).not.toThrow();
     });
 
     it("on a line that isn't JSON or an object", () => {
@@ -371,15 +557,46 @@ describe("buildBaseTable", () => {
     });
 
     it("on too many French names left in English: a translation lost", () => {
-      const english = (count: number) =>
+      const swords = (count: number, french: string) =>
         Array.from({ length: count }, (_, index) =>
-          item(`Sword ${index}`, `Sword ${index}`, "One Hand Sword"),
+          item(`Sword ${index}`, `${french} ${index}`, "One Hand Sword"),
         );
+      const tooMany = MAXIMUM_FRENCH_AS_ENGLISH + 1;
+      const stop = /more than 30: the French base items of the RePoE fork/;
+      expect(() => buildBaseTable(input(swords(tooMany, "Sword")))).toThrow(
+        stop,
+      );
       expect(() =>
-        buildBaseTable(input(english(MAXIMUM_FRENCH_AS_ENGLISH + 1))),
-      ).toThrow(/more than 200: the French items of Exiled Exchange 2/);
+        buildBaseTable(input(swords(tooMany - 1, "Sword"))),
+      ).not.toThrow();
+      // Counted on the names of the game, whatever Exiled Exchange 2 writes.
+      const { gameNames: english } = input(swords(tooMany, "Sword"));
+      const { gameNames: translated } = input(swords(tooMany, "Épée"));
       expect(() =>
-        buildBaseTable(input(english(MAXIMUM_FRENCH_AS_ENGLISH))),
+        buildBaseTable(input(swords(tooMany, "Épée"), { gameNames: english })),
+      ).toThrow(stop);
+      expect(() =>
+        buildBaseTable(
+          input(swords(tooMany, "Sword"), { gameNames: translated }),
+        ),
+      ).not.toThrow();
+    });
+
+    it("on two sources that name too many bases otherwise: another language, or names that slipped", () => {
+      const { gameNames } = input([]);
+      const renamed = (count: number) => ({
+        gameNames: new Map(
+          [...gameNames].map(([name, names], index) => [
+            name,
+            index < count ? new Set([`Füllung ${index}`]) : names,
+          ]),
+        ),
+      });
+      expect(() =>
+        buildBaseTable(input([], renamed(MAXIMUM_FRENCH_CHANGED + 1))),
+      ).toThrow(/301 bases have another French name in the RePoE fork/);
+      expect(() =>
+        buildBaseTable(input([], renamed(MAXIMUM_FRENCH_CHANGED))),
       ).not.toThrow();
     });
 
@@ -419,6 +636,124 @@ describe("buildBaseTable", () => {
         (kind) => kind === "accepted" || kind === "levelled",
       ),
     ).toBe(true);
+  });
+});
+
+describe("readGameNames", () => {
+  const base = (name: string) => ({ name, tags: ["default"] });
+
+  it("matches the names of the two languages by the id of the base", () => {
+    const names = readGameNames(
+      {
+        a: base("Runeforged Helm"),
+        b: base("Fist Of Kalguur "),
+        c: base("Runeforged Helm"),
+        d: base(""),
+        e: base("Not translated"),
+      },
+      {
+        c: base("Casque runeforgé"),
+        a: base("Heaume runeforgé"),
+        b: base("Poing de Kalguur "),
+        d: base(""),
+        e: base(" "),
+      },
+    );
+    expect(names).toEqual(
+      new Map([
+        ["runeforged helm", new Set(["Heaume runeforgé", "Casque runeforgé"])],
+        ["fist of kalguur", new Set(["Poing de Kalguur"])],
+      ]),
+    );
+  });
+
+  it("reads the files of the fork: two names for one base, and a base without a name", () => {
+    // From repoe-fork/poe2 at a81cb43 (the game 1.0.1.2.2, 2026-12-27), some of their fields.
+    const body = "Metadata/Items/Armours/BodyArmours/FourBodyStr2Verisium";
+    const nameless = "Metadata/Items/MapFragments/RiteOfTheNamelessFragment";
+    const armour = { domain: "item", item_class: "Body Armour" };
+    const names = readGameNames(
+      {
+        [body]: { ...armour, name: "Runeforged Fur Plate" },
+        [`${body}Unique1`]: { ...armour, name: "Runeforged Fur Plate" },
+        [nameless]: { name: "" },
+      },
+      {
+        [body]: { ...armour, name: "Plastron en fourrure runeforgée" },
+        [`${body}Unique1`]: {
+          ...armour,
+          name: "Plastron en fourrure runeforgé",
+        },
+        [nameless]: { name: "" },
+      },
+    );
+    expect(names).toEqual(
+      new Map([
+        [
+          "runeforged fur plate",
+          new Set([
+            "Plastron en fourrure runeforgée",
+            "Plastron en fourrure runeforgé",
+          ]),
+        ],
+      ]),
+    );
+  });
+
+  it("stops on files that aren't the same bases, or without their names", () => {
+    const one = { a: base("Ring") };
+    expect(() =>
+      readGameNames(one, { a: base("Bague"), b: base("Anneau") }),
+    ).toThrow(/aren't the same bases/);
+    expect(() => readGameNames(one, {})).toThrow(/aren't the same bases/);
+    expect(() => readGameNames(one, { b: base("Bague") })).toThrow(
+      /aren't the same bases/,
+    );
+    expect(() => readGameNames([], one)).toThrow(
+      /English base items aren't an object/,
+    );
+    expect(() => readGameNames(one, null)).toThrow(
+      /French base items aren't an object/,
+    );
+    expect(() => readGameNames(one, { a: { tags: [] } })).toThrow(
+      /French base item a has no name/,
+    );
+  });
+});
+
+describe("readNewBases", () => {
+  it("takes the runeforged and runemastered gear, and the two essences, nothing else", () => {
+    expect(
+      readNewBases({
+        a: { name: "Runemastered Garment", item_class: "Body Armour" },
+        b: { name: "Runeforged Shortsword ", item_class: "One Hand Sword" },
+        c: { name: "Runeforged Shortsword", item_class: "One Hand Sword" },
+        d: { name: "Runeforged Blades", item_class: "Active Skill Gem" },
+        e: { name: "Perfect Coalesced Essence", item_class: "Currency" },
+        // The first Path of Exile, and a test of the game.
+        f: { name: "Orb of Alteration", item_class: "StackableCurrency" },
+        g: { name: "[DNT] Aged Axe", item_class: "One Hand Axe" },
+        h: { name: "", item_class: "HiddenItem" },
+        i: { name: "Runeforged Nothing" },
+      }),
+    ).toEqual([
+      "Perfect Coalesced Essence",
+      "Runeforged Shortsword",
+      "Runemastered Garment",
+    ]);
+  });
+});
+
+describe("isOlderVersion", () => {
+  it("compares the versions of the game number by number", () => {
+    expect(isOlderVersion("1.0.0.5.3", "1.0.1.2.2")).toBe(true);
+    expect(isOlderVersion("1.0.1.2.2", "1.0.0.5.3")).toBe(false);
+    expect(isOlderVersion("1.0.1.2.2", "1.0.1.2.2")).toBe(false);
+    // Numbers, not letters; and a number left out is a zero.
+    expect(isOlderVersion("1.0.9", "1.0.10")).toBe(true);
+    expect(isOlderVersion("1.0.10", "1.0.9")).toBe(false);
+    expect(isOlderVersion("1.0", "1.0.1")).toBe(true);
+    expect(isOlderVersion("1.0.1", "1.0")).toBe(false);
   });
 });
 

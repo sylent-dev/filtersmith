@@ -57,11 +57,20 @@ describe("the table of the bases", () => {
     expect(TABLE_DATA.source.commit).toMatch(/^[0-9a-f]{40}$/);
   });
 
+  it("carries the MIT licence of the RePoE fork, its file kept too, and the game it exported", () => {
+    const { license, repository, commit, game } = TABLE_DATA.french;
+    expect(license).toBe(read("./repoe-fork/LICENSE.txt"));
+    expect(license).toMatch(/Permission is hereby granted, free of charge/);
+    expect(repository).toBe("https://github.com/repoe-fork/poe2");
+    expect(commit).toMatch(/^[0-9a-f]{40}$/);
+    expect(game).toMatch(/^\d+(\.\d+)+$/);
+  });
+
   it("stays within its budget: loaded when an item is pasted, not with the page", () => {
     const bytes = readFileSync(
       new URL("./exiled-exchange-2/bases.json", import.meta.url),
     );
-    // 152 KB, 30.5 KB compressed at commit 66029a3: a language more would add about 10 KB.
+    // 156 KB, 31.5 KB compressed at commits 66029a3 and a81cb43: a language more would add about 10 KB.
     expect(bytes.length).toBeLessThan(200_000);
     expect(gzipSync(bytes, { level: 9 }).length).toBeLessThan(35_000);
   });
@@ -78,6 +87,35 @@ describe("the table of the bases", () => {
       const clashes = [...spellings.values()].filter((set) => set.size > 1);
       expect(clashes).toEqual([]);
     }
+  });
+
+  it("has the French names of several bases, and the bases of several, read at its last update", () => {
+    // One more after a patch makes two bases stand out for one item pasted: read why it is there
+    // (`npm run update:bases` prints both lists) before it is written here.
+    const several = (key: 0 | 1, value: 0 | 1) => {
+      const values = new Map<string, Set<string>>();
+      for (const row of TABLE_DATA.bases) {
+        const [one, other] = [row[key], row[value]];
+        if (one === null || other === null) continue;
+        values.set(one, (values.get(one) ?? new Set()).add(other));
+      }
+      return [...values].filter(([, set]) => set.size > 1).map(([one]) => one);
+    };
+    expect(several(1, 0).sort()).toEqual([
+      "Arbalète tendue",
+      "Arc de protecteur",
+      "Brassards raffinés",
+      "Brassards raffinés runeforgés",
+      "Fendoir allongé",
+      "Grèves en acier récifal",
+      "Habits en mailles",
+      "Masse évasée",
+      "Épée longue ornée",
+    ]);
+    expect(several(0, 1)).toEqual([
+      "Runeforged Fur Plate",
+      "Runeforged Gladiatorial Helm",
+    ]);
   });
 
   it("is sorted and holds each line once", () => {
@@ -103,10 +141,46 @@ describe("the table of the bases", () => {
 
 describe("basesNamed", () => {
   it("reads a name the table has in English alone from an English client, never a French one", () => {
-    // Added from NeverSink: the data don't say how a French client writes it.
-    expect(TABLE_DATA.bases).toContainEqual(["Gold", null]);
-    expect(englishOf("en", "Gold")).toEqual(["Gold"]);
-    expect(englishOf("fr", "Gold")).toEqual([]);
+    // Added from NeverSink, where the data don't say how a French client writes it.
+    const alone = readBaseTable({ ...TABLE_DATA, bases: [["Gold", null]] });
+    expect(basesNamed(alone, "en", "Gold")).toHaveLength(1);
+    expect(basesNamed(alone, "fr", "Gold")).toEqual([]);
+  });
+
+  it("reads the French names of the game since its patch 1.0.1", () => {
+    // Online, before the table took its French names from the files of the game, each of these was
+    // refused, or read as the base written beside it.
+    for (const [french, english] of [
+      // Seen in the owner's French client on 2026-12-27.
+      ["Lame sombre", "Dark Blade"],
+      ["Dague affûtée", "Honed Dagger"],
+      ["Arc de guerre", "Warbow"],
+      ["Épée du sanctuaire", "Sanctuary Sword"],
+      ["Piège à mâchoires", "Jaw Trap"], // Clamping Trap
+      ["Piège mordant", "Clamping Trap"],
+      ["Or", "Gold"],
+      ["Éclat d'alchimie", "Alchemy Shard"],
+    ])
+      expect(englishOf("fr", french)).toEqual([english]);
+    // Flourished Longsword alone.
+    expect(englishOf("fr", "Épée longue ornée")).toEqual([
+      "Flourished Longsword",
+      "Ornate Longsword",
+    ]);
+    // Brought by the patch, before Exiled Exchange 2 has them.
+    expect(englishOf("fr", "Épée courte runeforgée")).toEqual([
+      "Runeforged Shortsword",
+    ]);
+    expect(englishOf("en", "Runemastered Reckoner Jacket")).toEqual([
+      "Runemastered Reckoner Jacket",
+    ]);
+    // The game names it as the plain one, which stood out alone.
+    expect(englishOf("fr", "Grèves en acier récifal")).toEqual([
+      "Reefsteel Greaves",
+      "Runemastered Reefsteel Greaves",
+    ]);
+    // A name of before the patch, which the game no longer writes.
+    expect(englishOf("fr", "Dark Blade")).toEqual([]);
   });
 
   it("turns a French name into the English one", () => {
@@ -164,7 +238,7 @@ describe("basesNamed", () => {
     expect(englishOf("en", "Not A Base")).toEqual([]);
   });
 
-  it("knows NeverSink's names in English alone", () => {
+  it("knows NeverSink's names Exiled Exchange 2 doesn't have", () => {
     expect(englishOf("en", "Gold")).toEqual(["Gold"]);
     expect(englishOf("en", "Thaumaturgic Flux (Level 1)")).toEqual([
       "Thaumaturgic Flux (Level 1)",
@@ -231,6 +305,9 @@ describe("baseInName", () => {
     ],
     ["fr", "Piège en plomb Poli of Calamity", ["Lead Trap"]],
     ["fr", "Claymore Bourdonnante", ["Claymore"]],
+    // Written by hand, with the prefix of the copy above: a base the patch 1.0.1 translated, whose
+    // name starts with another base (`Épée courte`).
+    ["fr", "Épée courte incandescente Bourdonnante", ["Molten Shortsword"]],
     ["fr", "Flacon de mana ultime Corsé de l'Opulant", ["Ultimate Mana Flask"]],
     ["fr", "Tablette irradiée Généreuse", ["Irradiated Tablet"]],
   ] as const)("%s: %s", (language, name, expected) => {
@@ -412,11 +489,13 @@ describe("plainBase", () => {
       .flatMap((entry) => entry.bases)
       .filter((base) => /^Rune(forged|mastered) /.test(base.english));
     const without = rune.filter((base) => !plainBase(table, base.english));
-    expect(rune.length).toBe(732);
+    expect(rune.length).toBe(769);
     expect(without.map((base) => base.english).sort()).toEqual([
       // A skill gem, which NeverSink names.
       "Runeforged Blades",
       "Runeforged Elegant Focus",
+      // Its plain base comes from an ascendancy: neither source of the bases has it.
+      "Runeforged Fists of Stone",
       "Runeforged Magus Focus",
       "Runemastered Torment Jacket",
       "Runemastered Verisium Cuffs",

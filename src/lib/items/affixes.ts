@@ -1,6 +1,6 @@
 // The check of the reading of a magic name against the prefixes and suffixes of the game
 // (review of step 6d-2, decided by the owner on 2026-12-22): `npm run update:bases` reads the
-// affixes and the bases of the game from the RePoE fork (MIT; read there, never redistributed),
+// affixes and the bases of the game from the RePoE fork (MIT; read there and not kept),
 // writes every name a magic item of the table can have with one affix, and those with two where
 // the reading could differ, and reads each with `baseInName` itself, on the whole table. A name
 // read as another base stops the update, so that a patch that brings one is seen before the table
