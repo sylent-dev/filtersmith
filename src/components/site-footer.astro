@@ -10,7 +10,7 @@ import neversink from "../lib/base/version.json";
 import { langOf, ROUTES, ui } from "../lib/i18n";
 import { currentOf, href } from "../lib/url";
 import ExternalLink from "./external-link.astro";
-import Honeycomb from "./honeycomb.astro";
+import Cubes from "./cubes.astro";
 
 const lang = langOf(Astro.currentLocale);
 const { site, discord, footer } = ui(lang);
@@ -42,7 +42,7 @@ const columns = [
 ---
 
 <footer>
-  <Honeycomb id="honeycomb-footer" class="honeycomb-footer" />
+  <Cubes id="cubes-footer" class="cubes-footer" />
   <div class="wrap">
     <div class="columns">
       <div>
@@ -108,8 +108,8 @@ const columns = [
     font-size: var(--size-label);
   }
 
-  /* The honeycomb of the header, the other way round: it comes in towards the bottom. */
-  .honeycomb-footer {
+  /* The cubes of the header, the other way round: they come in towards the bottom. */
+  .cubes-footer {
     mask-image: linear-gradient(transparent, #000000 75%);
   }
 

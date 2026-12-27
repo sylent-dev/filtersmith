@@ -91,12 +91,12 @@ const homeLink = (words) => moment.legal || moment.notFound ? `<a class="fs-logo
 // (js/not-found.js), is the same.
 const page = () => `
 <aside class="fs-donation" aria-label="${text.support}"><p><span>${text.free}</span> <a href="#top">${text.supportIt}</a></p></aside>
-<div class="fs-top${moment.notFound ? " is-header" : ""}" id="top">${hexagons("hexagons-top")}
+<div class="fs-top${moment.notFound ? " is-header" : ""}" id="top">${cubes("cubes-top")}
   <header class="fs-header fs-wrap">${homeLink(`${logo()}Filtersmith`)}
     <nav class="fs-languages" aria-label="${text.languages}">${[["en", "English"], ["fr", "Français"]].map(([key, name]) => `<a href="?lang=${key}" lang="${key}" hreflang="${key}" data-lang="${key}" aria-label="${name}"${key === lang ? ` aria-current="true"` : ""}>${key.toUpperCase()}</a>`).join("")}</nav></header>
   ${moment.notFound ? "" : moment.legal ? legalTitle() : homeTitle()}</div>
 ${moment.notFound ? notFoundPage() : moment.legal ? legalPage() : homePage()}
-<footer class="fs-footer">${hexagons("hexagons-footer")}<div class="fs-wrap">
+<footer class="fs-footer">${cubes("cubes-footer")}<div class="fs-wrap">
   <div class="fs-footer-columns">
     <div><h2>${text.legal}</h2><ul><li><a href="${pageOf("legal")}" data-state="legal"${moment.legal ? ` aria-current="page"` : ""}>${text.legalNotice}</a></li></ul></div>
     <div><h2>${text.project}</h2><ul><li><a href="#top">${text.report}</a></li><li><a href="#top">${text.neversink}</a></li><li><a href="#top">${text.patreon}</a></li></ul></div>
@@ -245,7 +245,7 @@ function draw() {
   text = TEXTS[lang];
   root.lang = text.htmlLang;
   document.body.innerHTML = page();
-  drawHexagons();
+  drawCubes();
   sliderLevel = null;
   update();
   sideWatch.disconnect();

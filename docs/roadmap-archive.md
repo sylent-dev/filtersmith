@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 14c-2. The names on the French page
+
+Pull request [#59](https://github.com/sylent-dev/filtersmith/pull/59), merged on 2026-12-27 (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected, 1 opened).
+
+- The preview, the list of the items and what is said of them write the French names of the bases, whatever the client an item was copied in; the `.filter` stays in English.
+- Decided with the owner: a French name of two bases is written once, with the English name beside it when the item is of one of them alone; a player who comes back with items sees their English names until the table is loaded; the names of the examples are given by the page, taken from the table at the build.
+- From the code review: a base of two French names has both, since « Casque cassis runeforgé » and « Casque de gladiateur runeforgé » are two helmets under one English name.
+
 ## 14c-1. The French names of the game today
 
 Pull request [#58](https://github.com/sylent-dev/filtersmith/pull/58), merged on 2026-12-27 (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected, 1 opened).
