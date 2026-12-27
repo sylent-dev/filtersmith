@@ -22,6 +22,7 @@ const TEXTS = {
     craft: "Do you craft?", craftHint: "Yes shows the bases worth crafting on (high item level, the best types). No hides them: fewer drops to sort.", craftSsf: "In SSF, you craft your own gear: the bases stay shown.", yes: "Yes", no: "No",
     scrolls: "Scrolls of Wisdom", scrollsHint: "Your choice holds everywhere, at every loot level.", show: "Show", discreet: "Discreet", hide: "Hide",
     level: "How much loot to show", levelHint: "Suggested from your progression; the preview shows what it hides.", more: "Show more", less: "Show less",
+    stagesHint: "You get all six filters, each with its own amount of loot. Pick a stage to see its filter in the preview.", amountAll: "How much loot to show, in all six filters", moreLoot: "More loot", suggested: "Suggested", lessLoot: "Less loot", forStage: (stage) => `· ${stage}`, backAll: "Back to the suggestion",
     suggestedFor: (stage) => `suggested for ${stage}`, changed: "changed by you", allMove: "Your six filters all move by as many notches.", backTo: (level) => `Back to the suggestion (${level})`,
     levels: [
       ["Hides almost nothing: every flask still shows.", "For your first acts, when any drop can be an upgrade."],
@@ -51,7 +52,7 @@ const TEXTS = {
     rarities: { Rare: "Rare", Currency: "Currency", Unique: "Unique", Gem: "Gem", "Normal or magic": "Normal or magic" }, remove: "Remove",
     preview: "Preview", notes: { yours: "yours", rare: "rare", magic: "magic", craft: "to craft", normal: "normal", exceptional: "exceptional" }, hidden: "hidden",
     legend: "Indicative: the exact font and frame come from the game.",
-    download: "Download your filters", downloadFile: "filtersmith-filters.zip · 6 filters", building: "Building your filters…", again: "Download again", one: "Only the filter for where I play now",
+    download: "Download the filters", downloadFile: "filtersmith-filters.zip · 6 filters", building: "Building the filters…", again: "Download again", one: "Only the filter of this stage",
     done: "✓ Downloaded", doneNext: "Now install them: 4 steps", doneOneNext: "Now install it: 3 steps",
     welcome: "Welcome back: your answers are restored from this device.",
     notLoaded: "NeverSink’s files didn’t load. Check your connection, then reload the page and try again.", tryAgain: "Try again",
@@ -60,13 +61,13 @@ const TEXTS = {
     andMore: (first, count) => count ? `${first}</b> and <b>${count} other${count > 1 ? "s" : ""}` : first,
     leftOutRules: (names) => `Rule left out: <b>${names}</b>, gone from NeverSink’s base`, leftOutItems: (names) => `Items left out: <b>${names}</b>`,
     noScript: "Filtersmith builds your filters in your browser, with JavaScript, which is off or failed to load. Turn it on, or try another browser.", noScriptTake: "Or take NeverSink’s filter as it is, on GitHub",
-    install: "Install your filters", system: "Your system",
+    install: "Install the filters", system: "Your system",
     folderOrder: "Straight into the game folder", folderLine: "In the window that opens, pick <b>My Games &gt; Path of Exile 2</b>. Your browser then asks if you agree.", folderAdds: "Only the six filters are written there: nothing else is changed.",
     folderButton: "Install in my game folder", folderUpdate: "Update in my game folder", folderKnown: "Your browser remembers <b>Path of Exile 2</b>: it only asks if you still agree.",
     folderDone: "✓ Six filters installed", folderWrong: "Nothing was installed: the game doesn’t read its filters there. Pick <b>My Games &gt; Path of Exile 2</b>.",
     folderFailed: "The filters couldn’t be written in that folder. Try again, or install them by hand below.",
     byHand: "Or by hand", folderPick: "In the game: <b>Options &gt; Game &gt; Item Filter</b>, press reload, then choose <b data-file></b> to start",
-    agent: "Have an AI agent on your computer? Let it do it", agentLine: "Download your filters first. For Claude Code, Codex and the like.", agentRead: "Read it all", agentLess: "Show less", agentCopy: "Copy the prompt",
+    agent: "Have an AI agent on your computer? Let it do it", agentLine: "Download the filters first. For Claude Code, Codex and the like.", agentRead: "Read it all", agentLess: "Show less", agentCopy: "Copy the prompt",
     agentPrompt: () => `Install my Path of Exile 2 loot filters.
 
 1. In my Downloads folder, find the newest archive named filtersmith-filters.zip (its name may end in “(1)”) and unzip it: it holds six .filter files.
@@ -124,6 +125,7 @@ const TEXTS = {
     craft: "Est-ce que tu craftes ?", craftHint: "Oui montre les bases qui valent un craft (haut niveau d’objet, meilleurs types). Non les masque : moins de drops à trier.", craftSsf: "En SSF, tu craftes ton équipement : les bases restent affichées.", yes: "Oui", no: "Non",
     scrolls: "Parchemins de sagesse", scrollsHint: "Ton choix vaut partout, à tous les niveaux de loot.", show: "Afficher", discreet: "Discrets", hide: "Masquer",
     level: "Quantité de loot affichée", levelHint: "Proposée selon ta progression ; l’aperçu montre ce qu’elle masque.", more: "En montrer plus", less: "En montrer moins",
+    stagesHint: "Tu reçois les six filtres, chacun avec sa quantité de loot. Choisis une étape pour voir son filtre dans l’aperçu.", amountAll: "Quantité de loot affichée, dans les six filtres", moreLoot: "Plus de loot", suggested: "Proposé", lessLoot: "Moins de loot", forStage: (stage) => `· ${stage}`, backAll: "Revenir à la proposition",
     suggestedFor: (stage) => `proposé pour ${stage}`, changed: "modifié par toi", allMove: "Tes six filtres se décalent tous d’autant de crans.", backTo: (level) => `Revenir à la proposition (${level})`,
     levels: [
       ["Ne masque presque rien : tous les flacons restent affichés.", "Pour tes premiers actes, quand chaque drop peut servir."],
@@ -152,7 +154,7 @@ const TEXTS = {
     rarities: { Rare: "Rare", Currency: "Monnaie", Unique: "Unique", Gem: "Gemme", "Normal or magic": "Normal ou magique" }, remove: "Retirer",
     preview: "Aperçu", notes: { yours: "à toi", rare: "rare", magic: "magique", craft: "à craft", normal: "normal", exceptional: "exceptionnel" }, hidden: "masqué",
     legend: "Aperçu indicatif : la police et le cadre exacts viennent du jeu.",
-    download: "Télécharger tes filtres", downloadFile: "filtersmith-filters.zip · 6 filtres", building: "Création de tes filtres…", again: "Télécharger à nouveau", one: "Seulement le filtre de l’étape où je joue",
+    download: "Télécharger les filtres", downloadFile: "filtersmith-filters.zip · 6 filtres", building: "Création des filtres…", again: "Télécharger à nouveau", one: "Seulement le filtre de cette étape",
     done: "✓ Téléchargé", doneNext: "Installe-les maintenant : 4 étapes", doneOneNext: "Installe-le maintenant : 3 étapes",
     welcome: "Content de te revoir : tes réponses ont été gardées sur cet appareil.",
     notLoaded: "Les fichiers de NeverSink n’ont pas été chargés. Vérifie ta connexion, puis recharge la page et réessaie.", tryAgain: "Réessayer",
@@ -161,13 +163,13 @@ const TEXTS = {
     andMore: (first, count) => count ? `${first}</b> et <b>${count} autre${count > 1 ? "s" : ""}` : first,
     leftOutRules: (names) => `Règle écartée : <b>${names}</b>, absents chez NeverSink`, leftOutItems: (names) => `Objets écartés : <b>${names}</b>`,
     noScript: "Filtersmith crée tes filtres dans ton navigateur, avec JavaScript, qui est désactivé ou n’a pas été chargé. Active-le, ou essaie un autre navigateur.", noScriptTake: "Ou prends le filtre de NeverSink tel quel, sur GitHub",
-    install: "Installer tes filtres", system: "Ton système",
+    install: "Installer les filtres", system: "Ton système",
     folderOrder: "Directement dans le dossier du jeu", folderLine: "Dans la fenêtre qui s’ouvre, choisis <b>My Games &gt; Path of Exile 2</b>. Ton navigateur te demande ensuite ton accord.", folderAdds: "Seuls les six filtres y sont écrits : rien d’autre n’est modifié.",
     folderButton: "Installer dans le dossier du jeu", folderUpdate: "Mettre à jour dans le dossier du jeu", folderKnown: "Ton navigateur se souvient de <b>Path of Exile 2</b> : il te demande seulement si tu es toujours d’accord.",
     folderDone: "✓ Six filtres installés", folderWrong: "Rien n’a été installé : le jeu ne lit pas ses filtres ici. Choisis <b>My Games &gt; Path of Exile 2</b>.",
     folderFailed: "Impossible d’écrire les filtres dans ce dossier. Réessaie, ou installe-les à la main ci-dessous.",
     byHand: "Ou à la main", folderPick: "Dans le jeu : <b>Options &gt; Jeu &gt; Filtre d’objets</b>, recharge la liste, puis choisis <b data-file></b> pour commencer",
-    agent: "Tu as un agent IA sur ton ordinateur ? Laisse-le faire", agentLine: "Télécharge d’abord tes filtres. Pour Claude Code, Codex et les autres.", agentRead: "Tout lire", agentLess: "Réduire", agentCopy: "Copier le prompt",
+    agent: "Tu as un agent IA sur ton ordinateur ? Laisse-le faire", agentLine: "Télécharge d’abord les filtres. Pour Claude Code, Codex et les autres.", agentRead: "Tout lire", agentLess: "Réduire", agentCopy: "Copier le prompt",
     agentPrompt: () => `Installe mes filtres de loot pour Path of Exile 2.
 
 1. Dans mon dossier Téléchargements, trouve l’archive filtersmith-filters.zip la plus récente (son nom peut finir par « (1) ») et décompresse-la : elle contient six fichiers .filter.

@@ -37,10 +37,7 @@ const pasteHow = () => full() ? text.full : `${text.pasteHere} <kbd>${/Mac/.test
 const tool = () => `<form class="fs-questions" onsubmit="return false">
       ${moment.welcome ? `<p class="fs-welcome">${text.welcome}</p>` : ""}
       <section class="fs-group">${heading(text.groups.character)}
-        ${question("where", text.where, "", `${choices("radio", "place", [["campaign", text.campaign], ["maps", text.endgame]])}
-          <div data-place="campaign">${tiles("acts", "radio", "stage", stagesOf("campaign"), 2, 1)}</div>
-          <div data-place="maps">${tiles("waystones", "radio", "stage", stagesOf("maps"), 4)}</div>
-          <p class="fs-note">${text.allStages}</p>`)}
+        ${stagesQuestion()}
         ${question("class", text.class, text.classHint, tiles("portraits", "checkbox", "classes", named(Object.keys(CLASSES), text.classes), 5, 3))}
         ${question("weapon", text.weapon, text.weaponHint, `<h4>${text.mainHand}</h4>${tiles("gear", "checkbox", "weapons", named(Object.keys(MAIN_HAND), text.weapons), 7)}
           <h4>${text.offHand}</h4>${tiles("gear", "checkbox", "weapons", named(Object.keys(OFF_HAND), text.weapons), 7)}`)}
@@ -50,7 +47,7 @@ const tool = () => `<form class="fs-questions" onsubmit="return false">
         ${question("league", text.league, text.leagueHint, choices("radio", "league", [["trade", text.trade], ["ssf", text.ssf]]))}
         ${question("craft", text.craft, `<span id="craft-hint"></span>`, choices("radio", "craft", [["yes", text.yes], ["no", text.no]]))}
         ${question("scrolls", text.scrolls, text.scrollsHint, choices("radio", "scrolls", [["show", text.show], ["discreet", text.discreet], ["hide", text.hide]]))}
-        ${question("amount", text.level, text.levelHint, `
+        ${isTogether() ? "" : question("amount", text.level, text.levelHint, `
           ${slider()}<div class="fs-level" id="level" aria-live="polite"></div>`)}
       </section>
       <section class="fs-group">${heading(text.groups.look, WEAPONS.look)}
@@ -171,16 +168,18 @@ function update() {
   const name = LEVELS[level];
   const [hides, forWhom] = text.levels[level];
   const range = $("input[name=level]");
-  range.value = level;
-  moveSlider(level);
+  const mark = markOf(state);
+  range.value = mark;
+  moveSlider(mark);
   range.setAttribute("aria-valuetext", name);
-  $("#level").innerHTML = `<strong>${name}</strong> <em>${state.shift ? text.changed : text.suggestedFor(text.stages[stage.id])}</em><p>${hides}<br>${forWhom}</p>${
+  drawStageLevels();
+  $("#level").innerHTML = isTogether() ? levelCard() : `<strong>${name}</strong> <em>${state.shift ? text.changed : text.suggestedFor(text.stages[stage.id])}</em><p>${hides}<br>${forWhom}</p>${
     state.shift ? `<p>${text.allMove}</p><button type="button" class="fs-link" id="reset-level">${text.backTo(LEVELS[stageIndex(state)])}</button>` : ""}`;
   $("#craft-hint").textContent = state.league === "ssf" ? text.craftSsf : text.craftHint;
   const theme = FILTER_THEMES[state.theme];
   $(".fs-preview").dataset.ground = state.theme;
   watchImages();
-  $("#preview-title").innerHTML = `${text.preview} <span>${text.themes[state.theme]} · ${name}</span>`;
+  $("#preview-title").innerHTML = `${text.preview} <span>${isTogether() ? `${text.stages[stage.id]} · ${name}` : `${text.themes[state.theme]} · ${name}`}</span>`;
   $("#drops").innerHTML = exampleDrops(state).map((drop) => dropLabel(drop, theme)).join("");
   if ($("#steps [data-file]")) nameFile();
   $("#one-file").textContent = stage.file;
@@ -280,7 +279,7 @@ document.addEventListener("change", ({ target }) => {
   answered();
 });
 document.addEventListener("input", ({ target }) => {
-  if (target.name === "level") { state.shift = Number(target.value) - stageIndex(state); answered(); }
+  if (target.name === "level") { state.shift = shiftOf(state, Number(target.value)); answered(); }
   // What comes in without a paste (typed, dropped) is read the same way, and doesn't stay either.
   if (target.classList.contains("fs-paste") && target.value.trim()) { const typed = target.value; target.value = ""; pasteItem(typed); }
 });
@@ -326,6 +325,7 @@ document.addEventListener("click", (event) => {
 });
 // The viewer changes the language and the state of its two frames together.
 window.setLang = (_, value) => { lang = value; draw(); };
+window.setChoice = (name, value) => { CHOICES[name] = value; draw(); };
 // What the viewer says over each frame: how much of the screen the block takes, and what it needs.
 window.measure = () => {
   const phone = innerWidth < 1000;

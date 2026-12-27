@@ -1,0 +1,40 @@
+/* Open decision (js/stages.js): the stages with their loot levels. Once decided, what is kept goes to page.css. */
+.fs-stages .fs-tile-name { padding-block: 7px; }
+.fs-stages small { display: block; margin-top: 3px; color: var(--color-accent); font-size: var(--size-small); font-weight: 700; letter-spacing: 0; text-transform: none; }
+.fs-stages .fs-tile:has(:checked) small { color: inherit; }
+.fs-question .fs-amount { margin-top: var(--space-6); color: var(--color-text); font-size: var(--size-answer); }
+.fs-amount + .fs-slider { margin-top: var(--space-2); }
+
+/* 1. Tiles: the two acts, then the four tiers. */
+.fs-stages.fs-acts img { aspect-ratio: 3 / 1; }
+
+/* 2. Path: the six in one row, linked as steps. */
+.fs-trail { gap: var(--space-2); }
+.fs-trail .fs-tile-art { display: grid; place-items: center; height: 72px; background: radial-gradient(circle at 50% 45%, var(--color-tile-light), var(--color-surface) 75%); }
+.fs-trail img { height: 60px; max-width: 100%; object-fit: contain; }
+.fs-trail img[data-image^="acts"] { width: 100%; height: 72px; object-fit: cover; }
+
+/* 3. Ladder: one line per filter, its level on a thread; the six bars slide together. */
+.fs-ladder { margin-top: var(--space-3); border: 1px solid var(--color-border); }
+.fs-rung { --shown: var(--level); position: relative; display: grid; grid-template: "art name level" auto "art line line" 18px / 52px 1fr auto; column-gap: var(--space-3); align-items: center; padding: var(--space-2) var(--space-3) var(--space-2) 0; background: var(--color-surface); cursor: pointer; transition: --shown .28s var(--ease-slide), background var(--time-hover); }
+.fs-rung + .fs-rung { border-top: 1px solid var(--color-border); }
+.fs-rung input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fs-rung:hover { background: var(--color-row); }
+.fs-rung:has(:focus-visible) { z-index: 1; outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.fs-rung-art { grid-area: art; display: grid; place-items: center; height: 40px; overflow: hidden; }
+.fs-rung-art img { width: 100%; height: 40px; object-fit: contain; }
+.fs-rung-art img[data-image^="acts"] { object-fit: cover; }
+.fs-rung-name { grid-area: name; font-size: var(--size-answer); font-weight: 600; }
+.fs-rung-level { grid-area: level; color: var(--color-accent); font-size: var(--size-small); font-weight: 700; text-align: right; }
+.fs-rung-line { grid-area: line; position: relative; height: 18px; margin-inline: 2px; }
+.fs-rung-line::before { content: ""; position: absolute; top: 9px; left: 0; right: 0; height: 1px; background: var(--color-line); }
+.fs-rung-line i { position: absolute; top: 7px; left: calc(var(--mark) / 6 * 100%); width: 1px; height: 5px; background: var(--color-text-faint); }
+.fs-rung-line b { position: absolute; top: 2px; left: calc(var(--shown) / 6 * 100%); width: 3px; height: 15px; margin-left: -1.5px; background: var(--color-accent); }
+.fs-rung:has(:checked) { z-index: 1; background: var(--color-accent); color: var(--color-on-accent); box-shadow: 0 0 20px var(--color-glow); }
+.fs-rung:has(:checked) :is(.fs-rung-name, .fs-rung-level) { color: inherit; font-weight: 800; }
+.fs-rung:has(:checked) :is(.fs-rung-line b, .fs-rung-line::before, .fs-rung-line i) { background: currentcolor; }
+
+@media (width >= 640px) {
+  .fs-stages.fs-acts img { aspect-ratio: 3 / 1; }
+  .fs-rung { grid-template: "art name line level" auto / 72px 104px 1fr 118px; }
+}
