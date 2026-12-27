@@ -4,7 +4,7 @@
 :root { --font-manrope: "Manrope", sans-serif; --font-alegreya-sc: "Alegreya SC", georgia, serif; }
 
 /* The look of exile-market.sylent.tools (its tokens, src/styles/tokens.css) with a beige accent
-   in place of its red: neutral blacks and white, a thin honeycomb in place of its grid, Manrope alone, no underlined link. */
+   in place of its red: neutral blacks and white, thin cubes in place of its grid, Manrope alone, no underlined link. */
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -30,7 +30,7 @@ a:hover, .fs-link:hover, a:focus-visible, .fs-link:focus-visible { color: var(--
 .fs-cubes { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .fs-cubes svg, .fs-cubes canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .fs-top .fs-cubes { height: calc(100% + 120px); mask-image: linear-gradient(#000 45%, transparent); }
-/* On the not-found page, the honeycomb stops under the header. */
+/* On the not-found page, the cubes stop under the header. */
 .fs-top.is-header .fs-cubes { height: calc(100% + 40px); }
 .fs-header { display: flex; align-items: center; justify-content: space-between; height: var(--height-header); }
 .fs-logo { display: inline-flex; align-items: center; gap: var(--space-2); --ink: var(--color-text); --accent: var(--color-accent); color: var(--color-text); font: 800 var(--size-action)/1 var(--font-text); letter-spacing: var(--tracking-title); text-transform: uppercase; }
@@ -259,9 +259,9 @@ html { scroll-padding-bottom: 90px; }
 
 /* The footer of Exile Market: its headings on a blade with a cut corner. */
 .fs-footer { position: relative; isolation: isolate; overflow: clip; padding: var(--space-10) 0 var(--space-8); color: var(--color-text-weak); font-size: var(--size-label); }
-/* The cubes stand behind the links alone, down to the notes: the watermark is on a plain ground. */
+/* The cubes stand behind the links, down to the first line of the notes: the watermark is on a plain ground. */
 .fs-footer-links { position: relative; }
-.fs-footer .fs-cubes { inset: calc(-1 * var(--space-10)) 0; height: auto; mask-image: linear-gradient(transparent, #000 50%, transparent); }
+.fs-footer .fs-cubes { inset: calc(-1 * var(--space-10)) 0 calc(-1 * var(--space-16)); height: auto; mask-image: linear-gradient(transparent, #000 50%, #000 calc(100% - var(--space-12)), transparent); }
 .fs-footer-columns { display: grid; gap: var(--space-8) var(--space-20); }
 .fs-footer h2 { position: relative; isolation: isolate; display: inline-block; padding: 6px 18px 6px 10px; color: var(--color-on-accent); font: 800 var(--size-caption)/var(--line-tight) var(--font-text); letter-spacing: var(--tracking-wide); text-transform: uppercase; }
 .fs-footer h2::before { content: ""; position: absolute; z-index: -1; inset: 0; background: var(--color-accent); clip-path: polygon(0 0, 100% 0, calc(100% - 10px) 100%, 0 100%); }

@@ -114,11 +114,16 @@ const columns = [
     position: relative;
   }
 
-  /* Behind the links alone: from the top of the footer to its notes, coming in then fading out, so
-     that the watermark stands on a plain ground. */
+  /* Behind the links: from the top of the footer to the first line of its notes, 24 px under their
+     top, coming in, then fading out over 48 px, so that the watermark stands on a plain ground. */
   .cubes-footer {
-    inset-block: calc(-1 * var(--space-10));
-    mask-image: linear-gradient(transparent, #000000 50%, transparent);
+    inset-block: calc(-1 * var(--space-10)) calc(-1 * var(--space-16));
+    mask-image: linear-gradient(
+      transparent,
+      #000000 50%,
+      #000000 calc(100% - var(--space-12)),
+      transparent
+    );
   }
 
   .columns {

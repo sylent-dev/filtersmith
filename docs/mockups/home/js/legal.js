@@ -1,5 +1,5 @@
 // The legal notice (specs.md, Legal notice), in the layout of the one of Exile Market (its
-// src/components/legal-page.astro) in cream: its title on the honeycomb, one column of text, white
+// src/components/legal-page.astro) in cream: its title on the cubes, one column of text, white
 // headings, cream links, then an outlined button back to the home page.
 // The draft of src/content/legal.json (step 10c).
 const away = (address, words) => `<a href="${address}" target="_blank" rel="noopener">${words}</a>`;

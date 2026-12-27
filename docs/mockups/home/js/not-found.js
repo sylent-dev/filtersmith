@@ -1,5 +1,5 @@
 // The not-found page (404.html), in the layout of the one of Exile Market: a huge 404 behind the
-// words, which stand in the second half of the page. The honeycomb stays behind the header and the
+// words, which stand in the second half of the page. The cubes stay behind the header and the
 // footer (owner, 2026-12-23). The draft of src/content/not-found.json (step 9a).
 const NOT_FOUND = {
   en: {

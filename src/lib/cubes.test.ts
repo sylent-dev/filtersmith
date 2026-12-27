@@ -62,10 +62,12 @@ const EDGES: Line[] = edges.map(([a, b]) => ({
   to: corners[b]!,
 }));
 
-const middleOf = ({ from, to }: Line) => ({
-  x: (from.x + to.x) / 2,
-  y: (from.y + to.y) / 2,
-});
+/** Points all along a line: its middle alone would let a line too short go by. */
+const along = ({ from, to }: Line) =>
+  [0.1, 0.3, 0.5, 0.7, 0.9].map((part) => ({
+    x: from.x + (to.x - from.x) * part,
+    y: from.y + (to.y - from.y) * part,
+  }));
 
 describe("the cubes", () => {
   it("draws edges as long as the side of a cube, each one once", () => {
@@ -77,19 +79,18 @@ describe("the cubes", () => {
   });
 
   it("lays every edge on a line of the pattern", () => {
-    expect(EDGES.map(middleOf).filter((one) => !onPattern(one))).toEqual([]);
+    expect(EDGES.flatMap(along).filter((one) => !onPattern(one))).toEqual([]);
   });
 
   it("lights every line of the pattern, wherever it repeats", () => {
     for (let column = 1; column < 5; column++)
       for (let row = 1; row < 3; row++)
-        for (const line of LINES) {
-          const { x, y } = middleOf(line);
-          const middle = {
+        for (const { x, y } of LINES.flatMap(along)) {
+          const point = {
             x: x + column * PATTERN.width,
             y: y + row * PATTERN.height,
           };
-          expect(EDGES.some((edge) => isOn(middle, edge))).toBe(true);
+          expect(EDGES.some((edge) => isOn(point, edge))).toBe(true);
         }
   });
 
