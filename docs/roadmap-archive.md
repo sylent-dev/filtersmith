@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 14a. The site ready for two languages
+
+Pull request [#56](https://github.com/sylent-dev/filtersmith/pull/56), merged on 2026-12-27 (model: Opus 5.6; build; 1 pull request expected, 1 opened).
+
+- The texts sorted by language (`src/content/en/`, `src/i18n/en.json`), each page and each component taking those of the language Astro reads in its address; the addresses of each page in one table (`ROUTES`, `src/lib/i18n.ts`); `lang` and `og:locale` read from the texts.
+- The templates of the pages moved to `src/components/home-page.astro` and `legal-page.astro`, which a page of `src/pages/` calls in a few lines.
+- Nothing changes for the visitor: the built site compared before and after, which showed two style sheets swapped by the order of the imports.
+- What a check expects of the language written apart from the files the pages take it from (`scripts/check-urls.mjs`).
+
 ## 12. Launch, first release
 
 Pull request [#54](https://github.com/sylent-dev/filtersmith/pull/54), merged on 2026-12-27 (model: Opus 5.6; launch, build; 1 pull request expected, 1 opened), then [#55](https://github.com/sylent-dev/filtersmith/pull/55) the same day: the invite to Discord opens `#fs-help`, the channel of Filtersmith. Version 1.0.0 on `filtersmith.sylent.tools`.
