@@ -22,11 +22,11 @@ import {
   type Economy,
   type Profile,
 } from "../profile/profile";
-import { shiftTo, STAGES, type StageId } from "../profile/stages";
+import { lootLevelOf, STAGES, type StageId } from "../profile/stages";
 import { WEAPON_CLASSES } from "../rules/gear";
 import { ITEM_ICON } from "../rules/items";
 import { applyRules } from "../rules/rules";
-import { SEVERITIES } from "../severity";
+import { notchesBetween, SEVERITIES, type Severity } from "../severity";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
 import { applyTheme } from "../themes/apply";
 import { colourOf, type Hex, type Theme } from "../themes/theme";
@@ -230,6 +230,10 @@ const dropsOf = (profile: Profile): Drop[] => {
   return [...items, ...examples];
 };
 
+/** The shift that gives a stage a loot level, the ones beyond the slider too. */
+const shiftTo = (stage: StageId, level: Severity): number =>
+  notchesBetween(lootLevelOf(stage, 0), level);
+
 type Answers = Omit<Profile, "stage" | "lootShift" | "theme">;
 
 /** The drops of the preview the filters don't agree with, at every stage and loot level. */
@@ -330,7 +334,8 @@ describe("the preview and the filter agree", () => {
       },
     );
 
-  it.each(ECONOMIES)("without craft, in %s", (economy) => {
+  // Every build in one test: more than the 5 seconds of a test on a slow machine.
+  it.each(ECONOMIES)("without craft, in %s", { timeout: 20_000 }, (economy) => {
     for (const build of BUILDS)
       expect(
         wrongDrops({ ...build, economy, craft: false }, DEFAULT_THEME),

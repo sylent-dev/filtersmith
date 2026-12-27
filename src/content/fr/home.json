@@ -17,10 +17,10 @@
     },
     "stage": {
       "title": "Progression",
-      "places": {
-        "campaign": "Campagne",
-        "maps": "Endgame"
-      },
+      "hint": [
+        "Tu reçois les six filtres, chacun avec sa quantité de loot.",
+        "Choisis une étape pour voir son filtre dans l’aperçu."
+      ],
       "answers": {
         "acts-1-to-3": "ACTES 1–3",
         "acts-4-to-6": "ACTES 4–6",
@@ -28,12 +28,11 @@
         "maps-tier-6-to-10": "Palier 6–10",
         "maps-tier-11-to-14": "Palier 11–14",
         "maps-tier-15-up": "Palier 15+"
-      },
-      "note": "Un filtre pour chacune des six étapes : tu les reçois tous."
+      }
     },
     "classes": {
       "title": "Classe",
-      "hint": "Choisis-en une ou plusieurs : les armes et la défense se remplissent.",
+      "hint": "Choisis-en une ou plusieurs : les armes et la couche défensive se remplissent.",
       "answers": {
         "warrior": "Guerrier",
         "ranger": "Rôdeuse",
@@ -48,7 +47,7 @@
       }
     },
     "weapons": {
-      "title": "Tes armes",
+      "title": "Armes",
       "hint": "Choisis-en une ou plusieurs : leurs rares ressortent, et les autres armes sont masquées dès l’acte 2 (les rares, en maps seulement). Sans choix, rien n’est masqué.",
       "mainHand": "Main principale",
       "offHand": "Main secondaire",
@@ -74,7 +73,7 @@
       }
     },
     "defences": {
-      "title": "Défense de ton armure",
+      "title": "Couche défensive",
       "hint": "Choisis-en une ou plusieurs : leurs rares ressortent, et les armures des autres familles sont masquées dès l’acte 2 (les rares, en maps seulement). Sans choix, rien n’est masqué.",
       "answers": {
         "armour": "Armure",
@@ -112,14 +111,11 @@
       }
     },
     "lootLevel": {
-      "title": "Quantité de loot affichée",
-      "hint": "Proposée selon ta progression ; l’aperçu montre ce qu’elle masque.",
-      "more": "En montrer plus",
-      "less": "En montrer moins",
-      "suggested": "proposé pour {stage}",
-      "changed": "modifié par toi",
-      "allMove": "Tes six filtres se décalent tous d’autant de crans.",
-      "back": "Revenir à la proposition ({level})",
+      "title": "Quantité de loot affichée, dans les six filtres",
+      "more": "Plus de loot",
+      "suggested": "Proposé",
+      "less": "Moins de loot",
+      "back": "Revenir à la proposition",
       "ssf": {
         "shards": "En SSF, les éclats d’orbe restent affichés.",
         "shards-and-rares": "En SSF, les éclats d’orbe restent affichés ; en maps, les rares de ton build aussi."
@@ -207,7 +203,7 @@
       "remove": "Retirer"
     },
     "install": {
-      "title": "Installer tes filtres",
+      "title": "Installer les filtres",
       "system": "Ton système",
       "systems": {
         "windows": "Windows",
@@ -266,7 +262,7 @@
       },
       "agent": {
         "title": "Tu as un agent IA sur ton ordinateur ? Laisse-le faire",
-        "first": "Télécharge d’abord tes filtres. Pour Claude Code, Codex et les autres.",
+        "first": "Télécharge d’abord les filtres. Pour Claude Code, Codex et les autres.",
         "copy": "Copier le prompt",
         "more": "Tout lire",
         "less": "Réduire",
@@ -305,10 +301,10 @@
       "legend": "Aperçu indicatif : la police et le cadre exacts viennent du jeu."
     },
     "download": {
-      "start": "Télécharger tes filtres",
+      "start": "Télécharger les filtres",
       "pack": "{archive} · {count} filtres",
-      "one": "Seulement le filtre pour l’endroit où je joue",
-      "building": "Création de tes filtres…",
+      "one": "Seulement le filtre de cette étape",
+      "building": "Création des filtres…",
       "done": "✓ Téléchargé",
       "next": {
         "pack": "Installe-les maintenant : {steps} étapes",

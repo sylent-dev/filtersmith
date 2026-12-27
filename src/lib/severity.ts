@@ -18,9 +18,6 @@ export const SEVERITIES = [
 
 export type Severity = (typeof SEVERITIES)[number];
 
-/** The widest move between two severities: from the softest to the strictest. */
-export const MAX_SHIFT = SEVERITIES.length - 1;
-
 /**
  * The rank of a severity, from 0 for the softest. It throws for a text that isn't one: the type
  * holds the seven, so only a value forced past it gets here, and it must not become a file name
@@ -38,7 +35,7 @@ export function baseFileOf(severity: Severity): string {
 }
 
 /**
- * A severity moved by a number of notches, towards « Show less » when it is positive, and
+ * A severity moved by a number of notches, towards « Less loot » when it is positive, and
  * stopped at the softest and at the strictest. It throws for a move that isn't a whole number,
  * which only a bug can ask for: `readProfile` gives nothing else.
  */
@@ -47,10 +44,10 @@ export function shiftSeverity(severity: Severity, notches: number): Severity {
     throw new RangeError(`A severity moves by whole notches, not ${notches}.`);
   }
   const moved = rankOf(severity) + notches;
-  return SEVERITIES[Math.min(Math.max(moved, 0), MAX_SHIFT)]!;
+  return SEVERITIES[Math.min(Math.max(moved, 0), SEVERITIES.length - 1)]!;
 }
 
-/** The notches from a severity to another: positive towards « Show less ». */
+/** The notches from a severity to another: positive towards « Less loot ». */
 export function notchesBetween(from: Severity, to: Severity): number {
   return rankOf(to) - rankOf(from);
 }

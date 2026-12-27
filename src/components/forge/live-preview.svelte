@@ -65,7 +65,8 @@
   <h2 id="preview-title">
     {texts.preview.title}
     <span>
-      {texts.theme.answers[theme.id]} · {texts.lootLevel.levels[level].name}
+      {texts.stage.answers[profile.stage]} · {texts.lootLevel.levels[level]
+        .name}
     </span>
   </h2>
   <ul>

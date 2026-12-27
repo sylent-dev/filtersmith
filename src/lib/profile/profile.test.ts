@@ -179,7 +179,7 @@ describe("readProfile", () => {
       economy: ["SSF", "hardcore", true, null],
       craft: ["yes", 1, 0, null, "true"],
       scrolls: ["Show", "auto", "always", false, null, ["hide"]],
-      lootShift: [7, -7, 0.5, "1", null, [1], true, 1e21],
+      lootShift: [0.5, "1", null, [1], true],
       theme: ["Grimoire", "aura", 3, null],
       items: [
         "Gothic Quarterstaff",
@@ -238,12 +238,14 @@ describe("readProfile", () => {
     expect(read).toEqual({ ...FILLED, classes: [], weapons: [], defences: [] });
   });
 
-  it("keeps every whole shift the slider can give, and no other", () => {
-    for (const shift of [-6, -1, 0, 1, 6]) {
-      expect(readProfile({ ...FILLED, lootShift: shift }).lootShift).toBe(
-        shift,
-      );
-    }
+  it("keeps every notch of the slider, and brings one beyond back to its end", () => {
+    const read = (lootShift: number) =>
+      readProfile({ ...FILLED, lootShift }).lootShift;
+    for (const shift of [-3, -2, -1, 0, 1, 2, 3])
+      expect(read(shift)).toBe(shift);
+    // The slider went to six notches until version 1.0.0.
+    for (const shift of [4, 6, 1e21]) expect(read(shift)).toBe(3);
+    for (const shift of [-4, -6]) expect(read(shift)).toBe(-3);
     expect(
       Object.is(readProfile(JSON.parse('{"lootShift":-0}')).lootShift, 0),
     ).toBe(true);

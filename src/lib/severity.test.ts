@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import neversink from "./base/version.json";
 import {
   baseFileOf,
-  MAX_SHIFT,
   notchesBetween,
   SEVERITIES,
   shiftSeverity,
@@ -24,7 +23,6 @@ const EXPECTED: readonly Severity[] = [
 describe("the severities", () => {
   it("are NeverSink's seven, from the softest to the strictest", () => {
     expect(SEVERITIES).toEqual(EXPECTED);
-    expect(MAX_SHIFT).toBe(6);
   });
 
   it("name the files of the base, in the order of version.json", () => {
@@ -40,13 +38,13 @@ describe("the severities", () => {
 });
 
 describe("shiftSeverity", () => {
-  it("moves towards « Show less » by a positive number of notches", () => {
+  it("moves towards « Less loot » by a positive number of notches", () => {
     expect(shiftSeverity("soft", 1)).toBe("regular");
     expect(shiftSeverity("regular", 2)).toBe("strict");
     expect(shiftSeverity("soft", 6)).toBe("uber-plus-strict");
   });
 
-  it("moves towards « Show more » by a negative one", () => {
+  it("moves towards « More loot » by a negative one", () => {
     expect(shiftSeverity("strict", -1)).toBe("semi-strict");
     expect(shiftSeverity("uber-plus-strict", -6)).toBe("soft");
   });

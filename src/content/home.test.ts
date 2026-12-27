@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { THEMES } from "../lib/themes/themes";
 import home from "./en/home.json";
 
-/** The names in braces of every text, by its place: `lootLevel.back` → `["level"]`. */
+/** The names in braces of every text, by its place: `items.pasted` → `["name"]`. */
 function namesIn(texts: object, place = ""): Record<string, string[]> {
   return Object.fromEntries(
     Object.entries(texts).flatMap(([key, value]: [string, unknown]) => {
@@ -28,8 +28,6 @@ describe("the texts of the island", () => {
 
   it("hold in braces the names the page replaces, and no other", () => {
     expect(namesIn(home.forge)).toEqual({
-      "lootLevel.suggested": ["stage"],
-      "lootLevel.back": ["level"],
       "preview.moreItems": ["count"],
       "download.pack": ["archive", "count"],
       "download.next.pack": ["steps"],

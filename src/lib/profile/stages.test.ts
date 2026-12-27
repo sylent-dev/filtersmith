@@ -7,15 +7,11 @@ import {
   fileNameOf,
   filterNameOf,
   lootLevelOf,
+  MAX_SHIFT,
   PACK_ARCHIVE,
   packOf,
   placeOf,
-  PLACES,
-  shiftTo,
-  sliderOf,
   STAGES,
-  stagesOf,
-  suggestedLootLevel,
   type StageId,
 } from "./stages";
 
@@ -39,7 +35,8 @@ const SPECIFIED = `
   });
 
 const IDS = SPECIFIED.map((row) => row.id as StageId);
-const SHIFTS = [-6, -5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5, 6];
+/** Every notch of the slider. */
+const SHIFTS = [-3, -2, -1, 0, 1, 2, 3];
 const rank = (severity: Severity): number => SEVERITIES.indexOf(severity);
 
 describe("the stages", () => {
@@ -60,7 +57,7 @@ describe("the stages", () => {
   });
 
   it("each suggest a stricter loot level than the stage before", () => {
-    const ranks = IDS.map((id) => rank(suggestedLootLevel(id)));
+    const ranks = IDS.map((id) => rank(lootLevelOf(id, 0)));
     expect(ranks).toEqual([0, 1, 2, 3, 4, 5]);
   });
 
@@ -74,22 +71,8 @@ describe("the stages", () => {
   });
 });
 
-describe("the places of question 1", () => {
-  it("share the stages between them, in their order", () => {
-    expect(PLACES).toEqual(["campaign", "maps"]);
-    expect(stagesOf("campaign")).toEqual(["acts-1-to-3", "acts-4-to-6"]);
-    expect(stagesOf("maps")).toEqual([
-      "maps-tier-1-to-5",
-      "maps-tier-6-to-10",
-      "maps-tier-11-to-14",
-      "maps-tier-15-up",
-    ]);
-  });
-
-  it("are told from a stage", () => {
-    for (const place of PLACES)
-      for (const id of stagesOf(place)) expect(placeOf(id)).toBe(place);
-  });
+it("tells where a stage is played", () => {
+  expect(IDS.map(placeOf)).toEqual(SPECIFIED.map((row) => row.place));
 });
 
 describe("the file names", () => {
@@ -125,9 +108,13 @@ describe("the file names", () => {
 });
 
 describe("the slider", () => {
+  it("has three notches on each side of the suggestion", () => {
+    expect(MAX_SHIFT).toBe(3);
+  });
+
   it("gives each stage its suggestion when it isn't moved", () => {
-    for (const id of IDS) {
-      expect(lootLevelOf(id, 0)).toBe(suggestedLootLevel(id));
+    for (const { id, suggested } of STAGES) {
+      expect(lootLevelOf(id, 0)).toBe(suggested);
     }
   });
 
@@ -137,48 +124,15 @@ describe("the slider", () => {
     expect(lootLevelOf("acts-4-to-6", -2)).toBe("soft");
     expect(lootLevelOf("maps-tier-15-up", 1)).toBe("uber-plus-strict");
     expect(lootLevelOf("maps-tier-15-up", 2)).toBe("uber-plus-strict");
-    expect(lootLevelOf("maps-tier-15-up", -5)).toBe("soft");
   });
 
-  it("reaches every severity from every stage, by the shift shiftTo gives", () => {
-    for (const id of IDS) {
-      for (const severity of SEVERITIES) {
-        const shift = shiftTo(id, severity);
-        expect(SHIFTS).toContain(shift);
-        expect(lootLevelOf(id, shift)).toBe(severity);
-      }
-    }
-    expect(shiftTo("acts-1-to-3", "soft")).toBe(0);
-    expect(shiftTo("maps-tier-1-to-5", "strict")).toBe(1);
-    expect(shiftTo("maps-tier-1-to-5", "soft")).toBe(-2);
-  });
-});
-
-describe("the card of the slider", () => {
-  it("says « suggested » only when the slider wasn't moved", () => {
-    for (const id of IDS) {
-      for (const shift of SHIFTS) {
-        expect(sliderOf(id, shift).changed).toBe(shift !== 0);
-      }
-    }
+  it("goes no further than Strict in the first acts and Semi-Strict in the last maps", () => {
+    expect(lootLevelOf("acts-1-to-3", MAX_SHIFT)).toBe("strict");
+    expect(lootLevelOf("maps-tier-15-up", -MAX_SHIFT)).toBe("semi-strict");
   });
 
-  it("stands on the loot level of the file of the stage", () => {
-    for (const id of IDS) {
-      for (const shift of SHIFTS) {
-        expect(sliderOf(id, shift).level).toBe(lootLevelOf(id, shift));
-      }
-    }
-  });
-
-  it("says « changed by you » at the suggestion of a stage an end of the scale holds", () => {
-    // A player who softened their filter in the maps, back at the first acts: the slider
-    // stands on Soft, the suggestion, and the other files are still moved.
-    expect(sliderOf("acts-1-to-3", -3)).toEqual({
-      level: "soft",
-      changed: true,
-      stopped: true,
-    });
+  it("still moves the other files where an end of the scale holds a stage", () => {
+    expect(lootLevelOf("acts-1-to-3", -3)).toBe("soft");
     expect(packOf(-3).map((file) => file.severity)).toEqual([
       "soft",
       "soft",
@@ -188,38 +142,6 @@ describe("the card of the slider", () => {
       "semi-strict",
     ]);
   });
-
-  it("is stopped when the shift asks for more than the scale holds, and only then", () => {
-    const stopped = IDS.flatMap((id) =>
-      SHIFTS.filter((shift) => sliderOf(id, shift).stopped).map(
-        (shift) => `${id} ${shift}`,
-      ),
-    );
-    // A stage of rank r (0 to 5) shows a shift from -r to 6 - r: 7 of the 13, so 6 are stopped.
-    expect(stopped).toHaveLength(36);
-    IDS.forEach((id, index) => {
-      for (const shift of SHIFTS) {
-        expect(sliderOf(id, shift).stopped, `${id} ${shift}`).toBe(
-          shift < -index || shift > 6 - index,
-        );
-      }
-    });
-    expect(sliderOf("acts-1-to-3", 6).stopped).toBe(false);
-    expect(sliderOf("maps-tier-15-up", 1).stopped).toBe(false);
-    expect(sliderOf("maps-tier-15-up", 2)).toEqual({
-      level: "uber-plus-strict",
-      changed: true,
-      stopped: true,
-    });
-  });
-
-  it("forgets what an end held back when the player moves it from there", () => {
-    // At the first acts with three notches towards « Show more », one notch towards « Show
-    // less » is Regular: one notch over the suggestion, for every file.
-    expect(sliderOf("acts-1-to-3", -3).level).toBe("soft");
-    expect(shiftTo("acts-1-to-3", "regular")).toBe(1);
-    expect(packOf(1).map((file) => file.severity)[3]).toBe("very-strict");
-  });
 });
 
 describe("a value forced past the types", () => {
@@ -228,10 +150,7 @@ describe("a value forced past the types", () => {
   it("is refused rather than read as the first stage", () => {
     expect(() => fileNameOf(forced)).toThrow(RangeError);
     expect(() => placeOf(forced)).toThrow(RangeError);
-    expect(() => suggestedLootLevel(forced)).toThrow(RangeError);
     expect(() => lootLevelOf(forced, 0)).toThrow(RangeError);
-    expect(() => shiftTo(forced, "soft")).toThrow(RangeError);
-    expect(() => sliderOf(forced, 0)).toThrow(RangeError);
   });
 
   it("is refused when the shift isn't a whole number", () => {
@@ -251,7 +170,7 @@ describe("the pack", () => {
     );
   });
 
-  it("moves every file by one notch towards « Show less »", () => {
+  it("moves every file by one notch towards « Less loot »", () => {
     expect(packOf(1).map((file) => file.severity)).toEqual([
       "regular",
       "semi-strict",
@@ -262,7 +181,7 @@ describe("the pack", () => {
     ]);
   });
 
-  it("shares the softest level between the files it stops, towards « Show more »", () => {
+  it("shares the softest level between the files it stops, towards « More loot »", () => {
     expect(packOf(-1).map((file) => file.severity)).toEqual([
       "soft",
       "soft",

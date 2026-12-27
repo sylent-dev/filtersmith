@@ -5,16 +5,20 @@
 -->
 <script lang="ts" generics="Answer extends string">
   import type { Snippet } from "svelte";
+  import { prefersReducedMotion } from "svelte/motion";
+  import { fly } from "svelte/transition";
 
   interface Props {
     /** What the cards show, which decides of their height: `gear` for an item of the game. */
-    kind: "portraits" | "acts" | "waystones" | "gear" | "themes";
+    kind: "portraits" | "stages" | "gear" | "themes";
     /** `radio` for one answer, `checkbox` for several. */
     type: "radio" | "checkbox";
     /** The name of the question, shared by its fields. */
     name: string;
     answers: readonly Answer[];
     labels: Readonly<Record<Answer, string>>;
+    /** A second line under each name, which comes up when it changes. */
+    details?: Readonly<Record<Answer, string>>;
     chosen: readonly Answer[];
     /** How many cards on a line, from 640 px wide and on a phone. */
     columns: number;
@@ -30,6 +34,7 @@
     name,
     answers,
     labels,
+    details,
     chosen,
     columns,
     phoneColumns,
@@ -56,7 +61,24 @@
       />
       <!-- Seen only: the name under it says the same. -->
       <span class="art" aria-hidden="true">{@render art(answer)}</span>
-      <span class="name"><span>{labels[answer]}</span></span>
+      <span class="name">
+        <span>
+          {labels[answer]}
+          {#if details}
+            {#key details[answer]}
+              <small
+                data-one-line
+                in:fly={{
+                  y: 5,
+                  duration: prefersReducedMotion.current ? 0 : 260,
+                }}
+              >
+                {details[answer]}
+              </small>
+            {/key}
+          {/if}
+        </span>
+      </span>
     </label>
   {/each}
 </div>
@@ -146,6 +168,12 @@
     outline-offset: 3px;
   }
 
+  /* The items of the game, on a dark ground. */
+  .gear,
+  .stages label:has(:global(.waystone)) {
+    --lit: brightness(1.3) drop-shadow(0 3px 5px #000000cc);
+  }
+
   /* Once an answer is given, the others step back, so that the chosen ones stand out. */
   .tiles:has(:checked) label:not(:has(:checked)) {
     --shade: var(--dim);
@@ -161,22 +189,10 @@
     aspect-ratio: 1;
   }
 
-  .acts .art {
-    aspect-ratio: 5 / 2;
-  }
-
-  .gear,
-  .waystones {
-    --lit: brightness(1.3) drop-shadow(0 3px 5px #000000cc);
-    --dim: saturate(0.7);
-  }
-
   .gear .art,
-  .waystones .art {
+  .stages .art {
     display: grid;
     place-items: center;
-    height: 92px;
-    padding: var(--space-2);
     background: radial-gradient(
       circle at 50% 45%,
       var(--color-tile-light),
@@ -184,10 +200,48 @@
     );
   }
 
-  .gear .art :global(img),
-  .waystones .art :global(img) {
+  .gear {
+    --dim: saturate(0.7);
+  }
+
+  .gear .art {
+    height: 92px;
+    padding: var(--space-2);
+  }
+
+  .gear .art :global(img) {
     height: 76px;
     object-fit: contain;
+  }
+
+  /* An act fills its card; a waystone lies on its ground. */
+  .stages .art {
+    flex: none;
+    height: 72px;
+  }
+
+  .stages :global(.waystone img) {
+    height: 60px;
+    object-fit: contain;
+  }
+
+  .stages .name {
+    flex: 1;
+    padding-block: 7px;
+  }
+
+  small {
+    display: block;
+    margin-top: 3px;
+    color: var(--color-accent);
+    font-size: var(--size-tile);
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+  }
+
+  label:has(:checked) small {
+    color: inherit;
   }
 
   /* A theme is drawn by its sample, without an image. */
@@ -226,10 +280,6 @@
       grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
     }
 
-    .acts .art {
-      aspect-ratio: 20 / 11;
-    }
-
     .gear .name {
       letter-spacing: normal;
     }
@@ -246,14 +296,6 @@
 
     .gear .art :global(img) {
       height: 96px;
-    }
-
-    .waystones .art {
-      height: 104px;
-    }
-
-    .waystones .art :global(img) {
-      height: 84px;
     }
   }
 
