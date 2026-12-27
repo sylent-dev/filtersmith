@@ -112,7 +112,7 @@ Before the first retrospective (decided by the owner on 2026-12-27); the steps k
 
 - [x] **16. First feedback** (model: Opus 5.6; specifications, mock-up, build; 2 pull requests expected; asked by the owner on 2026-12-27, before the retrospective): what the owner noticed while using the site once online, gathered here as it comes:
   - [x] **16a. Mock-up and specifications**. Pull request [#61](https://github.com/sylent-dev/filtersmith/pull/61).
-  - [x] **16b. Build**: the block on the page, in its two languages; « Download the filters » and « Télécharger les filtres » instead of « your filters » and « tes filtres », since a player may take them for someone else, in the button, its progress and the title of the install guide; « Weapons » and « Defensive layer » (« Armes », « Couche défensive ») as the titles of questions 3 and 4, and in the line of the classes; the line of « Progression » on two lines, one sentence each.
+  - [x] **16b. Build**: the block on the page, in its two languages; « Download the filters » and « Télécharger les filtres » instead of « your filters » and « tes filtres », since a player may take them for someone else, in the button, its progress and the title of the install guide; « Weapons » and « Defensive layer » (« Armes », « Couche défensive ») as the titles of questions 3 and 4, and in the line of the classes; the line of « Progression » on two lines, one sentence each. Pull request [#62](https://github.com/sylent-dev/filtersmith/pull/62).
 
 ### The first retrospective
 
