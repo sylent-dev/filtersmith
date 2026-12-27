@@ -16,6 +16,7 @@
   import { stepsOf } from "../../lib/install";
   import { leftOutLines } from "../../lib/left-out";
   import type { BaseTable } from "../../lib/items/bases";
+  import type { NamesOf } from "../../lib/items/names";
   import type { Profile } from "../../lib/profile/profile";
   import { PACK_ARCHIVE, STAGES } from "../../lib/profile/stages";
   import { fill } from "../../lib/text";
@@ -33,12 +34,21 @@
     ready: boolean;
     /** Loads the table of the bases, which the preview then reads too. */
     loadTable: () => Promise<BaseTable>;
+    /** The names of the items in the language of the page. */
+    namesOf: NamesOf;
     /** Called once a file is given to the browser. */
     ondownload: (choice: Choice) => void;
   }
 
-  const { texts, report, profile, ready, loadTable, ondownload }: Props =
-    $props();
+  const {
+    texts,
+    report,
+    profile,
+    ready,
+    loadTable,
+    namesOf,
+    ondownload,
+  }: Props = $props();
 
   /** What the last click gave, and the answers it stands for: it is gone once one changes. */
   type Outcome = { readonly answers: Profile; readonly choice: Choice } & (
@@ -100,7 +110,7 @@
     {#if building}
       <!-- Nothing: the button says it. -->
     {:else if outcome?.status === "built"}
-      {const lines = $derived(leftOutLines(outcome.file, texts))}
+      {const lines = $derived(leftOutLines(outcome.file, texts, namesOf))}
       <p>
         {texts.done}<span class="on-computer">
           {` · ${outcome.file.fileName}`}

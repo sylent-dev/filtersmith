@@ -4,6 +4,7 @@
   from src/lib/preview/, which its test holds against the real filters.
 -->
 <script lang="ts">
+  import type { NamesOf } from "../../lib/items/names";
   import { previewOf, type Drop } from "../../lib/preview/drops";
   import { themeOf, type Profile } from "../../lib/profile/profile";
   import { lootLevelOf } from "../../lib/profile/stages";
@@ -15,12 +16,14 @@
   interface Props {
     texts: ForgeTexts;
     profile: Profile;
+    /** The names of the drops in the language of the page. */
+    namesOf: NamesOf;
   }
 
-  const { texts, profile }: Props = $props();
+  const { texts, profile, namesOf }: Props = $props();
 
   const theme = $derived(themeOf(profile));
-  const preview = $derived(previewOf(profile));
+  const preview = $derived(previewOf(profile, namesOf));
   const level = $derived(lootLevelOf(profile.stage, profile.lootShift));
 
   let near = $state(false);

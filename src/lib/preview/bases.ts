@@ -46,6 +46,11 @@ export const BEST_HELMET: Readonly<Record<Defence, string>> = {
   "evasion-energy-shield": "Grinning Mask",
 };
 
+/** The currencies: one of the greatest value, one of use every day, and a shard. */
+export const MAJOR_CURRENCY = "Divine Orb";
+export const USEFUL_CURRENCY = "Exalted Orb";
+export const SHARD = "Regal Shard";
+
 /** The magic ring: any base NeverSink gives no look of its own. */
 export const MAGIC_RING = "Ruby Ring";
 

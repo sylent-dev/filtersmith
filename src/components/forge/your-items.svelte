@@ -12,6 +12,7 @@
     removeItem,
     type PastedItem,
   } from "../../lib/items/list";
+  import type { NamesOf } from "../../lib/items/names";
   import { readItem } from "../../lib/items/pasted";
   import { systemOf } from "../../lib/install";
   import { plainBasesOf } from "../../lib/rules/items";
@@ -31,11 +32,21 @@
     table: BaseTable | undefined;
     /** Loads the table; it rejects when the file doesn't load. */
     loadTable: () => Promise<BaseTable>;
+    /** The names of the items in the language of the page. */
+    namesOf: NamesOf;
     onitems: (items: readonly PastedItem[]) => void;
   }
 
-  const { title, texts, items, leftOut, table, loadTable, onitems }: Props =
-    $props();
+  const {
+    title,
+    texts,
+    items,
+    leftOut,
+    table,
+    loadTable,
+    namesOf,
+    onitems,
+  }: Props = $props();
 
   type Refusal = keyof ForgeTexts["items"]["refused"];
 
@@ -63,8 +74,12 @@
     return () => clearTimeout(wait);
   });
 
-  const nameOf = ({ bases: [one, other] }: PastedItem) =>
-    other === undefined ? one! : fill(texts.twoBases, { one: one!, other });
+  function nameOf(bases: readonly string[]): string {
+    const [one, other] = namesOf(bases);
+    return other === undefined
+      ? one!
+      : fill(texts.twoBases, { one: one!, other });
+  }
 
   /** What the line of an item adds: why it is left out, or what stands out with it. */
   function noteOf(item: PastedItem): string | undefined {
@@ -73,7 +88,7 @@
     if (plain.length > 0)
       return fill(texts.runeforged, {
         rarity: texts.rarities[item.rarity].toLowerCase(),
-        base: nameOf({ ...item, bases: plain }),
+        base: nameOf(plain),
       });
     return item.rarity === "unique" ? texts.everyUnique : undefined;
   }
@@ -121,7 +136,7 @@
       return;
     }
     refusal = undefined;
-    pasted = nameOf(reading.item);
+    pasted = nameOf(reading.item.bases);
     isSaid = true;
     clearTimeout(wait);
     wait = setTimeout(() => (isSaid = false), SAID);
@@ -205,7 +220,7 @@
     {#if lines.length > 0}
       <ul bind:this={list}>
         {#each lines as { item, index }, place (`${item.rarity} ${item.bases.join()}`)}
-          {const name = $derived(nameOf(item))}
+          {const name = $derived(nameOf(item.bases))}
           {const note = $derived(noteOf(item))}
           <li>
             <span>
