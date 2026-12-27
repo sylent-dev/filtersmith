@@ -90,7 +90,7 @@ export const loadBaseTable = loadOnce(async (): Promise<BaseTable> => {
 
 /**
  * The bases of a whole name in the language: none for a name the table doesn't know; two for the
- * seven French names of two English bases (`Habits en mailles`: `Chain Vestments` and `Mail
+ * few French names of two English bases (`Habits en mailles`: `Chain Vestments` and `Mail
  * Vestments`), which the copied text can't tell apart.
  */
 export function basesNamed(

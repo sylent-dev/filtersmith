@@ -1,7 +1,8 @@
 // Generates the table of the bases, English and French, into src/lib/items/exiled-exchange-2/:
 // `bases.json` and the LICENSE of Exiled Exchange 2 (docs/technical-choices.md, The table of the
 // bases; specs.md, Your items), and `preview-bases.json`, what the bases of the live preview are,
-// which its test reads (src/lib/preview/real-bases.ts).
+// which its test reads (src/lib/preview/real-bases.ts). The licence of the RePoE fork, whose French
+// names are in the table, goes into src/lib/items/repoe-fork/.
 //
 //   npm run update:bases -- 66029a3            a commit of Exiled Exchange 2
 //   npm run update:bases -- latest             the latest commit of its default branch
@@ -9,9 +10,11 @@
 //
 // It reads the items of each language there, and the base types of NeverSink's 7 files of
 // src/lib/base/: run it again after `npm run update:neversink`, since the skill gems the table
-// keeps are those NeverSink names, and his names the data don't have are added. It checks the
-// reading of the magic names against the prefixes and suffixes of the game, from the RePoE fork
-// (about 40 MB, read and never kept: src/lib/items/affixes.ts). Everything is downloaded and
+// keeps are those NeverSink names, and his names the data don't have are added. The French names
+// are those of the game, from the RePoE fork, which exports its files on the day of a patch. It
+// checks the reading of the magic names against the prefixes and suffixes of the game, from the
+// fork too (about 50 MB in all, of which the table keeps the French names alone:
+// src/lib/items/affixes.ts). Everything is downloaded and
 // checked before anything is written (src/lib/items/table.ts); run again on the same commit and
 // the same base, it rewrites nothing.
 
@@ -25,11 +28,14 @@ const REPOE_FILES = {
   english: "data/mods.json",
   french: "data/French/mods.json",
   bases: "data/base_items.json",
+  frenchBases: "data/French/base_items.json",
+  license: "LICENSE.txt",
   version: "exported-version.txt",
 };
 const ROOT = new URL("../", import.meta.url);
 const BASE_DIRECTORY = new URL("src/lib/base/", ROOT);
 const TARGET_DIRECTORY = new URL("src/lib/items/exiled-exchange-2/", ROOT);
+const REPOE_DIRECTORY = new URL("src/lib/items/repoe-fork/", ROOT);
 const FILES = {
   english: "renderer/public/data/en/items.ndjson",
   french: "renderer/public/data/fr/items.ndjson",
@@ -77,6 +83,8 @@ async function main(): Promise<void> {
     fr: await json(REPOE_FILES.french),
   };
   const baseItems = await json(REPOE_FILES.bases);
+  const frenchBaseItems = await json(REPOE_FILES.frenchBases);
+  const repoeLicense = await download(REPOE, repoeCommit, REPOE_FILES.license);
 
   const version = JSON.parse(
     await readFile(new URL("version.json", BASE_DIRECTORY), "utf8"),
@@ -89,9 +97,10 @@ async function main(): Promise<void> {
     const { listNamesRead } = (await vite.ssrLoadModule(
       "/src/lib/parser/names.ts",
     )) as typeof import("../src/lib/parser/names.ts");
-    const { buildBaseTable, writeBaseTable } = (await vite.ssrLoadModule(
-      "/src/lib/items/table.ts",
-    )) as typeof import("../src/lib/items/table.ts");
+    const { buildBaseTable, readGameNames, writeBaseTable } =
+      (await vite.ssrLoadModule(
+        "/src/lib/items/table.ts",
+      )) as typeof import("../src/lib/items/table.ts");
     const { checkAffixes, readAffixes, readGameBases } =
       (await vite.ssrLoadModule(
         "/src/lib/items/affixes.ts",
@@ -119,6 +128,14 @@ async function main(): Promise<void> {
         files: [FILES.english, FILES.french],
       },
       license: license.toString("utf8"),
+      gameNames: readGameNames(baseItems, frenchBaseItems),
+      gameSource: {
+        repository: `https://github.com/${REPOE}`,
+        commit: repoeCommit,
+        files: [REPOE_FILES.bases, REPOE_FILES.frenchBases],
+        game: gameVersion,
+        license: repoeLicense.toString("utf8"),
+      },
       neverSinkNames,
       neverSinkVersion: version.version,
     });
@@ -141,18 +158,17 @@ async function main(): Promise<void> {
   });
   const { table, report, checked, text, previewText } = built;
 
-  await mkdir(TARGET_DIRECTORY, { recursive: true });
-  for (const [name, bytes] of [
-    ["bases.json", Buffer.from(text)],
-    ["preview-bases.json", Buffer.from(previewText)],
-    ["LICENSE", license],
+  for (const [directory, name, bytes] of [
+    [TARGET_DIRECTORY, "bases.json", Buffer.from(text)],
+    [TARGET_DIRECTORY, "preview-bases.json", Buffer.from(previewText)],
+    [TARGET_DIRECTORY, "LICENSE", license],
+    [REPOE_DIRECTORY, REPOE_FILES.license, repoeLicense],
   ] as const) {
-    const written = await writeIfChanged(
-      new URL(name, TARGET_DIRECTORY),
-      bytes,
-    );
+    await mkdir(directory, { recursive: true });
+    const file = new URL(name, directory);
+    const written = await writeIfChanged(file, bytes);
     console.log(
-      `  ${written ? "updated  " : "unchanged"} src/lib/items/exiled-exchange-2/${name}`,
+      `  ${written ? "updated  " : "unchanged"} ${file.href.slice(ROOT.href.length)}`,
     );
   }
 
@@ -164,8 +180,12 @@ async function main(): Promise<void> {
     for (const line of lines) console.log(`  ${line}`);
   };
   list(
-    "NeverSink's names Exiled Exchange 2 doesn't have, added in English alone",
+    "NeverSink's names Exiled Exchange 2 doesn't have, added to the table",
     report.addedFromNeverSink.map(({ name, kind }) => `${name} (${kind})`),
+  );
+  list(
+    `Bases the game ${gameVersion} doesn't have, with the French name of Exiled Exchange 2 if any`,
+    report.notInGame,
   );
   list(
     "Names written as NeverSink writes them",

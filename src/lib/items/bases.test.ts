@@ -57,6 +57,15 @@ describe("the table of the bases", () => {
     expect(TABLE_DATA.source.commit).toMatch(/^[0-9a-f]{40}$/);
   });
 
+  it("carries the MIT licence of the RePoE fork, its file kept too, and the game it exported", () => {
+    const { license, repository, commit, game } = TABLE_DATA.french;
+    expect(license).toBe(read("./repoe-fork/LICENSE.txt"));
+    expect(license).toMatch(/Permission is hereby granted, free of charge/);
+    expect(repository).toBe("https://github.com/repoe-fork/poe2");
+    expect(commit).toMatch(/^[0-9a-f]{40}$/);
+    expect(game).toMatch(/^\d+(\.\d+)+$/);
+  });
+
   it("stays within its budget: loaded when an item is pasted, not with the page", () => {
     const bytes = readFileSync(
       new URL("./exiled-exchange-2/bases.json", import.meta.url),
@@ -103,10 +112,34 @@ describe("the table of the bases", () => {
 
 describe("basesNamed", () => {
   it("reads a name the table has in English alone from an English client, never a French one", () => {
-    // Added from NeverSink: the data don't say how a French client writes it.
-    expect(TABLE_DATA.bases).toContainEqual(["Gold", null]);
-    expect(englishOf("en", "Gold")).toEqual(["Gold"]);
-    expect(englishOf("fr", "Gold")).toEqual([]);
+    // Added from NeverSink, where the data don't say how a French client writes it.
+    const alone = readBaseTable({ ...TABLE_DATA, bases: [["Gold", null]] });
+    expect(basesNamed(alone, "en", "Gold")).toHaveLength(1);
+    expect(basesNamed(alone, "fr", "Gold")).toEqual([]);
+  });
+
+  it("reads the French names of the game since its patch 1.0.1", () => {
+    // Online, before the table took its French names from the files of the game, each of these was
+    // refused, or read as the base written beside it.
+    for (const [french, english] of [
+      // Seen in the owner's French client on 2026-12-27.
+      ["Lame sombre", "Dark Blade"],
+      ["Dague affûtée", "Honed Dagger"],
+      ["Arc de guerre", "Warbow"],
+      ["Épée du sanctuaire", "Sanctuary Sword"],
+      ["Piège à mâchoires", "Jaw Trap"], // Clamping Trap
+      ["Piège mordant", "Clamping Trap"],
+      ["Or", "Gold"],
+      ["Éclat d'alchimie", "Alchemy Shard"],
+    ])
+      expect(englishOf("fr", french)).toEqual([english]);
+    // Flourished Longsword alone.
+    expect(englishOf("fr", "Épée longue ornée")).toEqual([
+      "Flourished Longsword",
+      "Ornate Longsword",
+    ]);
+    // A name of before the patch, which the game no longer writes.
+    expect(englishOf("fr", "Dark Blade")).toEqual([]);
   });
 
   it("turns a French name into the English one", () => {
@@ -164,7 +197,7 @@ describe("basesNamed", () => {
     expect(englishOf("en", "Not A Base")).toEqual([]);
   });
 
-  it("knows NeverSink's names in English alone", () => {
+  it("knows NeverSink's names Exiled Exchange 2 doesn't have", () => {
     expect(englishOf("en", "Gold")).toEqual(["Gold"]);
     expect(englishOf("en", "Thaumaturgic Flux (Level 1)")).toEqual([
       "Thaumaturgic Flux (Level 1)",
@@ -231,6 +264,9 @@ describe("baseInName", () => {
     ],
     ["fr", "Piège en plomb Poli of Calamity", ["Lead Trap"]],
     ["fr", "Claymore Bourdonnante", ["Claymore"]],
+    // Written by hand, with the prefix of the copy above: a base the patch 1.0.1 translated, whose
+    // name starts with another base (`Épée courte`).
+    ["fr", "Épée courte incandescente Bourdonnante", ["Molten Shortsword"]],
     ["fr", "Flacon de mana ultime Corsé de l'Opulant", ["Ultimate Mana Flask"]],
     ["fr", "Tablette irradiée Généreuse", ["Irradiated Tablet"]],
   ] as const)("%s: %s", (language, name, expected) => {
