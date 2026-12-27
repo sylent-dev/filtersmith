@@ -15,14 +15,15 @@ const tile = (type, name, value, label, art) => `<label class="fs-tile"><input t
   <span class="fs-tile-art">${art}</span><span class="fs-tile-name"><span>${label}</span></span></label>`;
 const choice = (type, name, value, label) => `<label class="fs-choice"><input type="${type}" name="${name}" value="${value}"><span>${label}</span></label>`;
 const image = (file) => `<img data-image="${file}" alt="" decoding="async">`;
-// `kind`: portraits, acts, waystones or gear; `phone`: the columns at phone width.
+// `kind`: portraits or gear; `phone`: the columns at phone width.
 const tiles = (kind, type, name, entries, columns, phone = 4) => `<div class="fs-tiles fs-${kind}" style="--columns:${columns};--phone:${phone}">${entries.map(([value, label]) => tile(type, name, value, label, image(kind === "portraits" ? `class-${value}` : value))).join("")}</div>`;
 const question = (id, title, hint, body) => `<div class="fs-question" role="group" aria-labelledby="${id}">
   <h3 id="${id}"><span class="fs-title">${title}</span></h3>
   ${hint ? `<p class="fs-hint">${hint}</p>` : ""}${body}</div>`;
 const named = (keys, labels) => keys.map((key) => [key, labels[key]]);
 const choices = (type, name, entries) => `<div class="fs-choices">${entries.map(([value, label]) => choice(type, name, value, label)).join("")}</div>`;
-const stagesOf = (place) => named(STAGES.filter((stage) => stage.place === place).map((stage) => stage.id), text.stages);
+// A stage carries the loot level of its filter, written by drawStageLevels.
+const stageTile = ({ id }) => tile("radio", "stage", id, `${text.stages[id]}<small data-level-of="${id}"></small>`, image(id));
 
 const themeTile = (id) => {
   const rows = FILTER_THEMES[id].rows;
@@ -37,7 +38,8 @@ const pasteHow = () => full() ? text.full : `${text.pasteHere} <kbd>${/Mac/.test
 const tool = () => `<form class="fs-questions" onsubmit="return false">
       ${moment.welcome ? `<p class="fs-welcome">${text.welcome}</p>` : ""}
       <section class="fs-group">${heading(text.groups.character)}
-        ${stagesQuestion()}
+        ${question("where", text.where, text.whereHint, `<div class="fs-tiles fs-stages" style="--columns:6;--phone:3">${STAGES.map(stageTile).join("")}</div>
+          <h4 class="fs-amount" id="amount">${text.amount}</h4>${slider()}<div class="fs-level" id="level" aria-live="polite"></div>`)}
         ${question("class", text.class, text.classHint, tiles("portraits", "checkbox", "classes", named(Object.keys(CLASSES), text.classes), 5, 3))}
         ${question("weapon", text.weapon, text.weaponHint, `<h4>${text.mainHand}</h4>${tiles("gear", "checkbox", "weapons", named(Object.keys(MAIN_HAND), text.weapons), 7)}
           <h4>${text.offHand}</h4>${tiles("gear", "checkbox", "weapons", named(Object.keys(OFF_HAND), text.weapons), 7)}`)}
@@ -47,8 +49,6 @@ const tool = () => `<form class="fs-questions" onsubmit="return false">
         ${question("league", text.league, text.leagueHint, choices("radio", "league", [["trade", text.trade], ["ssf", text.ssf]]))}
         ${question("craft", text.craft, `<span id="craft-hint"></span>`, choices("radio", "craft", [["yes", text.yes], ["no", text.no]]))}
         ${question("scrolls", text.scrolls, text.scrollsHint, choices("radio", "scrolls", [["show", text.show], ["discreet", text.discreet], ["hide", text.hide]]))}
-        ${isTogether() ? "" : question("amount", text.level, text.levelHint, `
-          ${slider()}<div class="fs-level" id="level" aria-live="polite"></div>`)}
       </section>
       <section class="fs-group">${heading(text.groups.look, WEAPONS.look)}
         ${question("theme", text.theme, text.themeHint, `<div class="fs-tiles fs-themes" style="--columns:3;--phone:3">${THEMES.map(themeTile).join("")}</div>`)}
@@ -117,17 +117,14 @@ const showSystem = (chosen) => {
 };
 
 function syncInputs() {
-  const place = STAGES[stageIndex(state)].place;
-  const answers = { ...state, place };
   for (const input of $$(".fs-questions input:not([type=range])")) {
-    const value = answers[input.name];
+    const value = state[input.name];
     input.checked = Array.isArray(value) ? value.includes(input.value) : value === input.value;
     if (input.name === "craft") {
       input.disabled = state.league === "ssf";
       if (input.disabled) input.checked = input.value === "yes";
     }
   }
-  for (const block of $$("[data-place]")) block.hidden = block.dataset.place !== place;
 }
 
 // The button and what is said under it: nothing yet, the files being built, downloaded (with what was
@@ -160,6 +157,16 @@ const full = () => state.items.length >= 20;
 const itemLine = (item, index) => `<li><span>${text.rarities[item.rarity] ?? item.rarity} · <b>${item.base}</b>${
   item.gone ? `<small>${text.gone}</small>` : item.rarity === "Unique" ? `<small>${text.everyUnique}</small>` : ""}</span><button type="button" class="fs-link" data-remove="${index}" aria-label="${text.remove} ${item.base}">${text.remove}</button></li>`;
 
+/** Writes the loot level of each of the six filters on its stage: the slider moves the six. */
+function drawStageLevels() {
+  for (const place of $$("[data-level-of]")) {
+    const name = LEVELS[levelOf({ ...state, stage: place.dataset.levelOf })];
+    const moved = place.textContent && place.textContent !== name;
+    place.textContent = name;
+    if (moved && !matchMedia("(prefers-reduced-motion: reduce)").matches) place.animate([{ opacity: 0, transform: "translateY(5px)" }, {}], { duration: 260, easing: "ease-out" });
+  }
+}
+
 function update() {
   if (moment.noScript || moment.legal || moment.notFound) return;
   syncInputs();
@@ -168,18 +175,19 @@ function update() {
   const name = LEVELS[level];
   const [hides, forWhom] = text.levels[level];
   const range = $("input[name=level]");
-  const mark = markOf(state);
+  const mark = state.shift + REACH;
   range.value = mark;
   moveSlider(mark);
   range.setAttribute("aria-valuetext", name);
   drawStageLevels();
-  $("#level").innerHTML = isTogether() ? levelCard() : `<strong>${name}</strong> <em>${state.shift ? text.changed : text.suggestedFor(text.stages[stage.id])}</em><p>${hides}<br>${forWhom}</p>${
-    state.shift ? `<p>${text.allMove}</p><button type="button" class="fs-link" id="reset-level">${text.backTo(LEVELS[stageIndex(state)])}</button>` : ""}`;
+  // For whom the level is: said only once the slider is moved, since the stage says it otherwise.
+  $("#level").innerHTML = `<strong>${name}</strong> <em>· ${text.stages[stage.id]}</em><p>${hides}${state.shift ? `<br>${forWhom}` : ""}</p>${
+    state.shift ? `<button type="button" class="fs-link" id="reset-level">${text.back}</button>` : ""}`;
   $("#craft-hint").textContent = state.league === "ssf" ? text.craftSsf : text.craftHint;
   const theme = FILTER_THEMES[state.theme];
   $(".fs-preview").dataset.ground = state.theme;
   watchImages();
-  $("#preview-title").innerHTML = `${text.preview} <span>${isTogether() ? `${text.stages[stage.id]} · ${name}` : `${text.themes[state.theme]} · ${name}`}</span>`;
+  $("#preview-title").innerHTML = `${text.preview} <span>${text.stages[stage.id]} · ${name}</span>`;
   $("#drops").innerHTML = exampleDrops(state).map((drop) => dropLabel(drop, theme)).join("");
   if ($("#steps [data-file]")) nameFile();
   $("#one-file").textContent = stage.file;
@@ -262,8 +270,7 @@ draw();
 document.addEventListener("change", ({ target }) => {
   const { name, value, checked } = target;
   if (name === "system") return showSystem(value);
-  if (name === "place") state.stage = STAGES.find((stage) => stage.place === value).id;
-  else if (name === "classes" || name === "weapons" || name === "defences") {
+  if (name === "classes" || name === "weapons" || name === "defences") {
     state[name] = $$(`input[name=${name}]:checked`).map((input) => input.value);
     if (name === "classes") {
       // A class adds its gear; taken off, it takes back what no other class fills in. What the
@@ -279,7 +286,7 @@ document.addEventListener("change", ({ target }) => {
   answered();
 });
 document.addEventListener("input", ({ target }) => {
-  if (target.name === "level") { state.shift = shiftOf(state, Number(target.value)); answered(); }
+  if (target.name === "level") { state.shift = Number(target.value) - REACH; answered(); }
   // What comes in without a paste (typed, dropped) is read the same way, and doesn't stay either.
   if (target.classList.contains("fs-paste") && target.value.trim()) { const typed = target.value; target.value = ""; pasteItem(typed); }
 });
@@ -325,7 +332,6 @@ document.addEventListener("click", (event) => {
 });
 // The viewer changes the language and the state of its two frames together.
 window.setLang = (_, value) => { lang = value; draw(); };
-window.setChoice = (name, value) => { CHOICES[name] = value; draw(); };
 // What the viewer says over each frame: how much of the screen the block takes, and what it needs.
 window.measure = () => {
   const phone = innerWidth < 1000;

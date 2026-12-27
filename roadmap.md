@@ -111,7 +111,7 @@ Before the first retrospective (decided by the owner on 2026-12-27); the steps k
 ### First feedback
 
 - [ ] **16. First feedback** (model: Opus 5.6; specifications, mock-up, build; 2 pull requests expected; asked by the owner on 2026-12-27, before the retrospective): what the owner noticed while using the site once online, gathered here as it comes:
-  - [ ] **16a. Mock-up and specifications**: the progression and the loot level in one block, since the progression changes nothing in the six files of the pack and the slider that moves them stands seven questions lower: the six stages at once, each with the loot level of its filter, the slider right under them, which still moves the six together. The layout and the slider chosen by the owner on the mock-up, then written in `specs.md` and `docs/branding.md`.
+  - [ ] **16a. Mock-up and specifications**: the progression and the loot level in one block, since the progression changes nothing in the six files of the pack and the slider that moves them stands seven questions lower: the six stages at once, each with the loot level of its filter, the slider right under them, which still moves the six together. Chosen by the owner on the mock-up: the six in one row of small tiles, and a slider whose middle is the suggestion.
   - [ ] **16b. Build**: the block on the page, in its two languages; « Download the filters » and « Télécharger les filtres » instead of « your filters » and « tes filtres », since a player may take them for someone else, in the button, its progress and the title of the install guide.
 
 ### The first retrospective
