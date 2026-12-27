@@ -30,6 +30,8 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 <!-- Cases at the margin that need thought before a pull request. -->
 
+- A pasted « Casque cassis runeforgé » makes `Gladiatorial Helm` stand out as the base it is made from, not `Cassis Helm`: the two runeforged helmets have one English name in the game, and `plainBase` reads the base in it. No runeforged item was ever seen to drop. Depends on: nothing. Noted on 2026-12-27 (code review of step 14c-2).
+
 - The `Hide` blocks keep NeverSink's colours (specs.md, From NeverSink's styles to the rows): if the game draws a hidden item with them while the player holds the highlight key, give the `Hide` blocks of a row the colours of the theme, without touching their size, or write the limit in `specs.md`. Depends on: the test in the game (step 4e). Noted on 2026-12-19 (review of step 4b).
 
 ## Features

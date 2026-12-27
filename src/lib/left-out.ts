@@ -43,7 +43,8 @@ function lineOf(
  * One line for the rules and one for the items, however many there are: the first name, then how
  * many others. The list of the items names each of them with the reason, the header of each file
  * each of its rules. The names of the rules are NeverSink's, in English; the items have those of
- * the page (`namesOf`).
+ * the page (`namesOf`), as everywhere: only a base the table refuses is translated, since one it no
+ * longer has keeps its English name.
  */
 export function leftOutLines(
   { leftOut, itemsLeftOut }: LeftOutOfFilters,

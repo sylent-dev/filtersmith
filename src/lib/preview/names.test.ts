@@ -1,6 +1,6 @@
 // The names the French page gives its preview: one for every example the answers can draw.
 import { describe, expect, it } from "vitest";
-import { readBaseTable } from "../items/bases";
+import { basesNamed, readBaseTable } from "../items/bases";
 import data from "../items/exiled-exchange-2/bases.json";
 import { namesAmong, namesIn } from "../items/names";
 import type { BaseTableData } from "../items/table";
@@ -41,7 +41,18 @@ describe("the names of the examples", () => {
         previewOf(profile).examples.map(({ name }) => name),
       ),
     );
-    expect(Object.keys(NAMES).toSorted()).toEqual([...drawn].toSorted());
+    const namesOf = namesIn(TABLE, "fr");
+    // A base written the same in both languages needs no name.
+    const translated = [...drawn].filter((base) => namesOf([base])[0] !== base);
+    expect(Object.keys(NAMES).toSorted()).toEqual(translated.toSorted());
+  });
+
+  it("are each the name of one base, which has no other", () => {
+    // The preview would draw the English name beside it, or leave out the second one.
+    for (const [base, name] of Object.entries(NAMES)) {
+      expect(namesIn(TABLE, "fr")([base])).toEqual([name]);
+      expect(basesNamed(TABLE, "fr", name)).toHaveLength(1);
+    }
   });
 
   it("are those of the table, which takes over once it is loaded", () => {

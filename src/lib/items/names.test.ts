@@ -41,9 +41,14 @@ describe("the names in French", () => {
     ]);
   });
 
-  it("take the first name of a base that has two", () => {
+  it("write both names of a base that has two, which the filter can't tell apart", () => {
+    expect(namesOf(["Runeforged Gladiatorial Helm"])).toEqual([
+      "Casque cassis runeforgé",
+      "Casque de gladiateur runeforgé",
+    ]);
     expect(namesOf(["Runeforged Fur Plate"])).toEqual([
       "Plastron en fourrure runeforgé",
+      "Plastron en fourrure runeforgée",
     ]);
   });
 
@@ -56,13 +61,15 @@ describe("the names in French", () => {
   });
 
   it("tell every base of the table from the others", () => {
-    const names = ENGLISH.map((english) => namesOf([english])[0]!);
-    expect(new Set(names).size).toBe(ENGLISH.length);
+    const names = ENGLISH.flatMap((english) =>
+      namesOf([english]).map((name) => ({ name, english })),
+    );
+    expect(new Set(names.map(({ name }) => name)).size).toBe(names.length);
     // Each one is a name a French client copies, but for what tells the bases of one name apart.
-    const wrong = names.filter((name, index) => {
-      const copied = name.replace(` (${ENGLISH[index]})`, "");
+    const wrong = names.filter(({ name, english }) => {
+      const copied = name.replace(` (${english})`, "");
       const read = basesNamed(TABLE, "fr", copied);
-      return !read.some((base) => base.english === ENGLISH[index]);
+      return !read.some((base) => base.english === english);
     });
     expect(wrong).toEqual([]);
   });

@@ -58,7 +58,8 @@
   let table = $state.raw<BaseTable>();
   const loadTable = () => loadBaseTable().then((loaded) => (table = loaded));
 
-  // Until the table is there, an item kept from the last visit has its English name.
+  // Until the table is there, an item kept from the last visit has its English name, unless its base
+  // is one of the examples.
   const namesOf = $derived(
     table ? namesIn(table, lang) : namesAmong(exampleNames),
   );

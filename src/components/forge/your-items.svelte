@@ -75,10 +75,9 @@
   });
 
   function nameOf(bases: readonly string[]): string {
-    const [one, other] = namesOf(bases);
-    return other === undefined
-      ? one!
-      : fill(texts.twoBases, { one: one!, other });
+    return namesOf(bases).reduce((one, other) =>
+      fill(texts.twoBases, { one, other }),
+    );
   }
 
   /** What the line of an item adds: why it is left out, or what stands out with it. */

@@ -74,7 +74,7 @@ describe("the lines of what is left out", () => {
     ]);
   });
 
-  it("name the items as the page does, and the rules as NeverSink", () => {
+  it("name an item the table refuses as the page does, and the rules as NeverSink", () => {
     const namesOf = namesAmong({ Bows: "Arcs", "Abyss Tablet": "Tablette" });
     expect(said(classes("Bows"), rares("Abyss Tablet"), namesOf)).toEqual([
       "Rule left out: *Bows*, gone from NeverSink’s base",

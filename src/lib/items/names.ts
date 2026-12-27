@@ -21,29 +21,38 @@ export function namesAmong(names: Readonly<Record<string, string>>): NamesOf {
     bases.map((base) => (Object.hasOwn(names, base) ? names[base]! : base));
 }
 
+/** A name of the table, and every English base it names. */
+interface Named {
+  readonly name: string;
+  readonly of: readonly string[];
+}
+
 /**
  * The names of the table in a language. A French name of two bases (`Habits en mailles`) is written
  * alone for both, and with the English one beside it for one of them, which an English client
- * copied: the other base doesn't stand out. A base of two French names has the first of the table;
- * one the table doesn't have keeps its English name.
+ * copied. A base of two French names has both: the two helmets of the game named `Runeforged
+ * Gladiatorial Helm` stand out together. One the table doesn't have keeps its English name.
  */
 export function namesIn(table: BaseTable, language: Language): NamesOf {
-  const byBase = new Map<string, { name: string; named: readonly string[] }>();
+  const byBase = new Map<string, Named[]>();
   for (const { name, bases } of table[language].values()) {
-    const named = bases.map((base) => base.english);
-    for (const english of named)
-      if (!byBase.has(english)) byBase.set(english, { name, named });
+    const of = bases.map((base) => base.english);
+    for (const english of of) {
+      const known = byBase.get(english);
+      if (known) known.push({ name, of });
+      else byBase.set(english, [{ name, of }]);
+    }
   }
   return (stored) => {
     // Whatever their capitals, as the rules read them (rules/items.ts).
     const bases = stored.map(
       (name) => basesNamed(table, "en", name)[0]?.english ?? name,
     );
-    const names = bases.map((english) => {
-      const entry = byBase.get(english);
-      if (!entry) return english;
-      const isWhole = entry.named.every((one) => bases.includes(one));
-      return isWhole ? entry.name : `${entry.name} (${english})`;
+    const names = bases.flatMap((english) => {
+      const named = byBase.get(english) ?? [{ name: english, of: [english] }];
+      return named.map(({ name, of }) =>
+        of.every((one) => bases.includes(one)) ? name : `${name} (${english})`,
+      );
     });
     return [...new Set(names)];
   };

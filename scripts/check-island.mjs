@@ -2712,7 +2712,9 @@ describe("the two languages", () => {
       await tool.paste(
         "Classe d'objet: Armures\nRareté: Rare\nPeau\nHabits en mailles",
       );
-      await itemHint.getByText("Collé : Habits en mailles").waitFor();
+      await itemHint
+        .getByText("Collé : Habits en mailles", { exact: true })
+        .waitFor();
       await form.getByRole("listitem").nth(2).waitFor();
       // The name of two bases once, and with the English one beside it for one of them.
       assert.deepEqual(await tool.items(), [
@@ -2730,6 +2732,14 @@ describe("the two languages", () => {
         bytes.toString(),
         /your item \(rare Chain Vestments or Mail Vestments\)/,
       );
+
+      // Two helmets of the game under one English name: both stand out.
+      await tool.paste(copyOfRare("Runeforged Gladiatorial Helm"));
+      const both = "Casque cassis runeforgé ou Casque de gladiateur runeforgé";
+      await itemHint.getByText(`Collé : ${both}`, { exact: true }).waitFor();
+      const remove = form.getByRole("button", { name: `Retirer ${both}` });
+      await remove.click();
+      await remove.waitFor({ state: "detached" });
 
       // Back at the next visit, in English until the names are there.
       let release;
