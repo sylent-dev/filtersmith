@@ -1,0 +1,44 @@
+{
+  "$comment": "The interface texts shared by every page, in French, under the keys of src/i18n/en.json.",
+  "site": {
+    "name": "Filtersmith",
+    "lang": "fr",
+    "ogLocale": "fr_FR",
+    "languageName": "Français",
+    "cardAlt": "Le logo, le nom et l’adresse de Filtersmith, parmi des étiquettes de loot de Path of Exile 2."
+  },
+  "skipLink": "Aller au contenu",
+  "languages": "Langue",
+  "newTab": "s’ouvre dans un nouvel onglet",
+  "discord": { "server": "Sylent", "join": "Rejoins-nous sur Discord" },
+  "donation": {
+    "label": "Soutien",
+    "free": "Filtersmith est gratuit.",
+    "support": "Soutiens-le sur Ko-fi"
+  },
+  "footer": {
+    "legal": { "heading": "Légal", "notice": "Mentions légales" },
+    "project": {
+      "heading": "Projet",
+      "report": "Signaler un problème",
+      "neversink": "Le filtre de NeverSink",
+      "supportNeversink": "Soutenir NeverSink"
+    },
+    "community": { "heading": "Communauté" },
+    "tools": {
+      "heading": "Autres outils",
+      "exileMarket": "Exile Market",
+      "pathweaver": "Pathweaver"
+    },
+    "credit": [
+      "Basé sur le filtre de loot de NeverSink pour PoE2 – licence MIT",
+      "Noms des objets : Exiled Exchange 2 – licence MIT"
+    ],
+    "disclaimer": [
+      "Filtersmith n’est ni affilié à Grinding Gear Games ou à NeverSink, ni approuvé par eux",
+      "Path of Exile est une marque de Grinding Gear Games"
+    ],
+    "by": "par",
+    "author": "Sylent"
+  }
+}

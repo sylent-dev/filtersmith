@@ -9,6 +9,9 @@ import { readFile } from "node:fs/promises";
 import { after, before, describe, it } from "node:test";
 import { chromium } from "playwright";
 import { BEST_WEAPON } from "../src/lib/preview/bases.ts";
+import { fill } from "../src/lib/text.ts";
+import english from "../src/content/en/home.json" with { type: "json" };
+import french from "../src/content/fr/home.json" with { type: "json" };
 import { readZip } from "./read-zip.ts";
 import { serveSite } from "./static-server.mjs";
 import { withVite } from "./vite.ts";
@@ -85,6 +88,30 @@ const QUESTIONS = [
   "item",
 ];
 
+/** The home page in each language: its address, and the words the tool is found by. */
+const HOMES = {
+  en: { path: "/", texts: english.forge },
+  fr: { path: "/fr/", texts: french.forge },
+};
+/** What depends on the length of the words is checked in every language. */
+const LANGUAGES = Object.keys(HOMES);
+/** Each case in each language: `["fr", 320]`. */
+const inEach = (cases) =>
+  LANGUAGES.flatMap((lang) => cases.map((one) => [lang, one]));
+
+/** A pattern for a text whatever replaces its names in braces. */
+const anyOf = (texts) =>
+  new RegExp(
+    `^(${texts
+      .map((text) =>
+        text
+          .split(/\{\w+\}/)
+          .map((part) => RegExp.escape(part))
+          .join(".+"),
+      )
+      .join("|")})`,
+  );
+
 let site;
 let browser;
 
@@ -100,27 +127,35 @@ after(async () => {
 
 /** The tool on the page: what a visitor does there, and what they see. */
 class Tool {
-  constructor(page) {
+  constructor(page, lang) {
+    const { texts } = HOMES[lang];
+    const { items, download } = texts;
+    this.texts = texts;
     this.page = page;
     this.form = page.locator("form");
     this.slider = page.locator(`input[name="${SLIDER}"]`);
-    this.levelCard = page.locator("[aria-live]", { hasText: "Hides" });
+    this.levelCard = page.locator("form [aria-live].card");
     this.resetButton = page.getByRole("button", {
-      name: "Reset to defaults",
+      name: texts.reset,
     });
     this.preview = page.locator("main aside");
     this.status = page.getByRole("status");
     /** The button of the pack, whatever it says, and what is said under it. */
     this.download = page.getByRole("button", {
-      name: /^(Download|Building|Try again)/,
+      name: anyOf([
+        download.start,
+        download.building,
+        download.again,
+        download.retry,
+      ]),
     });
     this.result = page.locator("main aside [aria-live]");
     /** The link that gives the filter of the stage alone. */
-    this.one = page.getByRole("button", { name: "Only the filter" });
+    this.one = page.getByRole("button", { name: download.one });
     /** Where an item is pasted, what is said over and under it, and the items added. */
     this.itemField = page.getByRole("textbox", {
-      name: "Make an item stand out",
-      description: /^(Paste an item here with|20 items at most|.+ pasted$)/,
+      name: items.title,
+      description: anyOf([items.paste, items.full, items.pasted]),
     });
     this.itemHint = page.locator("#items-how");
     this.itemResult = page.locator("form [aria-live]:not(.card)").last();
@@ -243,12 +278,13 @@ class Tool {
 }
 
 /**
- * Opens the home page as a new visitor and gives its tool to `visit`, once `prepare` has changed
- * what the browser answers, if need be. The visit counter is always stopped, as by a content
- * blocker: the page must work the same, and no check waits for another site.
+ * Opens the home page, in English unless `lang` says another, as a new visitor and gives its tool to
+ * `visit`, once `prepare` has changed what the browser answers, if need be. The visit counter is
+ * always stopped, as by a content blocker: the page must work the same, and no check waits for
+ * another site.
  */
 async function openPage(
-  options,
+  { lang = "en", ...options },
   visit,
   prepare = async () => {},
   waitUntil = "load",
@@ -259,8 +295,8 @@ async function openPage(
     const page = await context.newPage();
     await page.route(`${COUNTER}**`, (route) => route.abort());
     await prepare(page);
-    await page.goto(`${site.origin}/`, { waitUntil });
-    await visit(new Tool(page));
+    await page.goto(`${site.origin}${HOMES[lang].path}`, { waitUntil });
+    await visit(new Tool(page, lang));
   } finally {
     await context.close();
   }
@@ -590,9 +626,10 @@ describe("the preview", () => {
       assert.match(await title.innerText(), /Dark fantasy · Soft/);
     }));
 
-  for (const width of [320, 1000])
-    it(`holds the longest names in its frame, ${width} px wide`, () =>
-      withTool({ viewport: { width, height: 800 } }, async (tool) => {
+  for (const [lang, width] of inEach([320, 1000]))
+    it(`holds the longest names in its frame, ${width} px wide (${lang})`, () =>
+      withTool({ lang, viewport: { width, height: 800 } }, async (tool) => {
+        const { notes, moreItems } = tool.texts.preview;
         const counted = { ...FULL_PROFILE, items: MANY_ITEMS };
         for (const profile of [LONG_NAMES, FULL_PROFILE, counted]) {
           await tool.comeBackWith(profile);
@@ -615,9 +652,11 @@ describe("the preview", () => {
         }
         // The count of the other items doesn't shrink the name it is beside.
         const [last] = await tool.drops();
-        assert.match(last, /^Chain Vestments \/ Mail Vestments yours$/);
+        assert.equal(last, `Chain Vestments / Mail Vestments ${notes.yours}`);
         const label = tool.preview.locator("li .label").nth(1);
-        const beside = tool.preview.locator("li", { hasText: "+ 2 other" });
+        const beside = tool.preview.locator("li", {
+          hasText: fill(moreItems, { count: "2" }),
+        });
         assert.equal(await beside.count(), 1);
         const size = await label.evaluate((name) =>
           parseFloat(window.getComputedStyle(name).fontSize),
@@ -625,17 +664,19 @@ describe("the preview", () => {
         assert.ok(size > 9, `${size} px`);
       }));
 
-  for (const [screen, viewport] of Object.entries({
+  const SCREENS = {
     "a laptop": { width: 1280, height: 720 },
     "a large screen": { width: 1440, height: 900 },
-  }))
-    it(`stays whole on ${screen} while the page scrolls`, () =>
-      withTool({ viewport }, async (tool) => {
+  };
+  for (const [lang, [screen, viewport]] of inEach(Object.entries(SCREENS)))
+    it(`stays whole on ${screen} while the page scrolls (${lang})`, () =>
+      withTool({ lang, viewport }, async (tool) => {
+        const { notes, oneMoreItem } = tool.texts.preview;
         await tool.comeBackWith(FULL_PROFILE);
         const drops = await tool.drops();
         assert.deepEqual(drops.slice(0, 2), [
-          "Chain Vestments / Mail Vestments yours",
-          "Omen of Chance yours + 1 other item",
+          `Chain Vestments / Mail Vestments ${notes.yours}`,
+          `Omen of Chance ${notes.yours} ${oneMoreItem}`,
         ]);
         // Before a download, then with what is said under the button.
         for (const download of [false, true]) {
@@ -785,45 +826,42 @@ describe("the items of the player", () => {
       assert.equal(await tool.itemField.inputValue(), "");
     }));
 
-  it("are refused with one reason, on one line of the narrowest phone", () =>
-    withTool(
-      { ...PHONE, viewport: { width: 320, height: 700 } },
-      async (tool) => {
-        await tool.paste(rare("Gemini Bow"));
-        await tool.form.getByRole("listitem").waitFor();
-        const refused = {
-          "a text of mine": "This isn’t an item copied in the game",
-          "Gegenstandsklasse: Bögen\nSeltenheit: Selten\nX\nY":
-            "Only English and French clients for now",
-          "Rarity: Gem\nFireball": "This gem never drops in the game",
-          [await copyOf("en-owner-rare-waystone")]:
-            "Can’t be added yet: its level matters",
-          [rare("Patched Ring")]: "This base isn’t known yet: try again later",
-          [rare("Gemini Bow")]: "Already in your items",
-        };
-        for (const [text, reason] of Object.entries(refused)) {
-          await tool.paste(text);
-          const said = tool.itemResult.getByText(reason, { exact: true });
-          await said.waitFor();
-          const lines = await said.evaluate(
-            (line) =>
-              line.clientHeight /
-              parseFloat(window.getComputedStyle(line).lineHeight),
-          );
-          assert.ok(lines < 1.5, `${reason}: ${lines} lines`);
-        }
-        assert.equal((await tool.items()).length, 1);
-        // An item added takes the reason off.
-        await tool.paste(rare("Obliterator Bow"));
-        await tool.itemResult.getByText("Obliterator Bow pasted").waitFor({
-          state: "attached",
-        });
-        assert.equal(
-          await tool.itemResult.innerText(),
-          "Obliterator Bow pasted",
-        );
-      },
-    ));
+  for (const lang of LANGUAGES)
+    it(`are refused with one reason, on one line of the narrowest phone (${lang})`, () =>
+      withTool(
+        { lang, ...PHONE, viewport: { width: 320, height: 700 } },
+        async (tool) => {
+          const { refused: reasons, pasted } = tool.texts.items;
+          await tool.paste(rare("Gemini Bow"));
+          await tool.form.getByRole("listitem").waitFor();
+          const refused = {
+            "a text of mine": reasons["not-an-item"],
+            "Gegenstandsklasse: Bögen\nSeltenheit: Selten\nX\nY":
+              reasons.language,
+            "Rarity: Gem\nFireball": reasons.gem,
+            [await copyOf("en-owner-rare-waystone")]: reasons.levelled,
+            [rare("Patched Ring")]: reasons.unknown,
+            [rare("Gemini Bow")]: reasons.duplicate,
+          };
+          for (const [text, reason] of Object.entries(refused)) {
+            await tool.paste(text);
+            const said = tool.itemResult.getByText(reason, { exact: true });
+            await said.waitFor();
+            const lines = await said.evaluate(
+              (line) =>
+                line.clientHeight /
+                parseFloat(window.getComputedStyle(line).lineHeight),
+            );
+            assert.ok(lines < 1.5, `${reason}: ${lines} lines`);
+          }
+          assert.equal((await tool.items()).length, 1);
+          // An item added takes the reason off.
+          await tool.paste(rare("Obliterator Bow"));
+          const said = fill(pasted, { name: "Obliterator Bow" });
+          await tool.itemResult.getByText(said).waitFor({ state: "attached" });
+          assert.equal(await tool.itemResult.innerText(), said);
+        },
+      ));
 
   it("are twenty at most, and removed with a click or with the keyboard", () =>
     withTool(COMPUTER, async (tool) => {
@@ -1298,33 +1336,37 @@ describe("the download", () => {
       }
     }));
 
+  /** What a line says before the names it gives. */
+  const wordsOf = (line) => line.split("{")[0].trim();
+
   /**
    * What may come of a download: what makes it happen, what is said, the errors of the console, and
    * where the column may end on a low screen, when it is lower than the screen: a rule left out
    * goes over it, accepted by the owner (docs/technical-choices.md, The preview).
    */
   const OUTCOMES = {
-    "items left out": { said: "Items left out" },
+    "items left out": { said: ({ leftOutItems }) => wordsOf(leftOutItems) },
     "a rule left out too": {
       end: 670,
       cause: (page) =>
         tamper(page, (text) => text.replaceAll('"Bows"', '"Longbows"')),
-      said: "Rule left out",
+      said: ({ leftOutRules }) => wordsOf(leftOutRules),
     },
     "files not loaded": {
       cause: (page) => page.route(BASE_FILES, (route) => route.abort()),
-      said: "then reload the page",
+      said: ({ failures }) => failures["not-loaded"],
       errors: [/ERR_FAILED/, /dynamically imported module/],
     },
     "files not built": {
       cause: (page) => tamper(page, (text) => text.replace("#", "#\\r")),
-      said: "this is a bug of Filtersmith",
+      said: ({ failures }) => failures["not-built"],
       errors: [/the file isn't given/],
     },
   };
 
-  for (const [what, { cause, said, errors, end }] of Object.entries(OUTCOMES))
-    it(`keeps its place on a low screen and a phone after ${what}`, async () => {
+  for (const [lang, [what, outcome]] of inEach(Object.entries(OUTCOMES)))
+    it(`keeps its place on a low screen and a phone after ${what} (${lang})`, async () => {
+      const { cause, said, errors, end } = outcome;
       // The least favourable: a bow, whose example is lower than the orb it leaves, counted under
       // a name too long to have the count beside it.
       const items = [
@@ -1336,12 +1378,12 @@ describe("the download", () => {
       ];
       const after = (screen, measure) =>
         withTool(
-          screen,
+          { lang, ...screen },
           async (tool) => {
             await cause?.(tool.page);
             await tool.comeBackWith({ ...FULL_PROFILE, items });
             await tool.download.click();
-            await tool.result.getByText(said).waitFor();
+            await tool.result.getByText(said(tool.texts.download)).waitFor();
             await measure(tool);
           },
           errors,
@@ -1471,31 +1513,33 @@ describe("the download", () => {
       [/ERR_FAILED/, /dynamically imported module/],
     ));
 
-  it("follows a finger on a phone, and keeps its foot low", () =>
-    withTool(PHONE, async (tool) => {
-      const colour = () =>
-        tool.download.evaluate(
-          (button) => window.getComputedStyle(button).backgroundColor,
-        );
-      const cream = await colour();
-      const saved = tool.page.waitForEvent("download");
-      await tool.download.tap();
-      const name = (await saved).suggestedFilename();
-      assert.equal(name, ARCHIVE);
-      await tool.result.getByText("✓ Downloaded").waitFor();
-      const lines = (await tool.result.innerText()).split(/\n+/);
-      assert.deepEqual(lines, ["✓ Downloaded", "Now install them: 4 steps"]);
-      const { y } = await tool.download.boundingBox();
-      assert.ok(PHONE.viewport.height - y < 125, `the button is at ${y}`);
-      // Once the colour has had the time to change.
-      await tool.page.waitForTimeout(300);
-      assert.equal(await colour(), cream);
-      // The link has the room of a finger.
-      const link = await tool.one.boundingBox();
-      assert.ok(link.height >= 44, `the link is ${link.height} px high`);
-      await tool.one.tap();
-      await tool.result.getByText("Now install it: 3 steps").waitFor();
-    }));
+  for (const lang of LANGUAGES)
+    it(`follows a finger on a phone, and keeps its foot low (${lang})`, () =>
+      withTool({ lang, ...PHONE }, async (tool) => {
+        const { done, next } = tool.texts.download;
+        const colour = () =>
+          tool.download.evaluate(
+            (button) => window.getComputedStyle(button).backgroundColor,
+          );
+        const cream = await colour();
+        const saved = tool.page.waitForEvent("download");
+        await tool.download.tap();
+        const name = (await saved).suggestedFilename();
+        assert.equal(name, ARCHIVE);
+        await tool.result.getByText(done).waitFor();
+        const lines = (await tool.result.innerText()).split(/\n+/);
+        assert.deepEqual(lines, [done, fill(next.pack, { steps: "4" })]);
+        const { y } = await tool.download.boundingBox();
+        assert.ok(PHONE.viewport.height - y < 125, `the button is at ${y}`);
+        // Once the colour has had the time to change.
+        await tool.page.waitForTimeout(300);
+        assert.equal(await colour(), cream);
+        // The link has the room of a finger.
+        const link = await tool.one.boundingBox();
+        assert.ok(link.height >= 44, `the link is ${link.height} px high`);
+        await tool.one.tap();
+        await tool.result.getByText(fill(next.stage, { steps: "3" })).waitFor();
+      }));
 
   it("stays at the foot of a phone down to the footer", () =>
     withTool(PHONE, async (tool) => {
@@ -1764,6 +1808,23 @@ describe("the prompt for an AI agent", () => {
       await tool.path.getByText("Copied").waitFor();
       assert.equal(await buttonOf(tool).innerText(), "Copy the prompt");
     }));
+
+  for (const lang of LANGUAGES)
+    it(`isn’t hidden by its button (${lang})`, () =>
+      withTool({ lang, ...COMPUTER }, async (tool) => {
+        const { agent } = tool.texts.install;
+        const button = tool.guide.getByRole("button", { name: agent.copy });
+        const covered = await button.evaluate((copy) => {
+          const words = copy.querySelector("span").getBoundingClientRect();
+          const text = document.createRange();
+          text.selectNodeContents(copy.previousElementSibling);
+          return [...text.getClientRects()].filter(
+            ({ right, top, bottom }) =>
+              right > words.left && top < words.bottom && bottom > words.top,
+          ).length;
+        });
+        assert.equal(covered, 0);
+      }));
 
   it("unfolds in place, for the player to read it whole", () =>
     withTool(COMPUTER, async (tool) => {
@@ -2542,6 +2603,75 @@ describe("the images of the game", () => {
         );
       }
     }));
+});
+
+describe("the two languages", () => {
+  it("lead to each other, and keep the answers", () =>
+    withTool(COMPUTER, async (tool) => {
+      const { page } = tool;
+      const links = page.getByRole("banner").getByRole("navigation");
+      const shown = () => links.locator("[aria-current]").innerText();
+      assert.equal(await shown(), "EN");
+      await tool.pick("weapons", "bow");
+
+      await links.getByRole("link", { name: "Français" }).click();
+      await page.waitForURL("**/fr/");
+      await tool.runs();
+      assert.equal(await shown(), "FR");
+      assert.deepEqual(await tool.chosen("weapons"), ["bow"]);
+      const inFrench = new Tool(page, "fr");
+      await inFrench.resetButton.click();
+      assert.deepEqual(await tool.chosen("weapons"), []);
+
+      await links.getByRole("link", { name: "English" }).click();
+      await page.waitForURL((url) => url.pathname === "/");
+      await tool.runs();
+      assert.deepEqual(await tool.chosen("weapons"), []);
+    }));
+
+  it("lead to the same page of the site, not to its home page", () =>
+    withTool(COMPUTER, async ({ page }) => {
+      await page.goto(`${site.origin}/legal-notice/`);
+      await page.getByRole("link", { name: "Français" }).click();
+      await page.waitForURL("**/fr/mentions-legales/");
+      // The logo leads to the home page in French, and isn't the page shown.
+      const logo = page.getByRole("link", { name: "Filtersmith" }).first();
+      assert.equal(await logo.getAttribute("href"), "/fr/");
+      assert.equal(await logo.getAttribute("aria-current"), null);
+    }));
+
+  it("give the same filter, in English", async () => {
+    const files = [];
+    for (const lang of LANGUAGES)
+      await withTool({ lang, ...COMPUTER }, async (tool) => {
+        await tool.pick("classes", "ranger");
+        const { name, bytes } = await tool.save(tool.one);
+        files.push(`${name}\n${bytes}`);
+      });
+    const [first, second] = files;
+    assert.equal(first, second);
+  });
+
+  for (const [lang, width] of inEach([320, 360, 1000]))
+    it(`hold the drops of each theme in its card, ${width} px wide (${lang})`, () =>
+      withTool({ lang, viewport: { width, height: 800 } }, async ({ page }) => {
+        const cards = page.locator("label", {
+          has: page.locator('input[name="theme"]'),
+        });
+        assert.equal(await cards.count(), 3);
+        const out = await cards.evaluateAll((all) =>
+          all.flatMap((card) => {
+            const { left, right } = card.getBoundingClientRect();
+            return [...card.querySelectorAll("span")]
+              .filter((label) => {
+                const drawn = label.getBoundingClientRect();
+                return drawn.left < left || drawn.right > right;
+              })
+              .map((label) => label.textContent.trim());
+          }),
+        );
+        assert.deepEqual(out, []);
+      }));
 });
 
 describe("without its script", () => {

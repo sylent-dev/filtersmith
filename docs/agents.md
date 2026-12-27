@@ -2,7 +2,7 @@
 
 The facts of this project that the shared review agents read: their method and the rules of each ecosystem live in [claude-skills](https://github.com/sylent-dev/claude-skills), installed in `~/.claude/agents/` and `~/.claude/agent-references/`. One `##` section per topic: an agent runs `grep -n '^## ' docs/agents.md`, then reads only its sections, and applies its generic rule when one is missing. When a fact here contradicts a rule of an ecosystem file, this file wins.
 
-A fact already written elsewhere is referred to, not copied. Sections read so far: `dependency-reviewer` reads Project, Stack, Reviewed files, Read when and Dependencies. The sections come from the template: at the setup, fill in Project, and keep the others true as the site changes (a new package that must move with another, a sensitive one, a new workflow).
+A fact already written elsewhere is referred to, not copied. Sections read so far: `dependency-reviewer` reads Project, Stack, Reviewed files, Read when and Dependencies; `i18n-reviewer` reads Project and Texts. The sections come from the template: at the setup, fill in Project, and keep the others true as the site changes (a new package that must move with another, a sensitive one, a new workflow).
 
 ## Project
 
@@ -25,6 +25,18 @@ What is at stake: a generated `.filter` that the game refuses to load, or that h
 - A version upgrade set aside, or one to note for later: `backlog.md`.
 - The libraries and why each one is there, the checks and the commands: `docs/technical-choices.md`.
 - The limits of GitHub Pages and of the other external services: `docs/external-services.md`.
+
+## Texts
+
+Read by `i18n-reviewer`.
+
+- Readers: the players of Path of Exile 2 on PC, newcomers to loot filters included; they want a file, quickly.
+- Files: `src/content/<language>/*.json` (the texts of each page) and `src/i18n/<language>.json` (the texts shared by every page), JSON with the same keys in each language. English is the reference (`en`), French its translation (`fr`). `redirect.json` is in English alone. The key `$comment` is for the developers.
+- Format: a name in braces (`{stage}`, `{file}`) is replaced by the page and must stay as it is; a link of the legal notice is written `[words](address)`. `src/content/languages.test.ts` compares the places, the names and the links, and holds the no-break spaces of the French texts.
+- Writing rules: `docs/branding.md` (Tone of the texts), `CLAUDE.md` (Language), `specs.md` (Content). In French, the player is addressed with « tu », in the vocabulary of the players: « loot », « drop », « maps », « build », « craft », « SSF » stay in English.
+- Words of the game: the classes, the weapons, the currencies as the French client writes them; the French name of each base is in `src/lib/items/exiled-exchange-2/bases.json`, and copies of a French client in `src/lib/items/test-items/fr-*.txt`. The loot levels keep NeverSink's names (`Soft`, `Uber Strict`…), the files their English names.
+- Set by the owner: the menu of the game, « Options > Jeu > Filtre d’objets »; the words of the legal notice; the drafts of the mock-up (`docs/mockups/home/js/texts.js`), approved there.
+- Where the room is tight: the tiles (the classes, the weapons, the stages), the four drops on a theme card, « hidden » in the preview, the reasons of a refusal and the full list (one line at 320 px), the download button and what is said under it.
 
 ## Dependencies
 

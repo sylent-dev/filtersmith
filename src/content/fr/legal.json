@@ -1,0 +1,49 @@
+{
+  "$comment": "The legal notice in French, in the words settled with the owner (specs.md, Contact details and legal information). The links and the names in braces are written as in src/content/en/legal.json.",
+  "title": "Mentions légales – Filtersmith",
+  "description": "Qui édite et héberge Filtersmith, les statistiques de visite qu’il mesure, et ses crédits.",
+  "heading": "Mentions légales",
+  "home": "Retour à l’accueil",
+  "sections": [
+    {
+      "heading": "Éditeur",
+      "lines": [
+        "Sylent, personne physique, édite ce site à titre non professionnel.",
+        "Comme le permet l’article 1-1, II de la loi du 21 juin 2004 (LCEN), l’éditeur n’affiche pas ici son identité : l’hébergeur indiqué ci-dessous la détient, par le compte de l’éditeur.",
+        "Pour contacter l’éditeur : [ouvre un ticket sur GitHub]({issues})."
+      ]
+    },
+    {
+      "heading": "Hébergeur",
+      "lines": [
+        "GitHub, Inc. (GitHub Pages)",
+        "88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis",
+        "+1 877 448 4820"
+      ]
+    },
+    {
+      "heading": "Données personnelles",
+      "lines": [
+        "Tes réponses et les objets que tu colles restent dans ton navigateur, sur cet appareil. Ils ne sont jamais envoyés. « Revenir aux réglages par défaut » remet les réponses suggérées à leur place. Si tu laisses le site installer les filtres dans le dossier du jeu, ton navigateur se souvient de ce dossier, sur cet appareil aussi. Pour qu’il l’oublie, efface les données de ce site dans ton navigateur.",
+        "Le site compte ses visites et ses téléchargements avec GoatCounter, sans cookie et sans rien enregistrer dans ton navigateur : pages, provenance de la visite, navigateur, système, taille de l’écran, pays, langue. Ces statistiques sont anonymes et hébergées par GoatCounter. [Lire sa politique de confidentialité](https://www.goatcounter.com/help/privacy).",
+        "GitHub, qui héberge le site, enregistre l’adresse IP de chaque visiteur pour des raisons de sécurité. [Lire sa déclaration de confidentialité](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement).",
+        "L’éditeur ne détient rien qui dise qui tu es. Pour une question sur tes données, [ouvre un ticket sur GitHub]({issues}) ; tu peux aussi adresser une réclamation à la [CNIL](https://www.cnil.fr/fr)."
+      ]
+    },
+    {
+      "heading": "Crédits",
+      "lines": [
+        "Les filtres reposent sur [le filtre de loot de NeverSink pour PoE2]({neversink}), © 2026 NeverSink, sous [licence MIT]({neversink}/blob/main/LICENSE).",
+        "Les noms des objets viennent d’[Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), © 2020 Alexander Drozdov, sous licence MIT.",
+        "Manrope et Alegreya SC, sous licence SIL Open Font License."
+      ]
+    },
+    {
+      "heading": "Marques",
+      "lines": [
+        "Path of Exile est une marque de Grinding Gear Games, à qui appartiennent les images du jeu.",
+        "Filtersmith n’est ni affilié à Grinding Gear Games ou à NeverSink, ni approuvé par eux."
+      ]
+    }
+  ]
+}

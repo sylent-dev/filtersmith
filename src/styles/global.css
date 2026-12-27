@@ -56,21 +56,23 @@ svg {
   height: auto;
 }
 
-/* The title of a page of text, as the legal notice; the home page has its own. */
-h1 {
+h2 {
+  font-size: var(--size-question);
+  font-weight: 700;
+  letter-spacing: var(--tracking-heading);
+  line-height: var(--line-heading);
+}
+
+/* The title of a page of text, as the legal notice; the home page has its own. The class
+   gives its look to the title of the second language of the not-found page. */
+h1,
+.page-title {
   font-size: var(--size-page);
   font-weight: 800;
   letter-spacing: var(--tracking-title);
   line-height: var(--line-tight);
   text-transform: uppercase;
   text-wrap: balance;
-}
-
-h2 {
-  font-size: var(--size-question);
-  font-weight: 700;
-  letter-spacing: var(--tracking-heading);
-  line-height: var(--line-heading);
 }
 
 /* A link is told by its cream and its weight, never by an underline (docs/branding.md). */

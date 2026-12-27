@@ -1,0 +1,334 @@
+{
+  "$comment": "The texts of the home page in French, under the keys of src/content/en/home.json, with the names in braces of each text (src/content/languages.test.ts). A no-break space stands before « : ; ? ! » and inside « ». The loot levels keep NeverSink’s names.",
+  "title": "Filtersmith – Générateur de filtre de loot pour Path of Exile 2",
+  "description": "Ton filtre de loot personnalisé pour Path of Exile 2, basé sur celui de NeverSink : réponds à quelques questions, regarde l’aperçu, télécharge. Gratuit, en une minute.",
+  "game": "Path of Exile 2",
+  "heading": "Ton filtre de loot",
+  "headingEnd": "en une minute",
+  "lead": "Ramasse ce qui compte",
+  "phoneNote": "Le filtre s’installe sur un ordinateur : ouvre cette page dessus, sous Windows, Linux ou Mac.",
+  "forge": {
+    "welcome": "Content de te revoir : tes réponses ont été gardées sur cet appareil.",
+    "groups": {
+      "character": "Ton personnage",
+      "loot": "Ton loot",
+      "look": "Le style",
+      "items": "Ajoute tes objets"
+    },
+    "stage": {
+      "title": "Où tu joues",
+      "places": {
+        "campaign": "Campagne",
+        "maps": "Endgame"
+      },
+      "answers": {
+        "acts-1-to-3": "ACTES 1–3",
+        "acts-4-to-6": "ACTES 4–6",
+        "maps-tier-1-to-5": "Palier 1–5",
+        "maps-tier-6-to-10": "Palier 6–10",
+        "maps-tier-11-to-14": "Palier 11–14",
+        "maps-tier-15-up": "Palier 15+"
+      },
+      "note": "Un filtre pour chacune des six étapes : tu les reçois tous."
+    },
+    "classes": {
+      "title": "Classe",
+      "hint": "Choisis-en une ou plusieurs : les armes et la défense se remplissent.",
+      "answers": {
+        "warrior": "Guerrier",
+        "ranger": "Rôdeuse",
+        "witch": "Sorcière",
+        "sorceress": "Magicienne",
+        "mercenary": "Mercenaire",
+        "monk": "Moine",
+        "huntress": "Chasseresse",
+        "druid": "Druide",
+        "shadow": "Ombre",
+        "duelist": "Duelliste"
+      }
+    },
+    "weapons": {
+      "title": "Tes armes",
+      "hint": "Choisis-en une ou plusieurs : leurs rares ressortent, et les autres armes sont masquées dès l’acte 2 (les rares, en maps seulement). Sans choix, rien n’est masqué.",
+      "mainHand": "Main principale",
+      "offHand": "Main secondaire",
+      "answers": {
+        "crossbow": "Arbalète",
+        "bow": "Arc",
+        "spear": "Lance",
+        "quarterstaff": "Bâton de combat",
+        "one-hand-mace": "Masse à une main",
+        "two-hand-mace": "Masse à deux mains",
+        "one-hand-sword": "Épée à une main",
+        "two-hand-sword": "Épée à deux mains",
+        "dagger": "Dague",
+        "sceptre": "Sceptre",
+        "wand": "Baguette",
+        "staff": "Bâton",
+        "talisman": "Talisman",
+        "trap": "Piège",
+        "shield": "Bouclier",
+        "buckler": "Bocle",
+        "quiver": "Carquois",
+        "focus": "Focus"
+      }
+    },
+    "defences": {
+      "title": "Défense de ton armure",
+      "hint": "Choisis-en une ou plusieurs : leurs rares ressortent, et les armures des autres familles sont masquées dès l’acte 2 (les rares, en maps seulement). Sans choix, rien n’est masqué.",
+      "answers": {
+        "armour": "Armure",
+        "evasion": "Évasion",
+        "energy-shield": "Bouclier d’énergie",
+        "armour-evasion": "Armure / évasion",
+        "armour-energy-shield": "Armure / bouclier d’énergie",
+        "evasion-energy-shield": "Évasion / bouclier d’énergie"
+      }
+    },
+    "economy": {
+      "title": "Trade ou SSF",
+      "hint": "Le SSF en montre plus : les éclats d’orbe, les rares de ton build, les bases à craft.",
+      "answers": {
+        "trade": "Trade",
+        "ssf": "SSF (solo self-found)"
+      }
+    },
+    "craft": {
+      "title": "Est-ce que tu craftes ?",
+      "hint": "Oui montre les bases qui valent un craft (haut niveau d’objet, meilleurs types). Non les masque : moins de drops à trier.",
+      "hintSsf": "En SSF, tu craftes ton équipement : les bases restent affichées.",
+      "answers": {
+        "yes": "Oui",
+        "no": "Non"
+      }
+    },
+    "scrolls": {
+      "title": "Parchemins de sagesse",
+      "hint": "Ton choix vaut partout, à tous les niveaux de loot.",
+      "answers": {
+        "show": "Afficher",
+        "discreet": "Discrets",
+        "hide": "Masquer"
+      }
+    },
+    "lootLevel": {
+      "title": "Quantité de loot affichée",
+      "hint": "Proposée selon l’endroit où tu joues ; l’aperçu montre ce qu’elle masque.",
+      "more": "En montrer plus",
+      "less": "En montrer moins",
+      "suggested": "proposé pour {stage}",
+      "changed": "modifié par toi",
+      "allMove": "Tes six filtres se décalent tous d’autant de crans.",
+      "back": "Revenir à la proposition ({level})",
+      "ssf": {
+        "shards": "En SSF, les éclats d’orbe restent affichés.",
+        "shards-and-rares": "En SSF, les éclats d’orbe restent affichés ; en maps, les rares de ton build aussi."
+      },
+      "levels": {
+        "soft": {
+          "name": "Soft",
+          "hides": "Ne masque presque rien : tous les flacons restent affichés.",
+          "forWhom": "Pour tes premiers actes, quand chaque drop peut servir."
+        },
+        "regular": {
+          "name": "Regular",
+          "hides": "Masque les flacons dépassés ; en maps, l’équipement qu’aucune règle ne distingue.",
+          "forWhom": "Pour le reste de la campagne."
+        },
+        "semi-strict": {
+          "name": "Semi-Strict",
+          "hides": "Masque les plus petits éclats d’orbe ; en maps, les rares des paliers les plus bas.",
+          "forWhom": "Pour tes premières maps : le choix de NeverSink pour débuter."
+        },
+        "strict": {
+          "name": "Strict",
+          "hides": "Masque davantage d’équipement normal et magique, les charmes simples, davantage de rares de bas palier.",
+          "forWhom": "Pour les maps à partir du palier 6."
+        },
+        "very-strict": {
+          "name": "Very Strict",
+          "hides": "Masque les petits tas d’or et l’essentiel de l’équipement sous les meilleurs paliers ; en maps, les runes courantes.",
+          "forWhom": "Pour les maps à partir du palier 11. Pas pour la campagne."
+        },
+        "uber-strict": {
+          "name": "Uber Strict",
+          "hides": "Masque la plupart des rares, l’équipement de leveling, les pierres de téléportation sous le palier 14.",
+          "forWhom": "Pour les maps à partir du palier 15."
+        },
+        "uber-plus-strict": {
+          "name": "Uber Plus Strict",
+          "hides": "Masque presque tout l’équipement, la plupart des gemmes, la petite monnaie, la plupart des tas d’or.",
+          "forWhom": "Pour farmer vite, tout en haut."
+        }
+      }
+    },
+    "theme": {
+      "title": "Thème",
+      "hint": "L’apparence des drops dans le jeu.",
+      "answers": {
+        "dark-fantasy": "Dark fantasy",
+        "ink-and-vellum": "Encre et vélin",
+        "grimoire": "Grimoire"
+      },
+      "drops": {
+        "majorCurrency": "Orbe divin",
+        "unique": "Unique",
+        "gem": "Gemme",
+        "waystone": "Palier 15"
+      }
+    },
+    "items": {
+      "title": "Faire ressortir un objet",
+      "hint": "Copie un objet dans le jeu avec {keys} et colle-le ici : tous les objets de même base et de même rareté ressortent dans chaque filtre, quel que soit le niveau de loot.",
+      "paste": "Colle un objet ici avec {keys}",
+      "pasted": "Collé : {name}",
+      "full": "20 objets au plus : retires-en un",
+      "refused": {
+        "not-an-item": "Ce n’est pas un objet copié dans le jeu",
+        "language": "Clients anglais et français seulement",
+        "gem": "Cette gemme ne tombe jamais dans le jeu",
+        "levelled": "Pas encore possible : son niveau compte",
+        "unknown": "Base encore inconnue : réessaie plus tard",
+        "duplicate": "Déjà dans tes objets",
+        "not-loaded": "Noms non chargés : recharge la page"
+      },
+      "rarities": {
+        "normal-magic": "Normal ou magique",
+        "rare": "Rare",
+        "unique": "Unique",
+        "currency": "Monnaie",
+        "gem": "Gemme",
+        "quest": "Quête"
+      },
+      "twoBases": "{one} ou {other}",
+      "everyUnique": "tous les uniques de cette base",
+      "runeforged": "{base} ({rarity}) : chaque exemplaire ressort, runeforgé ou non",
+      "gone": "pas dans tes filtres : Filtersmith ne connaît plus sa base",
+      "remove": "Retirer"
+    },
+    "install": {
+      "title": "Installer tes filtres",
+      "system": "Ton système",
+      "systems": {
+        "windows": "Windows",
+        "linux": "Linux",
+        "mac": "Mac"
+      },
+      "steps": {
+        "unzip": "Décompresse",
+        "open": "Ouvre le dossier",
+        "pick": "Choisis ton filtre"
+      },
+      "drop": {
+        "pack": "Dépose les six fichiers",
+        "stage": "Dépose le fichier"
+      },
+      "guides": {
+        "windows": {
+          "unzip": "Clic droit sur {archive}, puis Extraire tout",
+          "open": "Dans le jeu : {menu}, puis le bouton du dossier",
+          "drop": "Dans le dossier qui s’ouvre. Rien ne s’ouvre ? Colle ce chemin dans l’explorateur de fichiers",
+          "pick": "Recharge la liste, puis choisis {file} pour commencer"
+        },
+        "linux": {
+          "unzip": "Clic droit sur {archive}, puis Extraire",
+          "open": "Dans ta bibliothèque Steam, sur Steam Deck aussi",
+          "drop": "Dans ce dossier, à côté des réglages du jeu",
+          "pick": "Dans le jeu : {menu}, recharge la liste, puis choisis {file} pour commencer"
+        },
+        "mac": {
+          "unzip": "Double-clic sur {archive}. Safari l’a peut-être déjà décompressé",
+          "open": "Dans le jeu : {menu}, puis le bouton du dossier",
+          "drop": "Dans le dossier qui s’ouvre",
+          "pick": "Recharge la liste, puis choisis {file} pour commencer"
+        }
+      },
+      "again": {
+        "unzip": "Tu mets à jour ? Décompresse l’archive la plus récente.",
+        "drop": {
+          "pack": "Tu mets à jour ? Remplace les anciens fichiers quand on te le demande.",
+          "stage": "Tu mets à jour ? Supprime d’abord l’ancien fichier."
+        }
+      },
+      "folder": {
+        "title": "Directement dans le dossier du jeu",
+        "pick": "Dans la fenêtre qui s’ouvre, choisis {folder}. Ton navigateur te demande ensuite ton accord.",
+        "path": "My Games > Path of Exile 2",
+        "known": "Ton navigateur se souvient de {name} : il te demande seulement si tu es toujours d’accord.",
+        "start": "Installer dans le dossier du jeu",
+        "update": "Mettre à jour dans le dossier du jeu",
+        "done": "✓ Six filtres installés",
+        "next": "Dans le jeu : {menu}, recharge la liste, puis choisis {file} pour commencer",
+        "wrong": "Rien n’a été installé : le jeu ne lit pas ses filtres ici. Choisis {folder}.",
+        "notWritten": "Impossible d’écrire les filtres dans ce dossier. Réessaie, ou installe-les à la main ci-dessous.",
+        "only": "Seuls les six filtres y sont écrits : rien d’autre n’est modifié.",
+        "byHand": "Ou à la main"
+      },
+      "agent": {
+        "title": "Tu as un agent IA sur ton ordinateur ? Laisse-le faire",
+        "first": "Télécharge d’abord tes filtres. Pour Claude Code, Codex et les autres.",
+        "copy": "Copier le prompt",
+        "more": "Tout lire",
+        "less": "Réduire",
+        "prompt": [
+          "Installe mes filtres de loot pour Path of Exile 2.",
+          "",
+          "1. Dans mon dossier Téléchargements, trouve l’archive {archive} la plus récente (son nom peut finir par « (1) ») et décompresse-la : elle contient six fichiers .filter.",
+          "2. Copie les six fichiers dans le dossier du jeu, celui qui contient {settings} :",
+          "   - Windows : Documents\\My Games\\Path of Exile 2",
+          "   - Linux : {linux}, dans ma bibliothèque Steam",
+          "   - Mac : cherche ce fichier, et demande-moi avant de copier.",
+          "3. Remplace les fichiers qui portent les mêmes six noms. Ne modifie et ne supprime rien d’autre.",
+          "4. Si tu ne trouves pas l’archive ou le dossier, ou si tu trouves plusieurs dossiers, arrête-toi et demande-moi. Sinon, dis-moi où tu as mis les fichiers."
+        ]
+      },
+      "menu": "Options > Jeu > Filtre d’objets",
+      "copy": "Copier",
+      "copied": "Copié",
+      "selected": "Sélectionné : fais {keys}"
+    },
+    "reset": "Revenir aux réglages par défaut",
+    "resetDone": "Les réglages par défaut sont rétablis.",
+    "preview": {
+      "title": "Aperçu",
+      "notes": {
+        "yours": "à toi",
+        "rare": "rare",
+        "exceptional": "exceptionnel",
+        "magic": "magique",
+        "craft": "à craft",
+        "normal": "normal"
+      },
+      "hidden": "masqué",
+      "oneMoreItem": "+ 1 autre objet",
+      "moreItems": "+ {count} autres objets",
+      "legend": "Aperçu indicatif : la police et le cadre exacts viennent du jeu."
+    },
+    "download": {
+      "start": "Télécharger tes filtres",
+      "pack": "{archive} · {count} filtres",
+      "one": "Seulement le filtre pour l’endroit où je joue",
+      "building": "Création de tes filtres…",
+      "done": "✓ Téléchargé",
+      "next": {
+        "pack": "Installe-les maintenant : {steps} étapes",
+        "stage": "Installe-le maintenant : {steps} étapes"
+      },
+      "again": "Télécharger à nouveau",
+      "leftOutRules": "Absent chez NeverSink : {names}",
+      "leftOutItems": "Objets écartés : {names}",
+      "andOthers": "{first} et {others}",
+      "oneOther": "1 autre",
+      "others": "{count} autres",
+      "retry": "Réessayer",
+      "failures": {
+        "not-loaded": "Les fichiers de NeverSink n’ont pas été chargés. Vérifie ta connexion, puis recharge la page et réessaie.",
+        "not-built": "Impossible de créer les filtres : c’est un bug de Filtersmith, tes réponses n’y sont pour rien."
+      }
+    }
+  },
+  "noScript": {
+    "message": "Filtersmith crée tes filtres dans ton navigateur, avec JavaScript, qui est désactivé ou n’a pas été chargé. Active-le, ou essaie un autre navigateur.",
+    "neversink": "Ou prends le filtre de NeverSink tel quel, sur GitHub"
+  }
+}

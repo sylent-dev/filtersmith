@@ -6,9 +6,12 @@
 //   falls back to its own page in English if it fails), and Astro's template /3xx.html is not
 //   published;
 // - the sitemap lists only pages that exist, no redirect;
-// - every page has its language and a title, which no other page has but a redirect page; a page
-//   that isn't a redirect has a description, a canonical link to its own address on the domain of
-//   the site, and the Open Graph tags of these with an image built in the site;
+// - every page has the language of its address and a title, which no other page has but a redirect
+//   page; a page that isn't a redirect has a description, a canonical link to its own address on
+//   the domain of the site, and the Open Graph tags of these with an image built in the site;
+// - every page but the not-found one tells the search engines its address in each language, itself
+//   included, and the one of the visitors who read none of them; the pages it names name the same;
+//   it links to them too, for the visitor;
 // - the search engines are kept out (noindex) of the not-found page, of the redirect pages and of
 //   every page of the preview, and of no other; robots.txt closes nothing, and gives the address
 //   of the sitemap;
@@ -27,11 +30,21 @@ const [dist = "dist", base = "", origin = new URL(project.homepage).origin] =
   process.argv.slice(2);
 
 /**
- * The language of every page, until the French ones (roadmap.md, step 14b), and as Open Graph writes
- * it. Written here apart from the texts the pages take them from (src/i18n/), which may be wrong.
+ * The languages: where their pages are, what the page says of its language, as HTML and as Open
+ * Graph write it, and what `hreflang` calls it. Written here apart from the files the pages take
+ * them from (src/i18n/, src/lib/i18n.ts), which may be wrong. The last one holds every other page.
  */
-const LANGUAGE = "en-GB";
-const OG_LOCALE = "en_GB";
+const LANGUAGES = [
+  { folder: "fr", hreflang: "fr", lang: "fr", ogLocale: "fr_FR" },
+  { folder: "", hreflang: "en", lang: "en-GB", ogLocale: "en_GB" },
+];
+const languageOf = (file) =>
+  LANGUAGES.find(({ folder }) =>
+    file
+      .split(sep)
+      .join("/")
+      .startsWith(folder && `${folder}/`),
+  );
 
 /** The file that GitHub Pages serves for a URL path, as written by Astro. */
 const fileOf = (path) => join(dist, path, "index.html");
@@ -127,6 +140,8 @@ const isHiddenPage = (html) =>
   );
 
 const redirectPages = new Set();
+/** The addresses each page gives in each language, by its own address. */
+const alternatesOf = new Map();
 /** The first page of each title. */
 const titles = new Map();
 const htmlFiles = readdirSync(dist, { recursive: true }).filter((file) =>
@@ -135,8 +150,9 @@ const htmlFiles = readdirSync(dist, { recursive: true }).filter((file) =>
 for (const file of htmlFiles) {
   const html = readFileSync(join(dist, file), "utf8");
   const lang = html.match(/<html lang="([^"]*)"/)?.[1];
-  if (lang !== LANGUAGE) {
-    errors.push(`${file}: lang ${lang}, instead of ${LANGUAGE}`);
+  const language = languageOf(file);
+  if (lang !== language.lang) {
+    errors.push(`${file}: lang ${lang}, instead of ${language.lang}`);
   }
   const title = html.match(/<title>([^<]*)<\/title>/)?.[1];
   if (!title?.trim()) errors.push(`${file}: no title`);
@@ -178,8 +194,8 @@ for (const file of htmlFiles) {
   if (meta(html, "og:title") !== title) {
     errors.push(`${file}: og:title differs from the title`);
   }
-  if (meta(html, "og:locale") !== OG_LOCALE) {
-    errors.push(`${file}: og:locale differs from ${OG_LOCALE}`);
+  if (meta(html, "og:locale") !== language.ogLocale) {
+    errors.push(`${file}: og:locale differs from ${language.ogLocale}`);
   }
   const description = html.match(
     /<meta name="description" content="([^"]*)"/,
@@ -193,6 +209,27 @@ for (const file of htmlFiles) {
   if (canonical !== address) {
     errors.push(`${file}: canonical link ${canonical}, instead of ${address}`);
   }
+  const alternates = Object.fromEntries(
+    [
+      ...html.matchAll(
+        /<link rel="alternate" hreflang="([^"]*)" href="([^"]*)"/g,
+      ),
+    ].map(([, code, url]) => [code, url]),
+  );
+  if (address) {
+    alternatesOf.set(address, alternates);
+    if (alternates[language.hreflang] !== address) {
+      errors.push(`${file}: no hreflang link to itself, ${language.hreflang}`);
+    }
+    for (const { hreflang } of LANGUAGES) {
+      const { pathname } = new URL(alternates[hreflang] ?? "/", origin);
+      if (!html.includes(`<a href="${pathname}" hreflang="${hreflang}"`)) {
+        errors.push(`${file}: no link to the page in ${hreflang}`);
+      }
+    }
+  } else if (Object.keys(alternates).length > 0) {
+    errors.push(`${file}: hreflang links on a page without an address`);
+  }
   if (meta(html, "og:url") !== canonical) {
     errors.push(`${file}: og:url differs from the canonical link`);
   }
@@ -203,6 +240,32 @@ for (const file of htmlFiles) {
     !existsSync(join(dist, imagePath.slice(base.length)))
   ) {
     errors.push(`${file}: og:image ${image} is not built`);
+  }
+}
+
+// The pages of one set name each other: the search engines leave out a link that isn't returned.
+const codes = [...LANGUAGES.map(({ hreflang }) => hreflang), "x-default"]
+  .sort()
+  .join();
+for (const [address, alternates] of alternatesOf) {
+  if (Object.keys(alternates).sort().join() !== codes) {
+    errors.push(
+      `${address}: hreflang ${Object.keys(alternates)}, not ${codes}`,
+    );
+  }
+  if (alternates["x-default"] !== alternates.en) {
+    errors.push(`${address}: x-default isn't the page in English`);
+  }
+  for (const { folder, hreflang } of LANGUAGES) {
+    const url = alternates[hreflang];
+    if (!url) continue;
+    const other = alternatesOf.get(url);
+    if (JSON.stringify(other) !== JSON.stringify(alternates)) {
+      errors.push(`${address}: ${url} doesn't name the same pages`);
+    }
+    if (languageOf(url.slice(addressOf("").length)).folder !== folder) {
+      errors.push(`${address}: ${url} isn't a page in ${hreflang}`);
+    }
   }
 }
 
