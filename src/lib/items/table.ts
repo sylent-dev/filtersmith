@@ -3,6 +3,8 @@
 // `npm run update:bases` (scripts/update-bases.ts), which downloads the data and writes the
 // table; here, no network and no file: the tests build it from rows they write.
 
+import { keyOf, RUNE_WORDS } from "./bases";
+
 /** The kind of a base: added when it is pasted, or refused because its level or tier matters. */
 export type BaseKind = "accepted" | "levelled";
 
@@ -149,13 +151,16 @@ const LEVELLED_PATTERN =
  * 6d-2): 2,669 bases, 21 names added from NeverSink. Past these, the update stops: a file of Exiled
  * Exchange 2 cut short gives fewer bases and more names to add from NeverSink. The French names
  * written as the English one were 84 in the game 1.0.0.5.3, which left them in English, and
- * 11 in 1.0.1.2.2: more is a French file that isn't translated. One base wasn't in the export of
+ * 11 in 1.0.1.2.2: more is a French file that isn't translated, or one of before that patch. The
+ * two sources named 85 bases otherwise, just after a patch that translated 70: far more is a file
+ * of another language, or whose names slipped from one base to the next. One base wasn't in the export of
  * 1.0.1.2.2, renamed by the patch: more is an export cut short, or older than the items.
  */
 export const MINIMUM_BASES = 2000;
 export const MAXIMUM_ADDED_FROM_NEVERSINK = 50;
-export const MAXIMUM_FRENCH_AS_ENGLISH = 200;
+export const MAXIMUM_FRENCH_AS_ENGLISH = 30;
 export const MAXIMUM_NOT_IN_GAME = 50;
+export const MAXIMUM_FRENCH_CHANGED = 300;
 
 const RIGHTS =
   "The names of the items are those of Path of Exile 2, which belong to Grinding Gear Games. Filtersmith is not affiliated with Grinding Gear Games.";
@@ -167,16 +172,31 @@ export interface BaseTableReport {
   readonly englishOnly: number;
   /** The skill gems kept: those NeverSink names, which drop. */
   readonly gems: number;
+  /** The bases of the game added from its export (`readNewBases`). */
+  readonly addedFromGame: readonly string[];
   /** NeverSink's names that Exiled Exchange 2 doesn't have, added to the table, and their kind. */
   readonly addedFromNeverSink: readonly { name: string; kind: BaseKind }[];
   /** The bases the game's export doesn't have: their French name, if any, is Exiled Exchange 2's. */
   readonly notInGame: readonly string[];
+  /** The bases Exiled Exchange 2 names otherwise in French: what a patch changed, most often. */
+  readonly frenchChanged: readonly {
+    english: string;
+    from: string[];
+    to: string[];
+  }[];
+  /**
+   * The French names of the table the game also gives to a base the table doesn't have: a French
+   * copy of that one is read as the base of the table (`others` in lower case).
+   */
+  readonly sharedWithUnknown: readonly { french: string; others: string[] }[];
   /** The French names written as the English one: a few swords (`Claymore`). */
   readonly frenchAsEnglish: number;
   /** Exiled Exchange 2's names written as NeverSink writes them: `Fist Of Kalguur` → `of`. */
   readonly spelledAsNeverSink: readonly { from: string; to: string }[];
   /** The French names of several English bases: the copied text can't tell them apart. */
   readonly ambiguousFrench: readonly { french: string; english: string[] }[];
+  /** The bases of several French names: the game holds them under several ids. */
+  readonly severalFrench: readonly { english: string; french: string[] }[];
   /** The bases of uniques the table doesn't hold. */
   readonly uniqueBasesMissing: readonly string[];
 }
@@ -191,6 +211,8 @@ export interface BaseTableInput {
   readonly license: string;
   /** The French names of the game (`readGameNames`), which win over those of Exiled Exchange 2. */
   readonly gameNames: GameNames;
+  /** The bases of the game to add when Exiled Exchange 2 doesn't have them (`readNewBases`). */
+  readonly newBases: readonly string[];
   /** Where they come from, with the licence of the RePoE fork. */
   readonly gameSource: BaseTableData["french"];
   /** The exact base types of NeverSink's 7 files that the game reads (`listNamesRead` of
@@ -268,6 +290,52 @@ export function readGameNames(english: unknown, french: unknown): GameNames {
   return names;
 }
 
+/**
+ * Two more bases the patch 1.0.1 brought, read by hand in the export: nothing there tells what
+ * the game has from what it doesn't.
+ */
+const NEW_CURRENCIES: readonly string[] = [
+  "Depleted Coalesced Essence",
+  "Perfect Coalesced Essence",
+];
+
+/**
+ * The bases to take from the export of the game, on the day of a patch, before Exiled Exchange 2
+ * has them (decided by the owner on 2026-12-27): the runeforged and runemastered gear, which most
+ * of the bases of a patch are, and `NEW_CURRENCIES`. Not the rest: the export holds hundreds of
+ * items the game doesn't have, those of the first Path of Exile most of them, all marked released
+ * (`Orb of Alteration`). In English, since it is the name the filter reads.
+ */
+export function readNewBases(english: unknown): string[] {
+  const names = new Set<string>();
+  for (const base of Object.values(english as Record<string, unknown>)) {
+    const { name, item_class } = (base ?? {}) as Record<string, unknown>;
+    if (typeof name !== "string" || typeof item_class !== "string") continue;
+    const isRune = RUNE_WORDS.some((word) => name.startsWith(word));
+    if (
+      // `Runeforged Blades` is a skill gem: those that drop are the ones NeverSink names.
+      (isRune && !item_class.endsWith("Skill Gem")) ||
+      NEW_CURRENCIES.includes(name.trim())
+    )
+      names.add(name.trim());
+  }
+  return [...names].sort(compare);
+}
+
+/**
+ * Whether a version of the game (`1.0.1.2.2`) is older than another, number by number: the French
+ * names of the table never go back to those of a former export.
+ */
+export function isOlderVersion(version: string, than: string): boolean {
+  const numbers = (text: string) => text.split(".").map(Number);
+  const [one, other] = [numbers(version), numbers(than)];
+  for (let at = 0; at < Math.max(one.length, other.length); at += 1) {
+    const difference = (one[at] ?? 0) - (other[at] ?? 0);
+    if (difference !== 0) return difference < 0;
+  }
+  return false;
+}
+
 /** Code-point order: the same whatever the locale of the machine that runs the update. */
 function compare(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -278,7 +346,7 @@ function compare(a: string, b: string): number {
  * what the table reads: a licence that is no longer the MIT licence, a line that isn't JSON, the
  * two languages not line for line the same items, an item without its names, a category the
  * table doesn't know, too few bases, too many names to add from NeverSink, too many French names
- * left in English, too many bases the export of the game doesn't have.
+ * left in English, too many bases the export of the game doesn't have or names otherwise.
  */
 export function buildBaseTable(input: BaseTableInput): {
   table: BaseTableData;
@@ -399,6 +467,20 @@ export function buildBaseTable(input: BaseTableInput): {
   for (const { name, kind } of added)
     entries.set(name, { french: new Set(), kind, magic: true });
 
+  // The export is read on the day of a patch, the items of Exiled Exchange 2 some days later.
+  const knownOrAdded = new Set(
+    [...entries.keys()].map((name) => name.toLowerCase()),
+  );
+  const addedFromGame = input.newBases.filter(
+    (name) => !knownOrAdded.has(name.toLowerCase()),
+  );
+  for (const name of addedFromGame)
+    entries.set(name, {
+      french: new Set(),
+      kind: "accepted",
+      magic: !NEW_CURRENCIES.includes(name),
+    });
+
   if (entries.size < MINIMUM_BASES)
     throw new Error(
       `The table holds ${entries.size} bases, fewer than ${MINIMUM_BASES}: a file of Exiled Exchange 2 is cut short.`,
@@ -406,16 +488,44 @@ export function buildBaseTable(input: BaseTableInput): {
 
   // The French name is the game's, whatever Exiled Exchange 2 says: a name of before a patch is
   // refused at best, and may be another base's since (`Piège à mâchoires`, `Clamping Trap` before
-  // the patch 1.0.1, `Jaw Trap` after it). A base the export doesn't have keeps its own.
+  // the patch 1.0.1, `Jaw Trap` after it). A base the export doesn't have keeps its own, but one
+  // the game gives to another base.
+  const basesOfFrench = new Map<string, string[]>();
+  for (const [name, names] of input.gameNames)
+    for (const frenchName of names) {
+      const key = keyOf(frenchName);
+      basesOfFrench.set(key, [...(basesOfFrench.get(key) ?? []), name]);
+    }
   const notInGame: string[] = [];
+  const frenchChanged: { english: string; from: string[]; to: string[] }[] = [];
   for (const [name, entry] of entries) {
     const names = input.gameNames.get(name.toLowerCase());
-    if (names) entry.french = new Set(names);
-    else notInGame.push(name);
+    if (!names) {
+      notInGame.push(name);
+      entry.french = new Set(
+        [...entry.french].filter((one) => !basesOfFrench.has(keyOf(one))),
+      );
+      continue;
+    }
+    // A name added from NeverSink has none in the items: nothing to compare.
+    const [from, to] = [
+      [...entry.french].sort(compare),
+      [...names].sort(compare),
+    ];
+    if (
+      from.length > 0 &&
+      from.map(keyOf).join("|") !== to.map(keyOf).join("|")
+    )
+      frenchChanged.push({ english: name, from, to });
+    entry.french = new Set(names);
   }
   if (notInGame.length > MAXIMUM_NOT_IN_GAME)
     throw new Error(
       `${notInGame.length} bases aren't in the RePoE fork, more than ${MAXIMUM_NOT_IN_GAME}: its export is cut short, or older than the items of Exiled Exchange 2.`,
+    );
+  if (frenchChanged.length > MAXIMUM_FRENCH_CHANGED)
+    throw new Error(
+      `${frenchChanged.length} bases have another French name in the RePoE fork than in Exiled Exchange 2, more than ${MAXIMUM_FRENCH_CHANGED}: one of the two isn't in French, or its names are those of other bases.`,
     );
 
   const rows: BaseRow[] = [];
@@ -446,6 +556,10 @@ export function buildBaseTable(input: BaseTableInput): {
     ]);
   }
 
+  const inTable = new Set(
+    [...entries.keys()].map((name) => name.toLowerCase()),
+  );
+
   const magicBases = {
     en: [] as { english: string; name: string }[],
     fr: [] as { english: string; name: string }[],
@@ -472,7 +586,27 @@ export function buildBaseTable(input: BaseTableInput): {
       englishOnly: rows.filter(([, french]) => french === null).length,
       gems,
       addedFromNeverSink: added,
+      addedFromGame,
       notInGame: notInGame.sort(compare),
+      frenchChanged: frenchChanged.sort((a, b) =>
+        compare(a.english, b.english),
+      ),
+      sharedWithUnknown: [...englishOfFrench.keys()]
+        .map((frenchName) => ({
+          french: frenchName,
+          others: (basesOfFrench.get(keyOf(frenchName)) ?? []).filter(
+            (name) => !inTable.has(name),
+          ),
+        }))
+        .filter(({ others }) => others.length > 0)
+        .sort((a, b) => compare(a.french, b.french)),
+      severalFrench: [...entries]
+        .filter(([, { french: names }]) => names.size > 1)
+        .map(([name, { french: names }]) => ({
+          english: name,
+          french: [...names].sort(compare),
+        }))
+        .sort((a, b) => compare(a.english, b.english)),
       frenchAsEnglish,
       spelledAsNeverSink: [...spelled]
         .map(([from, to]) => ({ from, to }))

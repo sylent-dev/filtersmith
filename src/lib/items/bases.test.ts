@@ -70,7 +70,7 @@ describe("the table of the bases", () => {
     const bytes = readFileSync(
       new URL("./exiled-exchange-2/bases.json", import.meta.url),
     );
-    // 152 KB, 30.5 KB compressed at commit 66029a3: a language more would add about 10 KB.
+    // 156 KB, 31.5 KB compressed at commits 66029a3 and a81cb43: a language more would add about 10 KB.
     expect(bytes.length).toBeLessThan(200_000);
     expect(gzipSync(bytes, { level: 9 }).length).toBeLessThan(35_000);
   });
@@ -87,6 +87,35 @@ describe("the table of the bases", () => {
       const clashes = [...spellings.values()].filter((set) => set.size > 1);
       expect(clashes).toEqual([]);
     }
+  });
+
+  it("has the French names of several bases, and the bases of several, read at its last update", () => {
+    // One more after a patch makes two bases stand out for one item pasted: read why it is there
+    // (`npm run update:bases` prints both lists) before it is written here.
+    const several = (key: 0 | 1, value: 0 | 1) => {
+      const values = new Map<string, Set<string>>();
+      for (const row of TABLE_DATA.bases) {
+        const [one, other] = [row[key], row[value]];
+        if (one === null || other === null) continue;
+        values.set(one, (values.get(one) ?? new Set()).add(other));
+      }
+      return [...values].filter(([, set]) => set.size > 1).map(([one]) => one);
+    };
+    expect(several(1, 0).sort()).toEqual([
+      "Arbalète tendue",
+      "Arc de protecteur",
+      "Brassards raffinés",
+      "Brassards raffinés runeforgés",
+      "Fendoir allongé",
+      "Grèves en acier récifal",
+      "Habits en mailles",
+      "Masse évasée",
+      "Épée longue ornée",
+    ]);
+    expect(several(0, 1)).toEqual([
+      "Runeforged Fur Plate",
+      "Runeforged Gladiatorial Helm",
+    ]);
   });
 
   it("is sorted and holds each line once", () => {
@@ -137,6 +166,18 @@ describe("basesNamed", () => {
     expect(englishOf("fr", "Épée longue ornée")).toEqual([
       "Flourished Longsword",
       "Ornate Longsword",
+    ]);
+    // Brought by the patch, before Exiled Exchange 2 has them.
+    expect(englishOf("fr", "Épée courte runeforgée")).toEqual([
+      "Runeforged Shortsword",
+    ]);
+    expect(englishOf("en", "Runemastered Reckoner Jacket")).toEqual([
+      "Runemastered Reckoner Jacket",
+    ]);
+    // The game names it as the plain one, which stood out alone.
+    expect(englishOf("fr", "Grèves en acier récifal")).toEqual([
+      "Reefsteel Greaves",
+      "Runemastered Reefsteel Greaves",
     ]);
     // A name of before the patch, which the game no longer writes.
     expect(englishOf("fr", "Dark Blade")).toEqual([]);
@@ -448,11 +489,13 @@ describe("plainBase", () => {
       .flatMap((entry) => entry.bases)
       .filter((base) => /^Rune(forged|mastered) /.test(base.english));
     const without = rune.filter((base) => !plainBase(table, base.english));
-    expect(rune.length).toBe(732);
+    expect(rune.length).toBe(769);
     expect(without.map((base) => base.english).sort()).toEqual([
       // A skill gem, which NeverSink names.
       "Runeforged Blades",
       "Runeforged Elegant Focus",
+      // Its plain base comes from an ascendancy: neither source of the bases has it.
+      "Runeforged Fists of Stone",
       "Runeforged Magus Focus",
       "Runemastered Torment Jacket",
       "Runemastered Verisium Cuffs",
