@@ -64,7 +64,7 @@ Decided by the owner on 2026-12-23:
 - **The note for the phones doesn’t send the download to the computer**: « The filter is installed on a computer: open this page there, on Windows, Linux or Mac. », since the download works on a phone too (owner, 2026-12-23, step 9b).
 - **The questions carry no number.** The steps of the install guide keep theirs, since their order matters.
 - **The header holds EN and FR**, on the right; the language shown is written in beige and in a heavier weight, without a background. Each one leads to the same page in its language, and has the room of a finger (44 px).
-- « Endgame » rather than « Maps (atlas) »; « ACTS » in capitals on the tiles of the campaign.
+- « ACTS » in capitals on the tiles of the campaign.
 - **Manrope** for every text of the site. The labels of the drops alone keep a face close to the one of the game.
 - **A link is never underlined**: it is told by its beige and its weight.
 - **Real images of the game**: the acts, the classes (the portraits of Pathweaver), an example of each weapon, the waystones, and a different ground of the game behind each of the three themes.
@@ -236,6 +236,7 @@ Decided with the owner on 2026-12-18:
 
 <!-- The options compared and not kept, with the reason, so that they are not proposed again. -->
 
+- **The choice « Campaign » or « Endgame » before the stages** (2026-12-27), « Endgame » having been preferred to « Maps (atlas) »: the six stages now stand at once.
 - **Two other layouts of the stages with their loot levels** (2026-12-27): large tiles, the campaign then the endgame (they push the classes far down); a ladder, one line per filter with its level on a thread (clear when the slider moves, more technical for a beginner). With them, the slider that stands on the level of the stage chosen, and jumps with it.
 - **The question « Progression » taken off, its stage chosen in the preview** (2026-12-27): recommended by Claude Code, since it changes nothing in the pack; the owner preferred to bring the loot level beside it, which explains both.
 - **The honeycomb turned by 15°, and eight other textures of the background** (2026-12-27): squares, graph paper, triangles, diamonds, stars, octagons, chain mail and scales, or none, compared with sliders for their angle, their size and their line. Squares are the grid of Exile Market.

@@ -6,12 +6,17 @@
 //
 // Two words, one a layer: a « severity » names a file of NeverSink (`Severity`, `baseFileOf`,
 // `PackFile.severity`); a « loot level » is what the player sets with the slider, the severity
-// of the file of a stage (`suggestedLootLevel`, `lootLevelOf`, `Profile.lootShift`).
-import { notchesBetween, shiftSeverity, type Severity } from "../severity";
+// of the file of a stage (`lootLevelOf`, `Profile.lootShift`).
+import { shiftSeverity, type Severity } from "../severity";
 
-/** The first choice of question 1. */
-export const PLACES = ["campaign", "maps"] as const;
-export type Place = (typeof PLACES)[number];
+/** Where a stage is played: the campaign has areas and flasks of its own, the maps waystones. */
+export type Place = "campaign" | "maps";
+
+/**
+ * The notches the slider of question 8 has on each side of its middle, the suggestion (specs.md,
+ * The pack of filters): the first acts go up to Strict, the last maps down to Semi-Strict.
+ */
+export const MAX_SHIFT = 3;
 
 /**
  * The stages in the order the player goes through them, each with the loot level suggested for
@@ -52,19 +57,9 @@ function stageOf(id: StageId): Stage {
   return stage;
 }
 
-/** The stages of a place, in their order: the second choice of question 1. */
-export function stagesOf(place: Place): readonly StageId[] {
-  return STAGES.filter((stage) => stage.place === place).map(({ id }) => id);
-}
-
-/** Where a stage is: the first choice of question 1 that goes with it. */
+/** Where a stage is played. */
 export function placeOf(id: StageId): Place {
   return stageOf(id).place;
-}
-
-/** The loot level suggested for a stage. */
-export function suggestedLootLevel(id: StageId): Severity {
-  return stageOf(id).suggested;
 }
 
 /**
@@ -73,38 +68,6 @@ export function suggestedLootLevel(id: StageId): Severity {
  */
 export function lootLevelOf(id: StageId, shift: number): Severity {
   return shiftSeverity(stageOf(id).suggested, shift);
-}
-
-/**
- * The shift a player asks for when they set the slider to `level` at a stage. From a level an
- * end of the scale held (`sliderOf`), it is the shift of the level they now see: what the end
- * held back is forgotten.
- */
-export function shiftTo(id: StageId, level: Severity): number {
-  return notchesBetween(stageOf(id).suggested, level);
-}
-
-/** What the slider of question 8 shows at a stage (specs.md, Home page, its states). */
-export interface Slider {
-  /** The loot level the slider stands on: the one of the file of the stage. */
-  readonly level: Severity;
-  /**
-   * Whether the card says « changed by you », with the link back to the suggestion: for any
-   * shift, even one an end of the scale holds at the suggestion of the stage, since the other
-   * files of the pack are moved.
-   */
-  readonly changed: boolean;
-  /** Whether an end of the scale holds the level: the shift asks for more than it can show. */
-  readonly stopped: boolean;
-}
-
-export function sliderOf(id: StageId, shift: number): Slider {
-  const level = lootLevelOf(id, shift);
-  return {
-    level,
-    changed: shift !== 0,
-    stopped: shiftTo(id, level) !== shift,
-  };
 }
 
 /**

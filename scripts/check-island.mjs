@@ -81,15 +81,14 @@ const MOST_TABS = 100;
 const SLIDER = "loot-level";
 /** The questions, in the order of the page, by the name of their fields. */
 const QUESTIONS = [
-  "place",
   "stage",
+  SLIDER,
   "classes",
   "weapons",
   "defences",
   "economy",
   "craft",
   "scrolls",
-  SLIDER,
   "theme",
   "item",
 ];
@@ -212,9 +211,17 @@ class Tool {
       .evaluateAll((fields) => fields.map(({ value }) => value));
   }
 
-  /** The loot level the slider stands on, as a screen reader says it. */
+  /** The notch of the slider and the loot level it gives the stage, as a screen reader says them. */
   level() {
     return this.slider.getAttribute("aria-valuetext");
+  }
+
+  /** The loot level of each of the six filters, said under its stage. */
+  levels() {
+    return this.page
+      .locator("label", { has: this.page.locator('input[name="stage"]') })
+      .locator("small")
+      .allInnerTexts();
   }
 
   /** The drops of the preview, as they are read: `Gemini Bow rare hidden`. */
@@ -392,7 +399,6 @@ describe("the answers", () => {
       for (const question of asked)
         answers[question] = await tool.chosen(question);
       assert.deepEqual(answers, {
-        place: ["campaign"],
         stage: ["acts-1-to-3"],
         classes: [],
         weapons: [],
@@ -402,7 +408,7 @@ describe("the answers", () => {
         scrolls: ["discreet"],
         theme: ["dark-fantasy"],
       });
-      assert.equal(await tool.level(), "Soft");
+      assert.equal(await tool.level(), "Suggested, Soft");
       assert.equal(await tool.kept(), null);
       assert.equal(await tool.scriptNeeded.isVisible(), false);
     }));
@@ -436,7 +442,7 @@ describe("the answers", () => {
   it("come back at the next visit, until they are reset", () =>
     withTool(COMPUTER, async (tool) => {
       const welcome = tool.page.getByText("Welcome back");
-      await tool.pick("place", "maps");
+      await tool.pick("stage", "maps-tier-1-to-5");
       await tool.pick("weapons", "bow");
       await tool.pick("theme", "grimoire");
       await tool.reload();
@@ -544,24 +550,86 @@ describe("the note of the phones", () => {
 });
 
 describe("the slider of the loot level", () => {
-  it("follows the keyboard, keeps its shift from a stage to another, and comes back", () =>
+  const SUGGESTED = [
+    "Soft",
+    "Regular",
+    "Semi-Strict",
+    "Strict",
+    "Very Strict",
+    "Uber Strict",
+  ];
+
+  it("moves the six filters together, whatever the stage, and comes back", () =>
     withTool(COMPUTER, async (tool) => {
-      await tool.slider.press("ArrowRight");
-      await tool.slider.press("ArrowRight");
-      assert.equal(await tool.level(), "Semi-Strict");
-      assert.match(await tool.levelCard.innerText(), /changed by you/);
+      assert.deepEqual(await tool.levels(), SUGGESTED);
+      const card = () => tool.levelCard.innerText();
+      assert.match(await card(), /^Soft · ACTS 1–3\s+Hides [^\n]+$/);
 
-      // Two notches over Uber Strict: held at the end of the scale.
-      await tool.pick("place", "maps");
+      await tool.slider.press("ArrowRight");
+      await tool.slider.press("ArrowRight");
+      assert.equal(await tool.level(), "Less loot 2, Semi-Strict");
+      // The last one is held at the end of the scale.
+      const stricter = [
+        ...SUGGESTED.slice(2),
+        "Uber Plus Strict",
+        "Uber Plus Strict",
+      ];
+      assert.deepEqual(await tool.levels(), stricter);
+      // For whom the level is, once it isn't the one of the stage.
+      assert.match(await card(), /For your first maps/);
+
+      // Another stage: the slider stays, the card follows.
       await tool.pick("stage", "maps-tier-15-up");
-      assert.equal(await tool.level(), "Uber Plus Strict");
+      assert.equal(await tool.level(), "Less loot 2, Uber Plus Strict");
+      assert.match(await card(), /^Uber Plus Strict · Tier 15\+/);
       assert.equal((await tool.kept()).lootShift, 2);
+      assert.deepEqual(await tool.levels(), stricter);
 
-      await tool.page.getByRole("button", { name: /^Back to the/ }).click();
-      assert.equal(await tool.level(), "Uber Strict");
-      assert.match(await tool.levelCard.innerText(), /suggested for Tier 15\+/);
+      const back = tool.page.getByRole("button", { name: /^Back to the/ });
+      await back.click();
+      assert.equal(await tool.level(), "Suggested, Uber Strict");
+      assert.deepEqual(await tool.levels(), SUGGESTED);
+      assert.equal(await back.count(), 0);
       const isFocused = (field) => field === document.activeElement;
       assert.equal(await tool.slider.evaluate(isFocused), true);
+    }));
+
+  it("offers the way back where an end of the scale holds the level", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.slider.press("Home");
+      assert.equal(await tool.level(), "More loot 3, Soft");
+      assert.deepEqual(await tool.levels(), [
+        "Soft",
+        "Soft",
+        "Soft",
+        "Soft",
+        "Regular",
+        "Semi-Strict",
+      ]);
+      await tool.page.getByRole("button", { name: /^Back to the/ }).click();
+      assert.deepEqual(await tool.levels(), SUGGESTED);
+    }));
+
+  // On both sides of the widths where the row of the six takes over from the two rows of three.
+  for (const [lang, width] of inEach([320, 640, 1000]))
+    it(`gives the longest level its place under a stage, ${width} px wide (${lang})`, () =>
+      withTool({ lang, viewport: { width, height: 800 } }, async (tool) => {
+        await tool.slider.press("End");
+        const { name } = tool.texts.lootLevel.levels["uber-plus-strict"];
+        assert.equal((await tool.levels()).at(-1), name);
+        assert.deepEqual(await tool.page.evaluate(levelsOutOfPlace, 1), []);
+      }));
+
+  // The spacing a reader may set, which no text may be cut by (WCAG 1.4.12).
+  it("wraps the longest level rather than cut it when the text is spaced", () =>
+    withTool({ viewport: { width: 320, height: 800 } }, async (tool) => {
+      await tool.page.addStyleTag({
+        content:
+          "* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; line-height: 1.5 !important; }",
+      });
+      await tool.slider.press("End");
+      assert.equal((await tool.levels()).at(-1), "Uber Plus Strict");
+      assert.deepEqual(await tool.page.evaluate(levelsOutOfPlace, 2), []);
     }));
 
   it("follows the mouse", () =>
@@ -571,9 +639,10 @@ describe("the slider of the loot level", () => {
       const { mouse } = tool.page;
       await mouse.move(x + 2, y + height / 2);
       await mouse.down();
-      await mouse.move(x + width / 2, y + height / 2, { steps: 5 });
+      assert.equal(await tool.level(), "More loot 3, Soft");
+      await mouse.move(x + width - 2, y + height / 2, { steps: 5 });
       await mouse.up();
-      assert.equal(await tool.level(), "Strict");
+      assert.equal(await tool.level(), "Less loot 3, Strict");
     }));
 
   it("stays where it was when a finger scrolls the page from it", () =>
@@ -596,7 +665,7 @@ describe("the slider of the loot level", () => {
       await send("touchEnd", []);
 
       await tool.page.waitForFunction((y) => window.scrollY > y, from);
-      assert.equal(await tool.level(), "Regular");
+      assert.equal(await tool.level(), "Less loot 1, Regular");
       assert.equal((await tool.kept()).lootShift, 1);
     }));
 });
@@ -605,7 +674,7 @@ describe("the preview", () => {
   it("follows every answer at once", () =>
     withTool(COMPUTER, async (tool) => {
       const title = tool.preview.getByRole("heading");
-      assert.match(await title.innerText(), /Dark fantasy · Soft/);
+      assert.match(await title.innerText(), /ACTS 1–3 · Soft$/);
       assert.ok((await tool.drops()).includes("Mail Breaker normal"));
       assert.equal((await tool.drops()).join().includes("hidden"), false);
 
@@ -616,9 +685,8 @@ describe("the preview", () => {
       assert.ok(drops.includes("Slipstrike Vest rare"));
       assert.ok(drops.includes("Mail Breaker normal hidden"));
 
-      await tool.pick("place", "maps");
       await tool.pick("stage", "maps-tier-15-up");
-      assert.match(await title.innerText(), /Dark fantasy · Uber Strict/);
+      assert.match(await title.innerText(), /Tier 15\+ · Uber Strict$/);
       drops = await tool.drops();
       assert.ok(drops.includes(`${BEST_WEAPON.bow} rare hidden`));
       assert.ok(drops.includes("Regal Shard hidden"));
@@ -648,11 +716,10 @@ describe("the preview", () => {
           .evaluate((label) => window.getComputedStyle(label).color);
       const before = await colour();
       await tool.pick("theme", "grimoire");
-      assert.match(await title.innerText(), /Grimoire/);
       assert.notEqual(await colour(), before);
 
       await tool.resetButton.click();
-      assert.match(await title.innerText(), /Dark fantasy · Soft/);
+      assert.match(await title.innerText(), /ACTS 1–3 · Soft$/);
     }));
 
   for (const [lang, width] of inEach([320, 1000]))
@@ -1221,7 +1288,7 @@ describe("the download", () => {
     withTool(COMPUTER, async (tool) => {
       const under = tool.page.locator("main aside");
       const offer = `${ARCHIVE} · 6 filters`;
-      assert.equal(await tool.download.innerText(), "Download your filters");
+      assert.equal(await tool.download.innerText(), "Download the filters");
       assert.equal(await under.getByText(offer).isVisible(), true);
       assert.ok((await under.innerText()).endsWith(NAMES[0]));
       assert.equal(await tool.result.innerText(), "");
@@ -1237,8 +1304,8 @@ describe("the download", () => {
       const isFocused = (button) => button === document.activeElement;
       assert.equal(await tool.download.evaluate(isFocused), true);
 
-      await tool.pick("place", "maps");
-      assert.equal(await tool.download.innerText(), "Download your filters");
+      await tool.pick("stage", "maps-tier-1-to-5");
+      assert.equal(await tool.download.innerText(), "Download the filters");
       assert.equal(await tool.result.innerText(), "");
       assert.ok((await under.innerText()).endsWith(NAMES[2]));
 
@@ -1247,17 +1314,17 @@ describe("the download", () => {
       await tool.save();
       await tool.pick("weapons", "bow");
       await tool.resetButton.click();
-      assert.equal(await tool.download.innerText(), "Download your filters");
+      assert.equal(await tool.download.innerText(), "Download the filters");
       assert.equal(await tool.result.innerText(), "");
     }));
 
   it("gives the filter of the stage alone, the button still giving the pack", () =>
     withTool(COMPUTER, async (tool) => {
-      await tool.pick("place", "maps");
+      await tool.pick("stage", "maps-tier-1-to-5");
       assert.equal((await tool.save(tool.one)).name, NAMES[2]);
       await tool.result.getByText(`✓ Downloaded · ${NAMES[2]}`).waitFor();
       await tool.result.getByText("Now install it: 3 steps").waitFor();
-      assert.equal(await tool.download.innerText(), "Download your filters");
+      assert.equal(await tool.download.innerText(), "Download the filters");
       assert.equal((await tool.save()).name, ARCHIVE);
       assert.equal(await tool.download.innerText(), "Download again");
     }));
@@ -1277,7 +1344,7 @@ describe("the download", () => {
           top: link.getBoundingClientRect().top - around,
         };
       });
-      assert.equal(name, `Only the filter for where I play now ${NAMES[0]}`);
+      assert.equal(name, `Only the filter of this stage ${NAMES[0]}`);
       const { y, height } = await next.boundingBox();
       assert.ok(y + height <= top, `${y + height} against ${top}`);
     }));
@@ -1297,13 +1364,13 @@ describe("the download", () => {
         const saved = [];
         tool.page.on("download", (download) => saved.push(download));
         await tool[button].click();
-        assert.equal(await tool.download.innerText(), "Building your filters…");
+        assert.equal(await tool.download.innerText(), "Building the filters…");
         for (const off of [tool.download, tool.one]) {
           assert.equal(await off.getAttribute("aria-disabled"), "true");
           // A click on what is turned off: Playwright would wait for the button.
           await off.dispatchEvent("click");
         }
-        await tool.pick("place", "maps");
+        await tool.pick("stage", "maps-tier-1-to-5");
         await tool.pick("weapons", "bow");
         release();
         await tool.result.getByText(`✓ Downloaded · ${name}`).waitFor();
@@ -1482,7 +1549,6 @@ describe("the download", () => {
           assert.match(bytes.toString(), /Theme: +Grimoire/i);
 
         // A file the pack hasn't loaded.
-        await tool.pick("place", "maps");
         await tool.pick("stage", "maps-tier-15-up");
         await tool.slider.press("ArrowRight");
         await tool.one.click();
@@ -1504,7 +1570,7 @@ describe("the download", () => {
         await tamper(tool.page, (text) => text.replace("#", "#\\r"));
         await tool.download.click();
         await tool.result.getByText("this is a bug of Filtersmith").waitFor();
-        assert.equal(await tool.download.innerText(), "Download your filters");
+        assert.equal(await tool.download.innerText(), "Download the filters");
         assert.equal(saved, 0);
         await tool.pick("weapons", "bow");
         assert.equal(await tool.result.innerText(), "");
@@ -1714,7 +1780,6 @@ describe("the install guide", () => {
 
   it("names the file of the stage, as it is downloaded", () =>
     withTool(COMPUTER, async (tool) => {
-      await tool.pick("place", "maps");
       await tool.pick("stage", "maps-tier-6-to-10");
       const { name } = await tool.save(tool.one);
       const last = (await tool.steps()).at(-1);
@@ -2380,6 +2445,22 @@ describe("the keyboard", () => {
       }));
 });
 
+// The stages whose level sticks out of its card, or takes more lines than it may. Runs in the page.
+function levelsOutOfPlace(mostLines) {
+  return [...document.querySelectorAll("label:has(small)")]
+    .filter((card) => {
+      const words = document.createRange();
+      words.selectNodeContents(card.querySelector("small"));
+      const { left, right } = card.getBoundingClientRect();
+      const lines = [...words.getClientRects()];
+      return (
+        lines.length > mostLines ||
+        lines.some((line) => line.left < left || line.right > right)
+      );
+    })
+    .map((card) => card.innerText);
+}
+
 /**
  * Runs in the page: what has the focus, how much of what is drawn for it is on the screen, and
  * whether an outline shows it. The field itself is hidden from the eye, its outline with it: the
@@ -2417,7 +2498,7 @@ describe("the titles of the groups", () => {
   const MIDDLE = "Your loot";
   const LOOK = "The look";
   const ITEMS = "Add your items";
-  const LAST = "Install your filters";
+  const LAST = "Install the filters";
   /** The colours of `--color-unlit` and `--color-text`. */
   const UNLIT = [38, 35, 30];
   const WHITE = [255, 255, 255];
@@ -2478,7 +2559,10 @@ describe("the titles of the groups", () => {
       const top = () => title.evaluate((h2) => h2.getBoundingClientRect().top);
       const from = await top();
       // Off the screen, so that nothing scrolls to reach it.
-      await tool.field("place", "maps").evaluate((field) => field.click());
+      await tool.slider.evaluate((field) => {
+        field.value = "6";
+        field.dispatchEvent(new window.Event("input", { bubbles: true }));
+      });
       const moved = await title.evaluate(titleAt, null);
       assert.notEqual(await top(), from);
       assert.notDeepEqual(moved.colours, colours);
@@ -2678,7 +2762,6 @@ describe("the two languages", () => {
   it("name the drops of the preview in French, without loading the table of the names", () =>
     withTool({ lang: "fr", ...COMPUTER }, async (tool) => {
       await tool.pick("weapons", "bow");
-      await tool.pick("place", "maps");
       await tool.pick("stage", "maps-tier-15-up");
       assert.deepEqual(await tool.drops(), [
         "Orbe divin",

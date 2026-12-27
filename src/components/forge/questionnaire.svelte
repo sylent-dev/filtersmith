@@ -20,9 +20,9 @@
     type Weapon,
   } from "../../lib/profile/profile";
   import {
+    lootLevelOf,
     placeOf,
-    PLACES,
-    stagesOf,
+    STAGES,
     type StageId,
   } from "../../lib/profile/stages";
   import { THEME_IDS } from "../../lib/themes/theme";
@@ -54,12 +54,31 @@
     "maps-tier-15-up": "tier-15-up",
   };
 
-  const place = $derived(placeOf(profile.stage));
+  /** The loot level of the filter of each stage, in the words of the page. */
+  const levels = $derived(
+    Object.fromEntries(
+      STAGES.map(({ id }) => [
+        id,
+        texts.lootLevel.levels[lootLevelOf(id, profile.lootShift)].name,
+      ]),
+    ) as Record<StageId, string>,
+  );
   const isSsf = $derived(profile.economy === "ssf");
 </script>
 
 {#snippet stageImage(stage: StageId)}
-  <GameImage name={STAGE_IMAGES[stage]} />
+  {#if placeOf(stage) === "maps"}
+    <span class="waystone"><GameImage name={STAGE_IMAGES[stage]} /></span>
+  {:else}
+    <GameImage name={STAGE_IMAGES[stage]} />
+  {/if}
+{/snippet}
+
+<!-- One sentence a line. -->
+{#snippet stageHint()}
+  {#each texts.stage.hint as sentence, index (index)}
+    {#if index > 0}<br />{/if}{sentence}
+  {/each}
 {/snippet}
 
 {#snippet weapons(label: string, answers: readonly Weapon[])}
@@ -85,44 +104,29 @@
 <section>
   <GroupHeading title={texts.groups.character} />
 
-  <Question id="stage" title={texts.stage.title}>
-    <Choices
+  <!-- Question 8 stands with question 1: its slider moves the levels said under the stages. -->
+  <Question id="stage" title={texts.stage.title} hint={stageHint}>
+    <Tiles
+      kind="stages"
       type="radio"
-      name="place"
-      answers={PLACES}
-      labels={texts.stage.places}
-      chosen={[place]}
-      onchoose={(chosen) => onanswer({ stage: stagesOf(chosen)[0] })}
+      name="stage"
+      answers={STAGES.map(({ id }) => id)}
+      labels={texts.stage.answers}
+      details={levels}
+      chosen={[profile.stage]}
+      columns={6}
+      phoneColumns={3}
+      art={stageImage}
+      onchoose={(stage) => onanswer({ stage })}
     />
-    <!-- The campaign as two wide pictures, the maps as four waystones. -->
-    {#if place === "campaign"}
-      <Tiles
-        kind="acts"
-        type="radio"
-        name="stage"
-        answers={stagesOf("campaign")}
-        labels={texts.stage.answers}
-        chosen={[profile.stage]}
-        columns={2}
-        phoneColumns={1}
-        art={stageImage}
-        onchoose={(stage) => onanswer({ stage })}
-      />
-    {:else}
-      <Tiles
-        kind="waystones"
-        type="radio"
-        name="stage"
-        answers={stagesOf("maps")}
-        labels={texts.stage.answers}
-        chosen={[profile.stage]}
-        columns={4}
-        phoneColumns={4}
-        art={stageImage}
-        onchoose={(stage) => onanswer({ stage })}
-      />
-    {/if}
-    <p class="note">{texts.stage.note}</p>
+    <LootLevel
+      texts={texts.lootLevel}
+      stage={profile.stage}
+      stageName={texts.stage.answers[profile.stage]}
+      shift={profile.lootShift}
+      kept={keptInSsf(profile)}
+      onshift={(lootShift) => onanswer({ lootShift })}
+    />
   </Question>
 
   <Question id="classes" title={texts.classes.title} hint={texts.classes.hint}>
@@ -206,21 +210,6 @@
       onchoose={(scrolls) => onanswer({ scrolls })}
     />
   </Question>
-
-  <Question
-    id="loot-level"
-    title={texts.lootLevel.title}
-    hint={texts.lootLevel.hint}
-  >
-    <LootLevel
-      texts={texts.lootLevel}
-      stage={profile.stage}
-      stageName={texts.stage.answers[profile.stage]}
-      shift={profile.lootShift}
-      kept={keptInSsf(profile)}
-      onshift={(lootShift) => onanswer({ lootShift })}
-    />
-  </Question>
 </section>
 
 <section>
@@ -261,12 +250,5 @@
     font-size: var(--size-small);
     font-weight: 600;
     line-height: var(--line-tight);
-  }
-
-  .note {
-    max-width: var(--width-text);
-    margin-top: var(--space-3);
-    color: var(--color-text-weak);
-    font-size: var(--size-label);
   }
 </style>

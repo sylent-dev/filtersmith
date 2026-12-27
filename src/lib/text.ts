@@ -1,5 +1,5 @@
 // The texts of the site are data (src/content/, src/i18n/), without code: a word that depends on
-// an answer is written there as a name in braces, « suggested for {stage} ».
+// an answer is written there as a name in braces, « {name} pasted ».
 
 /** A piece of a text: what is written as it is, or what replaced a name in braces. */
 export interface Piece {

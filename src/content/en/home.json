@@ -1,5 +1,5 @@
 {
-  "$comment": "The texts of the home page. The game stands over the title, whose end is in cream. A name in braces, as {stage}, is replaced by the page (src/lib/text.ts). The answers are named after the ids of src/lib/profile/.",
+  "$comment": "The texts of the home page. The game stands over the title, whose end is in cream. A name in braces, as {count}, is replaced by the page (src/lib/text.ts). The answers are named after the ids of src/lib/profile/.",
   "title": "Filtersmith – Path of Exile 2 loot filter generator",
   "description": "Your personalised Path of Exile 2 loot filter in a minute, built on NeverSink’s: answer a few questions, see your drops, download it for free.",
   "game": "Path of Exile 2",
@@ -17,10 +17,10 @@
     },
     "stage": {
       "title": "Progression",
-      "places": {
-        "campaign": "Campaign",
-        "maps": "Endgame"
-      },
+      "hint": [
+        "You get all six filters, each with its own amount of loot.",
+        "Pick a stage to see its filter in the preview."
+      ],
       "answers": {
         "acts-1-to-3": "ACTS 1–3",
         "acts-4-to-6": "ACTS 4–6",
@@ -28,12 +28,11 @@
         "maps-tier-6-to-10": "Tier 6–10",
         "maps-tier-11-to-14": "Tier 11–14",
         "maps-tier-15-up": "Tier 15+"
-      },
-      "note": "One filter for each of the six stages: you get them all."
+      }
     },
     "classes": {
       "title": "Class",
-      "hint": "Pick one or more: fills in the weapons and the defence.",
+      "hint": "Pick one or more: fills in the weapons and the defensive layer.",
       "answers": {
         "warrior": "Warrior",
         "ranger": "Ranger",
@@ -48,7 +47,7 @@
       }
     },
     "weapons": {
-      "title": "Weapons you use",
+      "title": "Weapons",
       "hint": "Pick one or more: their rares stand out, and the other weapons are hidden from act 2 (rare ones in maps only). Pick none and nothing is hidden.",
       "mainHand": "Main hand",
       "offHand": "Off hand",
@@ -74,7 +73,7 @@
       }
     },
     "defences": {
-      "title": "Defence of your armour",
+      "title": "Defensive layer",
       "hint": "Pick one or more: their rares stand out, and armour of the other families is hidden from act 2 (rare pieces in maps only). Pick none and nothing is hidden.",
       "answers": {
         "armour": "Armour",
@@ -112,14 +111,11 @@
       }
     },
     "lootLevel": {
-      "title": "How much loot to show",
-      "hint": "Suggested from your progression; the preview shows what it hides.",
-      "more": "Show more",
-      "less": "Show less",
-      "suggested": "suggested for {stage}",
-      "changed": "changed by you",
-      "allMove": "Your six filters all move by as many notches.",
-      "back": "Back to the suggestion ({level})",
+      "title": "How much loot to show, in all six filters",
+      "more": "More loot",
+      "suggested": "Suggested",
+      "less": "Less loot",
+      "back": "Back to the suggestion",
       "ssf": {
         "shards": "In SSF, the currency shards stay shown.",
         "shards-and-rares": "In SSF, the currency shards stay shown, and so do your build’s rares in maps."
@@ -207,7 +203,7 @@
       "remove": "Remove"
     },
     "install": {
-      "title": "Install your filters",
+      "title": "Install the filters",
       "system": "Your system",
       "systems": {
         "windows": "Windows",
@@ -266,7 +262,7 @@
       },
       "agent": {
         "title": "Have an AI agent on your computer? Let it do it",
-        "first": "Download your filters first. For Claude Code, Codex and the like.",
+        "first": "Download the filters first. For Claude Code, Codex and the like.",
         "copy": "Copy the prompt",
         "more": "Read it all",
         "less": "Show less",
@@ -305,10 +301,10 @@
       "legend": "Indicative: the exact font and frame come from the game."
     },
     "download": {
-      "start": "Download your filters",
+      "start": "Download the filters",
       "pack": "{archive} · {count} filters",
-      "one": "Only the filter for where I play now",
-      "building": "Building your filters…",
+      "one": "Only the filter of this stage",
+      "building": "Building the filters…",
       "done": "✓ Downloaded",
       "next": {
         "pack": "Now install them: {steps} steps",

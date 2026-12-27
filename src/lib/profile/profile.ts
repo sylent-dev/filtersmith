@@ -5,10 +5,16 @@
 // The suggested answers add no rule that hides an item: what the profile hides is always
 // something the player asked for.
 import { readItems, type PastedItem } from "../items/list";
-import { MAX_SHIFT, notchesBetween } from "../severity";
+import { notchesBetween } from "../severity";
 import { THEME_IDS, type Theme, type ThemeId } from "../themes/theme";
 import { DEFAULT_THEME, THEMES } from "../themes/themes";
-import { DEFAULT_STAGE, lootLevelOf, STAGES, type StageId } from "./stages";
+import {
+  DEFAULT_STAGE,
+  lootLevelOf,
+  MAX_SHIFT,
+  STAGES,
+  type StageId,
+} from "./stages";
 
 /** The 10 classes of question 2: the 8 of the early access, then the 2 that came with the 1.0. */
 export const CLASSES = [
@@ -93,7 +99,7 @@ export interface Profile {
   readonly scrolls: Scrolls;
   /**
    * Question 8: the notches the player moved the slider by, from the suggestion (0) towards
-   * « Show less » when positive; a whole number within `MAX_SHIFT` on each side. It moves every
+   * « Less loot » when positive; a whole number within `MAX_SHIFT` on each side. It moves every
    * file of the pack (stages.ts), and stays when the player changes their stage.
    */
   readonly lootShift: number;
@@ -182,10 +188,7 @@ export function readProfile(value: unknown): Profile {
     craft:
       typeof stored.craft === "boolean" ? stored.craft : DEFAULT_PROFILE.craft,
     scrolls: oneOf(SCROLLS, stored.scrolls) ?? DEFAULT_PROFILE.scrolls,
-    // `+ 0`: JSON reads `-0`, which is no shift at all.
-    lootShift: isShift(stored.lootShift)
-      ? stored.lootShift + 0
-      : DEFAULT_PROFILE.lootShift,
+    lootShift: shiftIn(stored.lootShift) ?? DEFAULT_PROFILE.lootShift,
     theme: oneOf(THEME_IDS, stored.theme) ?? DEFAULT_PROFILE.theme,
     items: readItems(stored.items),
   };
@@ -221,12 +224,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }
 
-function isShift(value: unknown): value is number {
-  return (
-    typeof value === "number" &&
-    Number.isInteger(value) &&
-    Math.abs(value) <= MAX_SHIFT
-  );
+/**
+ * The notches of the slider, when `value` is a whole number. One beyond the slider is brought back
+ * to its end: until version 1.0.0 it went to six notches, and the taste it says stays true.
+ */
+function shiftIn(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isInteger(value)) return undefined;
+  // `+ 0`: JSON reads `-0`, which is no shift at all.
+  return Math.min(Math.max(value, -MAX_SHIFT), MAX_SHIFT) + 0;
 }
 
 /** `value` when it is one of the answers, nothing otherwise. */

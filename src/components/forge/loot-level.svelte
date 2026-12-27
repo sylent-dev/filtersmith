@@ -1,24 +1,22 @@
 <!--
-  How much loot to show: the slider of the loot level and the card that says what the level hides
-  and for whom. The slider is a thread with seven marks and a thin bar, with the hand of the level
-  slider of Pathweaver (docs/branding.md): it lifts when it is taken, leaves its ghost where it
-  was and a short trail behind it, then settles. The real field lies over the drawing, unseen: the
-  keyboard, the finger and the screen readers use that one.
+  How much loot to show, in the six filters: the slider, whose middle is the suggestion, and the
+  card that says what the loot level of the stage chosen hides. The slider is a thread with seven
+  marks and a thin bar, with the hand of the level slider of Pathweaver (docs/branding.md): it
+  lifts when it is taken, leaves its ghost where it was and a short trail behind it, then settles.
+  The real field lies over the drawing, unseen: the keyboard, the finger and the screen readers use
+  that one.
 -->
 <script lang="ts">
   import {
-    shiftTo,
-    sliderOf,
-    suggestedLootLevel,
+    lootLevelOf,
+    MAX_SHIFT,
     type StageId,
   } from "../../lib/profile/stages";
-  import { SEVERITIES } from "../../lib/severity";
-  import { fill } from "../../lib/text";
   import type { ForgeTexts } from "./texts";
 
   interface Props {
     texts: ForgeTexts["lootLevel"];
-    /** Where the player plays, and its name on the page. */
+    /** The stage chosen, and its name on the page. */
     stage: StageId;
     stageName: string;
     /** The notches the player moved the slider by (`Profile.lootShift`). */
@@ -30,12 +28,18 @@
 
   const { texts, stage, stageName, shift, kept, onshift }: Props = $props();
 
-  const LAST = SEVERITIES.length - 1;
+  /** The marks of the thread, from 0: the suggestion is the one in the middle. */
+  const LAST = 2 * MAX_SHIFT;
+  const MARKS = Array.from({ length: LAST + 1 }, (_, mark) => mark);
 
-  const slider = $derived(sliderOf(stage, shift));
-  const suggested = $derived(suggestedLootLevel(stage));
-  const rank = $derived(SEVERITIES.indexOf(slider.level));
-  const card = $derived(texts.levels[slider.level]);
+  const rank = $derived(shift + MAX_SHIFT);
+  const card = $derived(texts.levels[lootLevelOf(stage, shift)]);
+  /** The notch, said as well as the level, which an end of the scale may hold still. */
+  const notch = $derived(
+    shift === 0
+      ? texts.suggested
+      : `${shift < 0 ? texts.more : texts.less} ${Math.abs(shift)}`,
+  );
 
   let field: HTMLInputElement;
   let trail: HTMLElement;
@@ -79,8 +83,7 @@
   }
 
   // A finger that lands on the slider to scroll the page moves it at once; the browser then
-  // cancels the gesture. The shift comes back, rather than the level: an end of the scale may
-  // have been holding it.
+  // cancels the gesture.
   function giveBack() {
     if (hand === "dragged" && shift !== shiftBefore) onshift(shiftBefore);
     drop();
@@ -95,6 +98,7 @@
 
 <svelte:window onpointerup={drop} onpointercancel={giveBack} />
 
+<h4 id="loot-level-title">{texts.title}</h4>
 <div class={["slider", hand]} style:--level={rank} style:--last={LAST}>
   <input
     bind:this={field}
@@ -105,14 +109,14 @@
     step="1"
     value={rank}
     aria-labelledby="loot-level-title"
-    aria-valuetext={card.name}
+    aria-valuetext="{notch}, {card.name}"
     onpointerdown={take}
     oninput={({ currentTarget }) =>
-      onshift(shiftTo(stage, SEVERITIES[currentTarget.valueAsNumber]!))}
+      onshift(currentTarget.valueAsNumber - MAX_SHIFT)}
   />
   <div class="track" aria-hidden="true">
     <span class="thread"></span>
-    {#each SEVERITIES as severity, mark (severity)}
+    {#each MARKS as mark (mark)}
       <span class="mark" style:left={place(mark)}></span>
     {/each}
     {#if hand === "dragged"}
@@ -123,30 +127,36 @@
   </div>
   <div class="ends" aria-hidden="true">
     <span>{texts.more}</span>
+    <span>{texts.suggested}</span>
     <span>{texts.less}</span>
   </div>
 </div>
 
 <div class="card" aria-live="polite">
   <strong>{card.name}</strong>
-  <span class="origin">
-    {slider.changed
-      ? texts.changed
-      : fill(texts.suggested, { stage: stageName })}
-  </span>
-  <p>{card.hides}<br />{card.forWhom}</p>
+  <span class="stage">· {stageName}</span>
+  <!-- The stage says for whom the suggestion is. -->
+  <p>
+    {card.hides}{#if shift !== 0}<br />{card.forWhom}{/if}
+  </p>
   {#if kept}
     <p>{texts.ssf[kept]}</p>
   {/if}
-  {#if slider.changed}
-    <p>{texts.allMove}</p>
+  {#if shift !== 0}
     <button class="link-button" type="button" onclick={backToSuggestion}>
-      {fill(texts.back, { level: texts.levels[suggested].name })}
+      {texts.back}
     </button>
   {/if}
 </div>
 
 <style>
+  h4 {
+    margin: var(--space-6) 0 0;
+    font-size: var(--size-answer);
+    font-weight: 600;
+    line-height: var(--line-tight);
+  }
+
   /* The bar slides to its level, and everything that follows it with it. */
   @property --shown {
     syntax: "<number>";
@@ -158,7 +168,7 @@
     --shown: var(--level);
 
     position: relative;
-    margin-top: var(--space-4);
+    margin-top: var(--space-2);
     transition: --shown 0.28s var(--ease-slide);
   }
 
@@ -280,12 +290,17 @@
     outline-offset: 3px;
   }
 
+  /* « Suggested » under the middle of the thread, however long the two ends are. */
   .ends {
-    display: flex;
-    justify-content: space-between;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
     margin-top: var(--space-1);
     color: var(--color-text-weak);
     font-size: var(--size-small);
+  }
+
+  .ends :last-child {
+    text-align: end;
   }
 
   .card {
@@ -300,7 +315,7 @@
     font-weight: 700;
   }
 
-  .origin {
+  .stage {
     margin-left: var(--space-1);
     color: var(--color-text-weak);
     font-size: var(--size-label);
