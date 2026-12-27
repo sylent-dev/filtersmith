@@ -1,15 +1,20 @@
 ---
-// The legal notice, one column in the look of the one of Exile Market (docs/branding.md,
-// Principles). Its texts are in src/content/legal.json.
+// The legal notice, in the language of its address, one column in the look of the one of Exile
+// Market (docs/branding.md, Principles). Its texts are in src/content/<language>/legal.json.
 import { bugs } from "../../package.json";
-import ExternalLink from "../components/external-link.astro";
-import OutlineButton from "../components/outline-button.astro";
-import page from "../content/legal.json";
-import SiteLayout from "../layouts/site-layout.astro";
+import en from "../content/en/legal.json";
 import neversink from "../lib/base/version.json";
+import { type Lang, langOf, ROUTES } from "../lib/i18n";
 import { fill, linksIn } from "../lib/text";
 import { href } from "../lib/url";
+import ExternalLink from "./external-link.astro";
+import OutlineButton from "./outline-button.astro";
+// Last, as its styles come after the ones of the components.
+import SiteLayout from "../layouts/site-layout.astro";
 
+const texts: Record<Lang, typeof en> = { en };
+const lang = langOf(Astro.currentLocale);
+const page = texts[lang];
 const addresses = { issues: bugs.url, neversink: neversink.repository };
 ---
 
@@ -31,7 +36,7 @@ const addresses = { issues: bugs.url, neversink: neversink.repository };
           ))}
         </section>
       ))}
-      <OutlineButton href={href("/")}>{page.home}</OutlineButton>
+      <OutlineButton href={href(ROUTES.home[lang])}>{page.home}</OutlineButton>
     </div>
   </div>
 </SiteLayout>

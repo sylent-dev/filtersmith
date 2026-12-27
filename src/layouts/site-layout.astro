@@ -8,7 +8,7 @@ import DonationLine from "../components/donation-line.astro";
 import Honeycomb from "../components/honeycomb.astro";
 import SiteFooter from "../components/site-footer.astro";
 import SiteHeader from "../components/site-header.astro";
-import ui from "../i18n/en.json";
+import { langOf, ui } from "../lib/i18n";
 import BaseLayout from "./base-layout.astro";
 
 interface Props {
@@ -18,11 +18,12 @@ interface Props {
 }
 
 const props = Astro.props;
+const { skipLink } = ui(langOf(Astro.currentLocale));
 ---
 
 <BaseLayout {...props}>
   <a class="skip-link visually-hidden" href="#content">
-    {ui.skipLink}
+    {skipLink}
   </a>
   <DonationLine />
   <SiteHeader />

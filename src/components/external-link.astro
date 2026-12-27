@@ -2,7 +2,7 @@
 // A link to another site: it opens in a new tab, so that the page and its answers stay open, and
 // says so to the screen readers only.
 import type { HTMLAttributes } from "astro/types";
-import ui from "../i18n/en.json";
+import { langOf, ui } from "../lib/i18n";
 
 // target and rel are set here, never by the caller.
 interface Props extends Omit<HTMLAttributes<"a">, "target" | "rel"> {
@@ -10,9 +10,10 @@ interface Props extends Omit<HTMLAttributes<"a">, "target" | "rel"> {
 }
 
 const attributes = Astro.props;
+const { newTab } = ui(langOf(Astro.currentLocale));
 ---
 
 <a {...attributes} target="_blank" rel="noopener">
   <slot />
-  <span class="visually-hidden"> ({ui.newTab})</span>
+  <span class="visually-hidden"> ({newTab})</span>
 </a>

@@ -26,6 +26,13 @@ export default defineConfig({
   redirects: Object.fromEntries(
     Object.entries(urls.redirects).map(([from, path]) => [from, to(path)]),
   ),
+  // English at the root, a page in another language under its code (src/lib/i18n.ts, whose LANGUAGES
+  // are the same): Astro tells each page its language, read in its address.
+  i18n: {
+    locales: ["en"],
+    defaultLocale: "en",
+    routing: { prefixDefaultLocale: false },
+  },
   integrations: [
     // Astro also builds src/pages/3xx.astro as a page of its own, /3xx.html, without a redirect
     // to fill it: it is removed, if Astro wrote it.

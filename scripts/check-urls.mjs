@@ -18,7 +18,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import project from "../package.json" with { type: "json" };
-import redirectPage from "../src/content/redirect.json" with { type: "json" };
+import redirectPage from "../src/content/en/redirect.json" with { type: "json" };
+import en from "../src/i18n/en.json" with { type: "json" };
 import urls from "../src/data/urls.json" with { type: "json" };
 
 // The domain is read in package.json, not in astro.config.mjs, which writes it on its own: the two
@@ -26,8 +27,8 @@ import urls from "../src/data/urls.json" with { type: "json" };
 const [dist = "dist", base = "", origin = new URL(project.homepage).origin] =
   process.argv.slice(2);
 
-/** The language of every page, until the French ones (roadmap.md, step 14). */
-const LANGUAGE = "en-GB";
+/** The language of every page, until the French ones (roadmap.md, step 14b). */
+const LANGUAGE = en.site.lang;
 
 /** The file that GitHub Pages serves for a URL path, as written by Astro. */
 const fileOf = (path) => join(dist, path, "index.html");

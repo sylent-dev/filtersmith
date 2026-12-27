@@ -4,7 +4,7 @@
 import type { LeftOutOfFilters } from "./download";
 import { fill, piecesOf, type Piece } from "./text";
 
-/** The words of these lines, among the texts of the download (src/content/home.json). */
+/** The words of these lines, among the texts of the download (src/content/<language>/home.json). */
 export interface LeftOutTexts {
   /** « Rule left out: {names}, … » and « Items left out: {names} ». */
   readonly leftOutRules: string;

@@ -1,10 +1,11 @@
 ---
 // The not-found page, written as 404.html, which GitHub Pages serves for every path without a
 // page: no canonical link and noindex. A huge 404 stands behind the words, as on Exile Market
-// (docs/branding.md, Principles). Its texts are in src/content/not-found.json.
+// (docs/branding.md, Principles). Its texts are in src/content/en/not-found.json.
 import OutlineButton from "../components/outline-button.astro";
-import page from "../content/not-found.json";
+import page from "../content/en/not-found.json";
 import SiteLayout from "../layouts/site-layout.astro";
+import { ROUTES } from "../lib/i18n";
 import { href } from "../lib/url";
 ---
 
@@ -16,7 +17,7 @@ import { href } from "../lib/url";
     <div class="words">
       <h1>{page.heading}</h1>
       <p class="lead">{page.lead}</p>
-      <OutlineButton href={href("/")}>{page.home}</OutlineButton>
+      <OutlineButton href={href(ROUTES.home.en)}>{page.home}</OutlineButton>
     </div>
   </div>
 </SiteLayout>

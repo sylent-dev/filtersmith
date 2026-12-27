@@ -1,17 +1,22 @@
 ---
-// The home page. Its texts are in src/content/home.json.
+// The home page, in the language of its address. Its texts are in src/content/<language>/home.json.
 import { bugs } from "../../package.json";
-import DiscordMessage from "../components/discord-message.astro";
-import FilterForge from "../components/filter-forge.svelte";
-import ScriptNeeded from "../components/script-needed.astro";
-import page from "../content/home.json";
-import ui from "../i18n/en.json";
+import en from "../content/en/home.json";
+import { type Lang, langOf, ui } from "../lib/i18n";
+import DiscordMessage from "./discord-message.astro";
+import FilterForge from "./filter-forge.svelte";
+import ScriptNeeded from "./script-needed.astro";
+// Last, as its styles come after the ones of the components.
 import SiteLayout from "../layouts/site-layout.astro";
 
+const texts: Record<Lang, typeof en> = { en };
+const lang = langOf(Astro.currentLocale);
+const page = texts[lang];
+const { footer, newTab } = ui(lang);
 const report = {
   href: bugs.url,
-  label: ui.footer.project.report,
-  newTab: ui.newTab,
+  label: footer.project.report,
+  newTab,
 };
 ---
 

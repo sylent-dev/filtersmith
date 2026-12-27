@@ -1,6 +1,6 @@
 // The themes the player chooses from, at question 9 of the questionnaire (specs.md, The
-// themes). Their names and descriptions are texts of the site (src/content/home.json), not of the
-// logic.
+// themes). Their names and descriptions are texts of the site (src/content/<language>/home.json),
+// not of the logic.
 import { darkFantasy } from "./dark-fantasy";
 import { grimoire } from "./grimoire";
 import { inkAndVellum } from "./ink-and-vellum";

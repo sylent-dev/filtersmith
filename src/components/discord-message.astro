@@ -6,10 +6,10 @@
 // (docs/external-services.md, Discord).
 import logo from "../assets/icons/discord.svg?raw";
 import links from "../data/links.json";
-import ui from "../i18n/en.json";
+import { langOf, ui } from "../lib/i18n";
 import ExternalLink from "./external-link.astro";
 
-const { server, join } = ui.discord;
+const { server, join } = ui(langOf(Astro.currentLocale)).discord;
 ---
 
 <ExternalLink class="discord" href={links.discord}>

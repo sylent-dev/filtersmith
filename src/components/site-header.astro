@@ -1,15 +1,18 @@
 ---
 // The header of every page: the logo and the name, which lead to the home page. The two languages
-// come on the right with the French version (roadmap.md, step 14).
+// come on the right with the French version (roadmap.md, step 14b).
 import logo from "../assets/brand/logo.svg?raw";
-import ui from "../i18n/en.json";
+import { langOf, ROUTES, ui } from "../lib/i18n";
 import { currentOf, href } from "../lib/url";
+
+const lang = langOf(Astro.currentLocale);
+const home = ROUTES.home[lang];
 ---
 
 <header class="wrap">
-  <a href={href("/")} aria-current={currentOf("/", Astro.url.pathname)}>
+  <a href={href(home)} aria-current={currentOf(home, Astro.url.pathname)}>
     <Fragment set:html={logo} />
-    {ui.site.name}
+    {ui(lang).site.name}
   </a>
 </header>
 

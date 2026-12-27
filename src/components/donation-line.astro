@@ -2,10 +2,10 @@
 // The donation line, thin, above the header of every page (docs/branding.md, Principles): a plain
 // link, which loads nothing from Ko-fi before the click.
 import links from "../data/links.json";
-import ui from "../i18n/en.json";
+import { langOf, ui } from "../lib/i18n";
 import ExternalLink from "./external-link.astro";
 
-const { label, free, support } = ui.donation;
+const { label, free, support } = ui(langOf(Astro.currentLocale)).donation;
 ---
 
 <aside aria-label={label}>
