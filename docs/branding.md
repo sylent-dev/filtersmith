@@ -31,22 +31,23 @@ The colours the generated `.filter` draws in the game, apart from the colours of
 
 ## Principles
 
-The look of [exile-market.sylent.tools](https://exile-market.sylent.tools), the owner's other tool for the same players, with a **beige accent in place of its red** (owner, 2026-12-23): neutral blacks and white, a thin honeycomb in place of its grid, sharp corners, headings in tight capitals. The page is made alive by the images of the game, not by drawn icons. The mock-up is [docs/mockups/home.html](mockups/home.html); its values are named in the sections below, from [Colors](#colors) to [Accessibility](#accessibility).
+The look of [exile-market.sylent.tools](https://exile-market.sylent.tools), the owner's other tool for the same players, with a **beige accent in place of its red** (owner, 2026-12-23): neutral blacks and white, thin cubes in place of its grid, sharp corners, headings in tight capitals. The page is made alive by the images of the game, not by drawn icons. The mock-up is [docs/mockups/home.html](mockups/home.html); its values are named in the sections below, from [Colors](#colors) to [Accessibility](#accessibility).
 
 Decided by the owner on 2026-12-23:
 
 - **The beige is Cream**, `#ece0c8`.
-- **A background of small hexagons, turned by 15°**, in place of the grid of Exile Market, with its fluid: under a mouse, the beige runs along the edges and fades out in about a second (`docs/mockups/home/js/hexagons.js`); never with reduced motion.
-- **The title**: « Your loot filter in a minute », without a full stop, under « Path of Exile 2 » written in full, in small spaced capitals, as on the first page of Pathweaver; its subtitle « Pick up what matters », without a full stop, 8 px under it (owner, 2026-12-23). « Path of Exile 2 » is in the thinnest Manrope (200).
+- **A background of cubes**, in place of the grid of Exile Market, with its fluid: hexagons of 25 px a side, upright, each with the three lines that make a cube of it, in white at 9 %; under a mouse, the beige runs along the edges and fades out in about a second (`docs/mockups/home/js/cubes.js`); never with reduced motion (owner, 2026-12-27, among ten textures tuned with sliders; a honeycomb turned by 15° until then).
+- **The title**: « Your loot filter in a minute », without a full stop, under « Path of Exile 2 » written in full, in small spaced capitals, as on the first page of Pathweaver; its subtitle « Pick up what matters », without a full stop. **The spaces, tuned by eye by the owner on 2026-12-27**: « Path of Exile 2 » 48 px over the title, the subtitle right under it (0 px), then 32 px before the Discord message, and 40 px under it on every screen: the title and its subtitle are one block. « Path of Exile 2 » is in the thinnest Manrope (200).
 - **The groups are separated by unique weapons of the game**, in place of a line: laid flat behind the title of the group and on its very line, coming from the right, transparent, and dimmer still under the letters, so that the title stays easy to read (9:1 at worst). The four: Saitha's Spear (« Your loot »), Riptide (« The look »), Splinter of Lorrata (« Add your items »), The Ordained (« Install your filters »).
 - **The scroll brings the weapons in, and the tip of each one is a torch for the letters of its title** (owner, 2026-12-23: the variant Scroll, mixed with Torch on the letters only): the title waits in the dark, each letter turns warm as the tip goes by, then white, and stays white once the title is at 60 % of the height of the screen. Scrolling back undoes it. Nothing happens under the mouse: a title isn’t a link, and the scroll is enough (owner, 2026-12-23). While the keyboard is in a group, its title is lit wherever it is on the screen, since one doesn’t choose where the page stops; and the weapon is late on the scroll by the same time on every screen, 95 % of its way in about 0.1 s, as on the owner’s (owner, 2026-12-23). With reduced motion, everything is in its place, lit.
 - The titles of the groups are 44 px high on a computer, 35 px on a phone.
+- **The first question is « Progression »**, the same word in both languages, short as « Class » under it, for the acts as for the tiers (owner, 2026-12-27; « Where you play », « Où tu joues » until then).
 - **The download button is attached under the preview**, as its lower edge, without a gap.
 - The field of « Your items » can't be resized by the visitor.
-- **The footer** has four headings with their links, « Legal », « Project », « Community » (Discord, a plain link) and « Other tools » (Exile Market and Pathweaver, their names alone, in the words of the footer of Exile Market; owner, 2026-12-23). It has no line above it, and its honeycomb fades in from the top, as the one of the header fades out. Its texts are short: no name of a service in brackets after a link, one line for each work it is built on (« Built on NeverSink’s loot filter for PoE2 – MIT licence », « French item names from the RePoE fork – MIT licence »; owner, 2026-12-24, then 2026-12-27: Exiled Exchange 2, which competes with the owner’s Exile Market, is named nowhere on the pages, the legal notice included; its licence stays in the file of the names the browser loads, as it asks, and the README credits it), then the affiliation and the trademark on a line each, no full stop at the end of a line.
+- **The footer** has four headings with their links, « Legal », « Project », « Community » (Discord, a plain link) and « Other tools » (Exile Market and Pathweaver, their names alone, in the words of the footer of Exile Market; owner, 2026-12-23). It has no line above it, and its cubes stand behind its links: they fade in from the top, then out, a little behind the first line of the notes (« Built on NeverSink’s loot filter… »), so that the watermark is on a plain ground (owner, 2026-12-27). Its texts are short: no name of a service in brackets after a link, one line for each work it is built on (« Built on NeverSink’s loot filter for PoE2 – MIT licence », « French item names from the RePoE fork – MIT licence »; owner, 2026-12-24, then 2026-12-27: Exiled Exchange 2, which competes with the owner’s Exile Market, is named nowhere on the pages, the legal notice included; its licence stays in the file of the names the browser loads, as it asks, and the README credits it), then the affiliation and the trademark on a line each, no full stop at the end of a line.
 - **The logo is a watermark behind the end of the footer**, as the emblem of Exile Market: 320 px, its lower 35 % cut by the bottom of the page, but at 12 % (6 % there), and held 50 px to the right of the name, so that it always runs a little under « Filtersmith by Sylent », at every width (owner, 2026-12-23, tuned by eye).
 - The band of the install guide keeps its background for now.
-- **The full beige download button, the ground of the theme behind the preview, the honeycomb at the top and in the footer only**: recommended by Claude Code, shown twice, taken without a remark of the owner.
+- **The full beige download button, the ground of the theme behind the preview, the texture at the top and in the footer only**: recommended by Claude Code, shown twice, taken without a remark of the owner.
 - The names of the themes are in capitals on their tiles.
 - **The Ko-fi link is the thin line above the header**, as on Exile Market, « Filtersmith is free. Support it on Ko-fi », since step 10c-3; the line supporting NeverSink is a link of the footer.
 - **No shards** behind the first screen.
@@ -86,7 +87,7 @@ Decided by the owner on 2026-12-23, on the states of the page (step 7b-1; the li
 
 Decided by the owner on 2026-12-23, on the legal notice (step 7b-2; the state « The legal notice » of the mock-up):
 
-- **The legal notice has the look of the one of Exile Market, in cream**: the header and the footer of the home page, the title in capitals on the honeycomb (38 px and centred on a computer, 25 px on the left on a phone), one column of 720 px, white headings (they can't be clicked), cream links, white under the pointer.
+- **The legal notice has the look of the one of Exile Market, in cream**: the header and the footer of the home page, the title in capitals on the cubes (38 px and centred on a computer, 25 px on the left on a phone), one column of 720 px, white headings (they can't be clicked), cream links, white under the pointer.
 - **The button back to the home page is outlined**: 46 px high, a line of `--color-line`, over which a cream line draws itself clockwise in 0.7 s under the pointer or the keyboard focus; at once with reduced motion.
 - **« Sylent » is the only name shown**, on the notice as in the footer, where « by Sylent » leads to sylent.art.
 
@@ -94,7 +95,7 @@ Decided by the owner on 2026-12-23, on the not-found page (step 9a; the state «
 
 - **The layout of the one of Exile Market, in cream**: a huge 404 at 5 %, 170 to 440 px high, on the left of a computer and at the top of a phone; in front of it, in the second half of a computer screen, « Loot not found » in the look of a page title, its sentence close under it (4 px), then the outlined button.
 - **Both languages, one under the other**, English first, 48 px apart, each with its title, its sentence and its button, as on Exile Market (owner, 2026-12-27; built at step 14b).
-- **The honeycomb stays behind the header and the footer**, never behind the 404: both together were too heavy.
+- **The cubes stay behind the header and the footer**, never behind the 404: both together were too heavy.
 
 ## Logo
 
@@ -174,7 +175,7 @@ Two values are outside the scale, tuned by eye by the owner on 2026-12-23: the t
 - **The content** is 1120 px wide at most (`--width-content`): on a computer, the questions on 660 px (`--width-questions`) and the preview beside them. The legal notice is one column of 720 px (`--width-notice`), a line of text 68 characters at most (`--width-text`). In the install guide, a line is 56 characters at most (`--width-step`), and what is copied there, a path or the prompt, 540 px (`--width-copy`).
 - **Two breakpoints**, written as numbers in the media queries: from **640 px**, more cards on a line and the weapons at their full width; from **1000 px**, the two columns and the sizes of a computer. Under 350 px, three weapons on a line instead of four, so that « Quarterstaff » holds. On a computer screen of 800 px high or less, the preview tightens, so that it stays whole with the download.
 - **Every corner is square**: no radius, but for the dots of the Discord message. The headings of the footer and the labels of the logo are cut at the same angle.
-- **No shadow** to lift a surface: a line, or a black a little lighter. A black shadow only behind a text over an image or over the honeycomb.
+- **No shadow** to lift a surface: a line, or a black a little lighter. A black shadow only behind a text over an image or over the cubes.
 
 ## Components
 
@@ -201,8 +202,8 @@ What is chosen is never told by the colour alone: its name is also in a heavier 
 - **What changes under the pointer changes under a mouse alone** (`@media (hover: hover)`): a finger would leave lit what it has just touched, an answer taken off above all (step 11a). The outline of the focus and its colours stay for the keyboard.
 - **0.2 s** for whatever changes under the pointer (`--time-hover`); **0.7 s** for a line that draws itself (`--time-draw`).
 - Four curves: `--ease-draw` for a line or an image, `--ease-rise` for what comes in, `--ease-slide` for the hand of the slider, `--ease-settle`, which goes a little too far then comes back, for what lands.
-- What moves on its own does it once, when the page opens: « Path of Exile 2 » rises in 1.4 s, then lights up once, lightly, so that the visitor knows which game this is (owner, 2026-12-23), the Discord message is typed in about 3 s. The rest answers the player: the scroll (the weapons and their torch), the pointer (the honeycomb), an answer.
-- **With reduced motion**, everything is in its place at once: no honeycomb under the pointer, the titles lit, the weapons laid down, the lines drawn, the message typed.
+- What moves on its own does it once, when the page opens: « Path of Exile 2 » rises in 1.4 s, then lights up once, lightly, so that the visitor knows which game this is (owner, 2026-12-23), the Discord message is typed in about 3 s. The rest answers the player: the scroll (the weapons and their torch), the pointer (the cubes), an answer.
+- **With reduced motion**, everything is in its place at once: no light under the pointer, the titles lit, the weapons laid down, the lines drawn, the message typed.
 
 ## Tone of the texts
 
@@ -219,20 +220,21 @@ Decided with the owner on 2026-12-18:
 - **The images of the game** make the page alive: the acts, the classes, the weapons, the waystones, a ground for each theme. They belong to Grinding Gear Games; their sources are in [NOTICE.md](../src/assets/game/NOTICE.md), the risk accepted by the owner in [external-services.md](external-services.md#path-of-exile-2-grinding-gear-games).
 - WebP, at the size they are shown, the large ones at the quality 60; loaded when the page comes near them (`src/scripts/near-screen.ts`, and `docs/mockups/home/js/images.js` on the mock-up).
 - **No drawn icon**, but for the logo of Discord, black and whole.
-- The honeycomb, the spear of the install guide and the thread of the slider are drawn by the code; their measures stay with their drawing.
+- The cubes, the spear of the install guide and the thread of the slider are drawn by the code; their measures stay with their drawing.
 
 ## Accessibility
 
 - **Contrast**: every text is at 4.5:1 or more on its ground, the weakest, the banner of Ko-fi, at 5.4:1 ([Colors](#colors)); a title over a weapon at 9:1 at worst. The line around an answer not chosen is faint (1.9:1): its white words tell it, not its line.
 - **Focus**: white, always visible, on the answer itself although its native field is hidden from the eye.
 - **To press with a finger**: 44 px high at least for an answer, the download, a button and the path to copy; 40 px for the slider, 40 × 32 px for EN and FR.
-- **Alternative texts**: the images repeat the name written under them, so theirs is empty; the logo, the weapons and the honeycomb are hidden from the screen readers.
+- **Alternative texts**: the images repeat the name written under them, so theirs is empty; the logo, the weapons and the cubes are hidden from the screen readers.
 - The page holds from 320 px wide.
 
 ## Set aside
 
 <!-- The options compared and not kept, with the reason, so that they are not proposed again. -->
 
+- **The honeycomb turned by 15°, and eight other textures of the background** (2026-12-27): squares, graph paper, triangles, diamonds, stars, octagons, chain mail and scales, or none, compared with sliders for their angle, their size and their line. Squares are the grid of Exile Market.
 - **Exiled Exchange 2 credited in the footer and in the legal notice** (2026-12-27): a competitor of the owner’s Exile Market, named beside it; its licence asks for its notice with the file, not for a place on the pages.
 - **The button that installs over the four steps, or under the download button** (2026-12-24): the first keeps a long guide that the button makes useless; the second puts two large buttons one under the other, takes 50 px of a screen already full, and works on Windows alone.
 - **The whole prompt in a window over the page** (2026-12-24): one more thing to close, for a text that fits in the page.

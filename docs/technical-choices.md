@@ -46,7 +46,7 @@ Rejected:
 - **Images**: the `astro:assets` `<Image>` component converts the images to WebP at the size they are shown and sets their width and height, which avoids layout shifts.
 - **A line break between two inline elements is not a space**: the build removes it, and two words touch (« filterin a minute », step 9b). Keep the space on one line (`{page.heading} <span>`), or write `{" "}`.
 - **Fonts**: Astro's Fonts API (`fonts` in `astro.config.mjs`, `<Font />` in the layout) downloads the fonts at build time and serves them from the site itself, with a fallback adjusted to their metrics so that the text doesn't move when they load. Only fonts whose license allows self-hosting (SIL Open Font License). They come from Fontsource: the Google provider of Astro asks for them as a Mac, and gets files without hinting (the instructions that set the letters on the pixels), whose spaces close up on some screens. Manrope is one variable file for every weight (24 KB), loaded first (`preload`); Alegreya SC (31 KB) is loaded only by a page that draws a label. `src/styles/tokens.css` names them after their role (`--font-text`, `--font-drop`). When Fontsource doesn’t answer and the cache is empty, Astro only warns and builds the site in the fonts of the system: `scripts/built-fonts.mjs`, an integration as the sitemap, fails the build then, the one of the deployment included, which runs no check.
-- **JavaScript**: none by default, but the Svelte island of the home page ([Svelte island](#svelte-island)) and the fluid of the honeycomb ([Honeycomb](#honeycomb)). The other scripts the mock-up may add (animations) are chosen after it, installed with npm and bundled by Astro, without a CDN; the content of the pages never depends on them, and nothing moves when the visitor asked to reduce motion.
+- **JavaScript**: none by default, but the Svelte island of the home page ([Svelte island](#svelte-island)) and the fluid of the cubes ([Cubes](#cubes)). The other scripts the mock-up may add (animations) are chosen after it, installed with npm and bundled by Astro, without a CDN; the content of the pages never depends on them, and nothing moves when the visitor asked to reduce motion.
 
 ## Svelte island
 
@@ -318,14 +318,14 @@ Step 10c-3, 2026-12-24. The service, its limits and the risks accepted: [externa
 - **The event `filter-downloaded`** (`src/scripts/count-event.ts`) is sent once the file is given to the browser, never for a failure. The page never waits for the counter and never fails with it: missing (blocked, not loaded yet, without a network) or throwing (it reads `localStorage`, which a browser may refuse), the event isn’t counted, and that is all.
 - Tried on 2026-12-24 with the real script in Chromium, what it sends intercepted: one visit, one event a download, no cookie, nothing kept in the browser.
 
-## Honeycomb
+## Cubes
 
-The background of the top of every page and of the footer ([branding.md](branding.md#principles)), rewritten from the mock-up (`docs/mockups/home/js/hexagons.js`) at step 9b.
+The background of the top of every page and of the footer ([branding.md](branding.md#principles)), from the mock-up (`docs/mockups/home/js/cubes.js`): a honeycomb at step 9b, whose hexagons each hold a cube since step 15.
 
-- **The lines are one SVG pattern**, written in the HTML by `src/components/honeycomb.astro`: no image to load, and the background is there without JavaScript.
-- **The geometry is in `src/lib/honeycomb.ts`**, plain TypeScript with its tests: the pattern, the corners and the edges come from the same measures, and a test checks that every edge lies on a line of the pattern, so that the light never runs beside the lines.
-- **The fluid is in `src/scripts/honeycomb-fluid.ts`**, the scripts of the browser that belong to no island; it draws in a canvas over the pattern. The corners are only computed once a mouse comes over the zone, so that a phone pays nothing, and the loop stops when the light is gone. Never with a finger, a pen or reduced motion.
-- **The title of a page goes in the slot `title` of `src/layouts/site-layout.astro`**: it stays inside `main`, and the honeycomb takes its height, from the top of the header (`--height-header`) to 120 px under it. A page without that slot (the not-found page) has it behind the header alone, 40 px under it.
+- **The lines are one SVG pattern**, written in the HTML by `src/components/cubes.astro`: no image to load, and the background is there without JavaScript.
+- **The geometry is in `src/lib/cubes.ts`**, plain TypeScript with its tests: the pattern, the corners and the edges come from the same measures. A test checks that every edge lies on a line of the pattern and another that every line has its edge, so that the light runs along all the lines and never beside them. The cubes stand upright: the angle of the honeycomb went with it.
+- **The fluid is in `src/scripts/cubes-fluid.ts`**, the scripts of the browser that belong to no island; it draws in a canvas over the pattern. The corners are only computed once a mouse comes over the zone, so that a phone pays nothing, and the loop stops when the light is gone. Never with a finger, a pen or reduced motion.
+- **The title of a page goes in the slot `title` of `src/layouts/site-layout.astro`**: it stays inside `main`, and the cubes take its height, from the top of the header (`--height-header`) to 120 px under it. A page without that slot (the not-found page) has them behind the header alone, 40 px under it.
 
 ## Titles of the groups
 

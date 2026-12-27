@@ -16,7 +16,7 @@
       "items": "Ajoute tes objets"
     },
     "stage": {
-      "title": "Où tu joues",
+      "title": "Progression",
       "places": {
         "campaign": "Campagne",
         "maps": "Endgame"
@@ -113,7 +113,7 @@
     },
     "lootLevel": {
       "title": "Quantité de loot affichée",
-      "hint": "Proposée selon l’endroit où tu joues ; l’aperçu montre ce qu’elle masque.",
+      "hint": "Proposée selon ta progression ; l’aperçu montre ce qu’elle masque.",
       "more": "En montrer plus",
       "less": "En montrer moins",
       "suggested": "proposé pour {stage}",

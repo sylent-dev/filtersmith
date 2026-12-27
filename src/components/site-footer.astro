@@ -10,7 +10,7 @@ import neversink from "../lib/base/version.json";
 import { langOf, ROUTES, ui } from "../lib/i18n";
 import { currentOf, href } from "../lib/url";
 import ExternalLink from "./external-link.astro";
-import Honeycomb from "./honeycomb.astro";
+import Cubes from "./cubes.astro";
 
 const lang = langOf(Astro.currentLocale);
 const { site, discord, footer } = ui(lang);
@@ -42,9 +42,9 @@ const columns = [
 ---
 
 <footer>
-  <Honeycomb id="honeycomb-footer" class="honeycomb-footer" />
-  <div class="wrap">
-    <div class="columns">
+  <div class="links">
+    <Cubes id="cubes-footer" class="cubes-footer" />
+    <div class="wrap columns">
       <div>
         <h2>
           <span data-one-line>{legal.heading}</span>
@@ -72,6 +72,8 @@ const columns = [
         </div>
       ))}
     </div>
+  </div>
+  <div class="wrap">
     <div class="notes">
       <p>
         {credit.map((sentence) => (
@@ -108,9 +110,20 @@ const columns = [
     font-size: var(--size-label);
   }
 
-  /* The honeycomb of the header, the other way round: it comes in towards the bottom. */
-  .honeycomb-footer {
-    mask-image: linear-gradient(transparent, #000000 75%);
+  .links {
+    position: relative;
+  }
+
+  /* Behind the links: from the top of the footer to the first line of its notes, 24 px under their
+     top, coming in, then fading out over 48 px, so that the watermark stands on a plain ground. */
+  .cubes-footer {
+    inset-block: calc(-1 * var(--space-10)) calc(-1 * var(--space-16));
+    mask-image: linear-gradient(
+      transparent,
+      #000000 50%,
+      #000000 calc(100% - var(--space-12)),
+      transparent
+    );
   }
 
   .columns {

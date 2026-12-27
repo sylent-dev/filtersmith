@@ -96,7 +96,7 @@
   --width-copy: 540px;
   --gutter: var(--space-5);
 
-  /* The donation line, then the header, behind which the honeycomb of the page goes up. */
+  /* The donation line, then the header, behind which the cubes of the page go up. */
   --height-donation: 37px;
   --height-header: 56px;
 

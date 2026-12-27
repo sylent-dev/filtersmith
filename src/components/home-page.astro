@@ -65,7 +65,7 @@ const names = exampleNames(await loadBaseTable(), lang);
      place, then lit once, so that the visitor knows which game this is. */
   .game {
     display: block;
-    margin-bottom: 10px;
+    margin-bottom: var(--space-12);
     color: var(--color-text-soft);
     font-size: var(--size-lead);
     font-weight: 200;
@@ -82,7 +82,7 @@ const names = exampleNames(await loadBaseTable(), lang);
   }
 
   .lead {
-    margin-block: var(--space-2) var(--space-5);
+    margin-block: 0 var(--space-8);
     color: var(--color-text-weak);
     font-size: var(--size-lead);
     text-shadow:
@@ -118,7 +118,7 @@ const names = exampleNames(await loadBaseTable(), lang);
     }
 
     .title {
-      padding-block: var(--space-10) var(--space-12);
+      padding-block: var(--space-10);
     }
   }
 

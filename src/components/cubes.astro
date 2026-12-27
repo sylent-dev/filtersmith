@@ -1,20 +1,20 @@
 ---
-// The honeycomb behind the top of every page and behind the footer (docs/branding.md, Principles):
+// The cubes behind the top of every page and behind the footer (docs/branding.md, Principles):
 // thin lines, one SVG pattern with nothing to load, and the canvas of the fluid that runs along
 // them under a mouse. It fills the zone its parent gives it with a class, and fades with the mask
 // of that class.
 import type { HTMLAttributes } from "astro/types";
-import { PATTERN, TURN } from "../lib/honeycomb";
+import { PATTERN } from "../lib/cubes";
 
 interface Props extends HTMLAttributes<"div"> {
-  /** The name of its pattern, one for each honeycomb of a page. */
+  /** The name of its pattern, one for each zone of a page. */
   id: string;
 }
 
 const { id, class: name, ...attributes } = Astro.props;
 ---
 
-<div class:list={["honeycomb", name]} aria-hidden="true" {...attributes}>
+<div class:list={["cubes", name]} aria-hidden="true" {...attributes}>
   <svg>
     <defs>
       <pattern
@@ -22,7 +22,6 @@ const { id, class: name, ...attributes } = Astro.props;
         patternUnits="userSpaceOnUse"
         width={PATTERN.width}
         height={PATTERN.height}
-        patternTransform={`rotate(${TURN})`}
       >
         <path
           d={PATTERN.path}
@@ -38,14 +37,14 @@ const { id, class: name, ...attributes } = Astro.props;
 </div>
 
 <script>
-  import { startHoneycombFluids } from "../scripts/honeycomb-fluid";
+  import { startCubesFluids } from "../scripts/cubes-fluid";
 
-  startHoneycombFluids();
+  startCubesFluids();
 </script>
 
 <style>
   /* Behind the content of its zone, header included. */
-  .honeycomb {
+  .cubes {
     position: absolute;
     z-index: -1;
     inset: 0;
@@ -62,7 +61,7 @@ const { id, class: name, ...attributes } = Astro.props;
 
   /* The system that forces its colours asks for plain grounds. */
   @media (forced-colors: active) {
-    .honeycomb {
+    .cubes {
       display: none;
     }
   }

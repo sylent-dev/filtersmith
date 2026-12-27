@@ -1,13 +1,13 @@
-// The fluid of the honeycomb, after the one of Exile Market (its src/lib/grid-fluid.ts, written for
+// The fluid of the cubes, after the one of Exile Market (its src/lib/grid-fluid.ts, written for
 // squares). Under a mouse, the cream runs along the edges: each corner holds some energy, the
 // pointer pours energy into the corners around it, more as it moves faster, the energy spreads to
 // the next corners and fades out in about a second, and each edge glows with the energy of its two
 // ends. A mouse only, since the fluid follows a pointer that hovers, which a finger or a pen
 // doesn't; never with reduced motion.
-import { honeycomb, PATTERN, type Honeycomb } from "../lib/honeycomb";
+import { cubes, type Cubes } from "../lib/cubes";
 
 /** How far from the pointer the energy is poured, in pixels. */
-const REACH = PATTERN.width * 1.6;
+const REACH = 50;
 
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -17,7 +17,7 @@ const pixelRatio = () => Math.min(devicePixelRatio, 2);
 const startFluid = (canvas: HTMLCanvasElement, colour: string) => {
   const context = canvas.getContext("2d");
   if (!context) return;
-  let drawing: Honeycomb | undefined;
+  let drawing: Cubes | undefined;
   let energy = new Float32Array(0);
   let next = new Float32Array(0);
   let running = false;
@@ -33,7 +33,7 @@ const startFluid = (canvas: HTMLCanvasElement, colour: string) => {
   const cream = (index: number) =>
     `rgb(${channels.join(" ")} / ${Math.min(1, energy[index]! * 1.3)})`;
 
-  // The honeycomb is only computed once a mouse comes over it, so that it costs nothing on a phone,
+  // The cubes are only computed once a mouse comes over it, so that they cost nothing on a phone,
   // and again after the zone changed its size, which empties the canvas.
   new ResizeObserver(() => {
     drawing = undefined;
@@ -46,7 +46,7 @@ const startFluid = (canvas: HTMLCanvasElement, colour: string) => {
     canvas.width = Math.round(clientWidth * ratio);
     canvas.height = Math.round(clientHeight * ratio);
     context.scale(ratio, ratio);
-    drawing = honeycomb(clientWidth, clientHeight);
+    drawing = cubes(clientWidth, clientHeight);
     energy = new Float32Array(drawing.corners.length);
     next = new Float32Array(drawing.corners.length);
     return drawing;
@@ -56,7 +56,7 @@ const startFluid = (canvas: HTMLCanvasElement, colour: string) => {
     context.clearRect(0, 0, canvas.clientWidth, canvas.clientHeight);
 
   /** Each corner moves towards the mean of its neighbours, then fades a little. */
-  const spread = ({ corners }: Honeycomb) => {
+  const spread = ({ corners }: Cubes) => {
     let total = 0;
     corners.forEach(({ near }, index) => {
       let sum = 0;
@@ -71,7 +71,7 @@ const startFluid = (canvas: HTMLCanvasElement, colour: string) => {
     return total;
   };
 
-  const draw = ({ corners, edges }: Honeycomb) => {
+  const draw = ({ corners, edges }: Cubes) => {
     clear();
     const lit = edges.filter(([a, b]) => energy[a]! + energy[b]! >= 0.02);
     // A soft wide stroke for the glow, then the thin line itself.
@@ -137,13 +137,13 @@ const startFluid = (canvas: HTMLCanvasElement, colour: string) => {
   });
 };
 
-/** Lays the fluid over every honeycomb of the page (src/components/honeycomb.astro). */
-export const startHoneycombFluids = () => {
+/** Lays the fluid over all the cubes of the page (src/components/cubes.astro). */
+export const startCubesFluids = () => {
   const colour = getComputedStyle(document.documentElement)
     .getPropertyValue("--color-accent")
     .trim();
   for (const canvas of document.querySelectorAll<HTMLCanvasElement>(
-    ".honeycomb canvas",
+    ".cubes canvas",
   )) {
     startFluid(canvas, colour);
   }
