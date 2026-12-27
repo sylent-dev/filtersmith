@@ -2,12 +2,14 @@
 // bar on a thread, which lifts when it is taken, leaves its ghost where it was and a short trail behind
 // it, then settles. The real <input type="range"> lies over the drawing, unseen: the keyboard, the
 // finger and the screen reader use that one.
+// Its middle is the suggestion: it moves the six filters, by three notches at most on each side.
+const REACH = 3;
 const slider = () => `<div class="fs-slider"><input type="range" name="level" min="0" max="6" step="1" aria-labelledby="amount">
   <div class="fs-track" aria-hidden="true"><span class="fs-line"></span>${LEVELS.map((_, index) => `<i style="--mark:${index}"></i>`).join("")}<span class="fs-ghost" hidden></span><span class="fs-tail"></span><span class="fs-cursor"></span></div>
-  <div class="fs-ends"><span>${text.more}</span><span>${text.less}</span></div></div>`;
+  <div class="fs-ends"><span>${text.more}</span><span>${text.suggested}</span><span>${text.less}</span></div></div>`;
 
 let sliderLevel = null;
-/** Shows a level: the cursor slides there, its trail shrinks back to it. */
+/** Shows a notch, from 0 to 6: the cursor slides there, its trail shrinks back to it. */
 function moveSlider(level) {
   const host = document.querySelector(".fs-slider");
   host.style.setProperty("--level", level);

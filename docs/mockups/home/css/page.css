@@ -122,17 +122,25 @@ kbd { font: 700 .95em/1 var(--font-code); color: var(--color-text); }
 .fs-tile:has(:checked) .fs-tile-name { background: var(--color-accent); color: var(--color-on-accent); font-weight: 800; }
 
 .fs-portraits img { width: 100%; aspect-ratio: 1; object-fit: cover; }
-.fs-acts img { width: 100%; aspect-ratio: 5 / 2; object-fit: cover; }
-.fs-gear .fs-tile-art, .fs-waystones .fs-tile-art { display: grid; place-items: center; height: 92px; padding: var(--space-2); background: radial-gradient(circle at 50% 45%, var(--color-tile-light), var(--color-surface) 75%); }
-.fs-gear img, .fs-waystones img { max-width: 100%; height: 76px; object-fit: contain; filter: brightness(1.3) drop-shadow(0 3px 5px #000c); }
-.fs-gear:has(:checked) .fs-tile:not(:has(:checked), :hover) img, .fs-waystones:has(:checked) .fs-tile:not(:has(:checked), :hover) img { filter: saturate(.7) brightness(1); }
+/* The six stages in one row, two on a phone, each with the loot level of its filter under its name. */
+.fs-stages .fs-tile-art { display: grid; flex: none; place-items: center; height: 72px; background: radial-gradient(circle at 50% 45%, var(--color-tile-light), var(--color-surface) 75%); }
+.fs-stages img { max-width: 100%; height: 60px; object-fit: contain; filter: brightness(1.3) drop-shadow(0 3px 5px #000c); }
+.fs-stages img[data-image^="acts"] { width: 100%; height: 72px; object-fit: cover; filter: none; }
+.fs-stages .fs-tile-name { padding-block: 7px; }
+.fs-stages small { display: block; margin-top: 3px; color: var(--color-accent); font-size: var(--size-tile); font-weight: 700; letter-spacing: -.035em; white-space: nowrap; }
+.fs-stages .fs-tile:has(:checked) small { color: inherit; }
+.fs-question .fs-amount { margin-top: var(--space-6); color: var(--color-text); font-size: var(--size-answer); }
+.fs-amount + .fs-slider { margin-top: var(--space-2); }
+.fs-gear .fs-tile-art { display: grid; place-items: center; height: 92px; padding: var(--space-2); background: radial-gradient(circle at 50% 45%, var(--color-tile-light), var(--color-surface) 75%); }
+.fs-gear img { max-width: 100%; height: 76px; object-fit: contain; filter: brightness(1.3) drop-shadow(0 3px 5px #000c); }
+.fs-gear:has(:checked) .fs-tile:not(:has(:checked), :hover) img { filter: saturate(.7) brightness(1); }
 .fs-gear .fs-tile-name { letter-spacing: -.035em; }
 .fs-themes .fs-tile-art { display: grid; align-content: center; justify-items: center; gap: var(--space-1); min-height: 128px; background: center / cover var(--ground-image); }
 .fs-themes .fs-tile-name { font-size: var(--size-tag); text-transform: uppercase; }
 .fs-chip { padding: 1px 6px 2px; border: 1px solid; font: 500 var(--size-tag)/var(--line-tight) var(--font-drop); white-space: nowrap; }
 .fs-tiles.fs-themes:has(:checked) .fs-tile:not(:has(:checked), :hover) .fs-tile-art { filter: brightness(.86); }
 
-/* The slider of the loot level (js/slider.js): --shown slides to the level, everything follows it. */
+/* The slider of the loot (js/slider.js): --shown slides to the notch, everything follows it. */
 @property --shown { syntax: "<number>"; inherits: true; initial-value: 0; }
 .fs-slider { --at: calc(var(--shown) / 6 * 100%); --shown: var(--level); position: relative; margin-top: var(--space-4); transition: --shown .28s var(--ease-slide); }
 .fs-slider.is-dragged { transition-duration: .1s; }
@@ -302,7 +310,6 @@ html { scroll-padding-bottom: 90px; }
   .fs-weapon img { width: calc(100% - var(--bleed)); }
   .fs-chip { font-size: var(--size-answer); }
   .fs-themes .fs-tile-name { font-size: var(--size-tile); }
-  .fs-acts img { aspect-ratio: 20 / 11; }
   .fs-gear .fs-tile-name { letter-spacing: 0; }
   .fs-themes .fs-tile-art { min-height: 150px; }
   .fs-footer-columns { grid-template-columns: repeat(2, max-content); }
@@ -319,8 +326,6 @@ html { scroll-padding-bottom: 90px; }
   .fs-not-found-words { width: 50%; }
   .fs-gear .fs-tile-art { height: 112px; }
   .fs-gear img { height: 96px; }
-  .fs-waystones .fs-tile-art { height: 104px; }
-  .fs-waystones img { height: 84px; }
   .fs-columns { display: grid; grid-template-columns: minmax(0, var(--width-questions)) minmax(0, 1fr); column-gap: var(--space-12); align-items: start; }
   /* The preview and its button follow from the first question to the footer, held at the middle of
      the screen (--side-top, measured in js/app.js). */
