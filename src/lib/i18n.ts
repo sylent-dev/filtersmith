@@ -1,5 +1,6 @@
-// The languages of the site: English at the root, French under /fr/ (specs.md, URLs and redirects). A page and its components ask Astro for the language of the address they
-// are built at (`Astro.currentLocale`), so that no component hands it to the next.
+// The languages of the site: English at the root, French under /fr/ (specs.md, URLs and redirects).
+// A page and its components ask Astro for the language of the address they are built at
+// (`Astro.currentLocale`), so that no component hands it to the next.
 import en from "../i18n/en.json" with { type: "json" };
 import fr from "../i18n/fr.json" with { type: "json" };
 

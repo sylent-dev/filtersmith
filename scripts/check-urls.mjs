@@ -6,9 +6,9 @@
 //   falls back to its own page in English if it fails), and Astro's template /3xx.html is not
 //   published;
 // - the sitemap lists only pages that exist, no redirect;
-// - every page has the language of its address and a title, which no other page has but a redirect page; a page
-//   that isn't a redirect has a description, a canonical link to its own address on the domain of
-//   the site, and the Open Graph tags of these with an image built in the site;
+// - every page has the language of its address and a title, which no other page has but a redirect
+//   page; a page that isn't a redirect has a description, a canonical link to its own address on
+//   the domain of the site, and the Open Graph tags of these with an image built in the site;
 // - every page but the not-found one tells the search engines its address in each language, itself
 //   included, and the one of the visitors who read none of them; the pages it names name the same;
 //   it links to them too, for the visitor;

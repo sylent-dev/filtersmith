@@ -27,7 +27,7 @@ const translations = translationsOf(Astro.url.pathname);
           href={path}
           hreflang={one}
           lang={one}
-          aria-label={ui(one).site.languageName}
+          aria-label={`${one.toUpperCase()} – ${ui(one).site.languageName}`}
           aria-current={one === lang ? "page" : undefined}
         >
           {one.toUpperCase()}

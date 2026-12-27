@@ -9,6 +9,7 @@ import { readFile } from "node:fs/promises";
 import { after, before, describe, it } from "node:test";
 import { chromium } from "playwright";
 import { BEST_WEAPON } from "../src/lib/preview/bases.ts";
+import { fill } from "../src/lib/text.ts";
 import english from "../src/content/en/home.json" with { type: "json" };
 import french from "../src/content/fr/home.json" with { type: "json" };
 import { readZip } from "./read-zip.ts";
@@ -98,9 +99,6 @@ const LANGUAGES = Object.keys(HOMES);
 const inEach = (cases) =>
   LANGUAGES.flatMap((lang) => cases.map((one) => [lang, one]));
 
-/** A text with its names in braces replaced, as the page writes it. */
-const fill = (text, values) =>
-  text.replace(/\{(\w+)\}/g, (_, name) => values[name]);
 /** A pattern for a text whatever replaces its names in braces. */
 const anyOf = (texts) =>
   new RegExp(
@@ -281,9 +279,9 @@ class Tool {
 
 /**
  * Opens the home page, in English unless `lang` says another, as a new visitor and gives its tool to
- * `visit`, once `prepare` has changed
- * what the browser answers, if need be. The visit counter is always stopped, as by a content
- * blocker: the page must work the same, and no check waits for another site.
+ * `visit`, once `prepare` has changed what the browser answers, if need be. The visit counter is
+ * always stopped, as by a content blocker: the page must work the same, and no check waits for
+ * another site.
  */
 async function openPage(
   { lang = "en", ...options },
@@ -1810,6 +1808,23 @@ describe("the prompt for an AI agent", () => {
       await tool.path.getByText("Copied").waitFor();
       assert.equal(await buttonOf(tool).innerText(), "Copy the prompt");
     }));
+
+  for (const lang of LANGUAGES)
+    it(`isn’t hidden by its button (${lang})`, () =>
+      withTool({ lang, ...COMPUTER }, async (tool) => {
+        const { agent } = tool.texts.install;
+        const button = tool.guide.getByRole("button", { name: agent.copy });
+        const covered = await button.evaluate((copy) => {
+          const words = copy.querySelector("span").getBoundingClientRect();
+          const text = document.createRange();
+          text.selectNodeContents(copy.previousElementSibling);
+          return [...text.getClientRects()].filter(
+            ({ right, top, bottom }) =>
+              right > words.left && top < words.bottom && bottom > words.top,
+          ).length;
+        });
+        assert.equal(covered, 0);
+      }));
 
   it("unfolds in place, for the player to read it whole", () =>
     withTool(COMPUTER, async (tool) => {

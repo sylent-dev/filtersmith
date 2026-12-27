@@ -90,11 +90,12 @@
     }
   }
 
-  /* Its first lines, which fade; the room of the button on their right. */
+  /* Its first lines, which fade; the room of the button on their right, in the longest of the
+     languages. « Selected: press Ctrl+C », longer, goes over the text for its moment. */
   .text {
     overflow: hidden;
     max-height: 104px;
-    padding: var(--space-3) 130px var(--space-3) var(--space-4);
+    padding: var(--space-3) 144px var(--space-3) var(--space-4);
     color: var(--color-text-soft);
     font: 500 var(--size-small) / var(--line-body) var(--font-code);
     white-space: pre-wrap;

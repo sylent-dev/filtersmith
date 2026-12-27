@@ -27,7 +27,7 @@ import { href } from "../lib/url";
         <OutlineButton href={href(ROUTES.home.en)}>{en.home}</OutlineButton>
       </div>
       <div lang="fr">
-        <h2>{fr.heading}</h2>
+        <h2 class="page-title">{fr.heading}</h2>
         <p class="lead">{fr.lead}</p>
         <OutlineButton href={href(ROUTES.home.fr)}>{fr.home}</OutlineButton>
       </div>
@@ -64,16 +64,6 @@ import { href } from "../lib/url";
     display: grid;
     gap: var(--space-12);
     width: 100%;
-  }
-
-  /* The same title in each language. */
-  h2 {
-    font-size: var(--size-page);
-    font-weight: 800;
-    letter-spacing: var(--tracking-title);
-    line-height: var(--line-tight);
-    text-transform: uppercase;
-    text-wrap: balance;
   }
 
   h1,
