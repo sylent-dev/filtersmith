@@ -152,5 +152,5 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 ## Deployment
 
 - The site is deployed to GitHub Pages by `.github/workflows/deploy.yml` on every push to `main`, i.e. when a pull request is merged.
-- Until the launch, the owner checks the site at its `github.io` address, built under a base path from the repository variables `SITE_URL` and `BASE_PATH`; every internal link goes through `href()` (`src/lib/url.ts`) so that it works there too.
-- Changing the DNS is the owner's decision: never do it, describe the records to set instead. The custom domain is set in the repository's Pages settings only at the launch, with HTTPS enforced (see `process.md`, Launch).
+- The site is online at `https://filtersmith.sylent.tools` since the launch (step 12), at the root of its domain; every internal link still goes through `href()` (`src/lib/url.ts`), so that a build under a base path works too (`npm run check:preview`).
+- Changing the DNS is the owner's decision: never do it, describe the records to set instead. The custom domain is set in the repository's Pages settings, with HTTPS enforced (`docs/technical-choices.md`, Deployment).

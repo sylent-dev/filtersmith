@@ -22,6 +22,10 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 - A unit test that passes the items the guides of the tests in the game name (`docs/tests/`) through the generated files, so that an update of the base names the guide to correct: at 1.0.3, three expected results had become wrong without a word. One more test to keep up to date with the guides. Depends on: nothing. Noted on 2026-12-25 (review of step 11b).
 
+- The small points of the quality review done nowhere, which change nothing for the player: the shadow of the `h1` written in three pages, the outline of the focus written four times, `stroke="#ffffff"` in `honeycomb.astro` where `--color-text` exists (`pages`, 5); the redirect pages found the same way in three scripts (`check-overflow.mjs`, `check-urls.mjs`, `sitemap.mjs`), and `ssrLoadModule`, which Vite plans to remove, written 14 times instead of once in `withVite` (`build`, 9). Depends on: the launch. Noted on 2026-12-26 (step 12).
+
+- An item of two bases (7 French names) reads « Chain Vestments or Mail Vestments » in the list and in the header of the file, and « Chain Vestments / Mail Vestments » under the button and in the preview: proposed, « or » under the button, which sends back to the list, and « / » kept in the preview, where a long name shrinks, and written in `specs.md`. Depends on: the owner's choice of the text. Noted on 2026-12-26 (step 12; quality review, `island`, 9).
+
 ## Edge cases
 
 <!-- Cases at the margin that need thought before a pull request. -->

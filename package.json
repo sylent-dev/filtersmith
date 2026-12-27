@@ -2,7 +2,7 @@
   "name": "filtersmith",
   "description": "Your personalised Path of Exile 2 loot filter in a minute, built on NeverSink’s: a few questions, a live preview, three themes, the files to download.",
   "type": "module",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "private": true,
   "license": "MIT",
   "homepage": "https://filtersmith.sylent.tools",

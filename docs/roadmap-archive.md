@@ -2,6 +2,19 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 11e. Moves in the interface
+
+Pull request [#53](https://github.com/sylent-dev/filtersmith/pull/53), merged on 2026-12-25 (model: Opus 5.6; build; 1 pull request expected, 1 opened).
+
+- One fix: when the names of the bases failed to load on arrival, then loaded at a download, the preview still drew an item the page said was left out. Both buttons now load the names through the island, which gives them to the preview and to the list.
+- The names in bold drawn by one component (`pieces.svelte`), the buttons drawn several times written once in `global.css`, three values become tokens, the download simplified.
+- Compared before and after in 428 snapshots of the page: « Install in my game folder » no longer answers the mouse while the filters are built, and a very long name of a folder may break on two lines; nothing else.
+- Not tested: the button that installs on a real Windows (step 12).
+
+## 11. Quality review: the reviews
+
+The whole site at `9734107` reviewed area by area on 2026-12-24, in five notes (`lib-filter`, `lib-tools`, `island`, `pages`, `build`): 37 recommendations, 2 high, none on what a filter hides. Split with the owner into 11a to 11e; what was done nowhere is in [backlog.md](../backlog.md).
+
 ## 11d-2. What the page computes, in `src/lib/`
 
 Pull request [#52](https://github.com/sylent-dev/filtersmith/pull/52), merged on 2026-12-25 (model: Opus 5.6, code review on Opus 5.6 alone, decided with the owner; build; 1 pull request expected, 1 opened).

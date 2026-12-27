@@ -60,7 +60,7 @@ Every command is described in [docs/technical-choices.md](docs/technical-choices
 
 ## Deployment
 
-Every merge into `main` deploys the site to GitHub Pages (`.github/workflows/deploy.yml`). Until the launch, the site is built for its preview address, [sylent-dev.github.io/filtersmith](https://sylent-dev.github.io/filtersmith/), from the `SITE_URL` and `BASE_PATH` repository variables; at the launch, the custom domain `filtersmith.sylent.tools` is set in the Pages settings and the two variables are deleted (see [process.md](process.md#launch)).
+Every merge into `main` deploys the site to GitHub Pages (`.github/workflows/deploy.yml`). The site is online at [filtersmith.sylent.tools](https://filtersmith.sylent.tools/), the custom domain set in the Pages settings.
 
 ## Credits
 
