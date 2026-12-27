@@ -106,7 +106,7 @@ Before the first retrospective (decided by the owner on 2026-12-27); the steps k
   - [x] **14c. The names of the items in French** (2 pull requests, split with the owner on 2026-12-27: the names of the table were those of before the patch 1.0.1 of the game, a bug online, and the rest needs them right):
     - [x] **14c-1. The French names of the game today**. Pull request [#58](https://github.com/sylent-dev/filtersmith/pull/58).
     - [x] **14c-2. The names on the French page**. Pull request [#59](https://github.com/sylent-dev/filtersmith/pull/59).
-- [x] **15. Polish of the top of the page** (model: Opus 5.6; mock-up, build; 1 pull request expected; asked by the owner on 2026-12-27, before the retrospective): the texture behind the title and the spaces between its lines, chosen with sliders on the mock-up: upright cubes in place of the honeycomb, at the top of every page and in the footer, the subtitle right under the title, no cubes behind the watermark of the footer ([docs/branding.md, Principles](docs/branding.md#principles)). Pull request [#60](https://github.com/sylent-dev/filtersmith/pull/60).
+- [x] **15. Polish of the top of the page** (model: Opus 5.6; mock-up, build; 1 pull request expected; asked by the owner on 2026-12-27, before the retrospective): the texture behind the title and the spaces between its lines, chosen with sliders on the mock-up: upright cubes in place of the honeycomb, at the top of every page and in the footer, the subtitle right under the title, no cubes behind the watermark of the footer, the first question named « Progression » ([docs/branding.md, Principles](docs/branding.md#principles)). Pull request [#60](https://github.com/sylent-dev/filtersmith/pull/60).
 
 ### The first retrospective
 

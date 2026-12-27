@@ -1,4 +1,4 @@
-// The six stages of the progression: the answers of question 1 (« Where you play »), and the
+// The six stages of the progression: the answers of question 1 (« Progression »), and the
 // six files of the pack, each with a loot level of its own (specs.md, The pack of filters).
 //
 // A loot level is never tied to the level of the character: NeverSink's file follows the level
