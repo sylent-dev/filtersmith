@@ -99,7 +99,7 @@ const TEXTS = {
     },
     dropOne: "Drop the file", againUnzip: "Updating? Unzip the newest one.", againDrop: "Updating? Replace the old files when asked.", againOne: "Updating? Delete the old file first.",
     legal: "Legal", legalNotice: "Legal notice", project: "Project", report: "Report a problem", neversink: "NeverSink’s filter", patreon: "Support NeverSink", tools: "Other tools", community: "Community", discord: "Join us on Discord",
-    built: "Built on NeverSink’s loot filter for PoE2 – MIT licence<br>Item names from Exiled Exchange 2 – MIT licence",
+    built: "Built on NeverSink’s loot filter for PoE2 – MIT licence<br>French item names from the RePoE fork – MIT licence",
     affiliation: "Filtersmith isn’t affiliated with or endorsed by Grinding Gear Games or NeverSink in any way<br>Path of Exile is a trademark of Grinding Gear Games",
     by: "by",
     items: {},
@@ -200,7 +200,7 @@ const TEXTS = {
     },
     dropOne: "Dépose le fichier", againUnzip: "Tu mets à jour ? Décompresse la plus récente.", againDrop: "Tu mets à jour ? Remplace les anciens fichiers quand on te le demande.", againOne: "Tu mets à jour ? Supprime d’abord l’ancien fichier.",
     legal: "Légal", legalNotice: "Mentions légales", project: "Projet", report: "Signaler un problème", neversink: "Le filtre de NeverSink", patreon: "Soutenir NeverSink", tools: "Autres outils", community: "Communauté", discord: "Rejoins-nous sur Discord",
-    built: "Basé sur le filtre de loot de NeverSink pour PoE2 – licence MIT<br>Noms des objets : Exiled Exchange 2 – licence MIT",
+    built: "Basé sur le filtre de loot de NeverSink pour PoE2 – licence MIT<br>Noms français des objets : fork de RePoE – licence MIT",
     affiliation: "Filtersmith n’est ni affilié à Grinding Gear Games ou à NeverSink, ni approuvé par eux<br>Path of Exile est une marque de Grinding Gear Games",
     by: "par",
     // From the table of the bases (src/lib/items/exiled-exchange-2/bases.json); a base it doesn't translate stays in English.

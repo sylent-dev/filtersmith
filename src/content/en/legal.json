@@ -34,7 +34,7 @@
       "heading": "Credits",
       "lines": [
         "The filters are built on [NeverSink’s loot filter for PoE2]({neversink}), © 2026 NeverSink, under the [MIT licence]({neversink}/blob/main/LICENSE).",
-        "The names of the items come from [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2), © 2020 Alexander Drozdov, and their French names from the [RePoE fork](https://github.com/repoe-fork/poe2), both under the MIT licence.",
+        "The French names of the items come from the [RePoE fork](https://github.com/repoe-fork/poe2), under the MIT licence.",
         "Manrope and Alegreya SC, under the SIL Open Font License."
       ]
     },

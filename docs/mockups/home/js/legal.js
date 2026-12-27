@@ -30,7 +30,7 @@ const LEGAL = {
       ]],
       ["Credits", [
         `The filters are built on ${away(NEVERSINK, "NeverSink’s loot filter for PoE2")}, © 2026 NeverSink, under the ${away(`${NEVERSINK}/blob/main/LICENSE`, "MIT licence")}.`,
-        `The names of the items come from ${away("https://github.com/Kvan7/Exiled-Exchange-2", "Exiled Exchange 2")}, © 2020 Alexander Drozdov, under the MIT licence.`,
+        `The French names of the items come from the ${away("https://github.com/repoe-fork/poe2", "RePoE fork")}, under the MIT licence.`,
         "Manrope and Alegreya SC, under the SIL Open Font License.",
       ]],
       ["Trademarks", [
@@ -61,7 +61,7 @@ const LEGAL = {
       ]],
       ["Crédits", [
         `Les filtres reposent sur ${away(NEVERSINK, "le filtre de loot de NeverSink pour PoE2")}, © 2026 NeverSink, sous ${away(`${NEVERSINK}/blob/main/LICENSE`, "licence MIT")}.`,
-        `Les noms des objets viennent d’${away("https://github.com/Kvan7/Exiled-Exchange-2", "Exiled Exchange 2")}, © 2020 Alexander Drozdov, sous licence MIT.`,
+        `Les noms français des objets viennent du ${away("https://github.com/repoe-fork/poe2", "fork de RePoE")}, sous licence MIT.`,
         "Manrope et Alegreya SC, sous licence SIL Open Font License.",
       ]],
       ["Marques", [
