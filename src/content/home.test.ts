@@ -2,7 +2,7 @@
 // names, and the names in braces, which only throw once the page replaces them.
 import { describe, expect, it } from "vitest";
 import { THEMES } from "../lib/themes/themes";
-import home from "./home.json";
+import home from "./en/home.json";
 
 /** The names in braces of every text, by its place: `lootLevel.back` → `["level"]`. */
 function namesIn(texts: object, place = ""): Record<string, string[]> {

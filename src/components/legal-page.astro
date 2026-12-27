@@ -1,0 +1,82 @@
+---
+// The legal notice, in the language of its address, one column in the look of the one of Exile
+// Market (docs/branding.md, Principles). Its texts are in src/content/<language>/legal.json.
+import { bugs } from "../../package.json";
+import en from "../content/en/legal.json";
+import neversink from "../lib/base/version.json";
+import { type Lang, langOf, ROUTES } from "../lib/i18n";
+import { fill, linksIn } from "../lib/text";
+import { href } from "../lib/url";
+import ExternalLink from "./external-link.astro";
+import OutlineButton from "./outline-button.astro";
+// Last, as its styles come after the ones of the components.
+import SiteLayout from "../layouts/site-layout.astro";
+
+const texts: Record<Lang, typeof en> = { en };
+const lang = langOf(Astro.currentLocale);
+const page = texts[lang];
+const addresses = { issues: bugs.url, neversink: neversink.repository };
+---
+
+<SiteLayout title={page.title} description={page.description}>
+  <h1 class="wrap" slot="title">
+    {page.heading}
+  </h1>
+  <div class="wrap">
+    <div class="notice">
+      {page.sections.map(({ heading, lines }) => (
+        <section>
+          <h2>{heading}</h2>
+          {lines.map((line) => (
+            <p>
+              {linksIn(fill(line, addresses)).map(({ text, href: to }) =>
+                to ? <ExternalLink href={to}>{text}</ExternalLink> : text,
+              )}
+            </p>
+          ))}
+        </section>
+      ))}
+      <OutlineButton href={href(ROUTES.home[lang])}>{page.home}</OutlineButton>
+    </div>
+  </div>
+</SiteLayout>
+
+<style>
+  h1 {
+    padding-block: var(--space-16);
+    text-shadow: 0 2px 18px var(--color-background);
+  }
+
+  .notice {
+    max-width: var(--width-notice);
+    margin-inline: auto;
+    padding-bottom: var(--space-12);
+  }
+
+  section {
+    margin-bottom: var(--space-8);
+  }
+
+  h2 {
+    margin-bottom: var(--space-2);
+  }
+
+  p {
+    color: var(--color-text-weak);
+    overflow-wrap: anywhere;
+  }
+
+  p + p {
+    margin-top: var(--space-1);
+  }
+
+  @media (width >= 1000px) {
+    h1 {
+      text-align: center;
+    }
+
+    .notice {
+      padding-bottom: var(--space-20);
+    }
+  }
+</style>

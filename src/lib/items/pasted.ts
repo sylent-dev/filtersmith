@@ -1,7 +1,8 @@
 // The items the player pastes (specs.md, Your items): the text of an item copied in the game
 // (Ctrl+C over it) read into the English bases and the rarity a block of the filter names, or a
-// refusal with its reason. The texts the player reads are the island's (src/content/home.json):
-// here, the reasons are codes. The list the items are added to is in list.ts.
+// refusal with its reason. The texts the player reads are the island's
+// (src/content/<language>/home.json): here, the reasons are codes. The list the items are added to
+// is in list.ts.
 
 import {
   baseInName,

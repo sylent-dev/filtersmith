@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 12. Launch, first release
+
+Pull request [#54](https://github.com/sylent-dev/filtersmith/pull/54), merged on 2026-12-27 (model: Opus 5.6; launch, build; 1 pull request expected, 1 opened), then [#55](https://github.com/sylent-dev/filtersmith/pull/55) the same day: the invite to Discord opens `#fs-help`, the channel of Filtersmith. Version 1.0.0 on `filtersmith.sylent.tools`.
+
+- **Checked on 2026-12-26**: Lighthouse on a phone, on the build of the real domain, performance, accessibility, best practices and SEO: home page 97, 100, 100, 100 (best practices were at 88 before the field of the items stopped a paste only to read its text); legal notice 100 in the four; 194 KB on the first load. Every page with the keyboard alone, zoomed to 200 % and with less motion asked: nothing to correct (Chromium). The download end to end on the preview, in the three browser engines: the archive opens, with its six files.
+- **The switch**, in this order: the DNS `CNAME` set by the owner (`sylent.tools` verified in their GitHub account); the domain in the Pages settings, then HTTPS; the variables `SITE_URL` and `BASE_PATH` deleted; then at once the merge, which deployed the site for its domain. The address was given to no one until the end, since the site is broken between the domain and the merge.
+- **Checked online on 2026-12-27**: the addresses, the canonical links, no `noindex`, the sitemap, the preview card, the redirects of `github.io` and of `http://`, the download in the three engines, the counter called for the page and for `filter-downloaded` (its sending blocked in the test); then the release `v1.0.0`.
+- **The test in the game didn't block the launch** (decided by the owner on 2026-12-26): the 21 files, the pack and the largest file of a profile are loaded in the game with 4e and 6c-4.
+- What only the owner can try on the real domain opens step 13.
+
 ## 11e. Moves in the interface
 
 Pull request [#53](https://github.com/sylent-dev/filtersmith/pull/53), merged on 2026-12-25 (model: Opus 5.6; build; 1 pull request expected, 1 opened).

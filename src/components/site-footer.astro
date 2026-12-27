@@ -6,14 +6,17 @@
 import { bugs } from "../../package.json";
 import logo from "../assets/brand/logo.svg?raw";
 import links from "../data/links.json";
-import ui from "../i18n/en.json";
 import neversink from "../lib/base/version.json";
+import { langOf, ROUTES, ui } from "../lib/i18n";
 import { currentOf, href } from "../lib/url";
 import ExternalLink from "./external-link.astro";
 import Honeycomb from "./honeycomb.astro";
 
+const lang = langOf(Astro.currentLocale);
+const { site, discord, footer } = ui(lang);
 const { legal, project, community, tools, credit, disclaimer, by, author } =
-  ui.footer;
+  footer;
+const notice = ROUTES.legal[lang];
 const current = Astro.url.pathname;
 const columns = [
   {
@@ -26,7 +29,7 @@ const columns = [
   },
   {
     heading: community.heading,
-    links: [{ to: links.discord, label: ui.discord.join }],
+    links: [{ to: links.discord, label: discord.join }],
   },
   {
     heading: tools.heading,
@@ -48,10 +51,7 @@ const columns = [
         </h2>
         <ul>
           <li>
-            <a
-              href={href("/legal-notice/")}
-              aria-current={currentOf("/legal-notice/", current)}
-            >
+            <a href={href(notice)} aria-current={currentOf(notice, current)}>
               {legal.notice}
             </a>
           </li>
@@ -88,8 +88,8 @@ const columns = [
       <div class="watermark" aria-hidden="true">
         <Fragment set:html={logo} />
       </div>
-      <a class="name" href={href("/")}>
-        {ui.site.name}
+      <a class="name" href={href(ROUTES.home[lang])}>
+        {site.name}
       </a>
       <p>
         {by} <ExternalLink href={links.author}>{author}</ExternalLink>

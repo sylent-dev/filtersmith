@@ -29,7 +29,7 @@
 ## Language
 
 - Everything in the project (code, identifiers, comments, documentation, commit messages) must be written in English.
-- The content of the site (pages, metadata shown to visitors) is in English, its first language, then in French in cycle 2. It lives in content or translation files (`src/content/`, `src/i18n/en.json`), never hard-coded in the layouts or components, so that the translation can be added.
+- The content of the site (pages, metadata shown to visitors) is in English, its first language, then in French in cycle 2. It lives in content or translation files (`src/content/<language>/`, `src/i18n/<language>.json`), never hard-coded in the layouts or components, so that the translation can be added.
 - Exception: the code review notes in `outputs/` are written in French.
 - English content uses British spelling (colour, armour, personalised), as the game does, the typographic apostrophe (’) and the ellipsis (…); its tone is short and direct, in the vocabulary of the players (loot filter, drop, SSF…) (`docs/branding.md`, Tone of the texts).
 - French content follows French typography: a non-breaking space before `?`, `!`, `:`, `;` and inside « », the typographic apostrophe (’), and correct accents and capitals (e.g. « À propos »), even on capitals.

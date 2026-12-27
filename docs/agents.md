@@ -13,7 +13,7 @@ What is at stake: a generated `.filter` that the game refuses to load, or that h
 ## Stack
 
 - Type: static website, built with Astro and deployed to GitHub Pages; no server (`CLAUDE.md`, Project).
-- Languages: TypeScript, Astro components and one Svelte 5 island (`src/components/*.svelte`), native CSS, the content in JSON and Markdown (`src/content/`, `src/i18n/en.json`). The business logic is plain TypeScript in `src/lib/`, with no Svelte dependency, tested with Vitest (`src/**/*.test.ts`).
+- Languages: TypeScript, Astro components and one Svelte 5 island (`src/components/*.svelte`), native CSS, the content in JSON and Markdown (`src/content/<language>/`, `src/i18n/<language>.json`). The business logic is plain TypeScript in `src/lib/`, with no Svelte dependency, tested with Vitest (`src/**/*.test.ts`).
 - Dependency ecosystems: `npm`, `github-actions` (`.github/dependabot.yml`).
 
 ## Reviewed files

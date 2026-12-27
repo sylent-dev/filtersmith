@@ -2,7 +2,8 @@
   The island of the home page, loaded with `client:load`: it holds the answers of the player, asks
   the questions, takes the items the player pastes, shows the live preview, gives the download and
   says how to install it. Astro renders it into the HTML with the suggested answers; the ones kept
-  in the browser come once its JavaScript runs. Its texts come from src/content/home.json, as props.
+  in the browser come once its JavaScript runs. Its texts come from
+  src/content/<language>/home.json, as props.
 -->
 <script lang="ts">
   import { onMount } from "svelte";
