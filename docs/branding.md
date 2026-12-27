@@ -17,7 +17,7 @@ What the owner provides (process.md, Specifications), where it is kept, and what
 | Fonts, with their license (self-hosting allowed) | Name, or files | | To ask |
 | Photos of the owner or the team, with their rights | JPEG or PNG, large | | To ask |
 | Logos of the partners or clients, with the permission to show them | SVG | | To ask |
-| Public contact details and legal information | Text | `src/i18n/en.json`, `src/content/en/legal.json` | Given, and written in the files at step 10c-3; the French words wait on the mock-up (`docs/mockups/home/js/legal.js`) for cycle 2 |
+| Public contact details and legal information | Text | `src/i18n/<language>.json`, `src/content/<language>/legal.json` | Given, and written in the files at step 10c-3, in French at step 14b |
 
 ## Themes of the filter
 
@@ -60,7 +60,7 @@ Decided by the owner on 2026-12-23:
 - **The Discord link under the title is the message of Exile Market** (owner, 2026-12-23): a square box of 51 px on `--color-surface`, the logo of Discord on a cream square of 30 px, « Sylent », then « Join us on Discord » typed letter by letter once when the page opens, and the cream dot of an unread message; at rest at once with reduced motion. The logo is black and whole: Discord allows it in colour, in black or in white, never recoloured, and white on cream can’t be read.
 - **The note for the phones doesn’t send the download to the computer**: « The filter is installed on a computer: open this page there, on Windows, Linux or Mac. », since the download works on a phone too (owner, 2026-12-23, step 9b).
 - **The questions carry no number.** The steps of the install guide keep theirs, since their order matters.
-- **The header holds EN and FR**, on the right; the language shown is written in beige and in a heavier weight, without a background.
+- **The header holds EN and FR**, on the right; the language shown is written in beige and in a heavier weight, without a background. Each one leads to the same page in its language, and has the room of a finger (44 px).
 - « Endgame » rather than « Maps (atlas) »; « ACTS » in capitals on the tiles of the campaign.
 - **Manrope** for every text of the site. The labels of the drops alone keep a face close to the one of the game.
 - **A link is never underlined**: it is told by its beige and its weight.
@@ -93,6 +93,7 @@ Decided by the owner on 2026-12-23, on the legal notice (step 7b-2; the state «
 Decided by the owner on 2026-12-23, on the not-found page (step 9a; the state « The not-found page » of the mock-up):
 
 - **The layout of the one of Exile Market, in cream**: a huge 404 at 5 %, 170 to 440 px high, on the left of a computer and at the top of a phone; in front of it, in the second half of a computer screen, « Loot not found » in the look of a page title, its sentence close under it (4 px), then the outlined button.
+- **Both languages, one under the other**, English first, 48 px apart, each with its title, its sentence and its button, as on Exile Market (owner, 2026-12-27; built at step 14b).
 - **The honeycomb stays behind the header and the footer**, never behind the 404: both together were too heavy.
 
 ## Logo

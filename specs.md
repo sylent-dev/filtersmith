@@ -673,6 +673,8 @@ No former site: no former URL to keep.
 |---|---|
 | `/` | Home page: questionnaire, preview, download, install instructions |
 | `/legal-notice/` | Legal notice |
+| `/fr/` | Home page in French |
+| `/fr/mentions-legales/` | Legal notice in French |
 | `/legal` | Redirect to `/legal-notice/` (from the template) |
 
 **Languages** (decided by the owner on 2026-12-18): English at the root, French under `/fr/` in cycle 2, with translated paths (`/fr/` for the home page, `/fr/mentions-legales/`); each page links to its translation, and tells the search engines about it (`hreflang`). No redirect by the language of the browser: the visitor chooses. The reasons are in [docs/technical-choices.md](docs/technical-choices.md#languages).
