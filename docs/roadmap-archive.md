@@ -2,6 +2,15 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 14b. The French pages
+
+Pull request [#57](https://github.com/sylent-dev/filtersmith/pull/57), merged on 2026-12-27 (model: Opus 5.6; build; 1 pull request expected, 1 opened).
+
+- `/fr/` and `/fr/mentions-legales/`, with the texts of the mock-up and the ones written since, read once by the `i18n-reviewer` agent (accepted by the owner on 2026-12-27); « EN » and « FR » in the header, the `hreflang` links, the not-found page in both languages.
+- The checks run on the French pages too: the heights of the preview and of the download, whose messages are longer; the lines of the names left out worded without an agreement (« Absent chez NeverSink : Bows et 2 autres »).
+- From the review of 14a: the link to the home page in the header marked as current on the French page; `src/content/languages.test.ts`, which compares the French files with the English ones; the language `check-urls.mjs` expects of each address.
+- The owner accepted that the French page shows the items in English until 14c.
+
 ## 14a. The site ready for two languages
 
 Pull request [#56](https://github.com/sylent-dev/filtersmith/pull/56), merged on 2026-12-27 (model: Opus 5.6; build; 1 pull request expected, 1 opened).
