@@ -2,9 +2,9 @@
 // The page that Astro writes for each redirect of the static build (experimental.redirectPage in
 // astro.config.mjs). GitHub Pages has no server-side redirects, so the page leads on at once with
 // a <meta http-equiv="refresh">, and tells the search engines the new address with its canonical
-// link. The visitor barely sees it: a plain page in the language of the site, without the fonts
-// and the scripts, with a link in case the browser doesn't follow the refresh. Its texts are in
-// src/content/en/redirect.json.
+// link. The visitor barely sees it: a plain page in English (docs/technical-choices.md,
+// Languages), without the fonts and the scripts, with a link in case the browser doesn't follow
+// the refresh. Its texts are in src/content/en/redirect.json.
 import page from "../content/en/redirect.json";
 import { ui } from "../lib/i18n";
 

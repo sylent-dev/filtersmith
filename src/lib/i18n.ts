@@ -1,9 +1,9 @@
 // The languages of the site: English at the root, French under /fr/ from step 14b on (specs.md,
 // URLs and redirects). A page and its components ask Astro for the language of the address they
 // are built at (`Astro.currentLocale`), so that no component hands it to the next.
-import en from "../i18n/en.json";
+import en from "../i18n/en.json" with { type: "json" };
 
-/** The languages, as astro.config.mjs names them too: the first one is at the root. */
+/** The languages, which astro.config.mjs gives to Astro: the first one is at the root. */
 export const LANGUAGES = ["en"] as const;
 export type Lang = (typeof LANGUAGES)[number];
 
@@ -14,8 +14,8 @@ export function langOf(locale: string | undefined): Lang {
   return lang;
 }
 
-// Typed from the English file, as the texts of each page: a text missing in another language fails
-// `astro check`.
+// Typed from the English file, as the texts of each page: a key missing in another language fails
+// `astro check`, but not an item missing from a list.
 const texts: Record<Lang, typeof en> = { en };
 
 /** The interface texts shared by every page (src/i18n/), in a language. */

@@ -5,6 +5,7 @@ import { defineConfig, fontProviders } from "astro/config";
 import builtFonts from "./scripts/built-fonts.mjs";
 import sitemap from "./scripts/sitemap.mjs";
 import urls from "./src/data/urls.json" with { type: "json" };
+import { LANGUAGES } from "./src/lib/i18n.ts";
 
 // The address of the site once its domain points to GitHub Pages. Until the launch, the deployment
 // workflow builds the github.io preview under a base path, from the SITE_URL and BASE_PATH
@@ -26,11 +27,11 @@ export default defineConfig({
   redirects: Object.fromEntries(
     Object.entries(urls.redirects).map(([from, path]) => [from, to(path)]),
   ),
-  // English at the root, a page in another language under its code (src/lib/i18n.ts, whose LANGUAGES
-  // are the same): Astro tells each page its language, read in its address.
+  // English at the root, a page in another language under its code: Astro tells each page its
+  // language, read in its address (src/lib/i18n.ts).
   i18n: {
-    locales: ["en"],
-    defaultLocale: "en",
+    locales: [...LANGUAGES],
+    defaultLocale: LANGUAGES[0],
     routing: { prefixDefaultLocale: false },
   },
   integrations: [
@@ -50,9 +51,8 @@ export default defineConfig({
     svelte(),
   ],
   experimental: {
-    // Each redirect is written with src/pages/3xx.astro, a page in the language of the site,
-    // instead of Astro's own page, so that its texts are translated with the others
-    // (docs/technical-choices.md, Astro).
+    // Each redirect is written with src/pages/3xx.astro, a page in the look of the site,
+    // instead of Astro's own page (docs/technical-choices.md, Astro).
     redirectPage: true,
   },
   // Self-hosted fonts (docs/branding.md, Typography), downloaded at build time and served by the

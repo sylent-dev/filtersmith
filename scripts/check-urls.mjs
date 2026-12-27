@@ -19,7 +19,6 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, sep } from "node:path";
 import project from "../package.json" with { type: "json" };
 import redirectPage from "../src/content/en/redirect.json" with { type: "json" };
-import en from "../src/i18n/en.json" with { type: "json" };
 import urls from "../src/data/urls.json" with { type: "json" };
 
 // The domain is read in package.json, not in astro.config.mjs, which writes it on its own: the two
@@ -27,8 +26,12 @@ import urls from "../src/data/urls.json" with { type: "json" };
 const [dist = "dist", base = "", origin = new URL(project.homepage).origin] =
   process.argv.slice(2);
 
-/** The language of every page, until the French ones (roadmap.md, step 14b). */
-const LANGUAGE = en.site.lang;
+/**
+ * The language of every page, until the French ones (roadmap.md, step 14b), and as Open Graph writes
+ * it. Written here apart from the texts the pages take them from (src/i18n/), which may be wrong.
+ */
+const LANGUAGE = "en-GB";
+const OG_LOCALE = "en_GB";
 
 /** The file that GitHub Pages serves for a URL path, as written by Astro. */
 const fileOf = (path) => join(dist, path, "index.html");
@@ -174,6 +177,9 @@ for (const file of htmlFiles) {
   }
   if (meta(html, "og:title") !== title) {
     errors.push(`${file}: og:title differs from the title`);
+  }
+  if (meta(html, "og:locale") !== OG_LOCALE) {
+    errors.push(`${file}: og:locale differs from ${OG_LOCALE}`);
   }
   const description = html.match(
     /<meta name="description" content="([^"]*)"/,
