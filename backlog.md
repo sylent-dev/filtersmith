@@ -26,6 +26,8 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 - The small points of the quality review done nowhere, which change nothing for the player: the shadow of the `h1` written in three pages, the outline of the focus written four times, `stroke="#ffffff"` in `cubes.astro` where `--color-text` exists (`pages`, 5); the redirect pages found the same way in three scripts (`check-overflow.mjs`, `check-urls.mjs`, `sitemap.mjs`), and `ssrLoadModule`, which Vite plans to remove, written 14 times instead of once in `withVite` (`build`, 9). Depends on: the launch. Noted on 2026-12-26 (step 12).
 
+- A check of the weight of the first load, on a phone and on a laptop, in `scripts/check-overflow.mjs`, which already opens every page: it fails over the budget of 300 KB (`specs.md`, Constraints; 176 KB and 254 KB on 2026-12-28; the larger screens may go over, accepted by the owner). Twice the weight was more than thought, and a measure by hand alone said so (the lessons of 2026-12-23 and 2026-12-24). Goes to the website template too. Depends on: nothing. Noted on 2026-12-28 (first retrospective).
+
 - An item of two bases (9 French names) reads « Chain Vestments or Mail Vestments » in the list and in the header of the file, and « Chain Vestments / Mail Vestments » under the button and in the preview: proposed, « or » under the button, which sends back to the list, and « / » kept in the preview, where a long name shrinks, and written in `specs.md`. Depends on: the owner's choice of the text. Noted on 2026-12-26 (step 12; quality review, `island`, 9).
 
 ## Edge cases

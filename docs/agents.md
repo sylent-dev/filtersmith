@@ -16,6 +16,11 @@ What is at stake: a generated `.filter` that the game refuses to load, or that h
 - Languages: TypeScript, Astro components and one Svelte 5 island (`src/components/*.svelte`), native CSS, the content in JSON and Markdown (`src/content/<language>/`, `src/i18n/<language>.json`). The business logic is plain TypeScript in `src/lib/`, with no Svelte dependency, tested with Vitest (`src/**/*.test.ts`).
 - Dependency ecosystems: `npm`, `github-actions` (`.github/dependabot.yml`).
 
+## NeverSink's base
+
+- An item goes through a chain of blocks: with `Continue`, the actions of every block it went through stay on it. A rule on the look of a block is checked on the chain, not block by block.
+- The 7 files are surveyed one by one, never on their concatenation, which invents neighbours at the seams.
+
 ## Reviewed files
 
 `src/`, `scripts/`, `public/`, `astro.config.mjs`, `svelte.config.js`, `vitest.config.ts`, `package.json`, `package-lock.json`, `.nvmrc`, the configuration of the formatter and the linters (`eslint.config.js`, `.prettierrc`, `.stylelintrc.json`, `linkinator.config.json`, `tsconfig.json`), `.github/` (`CLAUDE.md`, Code review).
