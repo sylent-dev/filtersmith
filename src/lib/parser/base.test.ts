@@ -257,4 +257,16 @@ describe.each(files)("%s", (name) => {
       sortedNames({ ...softest, entries: turnedOn }),
     );
   });
+
+  it("holds the blocks of the softest file, in its order", () => {
+    // The severities turn blocks on and off, and never add, drop or move one.
+    const tiersOf = (one: FilterFile) =>
+      one.entries
+        .filter((entry) => entry.kind === "block")
+        .map((block) => {
+          const { type, tier } = readMarkers(block.tail);
+          return `${type?.join("->")} ${tier}`;
+        });
+    expect(tiersOf(file)).toEqual(tiersOf(softest));
+  });
 });

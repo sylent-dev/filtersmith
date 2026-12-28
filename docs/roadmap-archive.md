@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 16b. First feedback: build
+
+Pull request [#62](https://github.com/sylent-dev/filtersmith/pull/62), merged on 2026-12-28 (model: Opus 5.6; build; 1 pull request expected, 1 opened).
+
+- The six stages of « Progression » at once, each with the loot level of its filter, the slider right under them, centred on the suggestion, up to three notches each way; a shift stored by an earlier version is held to the same limits.
+- « Download the filters » and « Télécharger les filtres » instead of « your filters » and « tes filtres », since a player may take them for someone else, in the button, its progress and the title of the install guide; « Weapons » and « Defensive layer » (« Armes », « Couche défensive ») as the titles of questions 3 and 4, and in the line of the classes; the line of « Progression » on two lines, one sentence each.
+- The images of the acts cut to the size of their new tiles (64 KB to 25 KB): the first load is 254 KB on a laptop, 176 KB on a phone.
+- The longest loot level wraps rather than being cut when a reader spaces the text, with a check.
+- Left to try by hand: the slider with a finger on a real phone.
+
 ## 16a. First feedback: mock-up and specifications
 
 Pull request [#61](https://github.com/sylent-dev/filtersmith/pull/61), merged on 2026-12-27 (model: Opus 5.6; mock-up, specifications; 1 pull request expected, 1 opened).
