@@ -116,7 +116,7 @@ Before the first retrospective (decided by the owner on 2026-12-27); the steps k
 
 ### Before the retrospective
 
-- [x] **17. NeverSink 1.0.3a** (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected; put before the retrospective by the owner on 2026-12-28, since the players gain from it at once): the base and the table of the bases at NeverSink's version of 2026-12-25; what an item sees measured before and after, on every area. The test in the game on this base stays owed, with 4e and 6c-4. Pull request [#63](https://github.com/sylent-dev/filtersmith/pull/63).
+- [x] **17. NeverSink 1.0.3a** (model: Opus 5.6, its code review on Fable 5.2). Pull request [#63](https://github.com/sylent-dev/filtersmith/pull/63).
 
 ### The first retrospective
 
