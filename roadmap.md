@@ -114,13 +114,20 @@ Before the first retrospective (decided by the owner on 2026-12-27); the steps k
   - [x] **16a. Mock-up and specifications**. Pull request [#61](https://github.com/sylent-dev/filtersmith/pull/61).
   - [x] **16b. Build**. Pull request [#62](https://github.com/sylent-dev/filtersmith/pull/62).
 
+### Before the retrospective
+
+- [x] **17. NeverSink 1.0.3a** (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected; put before the retrospective by the owner on 2026-12-28, since the players gain from it at once): the base and the table of the bases at NeverSink's version of 2026-12-25; what an item sees measured before and after, on every area.
+
 ### The first retrospective
 
-- [ ] **13. First retrospective** (model: Opus 5.6): right after the French version, the polish of step 15 and the first feedback of step 16 (decided by the owner on 2026-12-27), while the lessons are fresh. First, what step 12 left to the owner on the real domain: the button « Install in my game folder » on a real Windows (the folder of the game, the update, the folder where the game is installed, a refusal), the archive opened there with « Extract All », the links of the owner’s own (Ko-fi, Discord, the other tools) clicked once, a first visit and a first `filter-downloaded` read on the GoatCounter dashboard, every page looked at on a phone and a computer, and the sitemap sent to the search engines if the owner wants to. Then the success criteria checked, the lessons of `docs/lessons.md` sorted one by one with the owner (process.md, Retrospective), into this project, the templates, or dropped; the backlog sorted, the memory moved to the files.
+- [ ] **13. First retrospective** (model: Opus 5.6; retrospective; split with the owner on 2026-12-28, one part per repository): right after the French version, the polish of step 15 and the first feedback of step 16 (decided by the owner on 2026-12-27), while the lessons are fresh. First, what step 12 left to the owner on the real domain: the button « Install in my game folder » on a real Windows (the folder of the game, the update, the folder where the game is installed, a refusal), the archive opened there with « Extract All », the links of the owner’s own (Ko-fi, Discord, the other tools) clicked once, a first visit and a first `filter-downloaded` read on the GoatCounter dashboard, every page looked at on a phone and a computer, and the sitemap sent to the search engines if the owner wants to. Then the success criteria checked, the lessons of `docs/lessons.md` sorted one by one with the owner (process.md, Retrospective), into this project, the templates, or dropped; the backlog sorted, the memory moved to the files.
+  - [ ] **13a. This project**: the lessons decided, each on its line of `docs/lessons.md`; the success criteria, the pull requests expected and opened, the backlog, the memory.
+  - [ ] **13b. The shared skills and agents** ([claude-skills](https://github.com/sylent-dev/claude-skills)): the lessons that improve one of them.
+  - [ ] **13c. The templates**: the website template, then one small pull request in each Rust template for the lessons that hold there too.
 
 ### After the launch
 
-- [ ] **Polish** (model: Opus 5.6): the last touches, picked with the owner from `backlog.md`; the first update of NeverSink's base after a patch, with the test in the game.
+- [ ] **Polish** (model: Opus 5.6): the last touches, picked with the owner from `backlog.md`.
 - [ ] **Second retrospective** (model: Opus 5.6): right after the polish, the same sorting on the lessons written since the first one, with the players' feedback and the success criteria that needed time as well.
 
 The steps may be split into sub-steps when a pull request grows too large. When no step is left, Claude Code proposes the next items of the backlog to the owner.
