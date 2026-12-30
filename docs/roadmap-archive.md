@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 13a. First retrospective: this project
+
+Pull request [#64](https://github.com/sylent-dev/filtersmith/pull/64), merged on 2026-12-30 (model: Opus 5.6; retrospective; 1 pull request expected, 1 opened).
+
+- The 69 lessons of [lessons.md](lessons.md) decided, each on its line: 21 dropped, the others grouped into a few sentences or sent to 13b and 13c. A lesson becomes a rule only when its gain is worth reading it every time.
+- `CLAUDE.md` from about 3,700 to 2,800 words: what `process.md`, the skills or `technical-choices.md` already say goes out.
+- The polish starts with `compare:base`, then the check of the weight of the page.
+- Success criteria, on 2026-12-28, two days after the launch: 1 (the files load without an error at the 7 severities) not checked in full, it waits for the tests in the game (4e, 6c-4); 2 (the filters in under a minute) to be tried by someone who doesn't know the site; 3 (downloads every week, visits from the forums or Reddit) not measurable before some weeks. The three go to the second retrospective.
+- Pull requests, first estimate then opened: step 4, 4 and 4; step 6, 4 and 11; step 10, 5 and 12; step 11, 5 and 6; step 14, 3 and 4. The two that grew the most are the rules of the filter and the island, by splits agreed with the owner and by features added on the way (the pasted item, the installation in the game folder). Once split, a sub-step took one pull request, but 10c-3 (2).
+
 ## 17. NeverSink 1.0.3a
 
 Pull request [#63](https://github.com/sylent-dev/filtersmith/pull/63), merged on 2026-12-28 (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected, 1 opened).
