@@ -726,7 +726,7 @@ The site lives at **`https://filtersmith.sylent.tools`** (decided by the owner o
 
 - Name: **Filtersmith** (one word).
 - Colours: the rows of [The themes](#the-themes) give the palettes of the filter; the site has the look of the owner’s other site, exile-market.sylent.tools, with a cream accent ([docs/branding.md](docs/branding.md)).
-- Logo: « The labels », an F made of loot labels; font: Manrope (SIL Open Font License), the labels of the preview in Alegreya SC (the same licence). The icon « Two labels » and the preview card « The loot » (decided by the owner on 2026-12-23): `docs/mockups/brand.html`.
+- Logo: « The ring », an F in two rings of a triangle, the mark of Pathweaver with its P turned into an F; font: Manrope (SIL Open Font License), the labels of the preview in Alegreya SC (the same licence). The icon « The small ring » and the preview card « The loot »: `docs/mockups/brand.html` (decided by the owner on 2026-12-23, the logo and the icon on 2026-12-30).
 
 ## Contact details and legal information
 
