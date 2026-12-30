@@ -1,5 +1,10 @@
 {
   "disableClaudeAiConnectors": true,
+  "permissions": {
+    "deny": [
+      "mcp__claude-artifacts__*"
+    ]
+  },
   "skillOverrides": {
     "dataviz": "user-invocable-only",
     "egui-screenshots": "user-invocable-only",
@@ -22,7 +27,9 @@
     "anthropic-skills:pdf": "user-invocable-only",
     "anthropic-skills:pptx": "user-invocable-only",
     "anthropic-skills:skill-creator": "user-invocable-only",
-    "anthropic-skills:xlsx": "user-invocable-only"
+    "anthropic-skills:xlsx": "user-invocable-only",
+    "anthropic-skills:android-widget-builder": "user-invocable-only",
+    "anthropic-skills:iphone-widget-builder": "user-invocable-only"
   },
   "attribution": {
     "commit": "",

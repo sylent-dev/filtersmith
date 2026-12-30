@@ -53,7 +53,7 @@
 ## Connectors
 
 - `.claude/settings.json` turns off the claude.ai connectors, the skills the project doesn't use and Claude Code's attribution (process.md, Start a project, 7): their instructions would be sent with every message.
-- The shared skills and agents come from [claude-skills](https://github.com/sylent-dev/claude-skills), linked into `~/.claude/`: never add a copy to `.claude/`, which would hide them. What improves one of them goes back to that repository; a fact of this project goes in `docs/agents.md`. `code-reviewer` is still local, in `.claude/agents/`, until step 13b.
+- The shared skills and agents come from [claude-skills](https://github.com/sylent-dev/claude-skills), linked into `~/.claude/`: never add a copy to `.claude/`, which would hide them. What improves one of them goes back to that repository; a fact of this project goes in `docs/agents.md`.
 
 ## Working folders
 
@@ -120,9 +120,9 @@ Follow [Conventional Commits 1.0.0](https://www.conventionalcommits.org/en/v1.0.
 
 ## Code review
 
-- Before opening any pull request that changes code or its build (layouts, components, styles, scripts, Astro config, dependencies, `.github/workflows/`), run the `code-reviewer` subagent (`.claude/agents/code-reviewer.md`) on the branch. A pull request that only changes content or documentation doesn't need it.
+- Before opening any pull request that changes code or its build (layouts, components, styles, scripts, Astro config, dependencies, `.github/workflows/`), run the shared `code-reviewer` subagent on the branch; it reads the facts of the project in `docs/agents.md`. A pull request that only changes content or documentation doesn't need it.
 - It writes its recommendations, in French, to `outputs/<YYYY-MM-DD>-<branch>-code-review.md`. These notes are ignored by Git.
-- On the critical code (the generation of the filter), Claude Code first runs broken versions of its own against the tests (about three minutes), each caught by the check that targets it; they don't replace those of the review.
+- No mutation (the code, or the data it reads, made wrong to see whether a test catches it) without the owner's go, whatever its name: a broken version, a fix taken out, a damaged copy of the base. Ask in a question of its own, with how many, about how long and what they would settle; it holds for Claude Code and its subagents (owner, 2026-12-30). On the critical code (the generation of the filter), propose them before the review; one counts as caught only by the check that targets it.
 - Summarize the recommendations to the owner, apply only the ones they approve, then open the pull request: never before the owner has chosen.
 - When the owner asks to look at the Dependabot pull requests, run the shared `dependency-reviewer` subagent and give the owner its summary table; never merge, close or comment a Dependabot pull request yourself unless the owner asks.
 

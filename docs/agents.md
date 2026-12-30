@@ -2,7 +2,7 @@
 
 The facts of this project that the shared review agents read: their method and the rules of each ecosystem live in [claude-skills](https://github.com/sylent-dev/claude-skills), installed in `~/.claude/agents/` and `~/.claude/agent-references/`. One `##` section per topic: an agent runs `grep -n '^## ' docs/agents.md`, then reads only its sections, and applies its generic rule when one is missing. When a fact here contradicts a rule of an ecosystem file, this file wins.
 
-A fact already written elsewhere is referred to, not copied. Sections read so far: `dependency-reviewer` reads Project, Stack, Reviewed files, Read when and Dependencies; `i18n-reviewer` reads Project and Texts. The sections come from the template: at the setup, fill in Project, and keep the others true as the site changes (a new package that must move with another, a sensitive one, a new workflow).
+A fact already written elsewhere is referred to, not copied. Sections read so far: `dependency-reviewer` reads Project, Stack, Reviewed files, Read when and Dependencies; `i18n-reviewer` reads Project and Texts; `code-reviewer` reads Project, Stack, Reviewed files, Read when and Code review. The sections come from the template: at the setup, fill in Project, and keep the others true as the site changes (a new package that must move with another, a sensitive one, a new workflow).
 
 ## Project
 
@@ -24,6 +24,20 @@ What is at stake: a generated `.filter` that the game refuses to load, or that h
 ## Reviewed files
 
 `src/`, `scripts/`, `public/`, `astro.config.mjs`, `svelte.config.js`, `vitest.config.ts`, `package.json`, `package-lock.json`, `.nvmrc`, the configuration of the formatter and the linters (`eslint.config.js`, `.prettierrc`, `.stylelintrc.json`, `linkinator.config.json`, `tsconfig.json`), `.github/` (`CLAUDE.md`, Code review).
+
+## Code review
+
+Read by `code-reviewer`, with the section NeverSink's base when the change touches the base, the themes or the rules.
+
+- Checks: `npm run check` (what each part covers: `docs/technical-choices.md`, Commands). If Chromium is missing, run `npx playwright install --only-shell chromium` first.
+- Critical code: the generation of the filter, in `src/lib/` (the parser, the themes, the rules of the profile, the generator), and what gives the files to the player (the download, the archive, the button that writes in the game folder).
+- The parser keeps every line of NeverSink's base (round trip); a theme changes only the style actions, never a condition, `Continue`, `Show`/`Hide` or the order of the blocks; a rule of the profile never hides what has value; NeverSink's licence and credit stay in the generated header (`specs.md`, Generation pipeline).
+- A rule that rests on NeverSink's file (its order, its names, its lines turned off) has a test that a changed copy of that file would fail. Trying such a copy is a mutation: ask first.
+- `src/lib/` imports neither Svelte nor Astro; the island takes its logic from there and its texts from the content files, as props.
+- Internal links go through `href()` (`src/lib/url.ts`), and the former addresses of `src/data/urls.json` still resolve.
+- A large title that must hold on one line is marked `data-one-line`; what may run past the screen stays inside `main`.
+- The styles use the tokens of `src/styles/tokens.css`; the texts follow `CLAUDE.md` (Language).
+- Generated, never edited by hand: the files of `src/lib/base/` (`npm run update:neversink`), the tables of the bases (`npm run update:bases`) and the snapshots of the tests, which a refactoring leaves unchanged.
 
 ## Read when
 
