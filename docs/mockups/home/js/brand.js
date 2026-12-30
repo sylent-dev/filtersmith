@@ -1,11 +1,17 @@
-// The icon and the preview card, chosen by the owner on 2026-12-23 among four icons and three cards
-// (docs/branding.md, Logo): shown in every place where they will be seen (docs/mockups/brand.html).
+// The icon and the preview card (docs/branding.md, Logo): shown in every place where they will be seen (docs/mockups/brand.html).
 
-// The icon « Two labels »: the logo without its hidden label, drawn on a grid of 16 so that every
-// edge falls on a pixel in a browser tab; the ends of the labels keep the angle of the logo (11 across
-// for 20 down).
-const cut = (x, y, width, height, colour) => `<path fill="${colour}" d="M${x} ${y}h${width}l-${+(height * 0.55).toFixed(2)} ${height}H${x}z"/>`;
-const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#0a0a0a" d="M0 0h16v16H0z"/><path fill="#fff" d="M3 2h3v12H3z"/>${cut(7, 2, 7, 4, "#ece0c8")}${cut(7, 8, 5.5, 3, "#fff")}</svg>`;
+// The icons to choose from (2026-12-30), on a square of #0a0a0a and a grid of 16, so that every flat
+// edge falls on a pixel in a browser tab: the logo with the bars and the gaps of its own proportions
+// would fall between two.
+const icon = (paths) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#0a0a0a" d="M0 0h16v16H0z"/><g transform="translate(8 8)">${paths}</g></svg>`;
+const inked = (ink, d) => `<path fill="${ink}" d="${d}"/>`;
+const CREAM = "#ece0c8";
+const whole = ringPaths(2, 1), alone = ringPaths(3, 1);
+const ICONS = [
+  ["1 · The whole ring", icon(inked(CREAM, whole.frame) + inked("#fff", whole.letter))],
+  ["2 · The F alone, in cream", icon(`<g transform="translate(0 -2)">${inked(CREAM, alone.letter)}</g>`)],
+  ["3 · The F alone, in white", icon(`<g transform="translate(0 -2)">${inked("#fff", alone.letter)}</g>`)],
+];
 
 // The card « The loot », 1200 × 630 px: the name on the ground of the game, among drops drawn as the
 // dark fantasy filter draws them. One image for both languages: the name and the address, no sentence.

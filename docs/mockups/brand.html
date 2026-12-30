@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filtersmith · the icon and the preview card</title>
 <!--
-  The icon of the browser tabs and the card shown for a link to the site, as chosen by the owner on
-  2026-12-23 (home/js/brand.js): the reference for src/assets/brand/ (step 9).
+  The logo, the icon of the browser tabs and the card shown for a link to the site (home/js/logo.js,
+  home/js/brand.js): the reference for src/assets/brand/.
     python3 docs/mockups/serve.py 8747
   then open http://127.0.0.1:8747/docs/mockups/brand.html
 -->
@@ -26,7 +26,8 @@
   .bar i { flex: none; width: 16px; height: 16px; border-radius: 4px; background: #7d8794; }
   .bar.is-dark { background: #1c1b22; color: #fbfbfe; } .bar.is-dark span:first-child { background: #42414d; }
   .bar.is-light { background: #dee1e6; color: #202124; } .bar.is-light span:first-child { background: #fff; }
-  .zoom { width: 256px; height: 256px; image-rendering: pixelated; }
+  .zoom { width: 160px; height: 160px; image-rendering: pixelated; }
+  .icons { margin-top: 14px; }
   .phone { width: 90px; height: 90px; border-radius: 20px; }
   .frame { width: 1200px; max-width: 100%; overflow: hidden; }
   .chat { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
@@ -46,25 +47,30 @@
 <body>
 <h1>Filtersmith · the icon and the preview card</h1>
 <p class="note"><a href="home.html?state=legal">The legal notice</a> · <a href="home.html">The home page</a></p>
-<section><h2>The icon</h2><div id="icon"></div></section>
-<section><h2>The preview card</h2><div id="card"></div></section>
+<section id="icons"><h2>The icon, to choose</h2><p class="note">Drawn for 16 px, where the logo itself would be blurred.</p><div id="icon"></div></section>
+<section id="preview-card"><h2>The preview card</h2><div id="card"></div></section>
 <script src="home/js/themes.js"></script>
 <script src="home/js/logo.js"></script>
 <script src="home/js/brand.js"></script>
 <script>
   const $ = (selector) => document.querySelector(selector);
-  const drawIcon = async () => {
-    const url = `data:image/svg+xml,${encodeURIComponent(ICON)}`;
-    const image = (size, extra = "") => `<img src="${url}" width="${size}" height="${size}" alt="" ${extra}>`;
-    const bar = (kind) => `<div class="bar is-${kind}"><span>${image(16)}Filtersmith · Loot filter</span><span><i></i>Path of Exile 2</span><span><i></i>Reddit</span></div>`;
-    $("#icon").innerHTML = `<h3>In the tabs of a browser, at its real size (16 px)</h3><div class="row">${bar("dark")}${bar("light")}</div>
-      <h3>Its pixels, and its other sizes</h3><div class="row"><figure><canvas class="zoom" width="16" height="16"></canvas><figcaption>16 px, each pixel × 16</figcaption></figure>
-      ${[32, 48, 128].map((size) => `<figure>${image(size)}<figcaption>${size} px</figcaption></figure>`).join("")}<figure>${image(90, 'class="phone"')}<figcaption>Home screen of an iPhone</figcaption></figure></div>`;
-    document.querySelector("link[rel=icon]").href = url;
-    const picture = new Image(16, 16);
-    picture.src = url;
-    await picture.decode();
-    $(".zoom").getContext("2d").drawImage(picture, 0, 0, 16, 16);
+  const drawIcons = async () => {
+    const views = ICONS.map(([name, svg]) => {
+      const url = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+      const image = (size, extra = "") => `<img src="${url}" width="${size}" height="${size}" alt="" ${extra}>`;
+      const bar = (kind) => `<div class="bar is-${kind}"><span>${image(16)}Filtersmith · Loot filter</span><span><i></i>Path of Exile 2</span><span><i></i>Reddit</span></div>`;
+      return { url, html: `<h3>${name}</h3><div class="row">${bar("dark")}${bar("light")}</div>
+        <div class="row icons"><figure><canvas class="zoom" width="16" height="16"></canvas><figcaption>16 px, each pixel × 10</figcaption></figure>
+        ${[32, 48, 128].map((size) => `<figure>${image(size)}<figcaption>${size} px</figcaption></figure>`).join("")}<figure>${image(90, 'class="phone"')}<figcaption>Home screen of an iPhone</figcaption></figure></div>` };
+    });
+    $("#icon").innerHTML = views.map(({ html }) => html).join("");
+    document.querySelector("link[rel=icon]").href = views[0].url;
+    for (const [index, canvas] of document.querySelectorAll(".zoom").entries()) {
+      const picture = new Image(16, 16);
+      picture.src = views[index].url;
+      await picture.decode();
+      canvas.getContext("2d").drawImage(picture, 0, 0, 16, 16);
+    }
   };
   // The card is always drawn at 1200 px, then scaled, as the applications do with the image.
   const fit = () => {
@@ -81,7 +87,7 @@
     fit();
   };
   addEventListener("resize", fit);
-  drawIcon();
+  drawIcons();
   drawCard();
 </script>
 </body>
