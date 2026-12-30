@@ -2,6 +2,16 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 17. NeverSink 1.0.3a
+
+Pull request [#63](https://github.com/sylent-dev/filtersmith/pull/63), merged on 2026-12-28 (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected, 1 opened).
+
+- Put before the retrospective by the owner on 2026-12-28, since the players gain from it at once: the base and the table of the bases at NeverSink's version of 2026-12-25.
+- The new items of the game leave the loud warning of the unknown items, or a general tier, for their own (the crisis fragments, the signets of Sevira, `Head of the King`, four uniques); `Call of the Shadows` stays shown, smaller; three low uniques are hidden in Uber Plus Strict, by NeverSink's choice.
+- The blocks Filtersmith writes are the same as on 1.0.3, and the drops of the preview don't change.
+- A new test holds the 7 files to the same blocks in the same order.
+- Left to the owner: the test in the game on this base, with 4e and 6c-4.
+
 ## 16b. First feedback: build
 
 Pull request [#62](https://github.com/sylent-dev/filtersmith/pull/62), merged on 2026-12-28 (model: Opus 5.6; build; 1 pull request expected, 1 opened).

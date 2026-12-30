@@ -86,7 +86,7 @@ Each tool has a **done when**: a list of facts anyone can check, not an impressi
 ## Start a project
 
 1. Create the repository from the template (see the README, **Start a new project**).
-2. Apply the pull request settings: squash merging only, branches deleted once merged.
+2. Apply the pull request settings: squash merging only, branches deleted once merged (`gh repo edit --enable-squash-merge --enable-merge-commit=false --enable-rebase-merge=false --delete-branch-on-merge`).
 3. Protect `main` with a ruleset. On a free GitHub account, rulesets only apply to **public** repositories.
 4. Size the project with the owner ([Size the project](#size-the-project)), and write the tools kept at the top of `roadmap.md`, with the steps of the first cycle.
 5. Setup pull request: the **Project** section of `CLAUDE.md`, the name of the site in `package.json`, `astro.config.mjs` and `src/i18n/`, a port of its own for the mock-up server in `docs/technical-choices.md` (Commands), the size of the project in `roadmap.md`.
@@ -126,7 +126,7 @@ Goal: agree on the **layout** of each page type, without colors or code, in a fo
 
 The `excalidraw-wireframes` skill carries out this phase: its Python helpers write the file and preview it.
 
-1. Claude Code generates an Excalidraw file in `docs/wireframes/`: grayscale, real content from the specifications, one frame per page and width, **one group per block** so that a block moves in one click (double-click a block to edit one of its elements, **Ctrl+Shift+G** to ungroup it).
+1. Claude Code generates an Excalidraw file in `docs/wireframes/`, with two or three layouts side by side for the first page of a type: grayscale, real content from the specifications, one frame per page and width, **one group per block** so that a block moves in one click (double-click a block to edit one of its elements, **Ctrl+Shift+G** to ungroup it).
 2. It checks the result with a preview, kept in its scratchpad, before handing over the `.excalidraw` file.
 3. The owner edits it in VS Code with the **Excalidraw** extension (`pomdtr.excalidraw-editor`), or on excalidraw.com (**Open**, then **Save to…**).
 4. Iterate: the owner draws their version, Claude Code rearranges it and fills the gaps, the owner draws the next version, and so on. Claude Code commits the owner's version before changing it, so that every iteration stays in the history.
@@ -147,11 +147,11 @@ Goal: choose the style with real content, every page and every state, before bui
 The `html-mockups` skill carries out this phase, from a starting page with the style and decision tabs, a server without cache and a headless screenshot script.
 
 1. HTML pages in `docs/mockups/`, built from the approved wireframes, with the real content. Once the site has several page types, one page per page type, with the shared styles and scripts in `docs/mockups/shared/`, shown in a viewer (phone and desktop frames side by side).
-2. **Several styles, 3 or 4**, each with its own fonts, colors and density, switched with **tabs at the top of the page**, from sober to spectacular. The address keeps the chosen style (e.g. `?theme=slate`) to share it. Each style only sets tokens (CSS variables); the components use them all, so that a style is cheap to add or tweak.
+2. **Ask the owner for their reference first**, and look at their other sites: on filtersmith, four styles were drawn before asking, and none was kept. Then **several styles, 3 or 4**, each with its own fonts, colors and density, switched with **tabs at the top of the page**, from sober to spectacular. The address keeps the chosen style (e.g. `?theme=slate`) to share it. Each style only sets tokens (CSS variables); the components use them all, so that a style is cheap to add or tweak.
    - **Start from a scale of tokens** (spacing in steps of 4 px, one size per typographic role, a few breakpoints), even rough: raw values multiply during the iterations, and rounding them at the end shifts lines of text.
    - The styles explore **new directions** for this site and its visitors. [design-journal.md](design-journal.md) records the past experiences: it may inspire one of the styles, never all of them, and nothing in it is a default.
 3. The owner picks a style, or mixes two; iterate on it alone, one change at a time (e.g. the main color, then the logo, then the font).
-   - **Each open decision gets its own control** on the page, so that the owner compares on screen; once decided, it is removed, the choice is kept, and the decision is written in `docs/branding.md`: tabs for a few distinct variants (e.g. two button styles, three header variants, five offsets), lists that apply at once for values that combine (e.g. a font per role), sliders for values tuned by eye (e.g. a width, an angle). The address keeps the choices, so that the owner can send them back, an important element is shown alone and in real conditions, and the proposals are numbered once across every series.
+   - **Each open decision gets its own control** on the page, so that the owner compares on screen; once decided, it is removed (unless the owner asks to keep the options), the choice is kept, and the decision is written in `docs/branding.md`: tabs for a few distinct variants (e.g. two button styles, three header variants, five offsets), lists that apply at once for values that combine (e.g. a font per role), sliders for values tuned by eye (e.g. a width, an angle). The address keeps the choices, so that the owner can send them back, an important element is shown alone and in real conditions, and the proposals are numbered once across every series.
    - **Pixel alignments are tuned by eye on the owner's real screen**, with a tab of offsets: the display scale differs from the headless screenshots, which only give the direction.
    - **Check the mock-up on the owner's phone** before approving it: on sylent.art, most of the feedback on the built site came from the phone (a page wider than the screen on Android, titles on two lines).
    - From then on, **the mock-up is the reference** of the interface; the wireframe only fixed the first layout, and is removed with the pull request of the mock-up (the Git history keeps it).
@@ -217,7 +217,7 @@ Often, like the refactoring, rather than one big one at the end: the first right
 
 1. Check the success criteria of `specs.md`, one by one: met, not met (and why), or not measurable yet (and when it will be). A criterion not met becomes a backlog entry, or is dropped on purpose.
 2. Compare the pull requests expected for each step with those it took: what took longer than expected? What had to be redone? What did the owner like most? Did the models recommended for the steps hold (`roadmap.md`, Models)?
-3. Sort the lessons of `docs/lessons.md` one by one with the owner, by batches of about fifteen, the decision written on each line: into this file, `CLAUDE.md`, a skill or an agent of this project, into the templates (this one, and the Rust templates when the lesson holds for them too), or dropped.
+3. Sort the lessons of `docs/lessons.md` one by one with the owner, by batches of about fifteen, the decision written on each line: into this file, `CLAUDE.md`, a skill or an agent of this project, into the templates (this one, and the Rust templates when the lesson holds for them too), or dropped. A lesson becomes a rule only when its gain is worth reading it every time: the mistake came back or cost dearly, and no check, review or existing line catches it; those that say the same become one sentence, and a check is better than a rule. The owner reads the sentences kept and the list of the others; what `CLAUDE.md` no longer needs goes out at the same time.
 4. Sort the backlog: the leftovers and the ideas of the cycle go in, what is done or no longer wanted goes out.
 5. Read Claude Code's memory of the project: a rule or a preference that holds for the whole project moves to `CLAUDE.md` or this file, where the next sessions and the templates find it.
 6. Update this file, and the template (`CLAUDE.md`, `process.md`, the skills, the skeleton) when the lesson applies to every website: a lesson about the process goes to [Lessons learned](#lessons-learned), a trap of a tool or of the environment to [Known pitfalls](#known-pitfalls).
@@ -259,3 +259,4 @@ The traps of the tools and of the environment met on the previous projects, with
 | rust-exile-market | On a free GitHub account, rulesets only protect public repositories. |
 | rust-exile-market | The VS Code Excalidraw extension neither autosaves nor reloads a file changed on disk: save, close, reopen. |
 | sylent.art | Two mock-up servers of two projects on the same port broke the owner's page: one port per project, a server without cache. |
+| sylent.art | A headless browser renders without the GPU: check a color or WebGL bug the owner reports with a small test page of variants, the owner naming the wrong ones. |
