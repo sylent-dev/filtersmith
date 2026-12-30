@@ -27,8 +27,7 @@
     "community": { "heading": "Community" },
     "tools": {
       "heading": "Other tools",
-      "exileMarket": "Exile Market",
-      "pathweaver": "Pathweaver"
+      "exileMarket": "Exile Market"
     },
     "credit": [
       "Built on NeverSink’s loot filter for PoE2 – MIT licence",
