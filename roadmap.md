@@ -132,7 +132,7 @@ Before the first retrospective (decided by the owner on 2026-12-27); the steps k
 
 ### Late-game feedback
 
-- [ ] **18. The S tier and the currency of quality** (model: Opus 5.6, the code reviews of 18b and 18c on Fable 5.2, since they change what the filter writes; mock-up, specifications, build; 3 pull requests expected, then 4 with 18d; asked by the owner on 2026-12-31, who plays the late game, and put before 13c and the polish):
+- [x] **18. The S tier and the currency of quality** (model: Opus 5.6, the code reviews of 18b and 18c on Fable 5.2, since they change what the filter writes; mock-up, specifications, build; 3 pull requests expected, then 4 with 18d; asked by the owner on 2026-12-31, who plays the late game, and put before 13c and the polish):
   - [x] **18a. Mock-up and specifications**. Pull request [#67](https://github.com/sylent-dev/filtersmith/pull/67).
   - [x] **18b. The S tier apart**. Pull request [#68](https://github.com/sylent-dev/filtersmith/pull/68).
   - [ ] **The S tier in the game** (the owner, when they play; **it doesn't block the steps that follow**, as 4e): the tests 3 to 5 of [docs/tests/filter-in-game.md](docs/tests/filter-in-game.md): the S tier beside the A tier in each theme, its white beam on a light ground, its white label among the light ones of grimoire.
