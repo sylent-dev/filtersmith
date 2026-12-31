@@ -8,9 +8,9 @@ What the owner provides (process.md, Specifications), where it is kept, and what
 
 | Asset | Format | File | Status |
 |---|---|---|---|
-| Logo, for a dark background, the only one of the site | SVG | `src/assets/brand/logo.svg` | Chosen, « The labels » |
+| Logo, for a dark background, the only one of the site | SVG | `src/assets/brand/logo.svg` | Chosen, « The ring » |
 | Wordmark (the name, if apart from the symbol) | SVG | | To ask |
-| Square icon, readable at 16 px | SVG | `src/assets/brand/icon.svg` | Chosen, « Two labels » |
+| Square icon, readable at 16 px | SVG | `src/assets/brand/icon.svg` | Chosen, « The small ring » |
 | Favicon (SVG, ICO 16/32/48 px) and iPhone icon (180 px) | Made from the icon | `public/` | Made by the script |
 | Preview card of the links (1200 × 630 px) | HTML drawn to PNG, converted to JPEG by the build | `src/assets/brand/social-card.html` | Chosen, « The loot » |
 | Colors of an existing charter | Hex values | | To ask |
@@ -112,13 +112,15 @@ Decided by the owner on 2026-12-23, on the not-found page (step 9a; the state «
 
 ## Logo
 
-The logo is « The labels » (owner, 2026-12-23): an F made of loot labels, a white stem, the first label in Cream, the second in white, the last at 30 %, hidden by the filter; every end is cut at the angle of the tags of the footer (`docs/mockups/home/js/logo.js`). In the header, 26 px beside the name in capitals.
+The logo is « The ring » (owner, 2026-12-30): the mark the owner drew for Pathweaver, closed that day, its P turned into an F. Two rings of a triangle pointing down, every edge flat or at 60°: the outer one in three bars, in Cream, the inner one the F, in white; bars of 28 and gaps of 21, which give every point (`docs/mockups/home/js/logo.js`). Its angles are those of the cubes behind the page, a quarter turn apart. In the header, 26 px beside the name in capitals.
 
-**The icon is « Two labels »** (owner, 2026-12-23): the logo without its hidden label, a thicker white stem, the first label in Cream and the second in white, on a square of `#0a0a0a`, drawn on a grid of 16 so that its edges fall on whole pixels in a browser tab. For the icon only: the logo keeps its three labels.
+**The icon is « The small ring »** (owner, 2026-12-30): the logo with bars of 2 and gaps of 1, drawn on a grid of 16 so that its flat edges fall on whole pixels in a browser tab, but for the foot. For the icon only: the logo keeps its proportions. **It has no ground** (owner, 2027-01-01): on a dark browser, the colours of the logo; on a light one, its negative, the F in `#15141a` and the frame in a darkened Cream, `#8a7443` (4.5:1 on white, where Cream has 1.3:1). The SVG follows the scheme of the browser, as the icon of Pathweaver does; the ICO, which can't, holds the negative, whose F hardly shows on a dark tab: a limit known, for the browsers that don't read the SVG alone. The icon of an iPhone holds the negative too, on Cream, since iOS shows no transparency.
+
+**Its licence** (owner, 2027-01-01): the drawing is under CC BY-NC-ND 4.0, as the mark of Pathweaver, not under the MIT licence of the code ([LICENSE-BRAND.md](../LICENSE-BRAND.md)).
 
 **The preview card is « The loot »** (owner, 2026-12-23): the logo, the name in capitals and the address, on the ground of the dark fantasy theme darkened at the middle, among eight drops drawn with the colours of that theme. No sentence, so that one image serves both languages; the name stays whole when an application crops the card to a square. It shows an image of the game, with the risk accepted for the site ([external-services.md](external-services.md#path-of-exile-2-grinding-gear-games)). Both: [docs/mockups/brand.html](mockups/brand.html).
 
-**Which one where**: the logo in the header (26 px, 8 px from the name) and on the card (140 px); the icon for the tab of the browser and the home screen of a phone, from 16 px up. At 16 px, the third label of the logo is a grey spot: the icon takes its place.
+**Which one where**: the logo in the header (26 px, 8 px from the name) and on the card (140 px); the icon for the tab of the browser and the home screen of a phone, from 16 px up. At 16 px, the edges of the logo fall between two pixels: the icon takes its place.
 
 ## Colors
 
@@ -187,7 +189,7 @@ Two values are outside the scale, tuned by eye by the owner on 2026-12-23: the t
 - **The header** is 56 px high (`--height-header`), under the donation line, 37 px (`--height-donation`).
 - **The content** is 1120 px wide at most (`--width-content`): on a computer, the questions on 660 px (`--width-questions`) and the preview beside them. The legal notice is one column of 720 px (`--width-notice`), a line of text 68 characters at most (`--width-text`). In the install guide, a line is 56 characters at most (`--width-step`), and what is copied there, a path or the prompt, 540 px (`--width-copy`).
 - **Two breakpoints**, written as numbers in the media queries: from **640 px**, more cards on a line and the weapons at their full width; from **1000 px**, the two columns and the sizes of a computer. Under 350 px, three weapons on a line instead of four, so that « Quarterstaff » holds. On a computer screen of 800 px high or less, the preview tightens, so that it stays whole with the download.
-- **Every corner is square**: no radius, but for the dots of the Discord message. The headings of the footer and the labels of the logo are cut at the same angle.
+- **Every corner is square**: no radius, but for the dots of the Discord message. The headings of the footer are cut at the angle of the logo, near enough for the eye.
 - **No shadow** to lift a surface: a line, or a black a little lighter. A black shadow only behind a text over an image or over the cubes.
 
 ## Components
@@ -264,6 +266,9 @@ Decided with the owner on 2026-12-18:
 - **Four styles of the site** (2026-12-23): Labels (sober, verdigris), Codex (light, an illuminated manuscript), Temper (tempered steel) and The floor (a dungeon floor in WebGL behind the preview). None is the art direction of the owner, who wants the look of Exile Market; their page is in the Git history of the branch of step 7a.
 - **Icons drawn for the tiles** (2026-12-23): the owner wants the real images of the game, which make the page alive.
 - **The swords, the common spears and the mixed set** as separators, the weapons coming from the left or from both sides, a weapon higher than its title, Atziri's Contempt on « Your items », « Optional » in every form (a tag, a small line, after the title in grey), the ten other ways to bring in the titles (Glide, Mist, Engraving, Unsheathed, Echoes, Impact, Slash, Forge, Honeycomb, Loot drop), the notes under the install guide (one filter only, the next filter, no update by themselves), the outlined download button, the plain preview, the honeycomb behind the whole page (2026-12-23).
+- **The logo « The labels »** (owner, 2026-12-23 to 2026-12-30): an F made of loot labels, a white stem, the first label in Cream, the second in white, the last at 30 %, hidden by the filter; and its icon « Two labels », without the hidden one. The ring of Pathweaver, which the owner drew and likes better, took their place.
+- **The icon on a square of `#0a0a0a`** (2026-12-23 to 2027-01-01): it looks cheap, like a terminal of the sixties (owner).
+- **For the ring** (2026-12-30): its P kept, with the frame, the letter or both in Cream, a P for a name in F; the F in Cream in a white frame; and as the icon, the F alone, in Cream or in white, easier to read at 16 px but without the ring.
 - **The eight other logos of the first round** (the cell, the stamp, the one that matters, the sieve, the filter blade, the hammer, the anvil, the drop), the owner keeping « The labels »; the filter blade was liked, but it recalls FilterBlade, the site of NeverSink (2026-12-23).
 - **The eight variants of « The labels »** (two labels, the hidden label, tempered, one piece, in the cell, leaning, the list, the beam), **the five other sliders** (filled thread, named levels, cells, the loot left, torch) and **the other layouts of the install steps** (cards, big numbers, small screens, one at a time, strip), the numbers in hexagons, behind the titles or outlined, an arrow between each step, and a plain arrowhead at the end of the line (2026-12-23).
 - **The box « Enjoying Filtersmith? »** beside the install guide, and the first title « Forge your PoE2 loot filter in a minute. » with its line on the nine questions (2026-12-23).
@@ -272,7 +277,7 @@ Decided with the owner on 2026-12-18:
 - **The beiges Sand** `#e0c9a6`, **Gold** `#d8b67e` **and Clay** `#cfae92`, **the shards of Exile Market and its square grid** (2026-12-23).
 - **« Try again » beside the download button turned off**, “Now install them: 4 steps, just below ↓” and the name of the file at the foot of a phone (2026-12-23): one dead button, and a foot that took a third of the screen.
 - **With items on a low screen** (2026-12-24): every drop kept but smaller, hard to read; the names left out folded behind « 4 names left out », which hides a warning behind a click, or a sentence each, 854 px for a screen of 650.
-- **Three icons** (2026-12-23): the logo as it is (its edges fall between two pixels at 16 px), its three labels tuned to the grid (the hidden one is a grey spot at 16 px), and the same in black on cream.
+- **Three icons for « The labels »** (2026-12-23): the logo as it is (its edges fall between two pixels at 16 px), its three labels tuned to the grid (the hidden one is a grey spot at 16 px), and the same in black on cream.
 - **Two preview cards** (2026-12-23): the one of Exile Market with the logo and the honeycomb, which doesn't say what the tool does, and the name with Saitha's Spear behind it.
 - **Ten themes of the filter** (2026-12-19), kept on the page of the themes and in the backlog for later: slate, moss (normal); ember, frost, royal velvet (high); neon, inferno, signal (explosive); abyss, phosphor (fun). The owner preferred dark fantasy, ink and vellum and grimoire; each theme kept costs its test in the game.
 - **NeverSink's font sizes as they are**, and the « strong » scale (2026-12-19): NeverSink's sizes are almost all at 40 or 42, so the size barely tells the rarity; the strong scale risks unreadable common drops at 1080p.

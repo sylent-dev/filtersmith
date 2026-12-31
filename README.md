@@ -72,4 +72,6 @@ Path of Exile is a trademark of Grinding Gear Games. Filtersmith is a fan projec
 
 ## License
 
-[MIT](LICENSE)
+The code is under the [MIT license](LICENSE).
+
+The brand isn't ([LICENSE-BRAND.md](LICENSE-BRAND.md)): no right to the name « Filtersmith » or to its logo as a trademark is granted, so that a modified version takes another name and another logo. The drawing of the logo may be shared unchanged, for a non-commercial purpose only, under [CC BY-NC-ND 4.0](https://creativecommons.org/licenses/by-nc-nd/4.0/).

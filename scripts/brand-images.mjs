@@ -2,8 +2,8 @@
 // drawn by the Chromium of Playwright, so that they are made again in one command when the brand
 // changes:
 // - from src/assets/brand/icon.svg, the square icon: public/favicon.svg (a copy),
-//   public/favicon.ico (16, 32 and 48 px) and public/apple-touch-icon.png (180 px, on the color
-//   of the corners of the icon, since iOS shows no transparency);
+//   public/favicon.ico (16, 32 and 48 px) and public/apple-touch-icon.png (180 px, on
+//   Cream, since iOS shows no transparency); both images hold its version for a light browser;
 // - from src/assets/brand/social-card.html, the card that the networks show for a link:
 //   src/assets/brand/social-card.png (1200 × 630 px), converted to JPEG by the build.
 // The images are committed. Run `npm run brand:images` after changing one of the two sources.
@@ -12,10 +12,12 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "playwright";
 
 // The functions given to page.evaluate run in the page, with the globals of the browser.
-/* global document, Image */
+/* global document */
 
 const icon = "src/assets/brand/icon.svg";
 const card = "src/assets/brand/social-card.html";
+/** The ground of the iPhone icon: Cream, `--color-accent` of src/styles/tokens.css. */
+const cream = "#ece0c8";
 const iconUrl = `data:image/svg+xml;base64,${readFileSync(icon).toString("base64")}`;
 
 /** An ICO file holding PNG images, as every browser reads it. */
@@ -39,7 +41,8 @@ const ico = (images) => {
 
 const browser = await chromium.launch();
 try {
-  const page = await browser.newPage();
+  // The icon follows the scheme of the browser: an image has one, the light one.
+  const page = await browser.newPage({ colorScheme: "light" });
 
   /** The icon drawn at a size, on a transparent background or on a color. */
   const drawIcon = async (size, background = "transparent") => {
@@ -57,19 +60,7 @@ try {
   for (const size of sizes) images.push({ size, png: await drawIcon(size) });
   writeFileSync("public/favicon.ico", ico(images));
 
-  // The color of the middle of the top edge of the icon, clear of its rounded corners.
-  const corner = await page.evaluate(async (url) => {
-    const image = new Image();
-    image.src = url;
-    await image.decode();
-    const canvas = document.createElement("canvas");
-    canvas.width = canvas.height = 64;
-    const context = canvas.getContext("2d");
-    context.drawImage(image, 0, 0, 64, 64);
-    const [r, g, b] = context.getImageData(32, 1, 1, 1).data;
-    return `rgb(${r} ${g} ${b})`;
-  }, iconUrl);
-  writeFileSync("public/apple-touch-icon.png", await drawIcon(180, corner));
+  writeFileSync("public/apple-touch-icon.png", await drawIcon(180, cream));
 
   // The card needs its background, its logo and its fonts, which come from the network: without
   // one of them, it would be drawn wrong without a word.

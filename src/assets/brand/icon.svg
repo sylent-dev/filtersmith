@@ -1,1 +1,8 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path fill="#0a0a0a" d="M0 0h16v16H0z"/><path fill="#ffffff" d="M3 2h3v12H3z"/><path fill="#ece0c8" d="M7 2h7l-2.2 4H7z"/><path fill="#ffffff" d="M7 8h5.5l-1.65 3H7z"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 16 16">
+<!-- SPDX-FileCopyrightText: 2026 Sylent
+     SPDX-License-Identifier: CC-BY-NC-ND-4.0 (LICENSE-BRAND.md) -->
+<!-- No ground: light on a dark browser, its negative on a light one (docs/branding.md, Logo). -->
+<style>.frame{fill:#8a7443}.letter{fill:#15141a}@media (prefers-color-scheme:dark){.frame{fill:#ece0c8}.letter{fill:#fff}}</style>
+<path class="frame" d="M-4.04 -6L4.04 -6L5.2 -4L-5.2 -4zM-7.22 -0.5L-3.18 6.5L-0.87 6.5L-6.06 -2.5zM7.22 -0.5L3.46 6L2.31 4L6.06 -2.5z"/>
+<path class="letter" d="M-5.2 -3L0.29 6.5L2.6 6.5L0 2L2.31 2L3.46 0L-1.15 0L-1.73 -1L4.04 -1L5.2 -3z"/>
+</svg>
