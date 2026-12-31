@@ -198,7 +198,8 @@ const SCROLL = "scroll-of-wisdom" satisfies Currency;
 
 /**
  * A currency of question 7 as the filter of the stage draws it, at its level: its line in the
- * question, and the scroll of the preview.
+ * question, and the scroll of the preview. Hidden, it shows nowhere: it is drawn at the size of
+ * discreet, the smallest that shows.
  */
 export function currencyDropOf<One extends Currency>(
   currency: One,

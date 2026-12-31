@@ -747,24 +747,27 @@ describe("the scrolls and the currency of quality", () => {
       assert.equal(await count(tool).count(), 0);
     }));
 
-  it("are set by a click on a bar, the one suggested too", () =>
-    withTool(COMPUTER, async (tool) => {
-      const field = tool.currency(ETCHER);
-      const { width, height } = await field.boundingBox();
-      const click = (bar) =>
-        field.click({
-          position: { x: (width * (bar + 0.5)) / 4, y: height / 2 },
-        });
-      for (const [bar, level] of [
-        [2, "shown"],
-        [0, "hidden"],
-        [1, "discreet"],
-        [3, "imposing"],
-      ]) {
-        await click(bar);
-        assert.deepEqual((await tool.kept()).currencies, { [ETCHER]: level });
-      }
-    }));
+  // The bar suggested first: a finger there changes nothing in the field, which sends no event.
+  for (const [device, press, by] of [
+    [COMPUTER, "click", "a click"],
+    [PHONE, "tap", "a finger"],
+  ])
+    it(`are set by ${by} on a bar, the one suggested too`, () =>
+      withTool(device, async (tool) => {
+        const field = tool.currency(ETCHER);
+        const { width, height } = await field.boundingBox();
+        for (const [bar, level] of [
+          [2, "shown"],
+          [0, "hidden"],
+          [1, "discreet"],
+          [3, "imposing"],
+        ]) {
+          await field[press]({
+            position: { x: (width * (bar + 0.5)) / 4, y: height / 2 },
+          });
+          assert.deepEqual((await tool.kept()).currencies, { [ETCHER]: level });
+        }
+      }));
 
   it("read the answer about the scrolls kept by version 1.0.0", () =>
     withTool(COMPUTER, async (tool) => {
@@ -834,8 +837,9 @@ describe("the scrolls and the currency of quality", () => {
       await waitFor(1);
     }));
 
-  // On both sides of the widths where a line folds in two, all imposing, the largest labels.
-  for (const [lang, width] of inEach([320, 390, 640, 700, 1000, 1366]))
+  // All imposing, the largest labels, on both sides of the widths where the scale changes (360) and
+  // where a line folds in two (695).
+  for (const [lang, width] of inEach([320, 359, 360, 390, 694, 695, 1366]))
     it(`draw the six labels whole, at one scale, ${width} px wide (${lang})`, () =>
       withTool({ lang, viewport: { width, height: 800 } }, async (tool) => {
         await tool.comeBackWith({

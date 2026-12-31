@@ -873,7 +873,7 @@ Show # Filtersmith: Gemcutter's Prism (imposing)
 	SetFontSize 40
 	SetTextColor 42 31 16
 	SetBorderColor 138 106 42
-	SetBackgroundColor 224 207 160
+	SetBackgroundColor 224 207 160 255
 	PlayAlertSound 2 300
 	PlayEffect White Temp
 	MinimapIcon 1 Yellow Circle

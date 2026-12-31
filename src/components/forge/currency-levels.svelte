@@ -44,18 +44,34 @@
   let cut: Partial<Record<Currency, boolean>> = $state({});
   /** Whether Escape closed the tip, until the pointer or the keyboard comes to another line. */
   let quiet = $state(false);
-  /** The line a pointer took, and what the player had chosen for it. */
-  let taken: { currency: Currency; before: CurrencyLevel | undefined } | null =
-    null;
+  /** The line a pointer took, its field, and what the player had chosen for it. */
+  let taken: {
+    pointer: number;
+    field: HTMLElement;
+    currency: Currency;
+    before: CurrencyLevel | undefined;
+  } | null = null;
 
   function choose(currency: Currency, level: CurrencyLevel | undefined) {
     onchoose(withLevel(profile.currencies, currency, level));
   }
 
+  // The end of a press: the line takes the level of the bar under the pointer. The field alone
+  // wouldn't say it of the bar already lit: a finger there sends neither `input` nor `click`.
+  function hold({ pointerId, clientX }: PointerEvent) {
+    if (taken?.pointer !== pointerId) return;
+    const { left, width } = taken.field.getBoundingClientRect();
+    const last = CURRENCY_LEVELS.length - 1;
+    const bar = Math.floor(((clientX - left) / width) * CURRENCY_LEVELS.length);
+    choose(taken.currency, CURRENCY_LEVELS[Math.min(Math.max(bar, 0), last)]);
+    taken = null;
+  }
+
   // A finger that lands on the bars to scroll the page moves them at once; the browser then cancels
   // the gesture.
-  function giveBack() {
-    if (taken && profile.currencies[taken.currency] !== taken.before)
+  function giveBack({ pointerId }: PointerEvent) {
+    if (taken?.pointer !== pointerId) return;
+    if (profile.currencies[taken.currency] !== taken.before)
       choose(taken.currency, taken.before);
     taken = null;
   }
@@ -79,7 +95,7 @@
 </script>
 
 <svelte:window
-  onpointerup={() => (taken = null)}
+  onpointerup={hold}
   onpointercancel={giveBack}
   onkeydown={({ key }) => {
     if (key === "Escape") quiet = true;
@@ -124,11 +140,16 @@
             ? texts.yours
             : texts.suggested}"
           onfocus={() => (quiet = false)}
-          onpointerdown={() =>
-            (taken = { currency, before: profile.currencies[currency] })}
+          onpointerdown={({ button, pointerId, currentTarget }) => {
+            if (button === 0)
+              taken = {
+                pointer: pointerId,
+                field: currentTarget,
+                currency,
+                before: profile.currencies[currency],
+              };
+          }}
           oninput={({ currentTarget }) =>
-            choose(currency, CURRENCY_LEVELS[currentTarget.valueAsNumber])}
-          onclick={({ currentTarget }) =>
             choose(currency, CURRENCY_LEVELS[currentTarget.valueAsNumber])}
         />
         {#each CURRENCY_LEVELS as one, bar (one)}
@@ -303,7 +324,9 @@
   i {
     position: relative;
     height: calc(25% + var(--bar) * 25%);
-    background: var(--color-line);
+
+    /* Lighter than the lines: at 3:1 on the page, a line hidden, its bars all unlit, still shows. */
+    background: #5e5e5e;
     transform-origin: bottom;
     transition:
       background var(--time-hover) calc(var(--bar) * 40ms),
@@ -372,15 +395,16 @@
     }
   }
 
-  /* The narrowest phones (320 px): the six labels together, a step smaller. */
-  @container (width < 310px) {
+  /* The narrowest phones, up to 359 px: the six labels together, a step smaller. */
+  @container (width < 320px) {
     .drawn {
       --scale: 0.275;
     }
   }
 
   /* Wide enough, everything on one line: the longest name (« Pierre à aiguiser de forgeron »)
-     holds, its label too when it is imposing. What it serves ends with an ellipsis where it doesn't, and shows whole in a tip. */
+     holds, its label too when it is imposing. What it serves ends with an ellipsis where it
+     doesn't, and shows whole in a tip. */
   @container (width >= 655px) {
     .line {
       grid-template:

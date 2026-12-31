@@ -188,7 +188,7 @@ Decided by the owner on 2026-12-31 (step 18), in place of the question « Scroll
 | Hidden | The look NeverSink gives what his layers hide ([The gear the build doesn’t use, hidden](#the-gear-the-build-doesnt-use-hidden)), everywhere, the campaign included. |
 | Discreet | The text and the background of the row Common currency, the size 26, the smallest of the scale over the size of what is hidden, no border (`SetBorderColor 0 0 0 0`); no sound, no beam, no icon on the minimap. |
 | Shown | The three colours of the row Common currency, the size 32; no sound, no beam, no icon. |
-| Imposing | The row Useful currency, the size 40, with the sound, the beam that flashes and the icon of NeverSink’s tier `c` of the currency. |
+| Imposing | The row Useful currency, its background opaque (`255`, as he writes it; the game draws one with no alpha at 240), the size 40, with the sound, the beam that flashes and the icon of NeverSink’s tier `c` of the currency. |
 
 - **The level suggested follows the loot level of each filter**, and never hides: the scroll is shown in Soft and Regular, then discreet; the five others are shown up to Strict, then discreet, Pinnacle Strict included. NeverSink shows the five the same way in his 7 files (`$type->currency $tier->c`, the size 42, a sound and a beam), Uber Plus Strict included.
 - **A line the player touches holds in the six filters**, whatever their loot level; the others keep following it. The `Profile` keeps the lines touched only, so that a player who changes their loot level keeps the suggestions for the rest.

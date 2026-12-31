@@ -52,7 +52,7 @@ npm run generate:filters -- '{"weapons":["crossbow","bow","spear","quarterstaff"
 
 It ends with `trade or SSF: ssf`, `crafting: yes (always in SSF)`, `scrolls and quality: scroll-of-wisdom hidden` and `no name left out of a rule`.
 
-6. **The largest files load**: reload the list, then pick each of the 21 files, down to the last. Then pick `filtersmith-ink-and-vellum-3-strict`, the largest file of a profile (571 KB), and play a map with it.
+6. **The largest files load**: reload the list, then pick each of the 21 files, down to the last. Then pick `filtersmith-ink-and-vellum-3-strict`, the largest file of a profile (about 570 KB), and play a map with it.
    ✅ None shows an error, and the game doesn't stall when a map opens or when a pack dies, more than with NeverSink's filter.
 
 7. **The shards in SSF**: pick `filtersmith-dark-fantasy-2-semi-strict`. In a map, drop the currency shard.

@@ -179,7 +179,8 @@ function currencyBlock(
     `\tSetFontSize ${{ discreet: 26, shown: 32, imposing: 40 }[level]}`,
     `\tSetTextColor ${rgb(text)}`,
     `\tSetBorderColor ${level === "discreet" ? "0 0 0 0" : rgb(border)}`,
-    `\tSetBackgroundColor ${rgb(background)}`,
+    // Opaque when it is imposing, as NeverSink's tier `c` (the default of the game is 240).
+    `\tSetBackgroundColor ${rgb(background)}${level === "imposing" ? " 255" : ""}`,
     ...(level === "imposing"
       ? [
           "\tPlayAlertSound 2 300",

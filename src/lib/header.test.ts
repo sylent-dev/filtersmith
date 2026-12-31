@@ -10,6 +10,7 @@ import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
 import {
   CURRENCIES,
+  CURRENCY_LEVELS,
   type CurrencyLevel,
   type CurrencyLevels,
 } from "./profile/currencies";
@@ -418,6 +419,34 @@ describe("headerOf", () => {
         "#   the Glassblower's Bauble and the Gemcutter's Prism are shown small;",
         "# - the Arcanist's Etcher is shown.",
       ]);
+      // The longest there is: two folds.
+      expect(
+        changed({ ...quality("imposing"), "arcanists-etcher": "shown" }),
+      ).toEqual([
+        "# - the Arcanist's Etcher is shown;",
+        "# - the Armourer's Scrap, the Blacksmith's Whetstone,",
+        "#   the Glassblower's Bauble and the Gemcutter's Prism are shown large,",
+        "#   with a sound and a beam.",
+      ]);
+    });
+
+    it("writes no line over 95 characters, whatever the level of each", () => {
+      const all = CURRENCIES.reduce<CurrencyLevels[]>(
+        (some, currency) =>
+          some.flatMap((levels) =>
+            CURRENCY_LEVELS.map((level) => ({ ...levels, [currency]: level })),
+          ),
+        [{}],
+      );
+      expect(all).toHaveLength(4096);
+      const tooLong = all.flatMap((currencies) =>
+        answers({
+          ...SUGGESTED_ANSWERS,
+          profile: { ...DEFAULT_PROFILE, currencies },
+          rules: { ...NO_RULE, currencies },
+        }).filter((line) => line.length > 95),
+      );
+      expect(tooLong).toEqual([]);
     });
 
     it("says the lines the player touched, the others as suggested", () => {

@@ -280,14 +280,18 @@ function itemsOf(items: readonly PastedItem[]): string[] {
 
 /**
  * A line of what the rules change, `- ` then the change; one wider than an answer (the line of
- * the items) goes on the next line after its last comma that fits, under its first word.
+ * the items) goes on the next lines, each cut after its last comma that fits, under its first word.
  */
 function changeLines(change: string): string[] {
-  const line = `- ${change}`;
-  if (line.length <= ANSWER_WIDTH) return [line];
-  const comma = line.lastIndexOf(", ", ANSWER_WIDTH - 1);
-  if (comma === -1) return [line];
-  return [line.slice(0, comma + 1), `  ${line.slice(comma + 2)}`];
+  const lines: string[] = [];
+  let rest = `- ${change}`;
+  while (rest.length > ANSWER_WIDTH) {
+    const comma = rest.lastIndexOf(", ", ANSWER_WIDTH - 1);
+    if (comma === -1) break;
+    lines.push(rest.slice(0, comma + 1));
+    rest = `  ${rest.slice(comma + 2)}`;
+  }
+  return [...lines, rest];
 }
 
 /**

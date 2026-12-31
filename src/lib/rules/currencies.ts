@@ -42,10 +42,16 @@ export const LEVEL_SIZES: Readonly<
 > = { discreet: 26, shown: 32, imposing: 40 };
 
 /**
- * What an imposing currency has beside its colours: the sound, the beam and the icon of NeverSink's
- * tier `c`, the beam one that flashes, as the theme writes it.
+ * What an imposing currency has of NeverSink's tier `c` beside the colours of the theme: its
+ * background opaque (the game draws one with no alpha at 240), its sound, its icon, and its beam,
+ * one that flashes, as the theme writes it.
  */
 const IMPOSING: readonly RuleLine[] = [
+  // The alpha alone: the theme gives the colour (`withRowColours`).
+  buildRule(
+    "SetBackgroundColor",
+    colourValues({ red: 0, green: 0, blue: 0, alpha: 255 }),
+  ),
   buildRule("PlayAlertSound", [bare("2"), bare("300")]),
   buildRule(
     "PlayEffect",

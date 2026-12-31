@@ -29,14 +29,14 @@ import { isOwnBlock } from "./own";
 /** The five of quality, which NeverSink treats alike. */
 const QUALITY = CURRENCIES.slice(1);
 
-/** The base types of the six, as NeverSink writes them in a list. */
+/** The base types of the five, as NeverSink writes them in a list. */
 const QUALITY_NAMES = QUALITY.map((one) => `"${CURRENCY_BASES[one]}"`).join(
   " ",
 );
 
 /**
- * NeverSink's blocks of the six, as he orders them: his tier `c` of the currency, then the blocks
- * of the scroll, the first one turned off.
+ * NeverSink's blocks of the six, as he orders them: the first of the scroll, turned off, his tier
+ * `c` of the currency, then the supplies, which name the scroll too.
  */
 const NEVERSINK = [
   "Show # $type->currency->leveling $tier->magic",
@@ -133,7 +133,8 @@ function blockOf(
       "\tSetFontSize 40",
       `\tSetTextColor ${text}`,
       `\tSetBorderColor ${border}`,
-      `\tSetBackgroundColor ${background}`,
+      // Opaque, as his tier `c`: without an alpha, the game draws a background at 240.
+      `\tSetBackgroundColor ${background} 255`,
       "\tPlayAlertSound 2 300",
       // The beam flashes: the one that lasts is kept for the S tier.
       "\tPlayEffect White Temp",
@@ -490,9 +491,9 @@ describe.each(Object.keys(version.files))("the six on %s", (name) => {
     const tier = only(themed, "currency c");
     for (const block of own)
       expect(actionsOf(block), block.tail).toEqual(
-        // The alpha he writes on his colours is the default of the game (themes/apply.ts).
+        // 255 is the default of the game for a text and a border, not for a background (240).
         actionsOf(tier).map((line) =>
-          line.replace(/^(Set\w+Color.*) 255$/, "$1"),
+          line.replace(/^(Set(?:Text|Border)Color.*) 255$/, "$1"),
         ),
       );
   });
