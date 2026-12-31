@@ -28,7 +28,7 @@ const stageTile = ({ id }) => tile("radio", "stage", id, `${text.stages[id]}<sma
 const themeTile = (id) => {
   const rows = FILTER_THEMES[id].rows;
   const chip = (row, label) => `<i class="fs-chip" style="font-style:normal;color:${rows[row].text};background:${rows[row].background};border-color:${rows[row].border}">${label}</i>`;
-  return tile("radio", "theme", id, text.themes[id], ["majorCurrency", "unique", "gem", "waystone"].map((row, index) => chip(row, text.chips[index])).join(""))
+  return tile("radio", "theme", id, text.themes[id], ["topTier", "unique", "gem", "waystone"].map((row, index) => chip(row, text.chips[index])).join(""))
     .replace('class="fs-tile-art"', `class="fs-tile-art" data-ground="${id}"`);
 };
 
@@ -48,7 +48,7 @@ const tool = () => `<form class="fs-questions" onsubmit="return false">
       <section class="fs-group">${heading(text.groups.loot, WEAPONS.loot)}
         ${question("league", text.league, text.leagueHint, choices("radio", "league", [["trade", text.trade], ["ssf", text.ssf]]))}
         ${question("craft", text.craft, `<span id="craft-hint"></span>`, choices("radio", "craft", [["yes", text.yes], ["no", text.no]]))}
-        ${question("scrolls", text.scrolls, text.scrollsHint, choices("radio", "scrolls", [["show", text.show], ["discreet", text.discreet], ["hide", text.hide]]))}
+        ${question("ranks", text.ranked, text.rankedHint, rankLines())}
       </section>
       <section class="fs-group">${heading(text.groups.look, WEAPONS.look)}
         ${question("theme", text.theme, text.themeHint, `<div class="fs-tiles fs-themes" style="--columns:3;--phone:3">${THEMES.map(themeTile).join("")}</div>`)}
@@ -188,6 +188,7 @@ function update() {
   $(".fs-preview").dataset.ground = state.theme;
   watchImages();
   $("#preview-title").innerHTML = `${text.preview} <span>${text.stages[stage.id]} · ${name}</span>`;
+  drawRanks(state);
   $("#drops").innerHTML = exampleDrops(state).map((drop) => dropLabel(drop, theme)).join("");
   if ($("#steps [data-file]")) nameFile();
   $("#one-file").textContent = stage.file;
@@ -286,6 +287,7 @@ document.addEventListener("change", ({ target }) => {
   answered();
 });
 document.addEventListener("input", ({ target }) => {
+  if (target.name === "rank") { state.ranks[target.closest("[data-rank]").dataset.rank] = Number(target.value); answered(); }
   if (target.name === "level") { state.shift = Number(target.value) - REACH; answered(); }
   // What comes in without a paste (typed, dropped) is read the same way, and doesn't stay either.
   if (target.classList.contains("fs-paste") && target.value.trim()) { const typed = target.value; target.value = ""; pasteItem(typed); }
@@ -325,6 +327,13 @@ document.addEventListener("click", (event) => {
   const { remove } = target.dataset ?? {};
   if (remove) { state.items.splice(Number(remove), 1); answered(); }
   // Puts every answer back, the items too.
+  if (target.matches("[data-rank-back]")) {
+    const line = target.closest("[data-rank]");
+    delete state.ranks[line.dataset.rank];
+    line.querySelector("input").focus({ preventScroll: true });
+    answered();
+  }
+  if (target.id === "reset-ranks") { state.ranks = {}; answered(); }
   if (target.id === "reset-all") { state = structuredClone(SUGGESTED); answered(); }
   if (target.id === "reset-level") { state.shift = 0; answered(); }
   if (target.closest?.("#download")) download(false);

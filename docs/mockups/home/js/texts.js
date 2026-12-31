@@ -20,7 +20,8 @@ const TEXTS = {
     defences: { armour: "Armour", evasion: "Evasion", es: "Energy shield", "armour-evasion": "Armour / evasion", "armour-es": "Armour / energy shield", "evasion-es": "Evasion / energy shield" },
     league: "Trade or SSF", leagueHint: "SSF shows more: the small shards, the rares of your build, the craft bases.", trade: "Trade", ssf: "SSF (solo self-found)",
     craft: "Do you craft?", craftHint: "Yes shows the bases worth crafting on (high item level, the best types). No hides them: fewer drops to sort.", craftSsf: "In SSF, you craft your own gear: the bases stay shown.", yes: "Yes", no: "No",
-    scrolls: "Scrolls of Wisdom", scrollsHint: "Your choice holds everywhere, at every loot level.", show: "Show", discreet: "Discreet", hide: "Hide",
+    ranked: "Scrolls and quality", rankedHint: "Set how each one shows on the ground. Until you do, it follows the loot level of each filter.", ranks: ["Hidden", "Discreet", "Shown", "Imposing"], backAll: "Back to the suggestions", yourChoice: "Your choice", ranksChanged: (count) => `${count} changed by you, the same in all six filters.`,
+    rankedFor: { "Scroll of Wisdom": "Identifies an item", "Arcanist’s Etcher": "Quality of wands, staves and sceptres", "Armourer’s Scrap": "Quality of armour", "Blacksmith’s Whetstone": "Quality of martial weapons", "Glassblower’s Bauble": "Quality of flasks", "Gemcutter’s Prism": "Quality of gems" },
     amount: "How much loot to show, in all six filters", more: "More loot", suggested: "Suggested", less: "Less loot", back: "Back to the suggestion",
     levels: [
       ["Hides almost nothing: every flask still shows.", "For your first acts, when any drop can be an upgrade."],
@@ -30,6 +31,7 @@ const TEXTS = {
       ["Hides small piles of gold and most gear under the top tiers; in maps, common runes.", "For maps from tier 11. Not for the campaign."],
       ["Hides most rare gear, the levelling gear, waystones under tier 14.", "For maps from tier 15."],
       ["Hides nearly all gear, most gems, low currency, most piles of gold.", "For fast farming at the very top."],
+      ["Hides all unidentified magic and rare gear under tier 5, jewellery included.", "For farming the last maps, when only the best can be an upgrade."],
     ],
     theme: "Theme", themeHint: "How the drops look in the game.", themes: { "dark-fantasy": "Dark fantasy", "ink-and-vellum": "Ink and vellum", grimoire: "Grimoire" },
     chips: ["Divine Orb", "Unique", "Gem", "Waystone"],
@@ -121,7 +123,8 @@ const TEXTS = {
     defences: { armour: "Armure", evasion: "Évasion", es: "Bouclier d’énergie", "armour-evasion": "Armure / évasion", "armour-es": "Armure / bouclier d’énergie", "evasion-es": "Évasion / bouclier d’énergie" },
     league: "Trade ou SSF", leagueHint: "Le SSF en montre plus : les petits éclats, les rares de ton build, les bases à craft.", trade: "Trade", ssf: "SSF (solo self-found)",
     craft: "Est-ce que tu craftes ?", craftHint: "Oui montre les bases qui valent un craft (haut niveau d’objet, meilleurs types). Non les masque : moins de drops à trier.", craftSsf: "En SSF, tu craftes ton équipement : les bases restent affichées.", yes: "Oui", no: "Non",
-    scrolls: "Parchemins de sagesse", scrollsHint: "Ton choix vaut partout, à tous les niveaux de loot.", show: "Afficher", discreet: "Discrets", hide: "Masquer",
+    ranked: "Parchemins et qualité", rankedHint: "Règle comment chacun s’affiche au sol. Tant que tu n’y touches pas, il suit le niveau de loot de chaque filtre.", ranks: ["Masqué", "Discret", "Affiché", "Imposant"], backAll: "Revenir aux suggestions", yourChoice: "Ton choix", ranksChanged: (count) => `${count} modifié${count > 1 ? "s" : ""} par toi, pareil dans les six filtres.`,
+    rankedFor: { "Scroll of Wisdom": "Identifie un objet", "Arcanist’s Etcher": "Qualité des baguettes, bâtons et sceptres", "Armourer’s Scrap": "Qualité des armures", "Blacksmith’s Whetstone": "Qualité des armes martiales", "Glassblower’s Bauble": "Qualité des flacons", "Gemcutter’s Prism": "Qualité des gemmes" },
     amount: "Quantité de loot affichée, dans les six filtres", more: "Plus de loot", suggested: "Proposé", less: "Moins de loot", back: "Revenir à la proposition",
     levels: [
       ["Ne masque presque rien : tous les flacons restent affichés.", "Pour tes premiers actes, quand chaque drop peut servir."],
@@ -131,6 +134,7 @@ const TEXTS = {
       ["Masque les petits tas d’or et presque tout l’équipement sous les meilleurs paliers ; en maps, les runes courantes.", "Pour les maps à partir du palier 11. Pas pour la campagne."],
       ["Masque presque tous les rares, l’équipement de leveling, les pierres de téléportation sous le palier 14.", "Pour les maps à partir du palier 15."],
       ["Masque presque tout l’équipement, la plupart des gemmes, la petite monnaie, la plupart des tas d’or.", "Pour farmer vite, tout en haut."],
+      ["Masque tout l’équipement magique et rare non identifié sous le palier 5, bijoux compris.", "Pour farmer les dernières maps, quand seul le meilleur peut t’améliorer."],
     ],
     theme: "Thème", themeHint: "L’apparence des drops dans le jeu.", themes: { "dark-fantasy": "Dark fantasy", "ink-and-vellum": "Encre et vélin", grimoire: "Grimoire" },
     chips: ["Orbe divin", "Unique", "Gemme", "Palier 15"],
@@ -203,7 +207,7 @@ const TEXTS = {
     by: "par",
     // From the table of the bases (src/lib/items/exiled-exchange-2/bases.json); a base it doesn't translate stays in English.
     items: {
-      "Divine Orb": "Orbe divin", "Exalted Orb": "Orbe exalté", "Regal Shard": "Éclat royal", "Scroll of Wisdom": "Parchemin de sagesse", "Omen of Chance": "Présage de Chance", "Gothic Quarterstaff": "Bâton de combat gothique", "Ruby Ring": "Bague de rubis", "Uncut Skill Gem": "Gemme d’aptitude brute",
+      "Divine Orb": "Orbe divin", "Exalted Orb": "Orbe exalté", "Regal Shard": "Éclat royal", "Scroll of Wisdom": "Parchemin de sagesse", "Arcanist’s Etcher": "Gravelet de l’arcaniste", "Armourer’s Scrap": "Ferraille d’armurier", "Blacksmith’s Whetstone": "Pierre à aiguiser de forgeron", "Glassblower’s Bauble": "Bulle de souffleur de verre", "Gemcutter’s Prism": "Prisme de lapidaire", "Omen of Chance": "Présage de Chance", "Gothic Quarterstaff": "Bâton de combat gothique", "Ruby Ring": "Bague de rubis", "Uncut Skill Gem": "Gemme d’aptitude brute",
       "Waystone (Tier 4)": "Pierre de téléportation (Palier 4)", "Waystone (Tier 8)": "Pierre de téléportation (Palier 8)", "Waystone (Tier 12)": "Pierre de téléportation (Palier 12)", "Waystone (Tier 15)": "Pierre de téléportation (Palier 15)",
       "Desolate Crossbow": "Arbalète lugubre", "Cavalry Bow": "Arc de cavalerie", "Akoyan Spear": "Lance akoyienne", "Aegis Quarterstaff": "Bâton de combat égide", "Crown Mace": "Masse couronne", "Cultist Greathammer": "Grand marteau de cultiste", "Commander Sword": "Épée de commandant", "Omen Sceptre": "Sceptre de présage", "Attuned Wand": "Baguette harmonique", "Chiming Staff": "Bâton carillonnant", "Alpha Talisman": "Talisman alpha", "Clockwork Trap": "Piège mécanique", "Blacksteel Tower Shield": "Pavois en acier noir", "Ancient Buckler": "Bocle antique", "Broadhead Quiver": "Carquois à pointe large", "Crystal Focus": "Focus de cristal",
     },

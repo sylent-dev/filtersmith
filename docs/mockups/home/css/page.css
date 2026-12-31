@@ -140,6 +140,32 @@ kbd { font: 700 .95em/1 var(--font-code); color: var(--color-text); }
 .fs-chip { padding: 1px 6px 2px; border: 1px solid; font: 500 var(--size-tag)/var(--line-tight) var(--font-drop); white-space: nowrap; }
 .fs-tiles.fs-themes:has(:checked) .fs-tile:not(:has(:checked), :hover) .fs-tile-art { filter: brightness(.86); }
 
+/* Scrolls and quality (js/ranks.js): the image, what it is, its label as the filter draws it, four bars. */
+.fs-ranks { margin-top: var(--space-3); }
+.fs-rank { display: grid; grid-template: "art name bars" auto "label label word" auto / 44px minmax(0, 1fr) 100px; align-items: center; gap: var(--space-1) var(--space-3); position: relative; padding: var(--space-3) 0; }
+.fs-rank::before { content: ""; position: absolute; top: var(--space-2); bottom: var(--space-2); left: calc(-1 * var(--space-3)); width: 2px; background: var(--color-accent); transform: scaleY(0); transition: transform .25s var(--ease-draw); }
+.fs-rank.is-own::before { transform: none; }
+.fs-rank + .fs-rank { border-top: 1px solid var(--color-border); }
+.fs-rank-art { grid-area: art; } .fs-rank-art img { width: 44px; height: 44px; object-fit: contain; transition: opacity var(--time-hover), filter var(--time-hover); }
+.fs-rank.is-hidden .fs-rank-art img { opacity: .38; filter: grayscale(1); }
+.fs-rank-name { grid-area: name; font-size: var(--size-answer); font-weight: 600; line-height: var(--line-tight); }
+.fs-rank-name small { display: block; margin-top: 2px; color: var(--color-text-weak); font-size: var(--size-caption); font-weight: 400; }
+.fs-drops.fs-rank-label { grid-area: label; min-height: 30px; padding: 0; align-items: center; justify-items: start; }
+.fs-rank-says { grid-area: word; display: flex; align-items: center; justify-content: space-between; min-height: 36px; font-size: var(--size-small); line-height: var(--line-tight); }
+.fs-rank-says small { display: block; color: var(--color-text-weak); font-size: var(--size-caption); }
+.is-own .fs-rank-says small { color: var(--color-accent); }
+.fs-rank-back { width: 32px; height: 36px; padding: 0; border: 0; background: none; color: var(--color-accent); font: 700 18px/1 var(--font-text); cursor: pointer; }
+.fs-rank-back:hover { color: var(--color-text); }
+.fs-bars { grid-area: bars; position: relative; display: grid; grid-template-columns: repeat(4, 1fr); align-items: end; gap: 5px; height: var(--height-choice); padding: 4px 4px 10px; }
+.fs-bars input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.fs-bars i { position: relative; height: calc(25% + var(--bar) * 25%); background: var(--color-line); transform-origin: bottom; transition: background var(--time-hover) calc(var(--bar) * 40ms), transform var(--time-hover); }
+.fs-bars i.is-on { background: var(--color-accent); }
+.fs-bars:hover i { transform: scaleY(1.06); }
+/* The level suggested: a dot under its bar. */
+.fs-bars i.is-suggested::after { content: ""; position: absolute; top: calc(100% + 4px); left: calc(50% - 2px); width: 4px; height: 4px; border-radius: 50%; background: var(--color-text-weak); }
+.fs-bars:has(:focus-visible) { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.fs-ranks-foot { min-height: 24px; margin-top: var(--space-2); color: var(--color-text-soft); font-size: var(--size-small); }
+
 /* The slider of the loot (js/slider.js): --shown slides to the notch, everything follows it. */
 @property --shown { syntax: "<number>"; inherits: true; initial-value: 0; }
 .fs-slider { --at: calc(var(--shown) / 6 * 100%); --shown: var(--level); position: relative; margin-top: var(--space-4); transition: --shown .28s var(--ease-slide); }
@@ -305,6 +331,7 @@ html { scroll-padding-bottom: 90px; }
 .fs-not-found-lead { text-wrap: balance; margin: var(--space-1) 0 var(--space-6); line-height: var(--line-heading); color: var(--color-text-weak); text-shadow: 0 2px 18px var(--color-background); }
 
 @media (width >= 640px) {
+  .fs-rank { grid-template: "art name label bars word" auto / 44px minmax(0, 1fr) minmax(0, 1.1fr) 84px 100px; padding: var(--space-2) 0; }
   .fs-tiles { grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); }
   .fs-heading { --bleed: 70px; }
   .fs-weapon img { width: calc(100% - var(--bleed)); }

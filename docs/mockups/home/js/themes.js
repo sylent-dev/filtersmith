@@ -1,8 +1,14 @@
-// The three themes of the filter, copied from src/lib/themes/ (step 4b): the preview draws them.
+// The three themes of the filter, those of src/lib/themes/ with the S tier apart (step 18b
+// writes them there): the preview draws them.
 const FILTER_THEMES = {
   "dark-fantasy": {
     "id": "dark-fantasy",
     "rows": {
+      "topTier": {
+        "text": "#8c1712",
+        "background": "#ffffff",
+        "border": "#c9a45c"
+      },
       "majorCurrency": {
         "text": "#f0dfb4",
         "background": "#4a1a16",
@@ -73,10 +79,15 @@ const FILTER_THEMES = {
   "ink-and-vellum": {
     "id": "ink-and-vellum",
     "rows": {
+      "topTier": {
+        "text": "#8a4a14",
+        "background": "#ffffff",
+        "border": "#a0703c"
+      },
       "majorCurrency": {
-        "text": "#1d1712",
-        "background": "#e6d8b8",
-        "border": "#6b4a2b"
+        "text": "#f3e6c8",
+        "background": "#6b4426",
+        "border": "#d0a878"
       },
       "usefulCurrency": {
         "text": "#e9dcc0",
@@ -143,10 +154,15 @@ const FILTER_THEMES = {
   "grimoire": {
     "id": "grimoire",
     "rows": {
+      "topTier": {
+        "text": "#7a0f2a",
+        "background": "#ffffff",
+        "border": "#d09a10"
+      },
       "majorCurrency": {
-        "text": "#3a0a0a",
-        "background": "#f2e2b8",
-        "border": "#b8860b"
+        "text": "#f7e6b8",
+        "background": "#6e1616",
+        "border": "#d9a520"
       },
       "usefulCurrency": {
         "text": "#2a1f10",
