@@ -123,7 +123,7 @@
       "back": "Revenir à la proposition ({level}), {currency}",
       "changed": "{count} modifiés par toi, pareil dans les six filtres.",
       "changedOne": "1 modifié par toi, pareil dans les six filtres.",
-      "backAll": "Revenir aux suggestions"
+      "backAll": "Revenir aux niveaux proposés"
     },
     "lootLevel": {
       "title": "Quantité de loot affichée, dans les six filtres",
