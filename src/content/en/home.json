@@ -167,7 +167,7 @@
         "grimoire": "Grimoire"
       },
       "drops": {
-        "majorCurrency": "Divine Orb",
+        "topTier": "Divine Orb",
         "unique": "Unique",
         "gem": "Gem",
         "waystone": "Waystone"

@@ -28,10 +28,10 @@ import {
   BEST_HELMET,
   BEST_WEAPON,
   MAGIC_RING,
-  MAJOR_CURRENCY,
   ORDINARY_ARMOUR,
   ORDINARY_WEAPONS,
   SHARD,
+  TOP_TIER,
   USEFUL_CURRENCY,
 } from "./bases";
 
@@ -41,7 +41,7 @@ export type DropNote =
 
 /** The examples, whatever the base each one is drawn with. */
 export type ExampleId =
-  | "major-currency"
+  | "top-tier"
   | "exceptional"
   | "useful-currency"
   | "build-weapon"
@@ -84,9 +84,9 @@ const ITEMS_DRAWN = 2;
 
 /**
  * The examples whose place the items of the player take, in this order, so that the preview keeps
- * its height: no answer changes them, and the Divine Orb has the look of the items.
+ * its height: no answer hides or shows them.
  */
-const GIVING_WAY: readonly ExampleId[] = ["useful-currency", "major-currency"];
+const GIVING_WAY: readonly ExampleId[] = ["useful-currency", "top-tier"];
 
 /**
  * The size of a label whose block writes none (NeverSink's ordinary gear): the one of the mock-up,
@@ -123,7 +123,7 @@ const everywhere = (...reach: Reach): Reaches => [
 ];
 
 const REACH = {
-  "major-currency": everywhere(45, "never"),
+  "top-tier": everywhere(45, "never"),
   exceptional: everywhere(40, "never"),
   "useful-currency": everywhere(40, "never"),
   // The rares of NeverSink's best tier, drawn as those of the build.
@@ -236,10 +236,10 @@ export function previewOf(
 
   const examples: (Drop & { readonly id: ExampleId })[] = [
     {
-      id: "major-currency",
-      name: MAJOR_CURRENCY,
-      ...inRow("majorCurrency"),
-      ...reachOf("major-currency"),
+      id: "top-tier",
+      name: TOP_TIER,
+      ...inRow("topTier"),
+      ...reachOf("top-tier"),
     },
     {
       id: "exceptional",

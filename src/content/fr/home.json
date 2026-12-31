@@ -167,7 +167,7 @@
         "grimoire": "Grimoire"
       },
       "drops": {
-        "majorCurrency": "Orbe divin",
+        "topTier": "Orbe divin",
         "unique": "Unique",
         "gem": "Gemme",
         "waystone": "Palier 15"

@@ -1,15 +1,16 @@
 // Grimoire: an illuminated manuscript; what has value is drawn on parchment with gold leaf, the
-// common currency and the gear stay in the dark.
+// major currency on a deep red, the common currency and the gear stay in the dark.
 // The colours validated by the owner on the page of the themes (specs.md, The rows).
 import type { Theme } from "./theme";
 
 export const grimoire: Theme = {
   id: "grimoire",
   rows: {
+    topTier: { text: "#7a0f2a", background: "#ffffff", border: "#d09a10" },
     majorCurrency: {
-      text: "#3a0a0a",
-      background: "#f2e2b8",
-      border: "#b8860b",
+      text: "#f7e6b8",
+      background: "#6e1616",
+      border: "#d9a520",
     },
     usefulCurrency: {
       text: "#2a1f10",

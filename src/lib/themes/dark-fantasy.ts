@@ -1,11 +1,12 @@
-// Dark fantasy, the default: old gold, bronze, blood red and verdigris, with thin borders; only
-// the major currency has a real blood-red background.
+// Dark fantasy, the default: old gold, bronze, blood red and verdigris, with thin borders; the
+// S tier on white, and only the major currency on a real blood red.
 // The colours validated by the owner on the page of the themes (specs.md, The rows).
 import type { Theme } from "./theme";
 
 export const darkFantasy: Theme = {
   id: "dark-fantasy",
   rows: {
+    topTier: { text: "#8c1712", background: "#ffffff", border: "#c9a45c" },
     majorCurrency: {
       text: "#f0dfb4",
       background: "#4a1a16",

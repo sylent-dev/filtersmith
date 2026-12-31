@@ -7,8 +7,10 @@
 // patch, has no row, the theme leaves its blocks as they are, and the test of the rows fails on
 // it before any deployment.
 
-/** The 12 rows, in the order of specs.md. */
+/** The 13 rows, in the order of specs.md. */
 export const ROWS = [
+  /** NeverSink's S tier, the drops of the greatest value: a look and a beam nothing else has. */
+  "topTier",
   "majorCurrency",
   "usefulCurrency",
   "commonCurrency",
@@ -39,8 +41,8 @@ export type Look = Row | typeof NEVERSINK;
 
 /** NeverSink's styles (`!currency_a` → `currency_a`), by the look of their blocks. */
 export const STYLES_OF_LOOK: Readonly<Record<Look, readonly string[]>> = {
+  topTier: ["apex_stier"],
   majorCurrency: [
-    "apex_stier",
     "currency_a",
     "fragments_a",
     "fragments_splinter1",

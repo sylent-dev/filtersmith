@@ -1,14 +1,16 @@
-// Ink and vellum: sepia and bone; the major currency alone on a light vellum, the rest in ink.
+// Ink and vellum: sepia and bone; the S tier alone on a light ground, the major currency on a
+// saddle brown, the rest in ink.
 // The colours validated by the owner on the page of the themes (specs.md, The rows).
 import type { Theme } from "./theme";
 
 export const inkAndVellum: Theme = {
   id: "ink-and-vellum",
   rows: {
+    topTier: { text: "#8a4a14", background: "#ffffff", border: "#a0703c" },
     majorCurrency: {
-      text: "#1d1712",
-      background: "#e6d8b8",
-      border: "#6b4a2b",
+      text: "#f3e6c8",
+      background: "#6b4426",
+      border: "#d0a878",
     },
     usefulCurrency: {
       text: "#e9dcc0",

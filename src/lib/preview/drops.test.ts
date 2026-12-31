@@ -150,7 +150,7 @@ function itemOf({ id, name, note }: Drop, stage: StageId): Item {
   const areaLevel = AREAS[stage];
   const item = { ...GEAR, baseType: name, areaLevel, itemLevel: areaLevel };
   switch (id) {
-    case "major-currency":
+    case "top-tier":
     case "useful-currency":
     case "shard":
     case "scroll":
@@ -422,7 +422,7 @@ describe("the drops of the preview", () => {
         defences: ["evasion"],
       }),
     ).toEqual([
-      "major-currency",
+      "top-tier",
       "exceptional",
       "useful-currency",
       "build-weapon",
@@ -486,7 +486,7 @@ describe("the items of the player", () => {
     const omen = item("currency", "Omen of Chance");
     const staff = item("rare", "Gothic Quarterstaff");
     expect(ids(omen)).toEqual(without("useful-currency"));
-    const both = without("useful-currency", "major-currency");
+    const both = without("useful-currency", "top-tier");
     expect(ids(omen, staff)).toEqual(both);
     expect(ids(omen, staff, item("rare", "Gemini Crossbow"))).toEqual(both);
 
@@ -501,7 +501,7 @@ describe("the items of the player", () => {
     const [divine, exalted] = ["Divine Orb", "Exalted Orb"].map((name) =>
       item("currency", name),
     );
-    expect(ids(divine!)).toEqual(without("major-currency"));
+    expect(ids(divine!)).toEqual(without("top-tier"));
     expect(ids(exalted!)).toEqual(without("useful-currency"));
     expect(ids(exalted!, omen)).toEqual(both);
     expect(ids(divine!, exalted!)).toEqual(both);

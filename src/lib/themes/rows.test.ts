@@ -22,7 +22,8 @@ import {
  * to another row in rows.ts alone, or cut from a list, fails here.
  */
 const SPECIFIED: Record<Look, string> = {
-  majorCurrency: `apex_stier currency_a fragments_a fragments_splinter1 fragments_splinter2 xeno_a`,
+  topTier: `apex_stier`,
+  majorCurrency: `currency_a fragments_a fragments_splinter1 fragments_splinter2 xeno_a`,
   usefulCurrency: `currency_b currency_c xeno_b xeno_c typebased_quest`,
   commonCurrency: `currency_d currency_e currency_supply2 currency_supply4 xeno_d xeno_e $type->currency->leveling`,
   unique: `uniques_a uniques_b uniques_c uniques_exceptional uniques_x uniques_xbossdrop`,
@@ -49,8 +50,9 @@ function specified(look: Look, kind: "style" | "type"): string[] {
 }
 
 describe("the rows", () => {
-  it("are the 12 rows of the specifications, and NeverSink's look is none of them", () => {
+  it("are the 13 rows of the specifications, and NeverSink's look is none of them", () => {
     expect(ROWS).toEqual([
+      "topTier",
       "majorCurrency",
       "usefulCurrency",
       "commonCurrency",
@@ -94,6 +96,7 @@ describe("lookOf", () => {
     expect(look(" # %H8 $type->currency $tier->a !currency_a")).toBe(
       "majorCurrency",
     );
+    expect(look(" # $type->currency $tier->s !apex_stier")).toBe("topTier");
     expect(look(" # $type->rr $tier->any !gear_weakrare1")).toBe("gear");
     expect(look(" # $type->gold $tier->any !gold_pilesmall")).toBe("gold");
     expect(look(" # $type->relics $tier->any !utility_minimize")).toBe(
