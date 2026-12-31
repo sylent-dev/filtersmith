@@ -1,4 +1,4 @@
-# The rules of a profile, in Path of Exile 2 on PC: the tests (step 6c-3, first run at 6c-4; test 12 since step 6d-3b, test 13 since step 10b)
+# The rules of a profile, in Path of Exile 2 on PC: the tests (step 6c-3, first run at 6c-4; test 12 since step 6d-3b, test 13 since step 10b, test 14 since step 18d)
 
 Since the first test in the game, the filter holds the rules of the player's answers: the gear the build doesn't use hidden, the bases worth crafting on hidden for a player who doesn't craft, more shown in SSF, the scrolls and the currency of quality as the player chose. The unit tests prove what each item meets in the file; only the game says whether it reads the lines Filtersmith writes that NeverSink's files never hold (`AlwaysShow False`, `Sockets 0`; one file that holds them has loaded, on 2026-12-24), whether it loads the largest file, and how the labels look. Two profiles, one after the other: their files have the same names in the folder of the game. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
 
@@ -6,7 +6,7 @@ About an hour. Tests 1 and 6 start by loading the files; test 4 needs an area of
 
 ## Before
 
-1. Read [the guide of the first test](filter-in-game.md), sections Before and test 1: the folder of the game, how the 21 files are copied there and picked in the list, the highlight key (Alt unless you changed it) and the screenshot key (F8 unless you changed it). 📷 marks a screenshot.
+1. Read [the guide of the first test](filter-in-game.md), sections Before and test 1: the folder of the game, how the 24 files are copied there and picked in the list, the highlight key (Alt unless you changed it) and the screenshot key (F8 unless you changed it). 📷 marks a screenshot.
 2. In the folder of the project, on the branch of the step: `npm ci` if the dependencies changed.
 3. The names of the items below are those of an English client. In a client in another language, use the same item under its own name.
 4. In the stash, for **profile A** (one of each is enough; what you don't have is skipped, say which):
@@ -15,11 +15,11 @@ About an hour. Tests 1 and 6 start by loading the files; test 4 needs an area of
    - a normal bow of item level 81 or less (from 82, some bows are bases worth crafting on, which profile A hides);
    - a normal or magic bow or quiver of item level 82 or more, not corrupted, of one of these bases: Guardian Bow, Penetrating Quiver, Primed Quiver, Visceral Quiver, Volant Quiver (the item level shows on the item when you hold Alt over it); and, if you can, a second one of these with some quality.
 5. For **profile B**: a currency shard (Transmutation Shard, Regal Shard, Alchemy Shard or Artificer's Shard), a Scroll of Wisdom, and a rare of item level 75 or more of one of these bases, which NeverSink ranks low: Blunt Quiver, Cavalry Bow, Closed Helm, Corsair Cap, Covered Sabatons, Buckled Wraps.
-6. When the tests are done, remove the files of the test alone: `rm "<the folder of the game>"/filtersmith-{dark-fantasy,ink-and-vellum,grimoire}-[0-6]-*.filter`, never every `filtersmith-*`, which would take your own filters too, and pick your own filter again in the game.
+6. When the tests are done, remove the files of the test alone: `rm "<the folder of the game>"/filtersmith-{dark-fantasy,ink-and-vellum,grimoire}-[0-7]-*.filter`, never every `filtersmith-*`, which would take your own filters too, and pick your own filter again in the game.
 
 ## Profile A: a bow build in trade, which doesn't craft
 
-Generate its 21 files, then copy them to the folder of the game (as in the first guide):
+Generate its 24 files, then copy them to the folder of the game (as in the first guide):
 
 ```
 npm run generate:filters -- '{"weapons":["bow","quiver"],"defences":["evasion"],"craft":false,"currencies":{"armourers-scrap":"imposing"}}'
@@ -27,7 +27,7 @@ npm run generate:filters -- '{"weapons":["bow","quiver"],"defences":["evasion"],
 
 It ends with `crafting: no`, `scrolls and quality: armourers-scrap imposing` and `no name left out of a rule`.
 
-1. **The 21 files load**: reload the list of the filters in the game, then pick each of the 21 files, one after the other, down to the last (`filtersmith-ink-and-vellum-6-uber-plus-strict`).
+1. **The 24 files load**: reload the list of the filters in the game, then pick each of the 24 files, one after the other, down to the last (`filtersmith-ink-and-vellum-7-pinnacle-strict`).
    ✅ None shows an error, in the chat or in a window, and each stays picked. For an error: the name of the file and the whole message (it names the line). An error that names `AlwaysShow` or `Sockets` is the one this test looks for: the game doesn't read a line Filtersmith writes.
 
 2. **The gear the build doesn't use**: pick `filtersmith-dark-fantasy-0-soft`. In a map, drop the two maces and the normal bow next to each other. 📷 Then hold the highlight key. 📷
@@ -44,7 +44,7 @@ It ends with `crafting: no`, `scrolls and quality: armourers-scrap imposing` and
 
 ## Profile B: every weapon and every family, in SSF, the scrolls hidden
 
-Generate its 21 files, then copy them to the folder of the game: they replace those of profile A.
+Generate its 24 files, then copy them to the folder of the game: they replace those of profile A.
 
 ```
 npm run generate:filters -- '{"weapons":["crossbow","bow","spear","quarterstaff","one-hand-mace","two-hand-mace","one-hand-sword","two-hand-sword","dagger","sceptre","wand","staff","talisman","trap","shield","buckler","quiver","focus"],"defences":["armour","evasion","energy-shield","armour-evasion","armour-energy-shield","evasion-energy-shield"],"economy":"ssf","currencies":{"scroll-of-wisdom":"hidden"}}'
@@ -52,7 +52,7 @@ npm run generate:filters -- '{"weapons":["crossbow","bow","spear","quarterstaff"
 
 It ends with `trade or SSF: ssf`, `crafting: yes (always in SSF)`, `scrolls and quality: scroll-of-wisdom hidden` and `no name left out of a rule`.
 
-6. **The largest files load**: reload the list, then pick each of the 21 files, down to the last. Then pick `filtersmith-ink-and-vellum-3-strict`, the largest file of a profile (about 570 KB), and play a map with it.
+6. **The largest files load**: reload the list, then pick each of the 24 files, down to the last. Then pick `filtersmith-ink-and-vellum-3-strict`, the largest file of a profile (about 570 KB), and play a map with it.
    ✅ None shows an error, and the game doesn't stall when a map opens or when a pack dies, more than with NeverSink's filter.
 
 7. **The shards in SSF**: pick `filtersmith-dark-fantasy-2-semi-strict`. In a map, drop the currency shard.
@@ -86,11 +86,18 @@ NeverSink writes no size on his ordinary gear, and the reference of the game doe
 13. **The default size**: copy [`label-size.filter`](label-size.filter) to the folder of the game as `filtersmith-label-size.filter`, reload the list of the filters and pick it. In any area, drop the bow, the mace and the scroll next to each other. 📷
     ✅ Compare the height of the letters, never the width: the mace is at 30, the scroll at 32, and the bow has no size. Say which of the two the bow is like, or whether it is smaller or larger than both. Then remove the file and pick your own filter again.
 
+## An identified ring in Pinnacle Strict
+
+Pinnacle Strict hides the jewellery under tier 3, and the reference of the game doesn't say which tier an identified item has, if any ([specs.md, Pinnacle Strict](../../specs.md#pinnacle-strict)). Five minutes in a map, with the files of either profile and, from the stash, a rare ring, identified, not corrupted, of item level 65 or more, of one of these bases: Amethyst Ring, Breach Ring, Prismatic Ring.
+
+14. **The identified ring**: in a map, pick `filtersmith-dark-fantasy-6-uber-plus-strict` and drop the ring. 📷 Then pick `filtersmith-dark-fantasy-7-pinnacle-strict`. 📷
+    ✅ With the first file, the ring has its label, and a diamond on the minimap: say its colour. White, and the label stays with the second file: the game reads no tier on an identified item. White, and with the second file the ring shows only with the highlight key held: the game reads a tier of 0 or 1 on it, and the level hides the ring. Yellow or blue: the game reads a tier on an identified ring as on an unidentified one, 2 (yellow) or 3 and more (blue); the second file then only confirms it, the ring hidden after yellow and shown after blue.
+
 ## Results
 
 | Test | Result | Remark |
 |---|---|---|
-| 1. The 21 files load (A) | | |
+| 1. The 24 files load (A) | | |
 | 2. The gear the build doesn't use | | |
 | 3. The bases worth crafting on | | |
 | 4. In the campaign | | |
@@ -103,3 +110,4 @@ NeverSink writes no size on his ordinary gear, and the reference of the game doe
 | 11. Your own scenarios | | |
 | 12. A base the game doesn't know | | |
 | 13. The size of a label without one | | |
+| 14. The identified ring | | |

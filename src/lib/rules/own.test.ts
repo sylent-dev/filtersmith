@@ -87,6 +87,8 @@ describe("ownRulesOf", () => {
     craft: false,
     ssfShards: false,
     ssfRares: false,
+    pinnacle: false,
+    bestTier: false,
     currencies: {},
     items: 0,
   };
@@ -137,6 +139,13 @@ describe("ownRulesOf", () => {
       ssfShards: true,
       ssfRares: true,
     });
+  });
+
+  it("reads the two rules of Pinnacle Strict apart", () => {
+    const hidden = block("Hide", ownTail("pinnacle", "jewellery under tier 3"));
+    const best = block("Show", ownTail("bestTier", "weapons"));
+    expect(read(hidden)).toEqual({ ...NONE, pinnacle: true });
+    expect(read(best)).toEqual({ ...NONE, bestTier: true });
   });
 
   it("counts the blocks of the player's items", () => {

@@ -17,7 +17,12 @@ import { loadBaseTable } from "./items/bases";
 import type { PastedItem } from "./items/list";
 import { DEFAULT_PROFILE, type Profile } from "./profile/profile";
 import { packOf, type StageId } from "./profile/stages";
-import { baseFileOf, type Severity } from "./severity";
+import {
+  baseFileOf,
+  severityFor,
+  type LootLevel,
+  type Severity,
+} from "./severity";
 import { grimoire } from "./themes/grimoire";
 
 const date = new Date(2026, 11, 24);
@@ -30,10 +35,10 @@ const onDisk = (severity: Severity) =>
   readFileSync(new URL(`base/${baseFileOf(severity)}`, import.meta.url));
 
 /** What the generator gives for a profile, from the file of the disk. */
-const generated = async (profile: Profile, severity: Severity) =>
+const generated = async (profile: Profile, level: LootLevel) =>
   generateFilter({
-    base: onDisk(severity).toString(),
-    severity,
+    base: onDisk(severityFor(level)).toString(),
+    level,
     profile,
     date,
     table: await loadBaseTable(),
@@ -74,13 +79,20 @@ describe("the filter of the stage", () => {
     ],
     [
       "maps-tier-15-up",
-      3,
+      1,
       "uber-plus-strict",
       "filtersmith-6-maps-tier-15-up.filter",
     ],
+    // Filtersmith's own level, on NeverSink's strictest file.
+    [
+      "maps-tier-15-up",
+      2,
+      "pinnacle-strict",
+      "filtersmith-6-maps-tier-15-up.filter",
+    ],
   ] as const)(
-    "at %s, moved by %i, starts from %s alone",
-    async (stage, lootShift, severity, fileName) => {
+    "at %s, moved by %i, is the filter of %s, from its file alone",
+    async (stage, lootShift, level, fileName) => {
       const loaders = loadersWith();
       const profile = profileOf({
         stage,
@@ -89,9 +101,9 @@ describe("the filter of the stage", () => {
         theme: grimoire.id,
       });
       const file = await fileOf("stage", profile, loaders);
-      expect(loaders.base.mock.calls).toEqual([[severity]]);
+      expect(loaders.base.mock.calls).toEqual([[severityFor(level)]]);
       expect(loaders.table).not.toHaveBeenCalled();
-      const { text, ...rest } = await generated(profile, severity);
+      const { text, ...rest } = await generated(profile, level);
       expect(file).toEqual({ ...rest, fileName, content: text });
       expect(downloadNameOf("stage", profile)).toBe(fileName);
       expect(file.leftOut).toEqual([]);
@@ -191,8 +203,8 @@ describe("the pack", () => {
       "very-strict",
       "uber-strict",
       "uber-plus-strict",
-      "uber-plus-strict",
-      "uber-plus-strict",
+      "pinnacle-strict",
+      "pinnacle-strict",
     ] as const;
     const expected = PACK.map(async ([name], index) => [
       name,
@@ -255,7 +267,7 @@ describe("the pack", () => {
   });
 
   // The last one: the five others are built by then.
-  const last = packOf(0).at(-1)!.severity;
+  const last = severityFor(packOf(0).at(-1)!.level);
 
   it("isn’t given when one of its files didn’t load", async () => {
     const cause = new TypeError("Failed to fetch");

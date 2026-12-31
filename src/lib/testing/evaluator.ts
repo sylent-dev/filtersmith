@@ -18,8 +18,11 @@
 //
 // Three readings are guesses, which the reference doesn't settle and only the game can:
 // - The unidentified tier of an identified item is whatever the test gives it (1 in the sample
-//   items); the game may say 0, or read no tier at all. A block that hides rares asks for a tier
-//   of 1 at most: either way, the game hides no more than what is read here.
+//   items); the game may say 0, or read no tier at all. A block of the gear the build
+//   doesn't use (hide.ts) asks for a tier of 1 at most: either way, the game hides no more than what
+//   is read here. Those of Pinnacle Strict (pinnacle.ts) hide an identified ring read at a tier under
+//   3, and leave it if the game reads none: a test in the game settles it
+//   (docs/tests/filter-rules-in-game.md, test 14).
 // - `IsVaalUnique` and `HasVaalUniqueMod` never hold, though a unique piece of gear can be one:
 //   the sample uniques aren't, and no block of Filtersmith takes a unique.
 // - What the game says of a stack of currency for the conditions of a piece of gear isn't in the

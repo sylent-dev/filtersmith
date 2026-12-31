@@ -594,11 +594,10 @@ describe("the slider of the loot level", () => {
       await tool.slider.press("ArrowRight");
       await tool.slider.press("ArrowRight");
       assert.equal(await tool.level(), "Less loot 2, Semi-Strict");
-      // The last one is held at the end of the scale.
       const stricter = [
         ...SUGGESTED.slice(2),
         "Uber Plus Strict",
-        "Uber Plus Strict",
+        "Pinnacle Strict",
       ];
       assert.deepEqual(await tool.levels(), stricter);
       // For whom the level is, once it isn't the one of the stage.
@@ -606,8 +605,12 @@ describe("the slider of the loot level", () => {
 
       // Another stage: the slider stays, the card follows.
       await tool.pick("stage", "maps-tier-15-up");
-      assert.equal(await tool.level(), "Less loot 2, Uber Plus Strict");
-      assert.match(await card(), /^Uber Plus Strict · Tier 15\+/);
+      assert.equal(await tool.level(), "Less loot 2, Pinnacle Strict");
+      assert.match(await card(), /^Pinnacle Strict · Tier 15\+/);
+      assert.match(
+        await card(),
+        /under tier 5, and the jewellery under tier 3/,
+      );
       assert.equal((await tool.kept()).lootShift, 2);
       assert.deepEqual(await tool.levels(), stricter);
 
@@ -636,13 +639,25 @@ describe("the slider of the loot level", () => {
       assert.deepEqual(await tool.levels(), SUGGESTED);
     }));
 
+  it("ends on Pinnacle Strict, which the last two filters share", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.slider.press("End");
+      assert.equal(await tool.level(), "Less loot 3, Strict");
+      assert.deepEqual(await tool.levels(), [
+        ...SUGGESTED.slice(3),
+        "Uber Plus Strict",
+        "Pinnacle Strict",
+        "Pinnacle Strict",
+      ]);
+    }));
+
   // On both sides of the widths where the row of the six takes over from the two rows of three.
   for (const [lang, width] of inEach([320, 640, 1000]))
     it(`gives the longest level its place under a stage, ${width} px wide (${lang})`, () =>
       withTool({ lang, viewport: { width, height: 800 } }, async (tool) => {
         await tool.slider.press("End");
         const { name } = tool.texts.lootLevel.levels["uber-plus-strict"];
-        assert.equal((await tool.levels()).at(-1), name);
+        assert.ok((await tool.levels()).includes(name));
         assert.deepEqual(await tool.page.evaluate(levelsOutOfPlace, 1), []);
       }));
 
@@ -654,7 +669,7 @@ describe("the slider of the loot level", () => {
           "* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; line-height: 1.5 !important; }",
       });
       await tool.slider.press("End");
-      assert.equal((await tool.levels()).at(-1), "Uber Plus Strict");
+      assert.ok((await tool.levels()).includes("Uber Plus Strict"));
       assert.deepEqual(await tool.page.evaluate(levelsOutOfPlace, 2), []);
     }));
 
@@ -1437,7 +1452,7 @@ describe("the download", () => {
         const { text } = generateFilter({
           base: await readFile(base, "utf8"),
           // `2-semi-strict` → `semi-strict`.
-          severity: severity.slice(2),
+          level: severity.slice(2),
           profile,
           date: NOW,
           table,

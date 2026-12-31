@@ -20,7 +20,12 @@ import type { Block, Entry } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
 import { DEFAULT_PROFILE, type Profile } from "./profile/profile";
 import { isOwnBlock } from "./rules/own";
-import { severityOf } from "./testing/neversink";
+import {
+  baseFileOf,
+  LOOT_LEVELS,
+  severityFor,
+  type LootLevel,
+} from "./severity";
 
 /**
  * The day written in the header of every snapshot. The header writes the day of the local
@@ -35,8 +40,8 @@ interface Snapshot {
   /** The name of its file in src/lib/snapshots/, with no extension. */
   readonly name: string;
   readonly profile: Profile;
-  /** The files of the base it is generated from, by their name in src/lib/base/. */
-  readonly severities: readonly string[];
+  /** The loot levels it is generated at. */
+  readonly levels: readonly LootLevel[];
 }
 
 /**
@@ -49,15 +54,7 @@ const SNAPSHOTS: readonly Snapshot[] = [
     // quality at the level suggested for each file.
     name: "suggested-answers",
     profile: DEFAULT_PROFILE,
-    severities: [
-      "0-soft",
-      "1-regular",
-      "2-semi-strict",
-      "3-strict",
-      "4-very-strict",
-      "5-uber-strict",
-      "6-uber-plus-strict",
-    ],
+    levels: LOOT_LEVELS,
   },
   {
     // A ranger in trade who doesn't craft, hides the scrolls and has the prisms shown large, on
@@ -81,7 +78,7 @@ const SNAPSHOTS: readonly Snapshot[] = [
         { bases: ["Runeforged Divine Crown"], rarity: "normal-magic" },
       ],
     },
-    severities: ["1-regular"],
+    levels: ["regular"],
   },
   {
     // A warrior in SSF who shows the scrolls, where SSF writes its shards and its rares.
@@ -95,12 +92,27 @@ const SNAPSHOTS: readonly Snapshot[] = [
       currencies: { "scroll-of-wisdom": "shown" },
       theme: "ink-and-vellum",
     },
-    severities: ["2-semi-strict"],
+    levels: ["semi-strict"],
+  },
+  {
+    // A monk in SSF at Filtersmith's own level, where the tier 5 of the build alone is shown more.
+    name: "monk-pinnacle-strict",
+    profile: {
+      ...DEFAULT_PROFILE,
+      classes: ["monk"],
+      weapons: ["quarterstaff"],
+      defences: ["evasion-energy-shield"],
+      economy: "ssf",
+    },
+    levels: ["pinnacle-strict"],
   },
 ];
 
-const read = (severity: string): string =>
-  readFileSync(new URL(`base/${severity}.filter`, import.meta.url), "utf8");
+const read = (level: LootLevel): string =>
+  readFileSync(
+    new URL(`base/${baseFileOf(severityFor(level))}`, import.meta.url),
+    "utf8",
+  );
 
 const textOf = (entries: readonly Entry[]): string =>
   writeFilter({ lineEnd: "\n", endsWithLineEnd: false, entries });
@@ -109,31 +121,33 @@ const textOf = (entries: readonly Entry[]): string =>
  * Filtersmith's header of the first file, then its blocks of each file, each with the block it stands
  * before, after what its header says otherwise.
  */
-function snapshotOf({ profile, severities }: Snapshot): string {
+function snapshotOf({ profile, levels }: Snapshot): string {
   const parts: string[] = [];
   let header: string | undefined;
-  for (const severity of severities) {
-    const base = read(severity);
+  for (const level of levels) {
+    const base = read(level);
     const { text, leftOut, itemsLeftOut } = generateFilter({
       base,
-      severity: severityOf(`${severity}.filter`),
+      level,
       profile,
       date: DATE,
       table,
     });
-    expect(leftOut, severity).toEqual([]);
-    expect(itemsLeftOut, severity).toEqual([]);
+    expect(leftOut, level).toEqual([]);
+    expect(itemsLeftOut, level).toEqual([]);
     const entries = parseFilter(text).entries;
     // The header stands before NeverSink's file, which starts with the three lines of his title.
     const title = textOf(parseFilter(base).entries.slice(0, 3));
     const headerLength = entries.findIndex(
       (_, index) => textOf(entries.slice(index, index + 3)) === title,
     );
-    expect(headerLength, severity).toBeGreaterThan(0);
+    expect(headerLength, level).toBeGreaterThan(0);
     const own = entries.filter(isOwnBlock).length;
     const ownHeader = textOf(entries.slice(0, headerLength));
     if (header === undefined) header = ownHeader;
-    parts.push(`#### ${severity}: blocks of Filtersmith's: ${own}`);
+    parts.push(
+      `#### ${LOOT_LEVELS.indexOf(level)}-${level}: blocks of Filtersmith's: ${own}`,
+    );
     // The header says what each file holds, which follows its loot level.
     const first = header.split("\n");
     const others = ownHeader

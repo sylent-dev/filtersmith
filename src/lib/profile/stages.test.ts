@@ -1,7 +1,7 @@
 // The six stages of the pack: their loot levels, their file names, and the slider that moves
 // them together (specs.md, The pack of filters).
 import { describe, expect, it } from "vitest";
-import { SEVERITIES, type Severity } from "../severity";
+import { LOOT_LEVELS, type LootLevel } from "../severity";
 import {
   DEFAULT_STAGE,
   fileNameOf,
@@ -37,7 +37,7 @@ const SPECIFIED = `
 const IDS = SPECIFIED.map((row) => row.id as StageId);
 /** Every notch of the slider. */
 const SHIFTS = [-3, -2, -1, 0, 1, 2, 3];
-const rank = (severity: Severity): number => SEVERITIES.indexOf(severity);
+const rank = (level: LootLevel): number => LOOT_LEVELS.indexOf(level);
 
 describe("the stages", () => {
   it("are the six of the specifications, in the order of the progression", () => {
@@ -61,9 +61,9 @@ describe("the stages", () => {
     expect(ranks).toEqual([0, 1, 2, 3, 4, 5]);
   });
 
-  it("never suggest Very Strict or above in the campaign, nor Uber Plus Strict", () => {
+  it("never suggest Very Strict or above in the campaign, nor the two strictest", () => {
     for (const stage of STAGES) {
-      expect(stage.suggested).not.toBe("uber-plus-strict");
+      expect(rank(stage.suggested)).toBeLessThan(rank("uber-plus-strict"));
       if (stage.place === "campaign") {
         expect(rank(stage.suggested)).toBeLessThan(rank("very-strict"));
       }
@@ -118,12 +118,13 @@ describe("the slider", () => {
     }
   });
 
-  it("moves a stage by its notches, within the seven severities", () => {
+  it("moves a stage by its notches, within the eight levels", () => {
     expect(lootLevelOf("acts-4-to-6", 1)).toBe("semi-strict");
     expect(lootLevelOf("acts-4-to-6", -1)).toBe("soft");
     expect(lootLevelOf("acts-4-to-6", -2)).toBe("soft");
     expect(lootLevelOf("maps-tier-15-up", 1)).toBe("uber-plus-strict");
-    expect(lootLevelOf("maps-tier-15-up", 2)).toBe("uber-plus-strict");
+    expect(lootLevelOf("maps-tier-15-up", 2)).toBe("pinnacle-strict");
+    expect(lootLevelOf("maps-tier-15-up", 3)).toBe("pinnacle-strict");
   });
 
   it("goes no further than Strict in the first acts and Semi-Strict in the last maps", () => {
@@ -131,9 +132,20 @@ describe("the slider", () => {
     expect(lootLevelOf("maps-tier-15-up", -MAX_SHIFT)).toBe("semi-strict");
   });
 
+  it("reaches Pinnacle Strict in the last two stages alone", () => {
+    const reach = SHIFTS.map((shift) =>
+      IDS.filter((id) => lootLevelOf(id, shift) === "pinnacle-strict"),
+    );
+    expect(reach).toEqual([
+      ...[[], [], [], [], []],
+      ["maps-tier-15-up"],
+      ["maps-tier-11-to-14", "maps-tier-15-up"],
+    ]);
+  });
+
   it("still moves the other files where an end of the scale holds a stage", () => {
     expect(lootLevelOf("acts-1-to-3", -3)).toBe("soft");
-    expect(packOf(-3).map((file) => file.severity)).toEqual([
+    expect(packOf(-3).map((file) => file.level)).toEqual([
       "soft",
       "soft",
       "soft",
@@ -164,14 +176,14 @@ describe("the pack", () => {
     expect(packOf(0)).toEqual(
       SPECIFIED.map(({ id, suggested, fileName }) => ({
         stage: id,
-        severity: suggested,
+        level: suggested,
         fileName,
       })),
     );
   });
 
   it("moves every file by one notch towards « Less loot »", () => {
-    expect(packOf(1).map((file) => file.severity)).toEqual([
+    expect(packOf(1).map((file) => file.level)).toEqual([
       "regular",
       "semi-strict",
       "strict",
@@ -182,7 +194,7 @@ describe("the pack", () => {
   });
 
   it("shares the softest level between the files it stops, towards « More loot »", () => {
-    expect(packOf(-1).map((file) => file.severity)).toEqual([
+    expect(packOf(-1).map((file) => file.level)).toEqual([
       "soft",
       "soft",
       "regular",
@@ -204,19 +216,19 @@ describe("the pack", () => {
 
   it("never gives a stage a softer level than the stage before", () => {
     for (const shift of SHIFTS) {
-      const ranks = packOf(shift).map((file) => rank(file.severity));
+      const ranks = packOf(shift).map((file) => rank(file.level));
       expect([...ranks].sort((a, b) => a - b)).toEqual(ranks);
     }
   });
 
   it("only shares a level between two files at an end of the scale", () => {
     for (const shift of SHIFTS) {
-      const levels = packOf(shift).map((file) => file.severity);
+      const levels = packOf(shift).map((file) => file.level);
       const shared = levels.filter(
         (level, index) => levels.indexOf(level) !== index,
       );
       for (const level of shared) {
-        expect(["soft", "uber-plus-strict"]).toContain(level);
+        expect(["soft", "pinnacle-strict"]).toContain(level);
       }
     }
   });

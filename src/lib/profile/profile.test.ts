@@ -384,6 +384,17 @@ describe("keptInSsf", () => {
       );
   });
 
+  it("no longer speaks of the rares of the build in Pinnacle Strict", () => {
+    const build: Profile = {
+      ...DEFAULT_PROFILE,
+      stage: "maps-tier-15-up",
+      economy: "ssf",
+      weapons: ["bow"],
+    };
+    expect(keptInSsf({ ...build, lootShift: 1 })).toBe("shards-and-rares");
+    expect(keptInSsf({ ...build, lootShift: 2 })).toBe("shards");
+  });
+
   it("follows the slider, not the stage alone", () => {
     const ssf: Profile = { ...DEFAULT_PROFILE, economy: "ssf" };
     expect(keptInSsf({ ...ssf, lootShift: 1 })).toBeNull();

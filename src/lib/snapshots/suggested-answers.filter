@@ -421,3 +421,101 @@ Show # Filtersmith: Gemcutter's Prism (discreet)
 	SetBorderColor 0 0 0 0
 	SetBackgroundColor 28 24 20
 #### in front of: Show # %H6 $type->currency $tier->c !currency_c
+#### 7-pinnacle-strict: blocks of Filtersmith's: 10
+#### lines of its header the first file doesn't have:
+# - the Scroll of Wisdom is shown small;
+# - the currency of quality is shown small;
+# - Pinnacle Strict: the magic and rare gear under tier 5 is hidden in maps,
+#   the jewellery under tier 3.
+Hide # Filtersmith: Pinnacle Strict (magic weapons and armour under tier 5)
+	AlwaysShow False
+	UnidentifiedItemTier <= 4
+	Rarity Magic
+	Class == "Crossbows" "Bows" "Spears" "Quarterstaves" "One Hand Maces" "Two Hand Maces" "One Hand Swords" "Two Hand Swords" "Daggers" "Sceptres" "Wands" "Staves" "Talismans" "Traps" "Tower Shields" "Targes" "Crest Shields" "Bucklers" "Quivers" "Foci" "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D7 $type->ut->rare $tier->gear5a !exotics_btier
+Hide # Filtersmith: Pinnacle Strict (rare weapons and armour under tier 5)
+	AlwaysShow False
+	UnidentifiedItemTier <= 4
+	Rarity Rare
+	Class == "Crossbows" "Bows" "Spears" "Quarterstaves" "One Hand Maces" "Two Hand Maces" "One Hand Swords" "Two Hand Swords" "Daggers" "Sceptres" "Wands" "Staves" "Talismans" "Traps" "Tower Shields" "Targes" "Crest Shields" "Bucklers" "Quivers" "Foci" "Body Armours" "Boots" "Gloves" "Helmets"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D7 $type->ut->rare $tier->gear5a !exotics_btier
+Hide # Filtersmith: Pinnacle Strict (magic jewellery under tier 3)
+	AlwaysShow False
+	UnidentifiedItemTier <= 2
+	Rarity Magic
+	Class == "Amulets" "Belts" "Rings"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D7 $type->ut->rare $tier->gear5a !exotics_btier
+Hide # Filtersmith: Pinnacle Strict (rare jewellery under tier 3)
+	AlwaysShow False
+	UnidentifiedItemTier <= 2
+	Rarity Rare
+	Class == "Amulets" "Belts" "Rings"
+	AreaLevel >= 65
+	SetFontSize 18
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 20 20 0 0
+	DisableDropSound True
+#### in front of: Show # %D7 $type->ut->rare $tier->gear5a !exotics_btier
+Show # Filtersmith: Scroll of Wisdom (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: #Show # %D3 $type->currency->leveling $tier->wisdomstart
+Show # Filtersmith: Arcanist's Etcher (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Arcanist's Etcher"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Armourer's Scrap (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Armourer's Scrap"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Blacksmith's Whetstone (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Blacksmith's Whetstone"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Glassblower's Bauble (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Glassblower's Bauble"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Gemcutter's Prism (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Gemcutter's Prism"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c

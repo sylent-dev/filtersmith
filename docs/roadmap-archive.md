@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 18c. « Scrolls and quality »
+
+Pull request [#69](https://github.com/sylent-dev/filtersmith/pull/69), merged on 2026-12-31 (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected, 1 opened).
+
+- In place of « Scrolls of Wisdom »: six currencies (Scroll of Wisdom, Arcanist's Etcher, Armourer's Scrap, Blacksmith's Whetstone, Glassblower's Bauble, Gemcutter's Prism), each on one of four levels, hidden, discreet, shown, imposing, with a level suggested from the loot level of each filter until the player chooses.
+- The answer kept in the browser (`scrolls`) is read in its new form.
+- What only a phone and the game show (a finger on the bar already lit, Safari included; the test 5 of [filter-rules-in-game.md](tests/filter-rules-in-game.md)) is a line of its own in `roadmap.md`, which blocks nothing.
+
 ## 18b. The S tier apart
 
 Pull request [#68](https://github.com/sylent-dev/filtersmith/pull/68), merged on 2026-12-31 (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected, 1 opened).
