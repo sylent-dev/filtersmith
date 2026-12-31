@@ -10,7 +10,7 @@ No right to the name « Filtersmith » or to its logo as a trade name or a trade
 
 The drawing of the logo of Filtersmith and of its icon, © 2026 Sylent, is licensed under [Creative Commons Attribution-NonCommercial-NoDerivatives 4.0 International](https://creativecommons.org/licenses/by-nc-nd/4.0/) (CC BY-NC-ND 4.0): it may be copied and shared unchanged, for a non-commercial purpose, crediting Filtersmith, for example to show it in an article or a video. The files that draw it are under that license, not under the MIT license: a modified version of Filtersmith removes or replaces them, and so does a copy shared for a commercial purpose, even unchanged:
 
-- `src/assets/brand/logo.svg`: the logo, in the header and the footer of the site.
+- `src/assets/brand/logo.svg`: the logo, in the header and the footer of the site. The file itself doesn't say its license, since the build copies it whole into every page, twice.
 - `src/assets/brand/icon.svg`, and the images made from it: `public/favicon.svg`, `public/favicon.ico` and `public/apple-touch-icon.png`.
 - `src/assets/brand/social-card.png`: the preview card, for the logo it shows.
 - `docs/mockups/home/js/logo.js` and `docs/mockups/home/js/brand.js`: the logo, the icon and the card drawn by the mock-up.
