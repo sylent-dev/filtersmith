@@ -7,20 +7,27 @@ import { generateFilter } from "../generate";
 import { parseFilter } from "../parser/parse";
 import { writeFilter } from "../parser/write";
 import {
+  CURRENCIES,
+  CURRENCY_BASES,
+  suggestedLevelOf,
+  type CurrencyLevel,
+} from "../profile/currencies";
+import {
   DEFAULT_PROFILE,
   DEFENCES,
   WEAPONS,
   type Defence,
   type Economy,
   type Profile,
-  type Scrolls,
   type Weapon,
 } from "../profile/profile";
+import { SEVERITIES, type Severity } from "../severity";
 import { seeIn, type Item } from "../testing/evaluator";
+import { severityOf } from "../testing/neversink";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { ARMOUR_CLASSES, weaponClassesOf } from "./gear";
-import { isOwnBlock, ownRulesOf } from "./own";
+import { isOwnBlock, ownRulesOf, ownTail } from "./own";
 import { applyRules } from "./rules";
 
 const BLOCK = [
@@ -58,32 +65,39 @@ const PIECE: Item = {
 /** Every item class of the gear, in the order of the questionnaire. */
 const GEAR_CLASSES = [...weaponClassesOf(WEAPONS), ...ARMOUR_CLASSES];
 
-/** NeverSink's block of the scrolls: the rule of the scrolls goes in front of it. */
-const SCROLL_BLOCK = [
-  "Show # $type->currency->leveling $tier->wisdom !currency_supply4",
+/** A block that names the six currencies of question 7: their blocks go in front of it. */
+const CURRENCY_BLOCK = [
+  "Show # $type->currency $tier->c !currency_c",
   '\tClass == "Stackable Currency"',
-  '\tBaseType == "Scroll of Wisdom"',
+  `\tBaseType == ${CURRENCIES.map((one) => `"${CURRENCY_BASES[one]}"`).join(" ")}`,
   "",
 ];
 
+/** The loot level of the short texts, where the six are suggested discreet. */
+const LEVEL: Severity = "very-strict";
+
 /**
- * The last blocks of a file: the one of the scrolls, then one that names the classes of the
+ * The last blocks of a file: the one of the six currencies, then one that names the classes of the
  * gear, as NeverSink's last layer does, but those a test takes away: a rule then leaves these
  * out, and no other.
  */
 function layer(missing: readonly string[]): string[] {
   const named = GEAR_CLASSES.filter((name) => !missing.includes(name));
   return [
-    ...SCROLL_BLOCK,
+    ...CURRENCY_BLOCK,
     "Hide # $type->hidelayer $tier->final",
     `\tClass == ${named.map((name) => `"${name}"`).join(" ")}`,
     "",
   ];
 }
 
+/** The header of a block of one of the six: a level between brackets, which no other rule writes. */
+const CURRENCY_HEADER =
+  / # Filtersmith: .+ \((hidden|discreet|shown|imposing)\)$/;
+
 /**
  * What the rules of a profile give on a text followed by the last blocks: its lines without
- * them and without Filtersmith's blocks that hide the gear or take the scrolls, these blocks
+ * them and without Filtersmith's blocks that hide the gear or take the six currencies, these blocks
  * apart, and what was left out.
  */
 function rule(
@@ -96,28 +110,29 @@ function rule(
     parseFilter([...lines, ...last].join("\n")),
     { ...DEFAULT_PROFILE, ...answers },
     darkFantasy,
+    LEVEL,
   );
   const kept: string[] = [];
   const hidden: string[] = [];
-  const scrolls: string[] = [];
+  const currencies: string[] = [];
   let into = kept;
   for (const line of writeFilter(file).split("\n")) {
-    if (line.includes(" # Filtersmith: Scrolls of Wisdom (")) into = scrolls;
+    if (CURRENCY_HEADER.test(line)) into = currencies;
     else if (line.startsWith("Hide # Filtersmith: ")) into = hidden;
     into.push(line);
     if (line === "") into = kept;
   }
-  return { lines: kept.slice(0, -last.length), hidden, scrolls, leftOut };
+  return { lines: kept.slice(0, -last.length), hidden, currencies, leftOut };
 }
 
 describe("applyRules", () => {
-  it("adds one rule for the suggested answers: the scrolls shown small", () => {
-    const { lines, hidden, scrolls, leftOut } = rule(BLOCK, {});
+  it("adds one rule for the suggested answers: the six currencies at their suggestion", () => {
+    const { lines, hidden, currencies, leftOut } = rule(BLOCK, {});
     expect(lines).toEqual(BLOCK);
     expect(hidden).toEqual([]);
     expect(leftOut).toEqual([]);
-    expect(scrolls).toEqual([
-      "Show # Filtersmith: Scrolls of Wisdom (discreet)",
+    expect(currencies.slice(0, 8)).toEqual([
+      "Show # Filtersmith: Scroll of Wisdom (discreet)",
       '\tClass == "Stackable Currency"',
       '\tBaseType == "Scroll of Wisdom"',
       "\tSetFontSize 26",
@@ -127,25 +142,43 @@ describe("applyRules", () => {
       "\tSetBackgroundColor 28 24 20",
       "",
     ]);
+    expect(
+      currencies.filter((line) => line.includes("(discreet)")),
+    ).toHaveLength(6);
   });
 
-  it("writes the scrolls as the profile asks for them", () => {
-    const headerOf = (scrolls: Scrolls) => rule(BLOCK, { scrolls }).scrolls[0];
-    expect(headerOf("show")).toBe(
-      "Show # Filtersmith: Scrolls of Wisdom (show)",
-    );
-    expect(headerOf("hide")).toBe(
-      "Hide # Filtersmith: Scrolls of Wisdom (hide)",
-    );
+  it("writes each currency as the profile asks, the others as the loot level suggests", () => {
+    const file = parseFilter(CURRENCY_BLOCK.join("\n"));
+    const levelsAt = (severity: Severity) =>
+      ownRulesOf(
+        applyRules(
+          file,
+          { ...DEFAULT_PROFILE, currencies: { "gemcutters-prism": "hidden" } },
+          darkFantasy,
+          severity,
+        ).file,
+      ).currencies;
+    for (const severity of SEVERITIES)
+      expect(levelsAt(severity), severity).toEqual({
+        ...Object.fromEntries(
+          CURRENCIES.map((one) => [one, suggestedLevelOf(one, severity)]),
+        ),
+        "gemcutters-prism": "hidden",
+      });
   });
 
-  it("returns the file it was given, and reports the scroll, when the file doesn't name it", () => {
+  it("returns the file it was given, and reports the six currencies, when the file names none", () => {
     const file = parseFilter(BLOCK.join("\n"));
-    expect(applyRules(file, DEFAULT_PROFILE, darkFantasy)).toEqual({
+    expect(applyRules(file, DEFAULT_PROFILE, darkFantasy, LEVEL)).toEqual({
       file,
-      leftOut: [{ keyword: "BaseType", name: "Scroll of Wisdom" }],
+      leftOut: CURRENCIES.map((one) => ({
+        keyword: "BaseType",
+        name: CURRENCY_BASES[one],
+      })),
     });
-    expect(applyRules(file, DEFAULT_PROFILE, darkFantasy).file).toBe(file);
+    expect(applyRules(file, DEFAULT_PROFILE, darkFantasy, LEVEL).file).toBe(
+      file,
+    );
   });
 
   it("reads the weapons and the defences of the profile, not its classes", () => {
@@ -345,13 +378,11 @@ describe("applyRules", () => {
       ...DEFAULT_PROFILE,
       weapons: ["sword" as Weapon],
       defences: ["ward" as Defence],
-      scrolls: "burn" as Scrolls,
+      currencies: { "scroll-of-wisdom": "burn" as CurrencyLevel },
     };
-    expect(applyRules(file, unknown, darkFantasy)).toEqual({
-      file,
-      leftOut: [],
-    });
-    expect(applyRules(file, unknown, darkFantasy).file).toBe(file);
+    expect(applyRules(file, unknown, darkFantasy, LEVEL)).toEqual(
+      applyRules(file, DEFAULT_PROFILE, darkFantasy, LEVEL),
+    );
     // Next to answers the questionnaire has, it changes nothing.
     expect(
       rule(BLOCK, {
@@ -366,6 +397,7 @@ describe("applyRules", () => {
       parseFilter([...BLOCK, ...layer([])].join("\n")),
       { ...DEFAULT_PROFILE, weapons: ["bow"], defences: ["evasion"] },
       darkFantasy,
+      LEVEL,
     );
     const headers = file.entries.flatMap((entry) =>
       entry.kind === "block" ? [`${entry.keyword}${entry.tail}`] : [],
@@ -380,9 +412,11 @@ describe("applyRules", () => {
       "Show # Filtersmith: rare of the build (weapons)",
       "Show # Filtersmith: rare of the build (evasion)",
       BLOCK[0],
-      // The scrolls have a place of their own, in front of NeverSink's block.
-      "Show # Filtersmith: Scrolls of Wisdom (discreet)",
-      SCROLL_BLOCK[0],
+      // The six currencies have a place of their own, in front of NeverSink's block.
+      ...CURRENCIES.map(
+        (one) => `Show # Filtersmith: ${CURRENCY_BASES[one]} (discreet)`,
+      ),
+      CURRENCY_BLOCK[0],
       "Hide # $type->hidelayer $tier->final",
     ]);
   });
@@ -420,15 +454,16 @@ describe("applyRules", () => {
       file,
       { ...DEFAULT_PROFILE, weapons: ["bow"] },
       darkFantasy,
+      LEVEL,
     );
     expect(ruled).not.toBe(file);
     expect(writeFilter(file)).toBe(BLOCK.join("\n"));
-    // The same for the scrolls, the one rule of the suggested answers.
+    // The same for the six currencies, the one rule of the suggested answers.
     const text = [...BLOCK, ...layer([])].join("\n");
     const named = parseFilter(text);
-    expect(applyRules(named, DEFAULT_PROFILE, darkFantasy).file).not.toBe(
-      named,
-    );
+    expect(
+      applyRules(named, DEFAULT_PROFILE, darkFantasy, LEVEL).file,
+    ).not.toBe(named);
     expect(writeFilter(named)).toBe(text);
   });
 });
@@ -438,41 +473,50 @@ describe.each(Object.keys(version.files))("applyRules on %s", (name) => {
     new URL(`../base/${name}`, import.meta.url),
     "utf8",
   );
+  const severity = severityOf(name);
   const themed = applyTheme(parseFilter(text), darkFantasy);
 
   it("leaves no name out, whatever the weapons and the defences", () => {
     const every = { ...DEFAULT_PROFILE, weapons: WEAPONS, defences: DEFENCES };
-    expect(applyRules(themed, every, darkFantasy).leftOut).toEqual([]);
+    expect(applyRules(themed, every, darkFantasy, severity).leftOut).toEqual(
+      [],
+    );
     for (const weapon of WEAPONS) {
       const profile = { ...DEFAULT_PROFILE, weapons: [weapon] };
-      expect(applyRules(themed, profile, darkFantasy).leftOut, weapon).toEqual(
-        [],
-      );
+      expect(
+        applyRules(themed, profile, darkFantasy, severity).leftOut,
+        weapon,
+      ).toEqual([]);
     }
   });
 
-  it("adds one block for the suggested answers, the scrolls, and none without an answer", () => {
-    const { file, leftOut } = applyRules(themed, DEFAULT_PROFILE, darkFantasy);
+  it("adds six blocks for the suggested answers, one for each currency", () => {
+    const { file, leftOut } = applyRules(
+      themed,
+      DEFAULT_PROFILE,
+      darkFantasy,
+      severity,
+    );
     expect(leftOut).toEqual([]);
     const own = file.entries.filter(isOwnBlock);
-    expect(own).toHaveLength(1);
-    expect(own[0]).toMatchObject({
-      keyword: "Show",
-      tail: " # Filtersmith: Scrolls of Wisdom (discreet)",
-    });
-    // The file without the block and the empty line after it is the themed file, entry for
+    expect(
+      own.map((entry) => entry.kind === "block" && entry.tail).sort(),
+    ).toEqual(
+      CURRENCIES.map((one) =>
+        ownTail(one, suggestedLevelOf(one, severity)),
+      ).sort(),
+    );
+    // The file without the blocks and the empty line after each is the themed file, entry for
     // entry.
-    const at = file.entries.indexOf(own[0]);
-    expect(file.entries[at + 1]).toEqual({ kind: "empty", text: "" });
     const rest = file.entries.filter(
-      (_, index) => index !== at && index !== at + 1,
+      (entry, index) =>
+        !isOwnBlock(entry) &&
+        !(index > 0 && isOwnBlock(file.entries[index - 1]!)),
     );
     expect(rest).toHaveLength(themed.entries.length);
     expect(rest.every((entry, index) => entry === themed.entries[index])).toBe(
       true,
     );
-    const none = { ...DEFAULT_PROFILE, scrolls: "burn" as Scrolls };
-    expect(applyRules(themed, none, darkFantasy).file).toBe(themed);
   });
 });
 
@@ -491,7 +535,9 @@ describe("trade or SSF, and the craft", () => {
       economy: "solo" as Economy,
       craft: false,
     };
-    const rules = ownRulesOf(applyRules(themed, profile, darkFantasy).file);
+    const rules = ownRulesOf(
+      applyRules(themed, profile, darkFantasy, "semi-strict").file,
+    );
     expect(rules).toMatchObject({
       craft: false,
       ssfShards: false,
@@ -505,6 +551,7 @@ describe("trade or SSF, and the craft", () => {
     expect(tampered).not.toBe(semiStrict);
     const { text, leftOut } = generateFilter({
       base: tampered,
+      severity: "semi-strict",
       profile: { ...DEFAULT_PROFILE, economy: "ssf" },
       date: new Date("2026-12-22T12:00:00Z"),
       table: undefined,
@@ -563,7 +610,12 @@ describe("an exceptional base is worth a lot, and always shown", () => {
     (_, given) => {
       const hidden = files.flatMap((file, rank) => {
         const see = seeIn(
-          applyRules(file, { ...DEFAULT_PROFILE, ...given }, darkFantasy).file,
+          applyRules(
+            file,
+            { ...DEFAULT_PROFILE, ...given },
+            darkFantasy,
+            SEVERITIES[rank]!,
+          ).file,
         );
         return exceptional.flatMap((piece) =>
           families.flatMap((family) =>

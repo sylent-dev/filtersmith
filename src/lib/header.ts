@@ -20,13 +20,19 @@ import { EMPTY_LINE } from "./parser/build";
 import type { PastedItem } from "./items/list";
 import type { CommentLine, EmptyLine } from "./parser/syntax";
 import {
+  CURRENCIES,
+  CURRENCY_BASES,
+  CURRENCY_LEVELS,
+  type Currency,
+  type CurrencyLevel,
+  type CurrencyLevels,
+} from "./profile/currencies";
+import {
   DEFENCES,
   ECONOMIES,
-  SCROLLS,
   WEAPONS,
   type Defence,
   type Profile,
-  type Scrolls,
   type Weapon,
 } from "./profile/profile";
 import { itemWords } from "./rules/items";
@@ -120,12 +126,45 @@ const DEFENCE_NAMES: Readonly<Record<Defence, string>> = {
   "evasion-energy-shield": "evasion / energy shield",
 };
 
-/** What each answer about the scrolls does, as the header says it. */
-const SCROLLS_CHANGE: Readonly<Record<Scrolls, string>> = {
-  show: "the Scrolls of Wisdom are shown, everywhere",
-  discreet: "the Scrolls of Wisdom are shown small, everywhere",
-  hide: "the Scrolls of Wisdom are hidden, everywhere",
+/** What each level of a currency does, as the header says it. */
+const LEVEL_CHANGE: Readonly<Record<CurrencyLevel, string>> = {
+  hidden: "hidden, everywhere",
+  discreet: "shown small",
+  shown: "shown",
+  imposing: "shown large, with a sound and a beam",
 };
+
+/** The scroll, then the currency of quality: the header names the five as one when it can. */
+const [SCROLL, ...QUALITY] = CURRENCIES;
+
+/** `the Armourer's Scrap, the Glassblower's Bauble and the Gemcutter's Prism` */
+function namedTogether(currencies: readonly Currency[]): string {
+  const names = currencies.map((one) => `the ${CURRENCY_BASES[one]}`);
+  const last = names.pop()!;
+  return names.length > 0 ? `${names.join(", ")} and ${last}` : last;
+}
+
+/**
+ * What the file does of the scrolls and of the currency of quality: a line for the scroll, then one
+ * for the five when they are at one level, or one for each level, from the least seen.
+ */
+function currencyChanges(levels: CurrencyLevels): string[] {
+  const changes: string[] = [];
+  const scroll = levels[SCROLL];
+  if (scroll)
+    changes.push(`${namedTogether([SCROLL])} is ${LEVEL_CHANGE[scroll]}`);
+  for (const level of CURRENCY_LEVELS) {
+    const at = QUALITY.filter((currency) => levels[currency] === level);
+    if (at.length === 0) continue;
+    const named =
+      at.length === QUALITY.length
+        ? "the currency of quality"
+        : namedTogether(at);
+    const verb = at.length === 1 || at.length === QUALITY.length ? "is" : "are";
+    changes.push(`${named} ${verb} ${LEVEL_CHANGE[level]}`);
+  }
+  return changes;
+}
 
 /** What the blocks of Filtersmith do in the file, one rule a line, in the order of the answers. */
 function changedBy(rules: OwnRules): string[] {
@@ -144,7 +183,7 @@ function changedBy(rules: OwnRules): string[] {
     changes.push(
       "the bases worth crafting on, of a high item level, are hidden",
     );
-  if (rules.scrolls !== undefined) changes.push(SCROLLS_CHANGE[rules.scrolls]);
+  changes.push(...currencyChanges(rules.currencies));
   if (rules.items === 1)
     changes.push(
       "your item stands out, every item of its base and rarity, at every loot level, whatever your other answers",
@@ -168,8 +207,22 @@ function craftOf(profile: Profile, economy: string | undefined): string[] {
   return [profile.craft ? "yes" : "no"];
 }
 
+/**
+ * The answer about the scrolls and the currency of quality: the lines the player touched, the others
+ * on their suggestion.
+ */
+function currenciesOf(chosen: CurrencyLevels): string[] {
+  const touched = CURRENCIES.flatMap((currency) => {
+    const level = CURRENCY_LEVELS.find((one) => one === chosen[currency]);
+    return level ? [`${CURRENCY_BASES[currency]} (${level})`] : [];
+  });
+  if (touched.length === CURRENCIES.length) return touched;
+  const [first, ...others] = touched;
+  return ["as suggested", ...(first ? [`but ${first}`, ...others] : [])];
+}
+
 /** The width of the name of an answer, its colon and the space after it. */
-const ANSWER_COLUMN = "Scrolls of Wisdom: ".length;
+const ANSWER_COLUMN = "Scrolls, quality:  ".length;
 
 /**
  * The longest line of an answer, without its `# `: no wider than the longest line written by
@@ -254,7 +307,6 @@ function answersOf(
     profile.defences.includes(defence),
   );
   const economy = ECONOMIES.find((one) => one === profile.economy);
-  const scrolls = SCROLLS.filter((one) => one === profile.scrolls);
   const changes = changedBy(rules);
   return [
     ...answer(
@@ -270,7 +322,7 @@ function answersOf(
       economy === "ssf" ? ["SSF"] : economy ? [economy] : [],
     ),
     ...answer("Crafting", craftOf(profile, economy)),
-    ...answer("Scrolls of Wisdom", scrolls),
+    ...answer("Scrolls, quality", currenciesOf(profile.currencies)),
     ...itemsOf(items),
     "",
     ...(changes.length > 0

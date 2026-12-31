@@ -1,19 +1,29 @@
 // The blocks Filtersmith adds to NeverSink's file, told from his by their header (specs.md, Where
 // the rules go): every rule marks its blocks the same way, and names itself after the mark, so
 // that the header of the file can say what its own blocks do (header.ts).
-import { SCROLLS, type Scrolls } from "../profile/profile";
 import type { Entry, FilterFile } from "../parser/syntax";
+import {
+  CURRENCIES,
+  CURRENCY_BASES,
+  CURRENCY_LEVELS,
+  type Currency,
+  type CurrencyLevel,
+  type CurrencyLevels,
+} from "../profile/currencies";
 
 /** What starts the header of every block Filtersmith adds: `Show # Filtersmith: …`. */
 export const OWN_BLOCK = " # Filtersmith: ";
 
-/** The rules that add blocks, each with the words its blocks carry after the mark. */
+/**
+ * The rules that add blocks, each with the words its blocks carry after the mark: a rule for each of
+ * the six currencies, whose detail is its level.
+ */
 const RULE_NAMES = {
   highlight: "rare of the build",
   hide: "gear the build doesn't use",
   craft: "bases worth crafting on",
   ssf: "SSF",
-  scrolls: "Scrolls of Wisdom",
+  ...CURRENCY_BASES,
   items: "your item",
 } as const;
 
@@ -63,8 +73,8 @@ export interface OwnRules {
   readonly ssfShards: boolean;
   /** SSF: the rares of the build are shown in the maps where his level hides them. */
   readonly ssfRares: boolean;
-  /** What the file does of the Scrolls of Wisdom; nothing when it leaves them to NeverSink. */
-  readonly scrolls: Scrolls | undefined;
+  /** The level of each of the six currencies; none for one the file leaves to NeverSink. */
+  readonly currencies: CurrencyLevels;
   /** How many of the player's items stand out: one block each. */
   readonly items: number;
 }
@@ -83,13 +93,14 @@ export function ownRulesOf(file: FilterFile): OwnRules {
   let craft = false;
   let ssfShards = false;
   let ssfRares = false;
-  let scrolls: Scrolls | undefined;
+  const currencies: Partial<Record<Currency, CurrencyLevel>> = {};
   let items = 0;
   for (const entry of file.entries) {
     if (entry.kind !== "block" || entry.disabled || !isOwnBlock(entry))
       continue;
     const read = readOwnTail(entry.tail);
-    const answer = SCROLLS.find((one) => one === read?.detail);
+    const currency = CURRENCIES.find((one) => one === read?.rule);
+    const level = CURRENCY_LEVELS.find((one) => one === read?.detail);
     if (read?.rule === "highlight") highlight = true;
     else if (read?.rule === "hide") hide = true;
     else if (read?.rule === "craft") craft = true;
@@ -97,12 +108,12 @@ export function ownRulesOf(file: FilterFile): OwnRules {
       ssfShards = true;
     else if (read?.rule === "ssf" && read.detail.startsWith(SSF_RARES))
       ssfRares = true;
-    else if (read?.rule === "scrolls" && answer !== undefined) scrolls = answer;
+    else if (currency && level) currencies[currency] = level;
     else if (read?.rule === "items" && read.detail !== "") items++;
     else
       throw new RangeError(
         `Not a block of a rule of Filtersmith: ${entry.keyword}${entry.tail}`,
       );
   }
-  return { highlight, hide, craft, ssfShards, ssfRares, scrolls, items };
+  return { highlight, hide, craft, ssfShards, ssfRares, currencies, items };
 }

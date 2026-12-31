@@ -3,18 +3,18 @@
 // only for a player who has items.
 import type { BaseTable, Language } from "../items/bases";
 import { namesIn } from "../items/names";
+import { CURRENCY_BASES } from "../profile/currencies";
 import { SHARD, TOP_TIER_CURRENCY, USEFUL_CURRENCY } from "./bases";
 import { GEM_LEVELS, gemOf, WAYSTONE_TIERS, waystoneOf } from "./drops";
 import { GEAR_DRAWN } from "./real-bases";
-import { SCROLL } from "../rules/scrolls";
 
-/** Every base an example is drawn with, by its English name. */
+/** Every base an example or a line of question 7 is drawn with, by its English name. */
 const NAMES_DRAWN: readonly string[] = [
   ...GEAR_DRAWN,
   TOP_TIER_CURRENCY,
   USEFUL_CURRENCY,
   SHARD,
-  SCROLL,
+  ...Object.values(CURRENCY_BASES),
   ...Object.values(WAYSTONE_TIERS).map(waystoneOf),
   ...Object.values(GEM_LEVELS).map(gemOf),
 ];

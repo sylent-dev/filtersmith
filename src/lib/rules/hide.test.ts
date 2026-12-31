@@ -25,6 +25,7 @@ import {
   soughtModifiersOf,
   typeOf,
   VALUE_CATEGORIES,
+  severityOf,
 } from "../testing/neversink";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
@@ -790,7 +791,12 @@ describe.each(Object.keys(version.files))("%s", (name) => {
 
   describe.each(BUILDS)("with $name", ({ answers }) => {
     const profile = { ...DEFAULT_PROFILE, ...answers };
-    const { file, leftOut } = applyRules(themed, profile, darkFantasy);
+    const { file, leftOut } = applyRules(
+      themed,
+      profile,
+      darkFantasy,
+      severityOf(name),
+    );
     const see = seeIn(file);
     const after = samples.map(({ item }) => see(item));
 

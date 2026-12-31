@@ -9,6 +9,11 @@ import { notchesBetween } from "../severity";
 import { THEME_IDS, type Theme, type ThemeId } from "../themes/theme";
 import { DEFAULT_THEME, THEMES } from "../themes/themes";
 import {
+  levelsFromScrolls,
+  readLevels,
+  type CurrencyLevels,
+} from "./currencies";
+import {
   DEFAULT_STAGE,
   lootLevelOf,
   MAX_SHIFT,
@@ -75,10 +80,6 @@ export type Defence = (typeof DEFENCES)[number];
 export const ECONOMIES = ["trade", "ssf"] as const;
 export type Economy = (typeof ECONOMIES)[number];
 
-/** The answers of question 7: what the filter does of the Scrolls of Wisdom, everywhere. */
-export const SCROLLS = ["show", "discreet", "hide"] as const;
-export type Scrolls = (typeof SCROLLS)[number];
-
 export interface Profile {
   /** Question 1: where the player plays, one of the six stages of the pack. */
   readonly stage: StageId;
@@ -95,8 +96,11 @@ export interface Profile {
    * stay shown whatever it holds: read `showsCraftBases`, not this answer.
    */
   readonly craft: boolean;
-  /** Question 7. */
-  readonly scrolls: Scrolls;
+  /**
+   * Question 7: the lines the player touched, whose level holds in the six filters. The others
+   * follow the loot level of each filter: read `levelOf` (currencies.ts), not this answer.
+   */
+  readonly currencies: CurrencyLevels;
   /**
    * Question 8: the notches the player moved the slider by, from the suggestion (0) towards
    * « Less loot » when positive; a whole number within `MAX_SHIFT` on each side. It moves every
@@ -123,7 +127,7 @@ export const DEFAULT_PROFILE: Profile = Object.freeze({
   defences: Object.freeze([]),
   economy: "trade",
   craft: true,
-  scrolls: "discreet",
+  currencies: Object.freeze({}),
   lootShift: 0,
   theme: DEFAULT_THEME.id,
   items: Object.freeze([]),
@@ -187,7 +191,10 @@ export function readProfile(value: unknown): Profile {
     economy: oneOf(ECONOMIES, stored.economy) ?? DEFAULT_PROFILE.economy,
     craft:
       typeof stored.craft === "boolean" ? stored.craft : DEFAULT_PROFILE.craft,
-    scrolls: oneOf(SCROLLS, stored.scrolls) ?? DEFAULT_PROFILE.scrolls,
+    // `scrolls` held this answer until version 1.0.0; a profile saved since has no such field.
+    currencies: isRecord(stored.currencies)
+      ? readLevels(stored.currencies)
+      : levelsFromScrolls(stored.scrolls),
     lootShift: shiftIn(stored.lootShift) ?? DEFAULT_PROFILE.lootShift,
     theme: oneOf(THEME_IDS, stored.theme) ?? DEFAULT_PROFILE.theme,
     items: readItems(stored.items),

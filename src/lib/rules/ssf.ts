@@ -37,7 +37,7 @@ export const SHARDS = [
 
 /**
  * Whether a block names one of the shards by its base type: exactly, or by a part of its name,
- * which the game looks for in the names (as rules/scrolls.ts reads the scroll).
+ * which the game looks for in the names (as rules/currencies.ts reads the six).
  */
 function namesShard(block: Block): boolean {
   return block.lines.some((line) => {

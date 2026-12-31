@@ -3,6 +3,7 @@
   profile and says what the player changes; the profile itself is held by filter-forge.svelte.
 -->
 <script lang="ts">
+  import type { NamesOf } from "../../lib/items/names";
   import { withClass } from "../../lib/profile/classes";
   import {
     CLASSES,
@@ -11,7 +12,6 @@
     keptInSsf,
     MAIN_HAND_WEAPONS,
     OFF_HAND_WEAPONS,
-    SCROLLS,
     showsCraftBases,
     themeOf,
     WEAPONS,
@@ -27,6 +27,7 @@
   } from "../../lib/profile/stages";
   import { THEME_IDS } from "../../lib/themes/theme";
   import Choices from "./choices.svelte";
+  import CurrencyLevels from "./currency-levels.svelte";
   import GameImage from "./game-image.svelte";
   import GroupHeading from "./group-heading.svelte";
   import LootLevel from "./loot-level.svelte";
@@ -38,10 +39,12 @@
   interface Props {
     texts: ForgeTexts;
     profile: Profile;
+    /** The names of the currencies in the language of the page. */
+    namesOf: NamesOf;
     onanswer: (answers: Partial<Profile>) => void;
   }
 
-  const { texts, profile, onanswer }: Props = $props();
+  const { texts, profile, namesOf, onanswer }: Props = $props();
 
   const YES_NO = ["yes", "no"] as const;
 
@@ -200,14 +203,16 @@
     />
   </Question>
 
-  <Question id="scrolls" title={texts.scrolls.title} hint={texts.scrolls.hint}>
-    <Choices
-      type="radio"
-      name="scrolls"
-      answers={SCROLLS}
-      labels={texts.scrolls.answers}
-      chosen={[profile.scrolls]}
-      onchoose={(scrolls) => onanswer({ scrolls })}
+  <Question
+    id="currencies"
+    title={texts.currencies.title}
+    hint={texts.currencies.hint}
+  >
+    <CurrencyLevels
+      texts={texts.currencies}
+      {profile}
+      {namesOf}
+      onchoose={(currencies) => onanswer({ currencies })}
     />
   </Question>
 </section>

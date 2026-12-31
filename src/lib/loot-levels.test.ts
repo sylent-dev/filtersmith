@@ -11,10 +11,10 @@
 //   off.
 // A failure names the card to read again with the base.
 //
-// The facts the rules rely on are held by the tests of each rule (rules/scrolls.test.ts,
+// The facts the rules rely on are held by the tests of each rule (rules/currencies.test.ts,
 // rules/ssf.test.ts, rules/craft.test.ts): which of his blocks decides, and where it stands. The
 // shards are in both: the card says when they are hidden, the rule which block hides them. The
-// Scrolls of Wisdom are in no card: the player decides of them (question 7).
+// scrolls and the currency of quality are in no card: the player decides of them (question 7).
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import version from "./base/version.json";

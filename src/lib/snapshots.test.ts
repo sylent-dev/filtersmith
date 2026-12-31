@@ -20,6 +20,7 @@ import type { Block, Entry } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
 import { DEFAULT_PROFILE, type Profile } from "./profile/profile";
 import { isOwnBlock } from "./rules/own";
+import { severityOf } from "./testing/neversink";
 
 /**
  * The day written in the header of every snapshot. The header writes the day of the local
@@ -44,7 +45,8 @@ interface Snapshot {
  */
 const SNAPSHOTS: readonly Snapshot[] = [
   {
-    // A visitor who downloads at once: one block of Filtersmith's, the scrolls shown small.
+    // A visitor who downloads at once: six blocks of Filtersmith's, the scrolls and the currency of
+    // quality at the level suggested for each file.
     name: "suggested-answers",
     profile: DEFAULT_PROFILE,
     severities: [
@@ -58,8 +60,8 @@ const SNAPSHOTS: readonly Snapshot[] = [
     ],
   },
   {
-    // A ranger in trade who doesn't craft and hides the scrolls, on the largest file of a build,
-    // with items of each kind of block: a rare, a unique, a currency, a runeforged base.
+    // A ranger in trade who doesn't craft, hides the scrolls and has the prisms shown large, on
+    // the largest file of a build, with items of each kind of block: a rare, a unique, a currency, a runeforged base.
     name: "ranger-trade-no-craft",
     profile: {
       ...DEFAULT_PROFILE,
@@ -67,7 +69,10 @@ const SNAPSHOTS: readonly Snapshot[] = [
       weapons: ["bow", "quiver"],
       defences: ["evasion"],
       craft: false,
-      scrolls: "hide",
+      currencies: {
+        "scroll-of-wisdom": "hidden",
+        "gemcutters-prism": "imposing",
+      },
       theme: "grimoire",
       items: [
         { bases: ["Gemini Bow"], rarity: "rare" },
@@ -87,7 +92,7 @@ const SNAPSHOTS: readonly Snapshot[] = [
       weapons: ["two-hand-mace"],
       defences: ["armour"],
       economy: "ssf",
-      scrolls: "show",
+      currencies: { "scroll-of-wisdom": "shown" },
       theme: "ink-and-vellum",
     },
     severities: ["2-semi-strict"],
@@ -100,7 +105,10 @@ const read = (severity: string): string =>
 const textOf = (entries: readonly Entry[]): string =>
   writeFilter({ lineEnd: "\n", endsWithLineEnd: false, entries });
 
-/** Filtersmith's header, then its blocks of each file, each with the block it stands before. */
+/**
+ * Filtersmith's header of the first file, then its blocks of each file, each with the block it stands
+ * before, after what its header says otherwise.
+ */
 function snapshotOf({ profile, severities }: Snapshot): string {
   const parts: string[] = [];
   let header: string | undefined;
@@ -108,6 +116,7 @@ function snapshotOf({ profile, severities }: Snapshot): string {
     const base = read(severity);
     const { text, leftOut, itemsLeftOut } = generateFilter({
       base,
+      severity: severityOf(`${severity}.filter`),
       profile,
       date: DATE,
       table,
@@ -124,8 +133,17 @@ function snapshotOf({ profile, severities }: Snapshot): string {
     const own = entries.filter(isOwnBlock).length;
     const ownHeader = textOf(entries.slice(0, headerLength));
     if (header === undefined) header = ownHeader;
-    else expect(ownHeader, severity).toBe(header);
     parts.push(`#### ${severity}: blocks of Filtersmith's: ${own}`);
+    // The header says what each file holds, which follows its loot level.
+    const first = header.split("\n");
+    const others = ownHeader
+      .split("\n")
+      .filter((line) => !first.includes(line));
+    if (others.length > 0)
+      parts.push(
+        "#### lines of its header the first file doesn't have:",
+        ...others,
+      );
     for (const [index, entry] of entries.entries()) {
       if (!isOwnBlock(entry)) continue;
       const next = entries

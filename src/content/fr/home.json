@@ -101,14 +101,29 @@
         "no": "Non"
       }
     },
-    "scrolls": {
-      "title": "Parchemins de sagesse",
-      "hint": "Ton choix vaut partout, à tous les niveaux de loot.",
-      "answers": {
-        "show": "Afficher",
-        "discreet": "Discrets",
-        "hide": "Masquer"
-      }
+    "currencies": {
+      "title": "Parchemins et qualité",
+      "hint": "Règle comment chacun s’affiche au sol. Tant que tu n’y touches pas, il suit le niveau de loot de chaque filtre.",
+      "serves": {
+        "scroll-of-wisdom": "Identifie un objet",
+        "arcanists-etcher": "Qualité des baguettes, bâtons et sceptres",
+        "armourers-scrap": "Qualité des armures",
+        "blacksmiths-whetstone": "Qualité des armes martiales",
+        "glassblowers-bauble": "Qualité des flacons",
+        "gemcutters-prism": "Qualité des gemmes"
+      },
+      "levels": {
+        "hidden": "Masqué",
+        "discreet": "Discret",
+        "shown": "Affiché",
+        "imposing": "Imposant"
+      },
+      "suggested": "Proposé",
+      "yours": "Ton choix",
+      "back": "Revenir à la proposition ({level}), {currency}",
+      "changed": "{count} modifiés par toi, pareil dans les six filtres.",
+      "changedOne": "1 modifié par toi, pareil dans les six filtres.",
+      "backAll": "Revenir aux suggestions"
     },
     "lootLevel": {
       "title": "Quantité de loot affichée, dans les six filtres",

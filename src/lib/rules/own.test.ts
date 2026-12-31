@@ -1,7 +1,11 @@
 // The blocks Filtersmith adds, told from NeverSink's by their header.
 import { describe, expect, it } from "vitest";
 import { parseFilter } from "../parser/parse";
-import { SCROLLS } from "../profile/profile";
+import {
+  CURRENCIES,
+  CURRENCY_BASES,
+  CURRENCY_LEVELS,
+} from "../profile/currencies";
 import {
   isOwnBlock,
   OWN_BLOCK,
@@ -46,8 +50,8 @@ describe("ownTail", () => {
     expect(ownTail("hide", "armour-evasion")).toBe(
       " # Filtersmith: gear the build doesn't use (armour-evasion)",
     );
-    expect(ownTail("scrolls", "discreet")).toBe(
-      " # Filtersmith: Scrolls of Wisdom (discreet)",
+    expect(ownTail("scroll-of-wisdom", "discreet")).toBe(
+      " # Filtersmith: Scroll of Wisdom (discreet)",
     );
   });
 });
@@ -83,7 +87,7 @@ describe("ownRulesOf", () => {
     craft: false,
     ssfShards: false,
     ssfRares: false,
-    scrolls: undefined,
+    currencies: {},
     items: 0,
   };
 
@@ -98,12 +102,26 @@ describe("ownRulesOf", () => {
     });
   });
 
-  it.each(SCROLLS)("reads the answer of the scrolls: %s", (answer) => {
-    const keyword = answer === "hide" ? "Hide" : "Show";
-    expect(read(block(keyword, ownTail("scrolls", answer)), HIDE)).toEqual({
+  it.each(CURRENCY_LEVELS)("reads each currency at its level: %s", (level) => {
+    const keyword = level === "hidden" ? "Hide" : "Show";
+    for (const one of CURRENCIES)
+      expect(read(block(keyword, ownTail(one, level)), HIDE), one).toEqual({
+        ...NONE,
+        hide: true,
+        currencies: { [one]: level },
+      });
+  });
+
+  it("reads the six together, each at its own", () => {
+    const levels = CURRENCIES.map(
+      (one, index) => [one, CURRENCY_LEVELS[index % 4]!] as const,
+    );
+    const blocks = levels.map(([one, level]) =>
+      block("Show", ` # Filtersmith: ${CURRENCY_BASES[one]} (${level})`),
+    );
+    expect(read(...blocks)).toEqual({
       ...NONE,
-      hide: true,
-      scrolls: answer,
+      currencies: Object.fromEntries(levels),
     });
   });
 
@@ -134,8 +152,9 @@ describe("ownRulesOf", () => {
       `${OWN_BLOCK}a rule of later`,
       `${OWN_BLOCK}rare of the build`,
       `${OWN_BLOCK}rare of the build (weapons`,
-      `${OWN_BLOCK}Scrolls of Wisdom (burn)`,
-      `${OWN_BLOCK}scrolls of wisdom (hide)`,
+      `${OWN_BLOCK}Scroll of Wisdom (burn)`,
+      `${OWN_BLOCK}scroll of wisdom (hidden)`,
+      `${OWN_BLOCK}Chaos Orb (hidden)`,
       `${OWN_BLOCK}SSF (chaos orbs)`,
       `${OWN_BLOCK}SSF (rares of the build)`,
       `${OWN_BLOCK}your item ()`,

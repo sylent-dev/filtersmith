@@ -16,6 +16,7 @@ import type { Block, FilterFile } from "../parser/syntax";
 import { writeChecked, writeFilter } from "../parser/write";
 import { DEFAULT_PROFILE, type Profile } from "../profile/profile";
 import { seeIn, type Item } from "../testing/evaluator";
+import { severityOf } from "../testing/neversink";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { grimoire } from "../themes/grimoire";
 import { inkAndVellum } from "../themes/ink-and-vellum";
@@ -619,10 +620,11 @@ const blockText = (block: Block | undefined): string =>
     ? "none"
     : writeFilter({ lineEnd: "\n", endsWithLineEnd: false, entries: [block] });
 
-/** The generated file of a profile, parsed. */
-function generated(base: string, profile: Profile, theme: Theme): FilterFile {
+/** The file generated for a profile from a file of the base, parsed. */
+function generated(name: string, profile: Profile, theme: Theme): FilterFile {
   const { text, leftOut, itemsLeftOut } = generateFilter({
-    base,
+    base: read(name),
+    severity: severityOf(name),
     profile: { ...profile, theme: theme.id },
     date: new Date(2026, 11, 23, 12),
     table,
@@ -650,10 +652,9 @@ describe("the player's items on NeverSink's 7 files", () => {
     ),
   )(
     "%s, %s: an item of a pasted base and rarity stops at its block",
-    (severity, _, theme) => {
-      const base = read(severity);
-      const file = generated(base, profile, theme);
-      const plain = generated(base, without, theme);
+    (name, _, theme) => {
+      const file = generated(name, profile, theme);
+      const plain = generated(name, without, theme);
       // The blocks of the items come first of every block, in the order of the list.
       const blocks = file.entries.filter(
         (entry): entry is Block => entry.kind === "block",
@@ -711,8 +712,7 @@ describe("the player's items on NeverSink's 7 files", () => {
       expect(standing).toBe(256);
       // The items stand out where they would be hidden, by NeverSink and by the rules.
       // Soft hides none of these samples himself: only the rules do.
-      if (severity === "0-soft.filter")
-        expect(hiddenWithout).toBe(hiddenByRule);
+      if (name === "0-soft.filter") expect(hiddenWithout).toBe(hiddenByRule);
       else expect(hiddenWithout).toBeGreaterThan(hiddenByRule);
       expect(hiddenByRule).toBeGreaterThan(0);
     },

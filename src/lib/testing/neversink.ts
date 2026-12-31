@@ -9,6 +9,7 @@
 import { readMarkers } from "../parser/markers";
 import type { Block, FilterFile, RuleLine } from "../parser/syntax";
 import { readValues } from "../parser/values";
+import { baseFileOf, SEVERITIES, type Severity } from "../severity";
 
 /**
  * The categories (`$type`) NeverSink writes before any gear he sorts by its base alone, in the
@@ -146,3 +147,10 @@ export const shapesReadIn = (files: readonly FilterFile[]): Set<string> =>
         .flatMap((block) => block.lines.map(shapeOf)),
     ),
   );
+
+/** The severity of a file of the base, by its name: `2-semi-strict.filter`. */
+export function severityOf(fileName: string): Severity {
+  const severity = SEVERITIES.find((one) => baseFileOf(one) === fileName);
+  if (!severity) throw new RangeError(`Not a file of the base: ${fileName}`);
+  return severity;
+}

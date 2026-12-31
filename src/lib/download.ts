@@ -111,9 +111,10 @@ export async function buildFilters(
   }
   try {
     const filters: GeneratedFilter[] = [];
-    for (const base of bases) {
+    for (const [index, { severity }] of files.entries()) {
       await breathe();
-      filters.push(generateFilter({ base, profile, date, table }));
+      const base = bases[index]!;
+      filters.push(generateFilter({ base, severity, profile, date, table }));
     }
     // Each name once: the six filters of the pack leave out much the same.
     const names = new Map(

@@ -10,9 +10,10 @@ import {
   WEAPONS,
   type Profile,
 } from "../profile/profile";
+import { CURRENCIES } from "../profile/currencies";
 import { STAGES } from "../profile/stages";
 import { ORDINARY_WEAPONS } from "./bases";
-import { previewOf } from "./drops";
+import { currencyDropOf, previewOf } from "./drops";
 import { exampleNames } from "./names";
 
 const TABLE = readBaseTable(data as unknown as BaseTableData);
@@ -35,11 +36,13 @@ const PROFILES: Profile[] = STAGES.flatMap(({ id: stage }) =>
 );
 
 describe("the names of the examples", () => {
-  it("are given for every base the preview draws, and for no other", () => {
+  it("are given for every base the preview and question 7 draw, and for no other", () => {
     const drawn = new Set(
-      PROFILES.flatMap((profile) =>
-        previewOf(profile).examples.map(({ name }) => name),
-      ),
+      PROFILES.flatMap((profile) => [
+        ...previewOf(profile).examples.map(({ name }) => name),
+        // The six lines of question 7.
+        ...CURRENCIES.map((one) => currencyDropOf(one, profile).name),
+      ]),
     );
     const namesOf = namesIn(TABLE, "fr");
     // A base written the same in both languages needs no name.

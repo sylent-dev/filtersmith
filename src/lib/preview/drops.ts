@@ -17,9 +17,10 @@ import {
   type Defence,
   type Profile,
 } from "../profile/profile";
+import { CURRENCY_BASES, levelOf, type Currency } from "../profile/currencies";
 import { lootLevelOf, STAGES, type StageId } from "../profile/stages";
+import { LEVEL_SIZES } from "../rules/currencies";
 import { ITEM_SIZE, RARITY_CONDITION } from "../rules/items";
-import { DISCREET_SCROLL_SIZE, SCROLL } from "../rules/scrolls";
 import { notchesBetween, type Severity } from "../severity";
 import type { Row } from "../themes/rows";
 import type { GearRarity, Hex } from "../themes/theme";
@@ -52,7 +53,7 @@ export type ExampleId =
   | "craft"
   | "ordinary"
   | "shard"
-  | "scroll";
+  | "scroll-of-wisdom";
 
 /** A drop of the preview, ready to be drawn. */
 export interface Drop {
@@ -167,12 +168,6 @@ const CRAFT_STAGE: StageId = "maps-tier-15-up";
 /** The size of a rare of the build that SSF shows where the level hides its tier (rules/ssf.ts). */
 const SSF_RARE_SIZE = 30;
 
-/**
- * The size of a scroll shown as a common currency: NeverSink's own (rules/scrolls.ts,
- * `NEVERSINK_SCROLL_SIZE`), once the theme has resized it.
- */
-const SCROLL_SIZE = 32;
-
 /** The tier of the waystone drawn at each stage of the maps. */
 export const WAYSTONE_TIERS: Readonly<Partial<Record<StageId, number>>> = {
   "maps-tier-1-to-5": 4,
@@ -197,6 +192,31 @@ export const GEM_LEVELS: Readonly<Record<StageId, number>> = {
 /** The bases of a waystone and of an uncut skill gem, which the game names by their tier or level. */
 export const waystoneOf = (tier: number) => `Waystone (Tier ${tier})`;
 export const gemOf = (level: number) => `Uncut Skill Gem (Level ${level})`;
+
+/** The one of the six currencies of question 7 that the preview draws. */
+const SCROLL = "scroll-of-wisdom" satisfies Currency;
+
+/**
+ * A currency of question 7 as the filter of the stage draws it, at its level: its line in the
+ * question, and the scroll of the preview.
+ */
+export function currencyDropOf<One extends Currency>(
+  currency: One,
+  profile: Profile,
+  namesOf: NamesOf = inEnglish,
+): Drop & { readonly id: One } {
+  const { rows } = themeOf(profile);
+  const severity = lootLevelOf(profile.stage, profile.lootShift);
+  const level = levelOf(profile.currencies, currency, severity);
+  return {
+    id: currency,
+    name: namesOf([CURRENCY_BASES[currency]])[0]!,
+    ...rows[level === "imposing" ? "usefulCurrency" : "commonCurrency"],
+    ...(level === "discreet" && { border: undefined }),
+    size: LEVEL_SIZES[level === "hidden" ? "discreet" : level],
+    hidden: level === "hidden",
+  };
+}
 
 /** The family and the weapon the examples are drawn with when the player has named none. */
 const ANY_DEFENCE: Defence = "armour";
@@ -324,14 +344,7 @@ export function previewOf(
       size: ordinaryReach.size,
       hidden: ordinary.unused || ordinaryReach.hidden,
     },
-    {
-      id: "scroll",
-      name: SCROLL,
-      ...inRow("commonCurrency"),
-      ...(profile.scrolls === "discreet" && { border: undefined }),
-      size: profile.scrolls === "discreet" ? DISCREET_SCROLL_SIZE : SCROLL_SIZE,
-      hidden: profile.scrolls === "hide",
-    },
+    currencyDropOf(SCROLL, profile),
   );
 
   const items = profile.items.slice(-ITEMS_DRAWN).reverse();

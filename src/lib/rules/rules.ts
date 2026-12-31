@@ -1,6 +1,7 @@
 // The rules of the profile, written on a themed filter (specs.md, Generation pipeline): those of
 // the build (its rares highlighted, the gear it doesn't use hidden), the bases worth crafting on
-// hidden when the player doesn't craft, what SSF shows more, then the Scrolls of Wisdom.
+// hidden when the player doesn't craft, what SSF shows more, then the scrolls and the currency
+// of quality.
 //
 // Filtersmith only adds blocks, each in front of the blocks of NeverSink it takes over from:
 // what he places before them (what has value) stays out of their reach, and none of his lines
@@ -13,25 +14,28 @@ import {
   WEAPONS,
   type Profile,
 } from "../profile/profile";
+import { levelOf } from "../profile/currencies";
+import type { Severity } from "../severity";
 import type { Theme } from "../themes/theme";
 import { hideCraftBases } from "./craft";
+import { showCurrencies } from "./currencies";
 import { ARMOUR_CLASSES, weaponClassesOf } from "./gear";
 import { hideUnused } from "./hide";
 import { highlightBuild } from "./highlight";
 import { checkClasses, type RuledFilter } from "./names";
-import { showScrolls } from "./scrolls";
 import { showBuildRares, showShards } from "./ssf";
 
 /**
  * The themed filter with the rules of the profile. The file it is given is left as it was. A
  * profile with no weapon and no defence (the suggested answers) adds no rule on the build, and
- * trade with the craft on « Yes » adds none either: its one rule is the Scrolls of Wisdom, shown
- * small.
+ * trade with the craft on « Yes » adds none either: its one rule is the six currencies of
+ * question 7, at the level suggested for `severity`, the loot level of the file.
  */
 export function applyRules(
   file: FilterFile,
   profile: Profile,
   theme: Theme,
+  severity: Severity,
 ): RuledFilter {
   const names = listNamesRead(file);
   // In the order of the questionnaire, each answer once, whatever built the profile. An answer
@@ -75,20 +79,20 @@ export function applyRules(
   const shards = isSsf
     ? showShards(rares, theme, names)
     : { file: rares, leftOut: [] };
-  const scrolls = showScrolls(
+  const currencies = showCurrencies(
     shards.file,
-    profile.scrolls,
-    theme.rows.commonCurrency,
+    (currency) => levelOf(profile.currencies, currency, severity),
+    theme,
     names,
   );
   return {
-    file: scrolls.file,
+    file: currencies.file,
     leftOut: [
       ...weapons.leftOut,
       ...unused.leftOut,
       ...armour.leftOut,
       ...shards.leftOut,
-      ...scrolls.leftOut,
+      ...currencies.leftOut,
     ],
   };
 }

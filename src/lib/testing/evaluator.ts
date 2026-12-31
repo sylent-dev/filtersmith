@@ -23,11 +23,11 @@
 // - `IsVaalUnique` and `HasVaalUniqueMod` never hold, though a unique piece of gear can be one:
 //   the sample uniques aren't, and no block of Filtersmith takes a unique.
 // - What the game says of a stack of currency for the conditions of a piece of gear isn't in the
-//   reference: the sample scrolls are of the rarity Normal, with no quality, not corrupted, of
+//   reference: the sample currency is of the rarity Normal, with no quality, not corrupted, of
 //   the item level of their area, one cell wide and high. On 1.0.1a nothing hangs on it but
 //   four blocks turned on in front of Filtersmith's block of the scrolls, which could take a
 //   scroll by their names: they ask for a quality of 21, a second corruption (twice) or a rare,
-//   the last one a decorator with `Continue` (rules/scrolls.test.ts holds the list closed). A
+//   the last one a decorator with `Continue` (rules/currencies.test.ts holds the list closed). A
 //   currency has no quality and isn't corrupted in the game; whether the game gives it a
 //   rarity other than Normal is the guess.
 // What would read a filter for a player must settle the three first: the live preview doesn't, it
