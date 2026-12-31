@@ -30,10 +30,11 @@
 # Defence:           none picked
 # Trade or SSF:      trade
 # Crafting:          yes
-# Scrolls of Wisdom: discreet
+# Scrolls, quality:  as suggested
 #
 # What they change:
-# - the Scrolls of Wisdom are shown small, everywhere.
+# - the Scroll of Wisdom is shown;
+# - the currency of quality is shown.
 #
 #------------------------------------
 # CREDIT AND LICENCE
@@ -64,8 +65,108 @@
 # SOFTWARE.
 #
 
-#### 0-soft: blocks of Filtersmith's: 1
-Show # Filtersmith: Scrolls of Wisdom (discreet)
+#### 0-soft: blocks of Filtersmith's: 6
+Show # Filtersmith: Scroll of Wisdom (shown)
+	Class == "Stackable Currency"
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
+Show # Filtersmith: Arcanist's Etcher (shown)
+	Class == "Stackable Currency"
+	BaseType == "Arcanist's Etcher"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Armourer's Scrap (shown)
+	Class == "Stackable Currency"
+	BaseType == "Armourer's Scrap"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Blacksmith's Whetstone (shown)
+	Class == "Stackable Currency"
+	BaseType == "Blacksmith's Whetstone"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Glassblower's Bauble (shown)
+	Class == "Stackable Currency"
+	BaseType == "Glassblower's Bauble"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Gemcutter's Prism (shown)
+	Class == "Stackable Currency"
+	BaseType == "Gemcutter's Prism"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+#### 1-regular: blocks of Filtersmith's: 6
+Show # Filtersmith: Scroll of Wisdom (shown)
+	Class == "Stackable Currency"
+	BaseType == "Scroll of Wisdom"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
+Show # Filtersmith: Arcanist's Etcher (shown)
+	Class == "Stackable Currency"
+	BaseType == "Arcanist's Etcher"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Armourer's Scrap (shown)
+	Class == "Stackable Currency"
+	BaseType == "Armourer's Scrap"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Blacksmith's Whetstone (shown)
+	Class == "Stackable Currency"
+	BaseType == "Blacksmith's Whetstone"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Glassblower's Bauble (shown)
+	Class == "Stackable Currency"
+	BaseType == "Glassblower's Bauble"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Gemcutter's Prism (shown)
+	Class == "Stackable Currency"
+	BaseType == "Gemcutter's Prism"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+#### 2-semi-strict: blocks of Filtersmith's: 6
+#### lines of its header the first file doesn't have:
+# - the Scroll of Wisdom is shown small;
+Show # Filtersmith: Scroll of Wisdom (discreet)
 	Class == "Stackable Currency"
 	BaseType == "Scroll of Wisdom"
 	SetFontSize 26
@@ -73,8 +174,50 @@ Show # Filtersmith: Scrolls of Wisdom (discreet)
 	SetBorderColor 0 0 0 0
 	SetBackgroundColor 28 24 20
 #### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
-#### 1-regular: blocks of Filtersmith's: 1
-Show # Filtersmith: Scrolls of Wisdom (discreet)
+Show # Filtersmith: Arcanist's Etcher (shown)
+	Class == "Stackable Currency"
+	BaseType == "Arcanist's Etcher"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Armourer's Scrap (shown)
+	Class == "Stackable Currency"
+	BaseType == "Armourer's Scrap"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Blacksmith's Whetstone (shown)
+	Class == "Stackable Currency"
+	BaseType == "Blacksmith's Whetstone"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Glassblower's Bauble (shown)
+	Class == "Stackable Currency"
+	BaseType == "Glassblower's Bauble"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Gemcutter's Prism (shown)
+	Class == "Stackable Currency"
+	BaseType == "Gemcutter's Prism"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+#### 3-strict: blocks of Filtersmith's: 6
+#### lines of its header the first file doesn't have:
+# - the Scroll of Wisdom is shown small;
+Show # Filtersmith: Scroll of Wisdom (discreet)
 	Class == "Stackable Currency"
 	BaseType == "Scroll of Wisdom"
 	SetFontSize 26
@@ -82,26 +225,51 @@ Show # Filtersmith: Scrolls of Wisdom (discreet)
 	SetBorderColor 0 0 0 0
 	SetBackgroundColor 28 24 20
 #### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
-#### 2-semi-strict: blocks of Filtersmith's: 1
-Show # Filtersmith: Scrolls of Wisdom (discreet)
+Show # Filtersmith: Arcanist's Etcher (shown)
 	Class == "Stackable Currency"
-	BaseType == "Scroll of Wisdom"
-	SetFontSize 26
+	BaseType == "Arcanist's Etcher"
+	SetFontSize 32
 	SetTextColor 171 154 120
-	SetBorderColor 0 0 0 0
+	SetBorderColor 74 64 48
 	SetBackgroundColor 28 24 20
-#### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
-#### 3-strict: blocks of Filtersmith's: 1
-Show # Filtersmith: Scrolls of Wisdom (discreet)
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Armourer's Scrap (shown)
 	Class == "Stackable Currency"
-	BaseType == "Scroll of Wisdom"
-	SetFontSize 26
+	BaseType == "Armourer's Scrap"
+	SetFontSize 32
 	SetTextColor 171 154 120
-	SetBorderColor 0 0 0 0
+	SetBorderColor 74 64 48
 	SetBackgroundColor 28 24 20
-#### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
-#### 4-very-strict: blocks of Filtersmith's: 1
-Show # Filtersmith: Scrolls of Wisdom (discreet)
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Blacksmith's Whetstone (shown)
+	Class == "Stackable Currency"
+	BaseType == "Blacksmith's Whetstone"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Glassblower's Bauble (shown)
+	Class == "Stackable Currency"
+	BaseType == "Glassblower's Bauble"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Gemcutter's Prism (shown)
+	Class == "Stackable Currency"
+	BaseType == "Gemcutter's Prism"
+	SetFontSize 32
+	SetTextColor 171 154 120
+	SetBorderColor 74 64 48
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+#### 4-very-strict: blocks of Filtersmith's: 6
+#### lines of its header the first file doesn't have:
+# - the Scroll of Wisdom is shown small;
+# - the currency of quality is shown small.
+Show # Filtersmith: Scroll of Wisdom (discreet)
 	Class == "Stackable Currency"
 	BaseType == "Scroll of Wisdom"
 	SetFontSize 26
@@ -109,8 +277,51 @@ Show # Filtersmith: Scrolls of Wisdom (discreet)
 	SetBorderColor 0 0 0 0
 	SetBackgroundColor 28 24 20
 #### in front of: #Show # %D3 $type->currency->leveling $tier->wisdomstart
-#### 5-uber-strict: blocks of Filtersmith's: 1
-Show # Filtersmith: Scrolls of Wisdom (discreet)
+Show # Filtersmith: Arcanist's Etcher (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Arcanist's Etcher"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Armourer's Scrap (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Armourer's Scrap"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Blacksmith's Whetstone (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Blacksmith's Whetstone"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Glassblower's Bauble (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Glassblower's Bauble"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Gemcutter's Prism (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Gemcutter's Prism"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+#### 5-uber-strict: blocks of Filtersmith's: 6
+#### lines of its header the first file doesn't have:
+# - the Scroll of Wisdom is shown small;
+# - the currency of quality is shown small.
+Show # Filtersmith: Scroll of Wisdom (discreet)
 	Class == "Stackable Currency"
 	BaseType == "Scroll of Wisdom"
 	SetFontSize 26
@@ -118,8 +329,51 @@ Show # Filtersmith: Scrolls of Wisdom (discreet)
 	SetBorderColor 0 0 0 0
 	SetBackgroundColor 28 24 20
 #### in front of: #Show # %D3 $type->currency->leveling $tier->wisdomstart
-#### 6-uber-plus-strict: blocks of Filtersmith's: 1
-Show # Filtersmith: Scrolls of Wisdom (discreet)
+Show # Filtersmith: Arcanist's Etcher (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Arcanist's Etcher"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Armourer's Scrap (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Armourer's Scrap"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Blacksmith's Whetstone (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Blacksmith's Whetstone"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Glassblower's Bauble (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Glassblower's Bauble"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Gemcutter's Prism (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Gemcutter's Prism"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+#### 6-uber-plus-strict: blocks of Filtersmith's: 6
+#### lines of its header the first file doesn't have:
+# - the Scroll of Wisdom is shown small;
+# - the currency of quality is shown small.
+Show # Filtersmith: Scroll of Wisdom (discreet)
 	Class == "Stackable Currency"
 	BaseType == "Scroll of Wisdom"
 	SetFontSize 26
@@ -127,3 +381,43 @@ Show # Filtersmith: Scrolls of Wisdom (discreet)
 	SetBorderColor 0 0 0 0
 	SetBackgroundColor 28 24 20
 #### in front of: #Show # %D3 $type->currency->leveling $tier->wisdomstart
+Show # Filtersmith: Arcanist's Etcher (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Arcanist's Etcher"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Armourer's Scrap (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Armourer's Scrap"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Blacksmith's Whetstone (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Blacksmith's Whetstone"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Glassblower's Bauble (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Glassblower's Bauble"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Gemcutter's Prism (discreet)
+	Class == "Stackable Currency"
+	BaseType == "Gemcutter's Prism"
+	SetFontSize 26
+	SetTextColor 171 154 120
+	SetBorderColor 0 0 0 0
+	SetBackgroundColor 28 24 20
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c

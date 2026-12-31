@@ -18,11 +18,14 @@ import { showItems } from "./rules/items";
 import type { LeftOut } from "./rules/names";
 import { ownRulesOf } from "./rules/own";
 import { applyRules } from "./rules/rules";
+import type { Severity } from "./severity";
 import { applyTheme } from "./themes/apply";
 
 export interface GenerateOptions {
-  /** The text of NeverSink's file of the chosen severity (src/lib/base/). */
+  /** The text of NeverSink's file of the severity (src/lib/base/). */
   readonly base: string;
+  /** The severity of the base, the loot level of the file: some suggestions follow it. */
+  readonly severity: Severity;
   /** The answers of the player: the theme the file is drawn in, and the rules added to it. */
   readonly profile: Profile;
   /** The day the file is generated, written in its header. */
@@ -59,6 +62,7 @@ export interface GeneratedFilter {
  */
 export function generateFilter({
   base,
+  severity,
   profile,
   date,
   table,
@@ -69,7 +73,7 @@ export function generateFilter({
     );
   const theme = themeOf(profile);
   const themed = applyTheme(parseFilter(base), theme);
-  const ruled = applyRules(themed, profile, theme);
+  const ruled = applyRules(themed, profile, theme, severity);
   // The items last, at the top: no rule places a block in front of them.
   const {
     file,

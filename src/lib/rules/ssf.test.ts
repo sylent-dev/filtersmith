@@ -17,6 +17,7 @@ import {
   type Profile,
 } from "../profile/profile";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
+import { severityOf } from "../testing/neversink";
 import { applyTheme } from "../themes/apply";
 import { darkFantasy } from "../themes/dark-fantasy";
 import { grimoire } from "../themes/grimoire";
@@ -495,6 +496,7 @@ const SOFT = applyRules(
   applyTheme(read("0-soft.filter"), darkFantasy),
   TRADE,
   darkFantasy,
+  "soft",
 ).file;
 const REGULAR = applyTheme(read("1-regular.filter"), darkFantasy);
 
@@ -515,9 +517,10 @@ const SHOWS_SHARDS = ["0-soft.filter", "1-regular.filter"];
 
 describe.each(Object.keys(version.files))("SSF on %s", (name) => {
   const base = read(name);
+  const severity = severityOf(name);
   const themed = applyTheme(base, darkFantasy);
-  const trade = applyRules(themed, TRADE, darkFantasy).file;
-  const ssf = applyRules(themed, SSF, darkFantasy);
+  const trade = applyRules(themed, TRADE, darkFantasy, severity).file;
+  const ssf = applyRules(themed, SSF, darkFantasy, severity);
 
   it("reads what NeverSink does of a shard: one block decides, which shows them up to Regular", () => {
     const see = seeIn(base);
@@ -642,7 +645,12 @@ describe.each(Object.keys(version.files))("SSF on %s", (name) => {
       writeFilter(trade),
     );
     // The craft is held on « Yes »: « No » changes nothing in SSF.
-    const noCraft = applyRules(themed, { ...SSF, craft: false }, darkFantasy);
+    const noCraft = applyRules(
+      themed,
+      { ...SSF, craft: false },
+      darkFantasy,
+      severity,
+    );
     expect(writeFilter(noCraft.file)).toBe(writeFilter(ssf.file));
     expect(ownRulesOf(ssf.file).craft).toBe(false);
     expect(parseFilter(writeFilter(ssf.file))).toEqual(ssf.file);
@@ -656,6 +664,7 @@ describe.each(Object.keys(version.files))("SSF on %s", (name) => {
       themed,
       { ...SSF, weapons: [...WEAPONS], defences: [...DEFENCES] },
       darkFantasy,
+      severity,
     ).file;
     const own = blocksOf(every).filter(
       (block) => isOwnBlock(block) && block.tail.includes("SSF"),
@@ -683,6 +692,7 @@ describe("SSF through the generator, for every theme", () => {
     (theme) => {
       const { text, leftOut } = generateFilter({
         base: strict,
+        severity: "strict",
         profile: { ...SSF, theme: theme.id },
         date: new Date("2026-12-22T12:00:00Z"),
         table: undefined,

@@ -9,13 +9,17 @@ import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
 import {
+  CURRENCIES,
+  CURRENCY_LEVELS,
+  type CurrencyLevel,
+  type CurrencyLevels,
+} from "./profile/currencies";
+import {
   DEFAULT_PROFILE,
   DEFENCES,
-  SCROLLS,
   WEAPONS,
   type Defence,
   type Economy,
-  type Scrolls,
   type Weapon,
 } from "./profile/profile";
 import type { OwnRules } from "./rules/own";
@@ -45,12 +49,27 @@ const NO_RULE: OwnRules = {
   craft: false,
   ssfShards: false,
   ssfRares: false,
-  scrolls: undefined,
+  currencies: {},
   items: 0,
 };
 
-/** The file of the suggested answers: its one rule is the scrolls, shown small. */
-const SUGGESTED: OwnRules = { ...NO_RULE, scrolls: "discreet" };
+/** The five currencies of quality at one level. */
+const quality = (level: CurrencyLevel): CurrencyLevels => ({
+  "arcanists-etcher": level,
+  "armourers-scrap": level,
+  "blacksmiths-whetstone": level,
+  "glassblowers-bauble": level,
+  "gemcutters-prism": level,
+});
+
+/** The six as a strict file suggests them. */
+const DISCREET: CurrencyLevels = {
+  "scroll-of-wisdom": "discreet",
+  ...quality("discreet"),
+};
+
+/** The file of the suggested answers: its one rule is the six currencies, shown small. */
+const SUGGESTED: OwnRules = { ...NO_RULE, currencies: DISCREET };
 
 type Answers = Pick<
   HeaderOptions,
@@ -65,15 +84,20 @@ const SUGGESTED_ANSWERS: Answers = {
   itemsLeftOut: [],
 };
 
-/** A build: two weapons and a family, the scrolls hidden, every rule written. */
+/** A build: two weapons and a family, the scroll hidden, every rule written. */
 const BUILD: Answers = {
   profile: {
     ...DEFAULT_PROFILE,
     weapons: ["bow", "quiver"],
     defences: ["evasion"],
-    scrolls: "hide",
+    currencies: { "scroll-of-wisdom": "hidden" },
   },
-  rules: { ...NO_RULE, highlight: true, hide: true, scrolls: "hide" },
+  rules: {
+    ...NO_RULE,
+    highlight: true,
+    hide: true,
+    currencies: { ...quality("discreet"), "scroll-of-wisdom": "hidden" },
+  },
   leftOut: [],
   items: [],
   itemsLeftOut: [],
@@ -110,7 +134,7 @@ const EVERYTHING: Answers = {
     defences: DEFENCES,
     items: ITEMS,
   },
-  rules: { ...NO_RULE, highlight: true, scrolls: "discreet", items: 19 },
+  rules: { ...NO_RULE, highlight: true, currencies: DISCREET, items: 19 },
   leftOut: [
     { keyword: "Class", name: "Bows" },
     { keyword: "BaseType", name: "Scroll of Wisdom" },
@@ -175,10 +199,11 @@ describe("headerOf", () => {
       "# Defence:           none picked",
       "# Trade or SSF:      trade",
       "# Crafting:          yes",
-      "# Scrolls of Wisdom: discreet",
+      "# Scrolls, quality:  as suggested",
       "#",
       "# What they change:",
-      "# - the Scrolls of Wisdom are shown small, everywhere.",
+      "# - the Scroll of Wisdom is shown small;",
+      "# - the currency of quality is shown small.",
       "#",
       small,
       "# CREDIT AND LICENCE",
@@ -214,7 +239,10 @@ describe("headerOf", () => {
     const ONE_RULE: readonly OwnRules[] = [
       { ...NO_RULE, highlight: true },
       { ...NO_RULE, hide: true },
-      ...SCROLLS.map((scrolls) => ({ ...NO_RULE, scrolls })),
+      ...CURRENCIES.map((one) => ({
+        ...NO_RULE,
+        currencies: { [one]: "shown" as const },
+      })),
     ];
 
     it("says which blocks aren't NeverSink's, whatever the rule that wrote them", () => {
@@ -239,12 +267,13 @@ describe("headerOf", () => {
         "# Defence:           evasion",
         "# Trade or SSF:      trade",
         "# Crafting:          yes",
-        "# Scrolls of Wisdom: hide",
+        "# Scrolls, quality:  as suggested, but Scroll of Wisdom (hidden)",
         "#",
         "# What they change:",
         "# - the rares of your build are highlighted;",
         "# - the gear your build doesn't use is hidden from act 2 (rares in maps only);",
-        "# - the Scrolls of Wisdom are hidden, everywhere.",
+        "# - the Scroll of Wisdom is hidden, everywhere;",
+        "# - the currency of quality is shown small.",
       ]);
     });
 
@@ -257,7 +286,7 @@ describe("headerOf", () => {
         "#                    evasion / energy shield",
         "# Trade or SSF:      trade",
         "# Crafting:          yes",
-        "# Scrolls of Wisdom: discreet",
+        "# Scrolls, quality:  as suggested",
         "# Your items:        rare Gothic Quarterstaff",
         "#                    unique Gothic Quarterstaff",
         "#                    normal or magic Gemini Bow",
@@ -280,7 +309,8 @@ describe("headerOf", () => {
         "#",
         "# What they change:",
         "# - the rares of your build are highlighted;",
-        "# - the Scrolls of Wisdom are shown small, everywhere;",
+        "# - the Scroll of Wisdom is shown small;",
+        "# - the currency of quality is shown small;",
         "# - your 19 items stand out, every item of their base and rarity, at every loot level,",
         "#   whatever your other answers.",
         "#",
@@ -310,7 +340,8 @@ describe("headerOf", () => {
         "# Your items:        rare Gothic Quarterstaff",
         "#",
         "# What they change:",
-        "# - the Scrolls of Wisdom are shown small, everywhere;",
+        "# - the Scroll of Wisdom is shown small;",
+        "# - the currency of quality is shown small;",
         "# - your item stands out, every item of its base and rarity, at every loot level,",
         "#   whatever your other answers.",
       ]);
@@ -338,20 +369,107 @@ describe("headerOf", () => {
       expect(lines(75)).toContain(`# - rare ${"y".repeat(66)}...`);
     });
 
-    it("says what each answer about the scrolls does", () => {
-      const last = (scrolls: Scrolls) =>
-        answers({ ...SUGGESTED_ANSWERS, rules: { ...NO_RULE, scrolls } }).at(
-          -1,
+    it("says what each level of a currency does", () => {
+      const last = (currencies: CurrencyLevels) =>
+        answers({
+          ...SUGGESTED_ANSWERS,
+          rules: { ...NO_RULE, currencies },
+        }).at(-1);
+      for (const [level, words] of [
+        ["hidden", "hidden, everywhere"],
+        ["discreet", "shown small"],
+        ["shown", "shown"],
+        ["imposing", "shown large, with a sound and a beam"],
+      ] as const) {
+        expect(last({ "scroll-of-wisdom": level })).toBe(
+          `# - the Scroll of Wisdom is ${words}.`,
         );
-      expect(last("show")).toBe(
-        "# - the Scrolls of Wisdom are shown, everywhere.",
+        expect(last(quality(level))).toBe(
+          `# - the currency of quality is ${words}.`,
+        );
+      }
+    });
+
+    it("names the currencies of quality of each level when they aren't at one", () => {
+      const changed = (currencies: CurrencyLevels) =>
+        answers({
+          ...SUGGESTED_ANSWERS,
+          rules: { ...NO_RULE, currencies },
+        }).slice(7);
+      expect(
+        changed({
+          ...quality("imposing"),
+          "scroll-of-wisdom": "shown",
+          "gemcutters-prism": "hidden",
+          "armourers-scrap": "discreet",
+          "arcanists-etcher": "discreet",
+        }),
+      ).toEqual([
+        "# - the Scroll of Wisdom is shown;",
+        "# - the Gemcutter's Prism is hidden, everywhere;",
+        "# - the Arcanist's Etcher and the Armourer's Scrap are shown small;",
+        "# - the Blacksmith's Whetstone and the Glassblower's Bauble are shown large,",
+        "#   with a sound and a beam.",
+      ]);
+      // Four at a level: the line goes on under its first word.
+      expect(
+        changed({ ...quality("discreet"), "arcanists-etcher": "shown" }),
+      ).toEqual([
+        "# - the Armourer's Scrap, the Blacksmith's Whetstone,",
+        "#   the Glassblower's Bauble and the Gemcutter's Prism are shown small;",
+        "# - the Arcanist's Etcher is shown.",
+      ]);
+      // The longest there is: two folds.
+      expect(
+        changed({ ...quality("imposing"), "arcanists-etcher": "shown" }),
+      ).toEqual([
+        "# - the Arcanist's Etcher is shown;",
+        "# - the Armourer's Scrap, the Blacksmith's Whetstone,",
+        "#   the Glassblower's Bauble and the Gemcutter's Prism are shown large,",
+        "#   with a sound and a beam.",
+      ]);
+    });
+
+    it("writes no line over 95 characters, whatever the level of each", () => {
+      const all = CURRENCIES.reduce<CurrencyLevels[]>(
+        (some, currency) =>
+          some.flatMap((levels) =>
+            CURRENCY_LEVELS.map((level) => ({ ...levels, [currency]: level })),
+          ),
+        [{}],
       );
-      expect(last("discreet")).toBe(
-        "# - the Scrolls of Wisdom are shown small, everywhere.",
+      expect(all).toHaveLength(4096);
+      const tooLong = all.flatMap((currencies) =>
+        answers({
+          ...SUGGESTED_ANSWERS,
+          profile: { ...DEFAULT_PROFILE, currencies },
+          rules: { ...NO_RULE, currencies },
+        }).filter((line) => line.length > 95),
       );
-      expect(last("hide")).toBe(
-        "# - the Scrolls of Wisdom are hidden, everywhere.",
-      );
+      expect(tooLong).toEqual([]);
+    });
+
+    it("says the lines the player touched, the others as suggested", () => {
+      const line = (currencies: CurrencyLevels) => {
+        const all = answers({
+          ...SUGGESTED_ANSWERS,
+          profile: { ...DEFAULT_PROFILE, currencies },
+        });
+        return all.slice(4, all.indexOf("#"));
+      };
+      expect(line({})).toEqual(["# Scrolls, quality:  as suggested"]);
+      expect(
+        line({ "scroll-of-wisdom": "imposing", "gemcutters-prism": "hidden" }),
+      ).toEqual([
+        "# Scrolls, quality:  as suggested, but Scroll of Wisdom (imposing), Gemcutter's Prism (hidden)",
+      ]);
+      expect(
+        line({ "scroll-of-wisdom": "shown", ...quality("hidden") }),
+      ).toEqual([
+        "# Scrolls, quality:  Scroll of Wisdom (shown), Arcanist's Etcher (hidden),",
+        "#                    Armourer's Scrap (hidden), Blacksmith's Whetstone (hidden),",
+        "#                    Glassblower's Bauble (hidden), Gemcutter's Prism (hidden)",
+      ]);
     });
 
     it("names each rule alone, and ends the last one with a full stop", () => {
@@ -388,7 +506,7 @@ describe("headerOf", () => {
         craft: true,
         ssfShards: true,
         ssfRares: true,
-        scrolls: "show",
+        currencies: { "scroll-of-wisdom": "shown", ...quality("imposing") },
         items: 2,
       };
       expect(answers({ ...BUILD, rules: every }).slice(6)).toEqual([
@@ -398,7 +516,8 @@ describe("headerOf", () => {
         "# - SSF: the four currency shards stay shown;",
         "# - SSF: the rares of your build stay shown in maps, small where NeverSink hides them;",
         "# - the bases worth crafting on, of a high item level, are hidden;",
-        "# - the Scrolls of Wisdom are shown, everywhere;",
+        "# - the Scroll of Wisdom is shown;",
+        "# - the currency of quality is shown large, with a sound and a beam;",
         "# - your 2 items stand out, every item of their base and rarity, at every loot level,",
         "#   whatever your other answers.",
       ]);
@@ -433,7 +552,7 @@ describe("headerOf", () => {
         "# Defence:           evasion",
         "# Trade or SSF:      trade",
         "# Crafting:          yes",
-        "# Scrolls of Wisdom: hide",
+        "# Scrolls, quality:  as suggested, but Scroll of Wisdom (hidden)",
         "#",
         "# They change nothing in this file.",
       ]);
@@ -446,14 +565,14 @@ describe("headerOf", () => {
         defences: ["ward" as Defence, "evasion", "armour"] as Defence[],
         economy: "barter" as Economy,
         craft: "maybe" as unknown as boolean,
-        scrolls: "burn" as Scrolls,
+        currencies: { "scroll-of-wisdom": "burn" as CurrencyLevel },
       };
       expect(answers({ ...SUGGESTED_ANSWERS, profile }).slice(0, 5)).toEqual([
         "# Weapons:           bow, quiver",
         "# Defence:           armour, evasion",
         "# Trade or SSF:      none picked",
         "# Crafting:          none picked",
-        "# Scrolls of Wisdom: none picked",
+        "# Scrolls, quality:  as suggested",
       ]);
       // With trade or SSF unknown, no rule reads the craft, whatever it holds.
       const unknown = { ...profile, craft: false };

@@ -3,8 +3,9 @@
 // pipeline), then the same with the rules of a build. What the file must keep of NeverSink's is
 // checked on its text, line by line, without the parser: the last check before the game reads it.
 //
-// The file of the suggested answers holds one block of Filtersmith's, the Scrolls of Wisdom
-// shown small: it is taken out on the text before the file is compared with NeverSink's.
+// The file of the suggested answers holds six blocks of Filtersmith's, the scrolls and the currency
+// of quality at their suggested level: they are taken out on the text before the file is compared
+// with NeverSink's.
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import version from "./base/version.json";
@@ -18,15 +19,27 @@ import { parseFilter } from "./parser/parse";
 import type { FilterFile } from "./parser/syntax";
 import { writeFilter } from "./parser/write";
 import {
+  CURRENCIES,
+  CURRENCY_BASES,
+  CURRENCY_LEVELS,
+  type Currency,
+  type CurrencyLevel,
+  type CurrencyLevels,
+} from "./profile/currencies";
+import {
   DEFAULT_PROFILE,
   DEFENCES,
-  SCROLLS,
   WEAPONS,
   type Profile,
-  type Scrolls,
 } from "./profile/profile";
 import { isOwnBlock, ownRulesOf, type OwnRules } from "./rules/own";
-import { blocksOf, shapeOf, shapesReadIn } from "./testing/neversink";
+import type { Severity } from "./severity";
+import {
+  blocksOf,
+  severityOf,
+  shapeOf,
+  shapesReadIn,
+} from "./testing/neversink";
 import { applyTheme } from "./themes/apply";
 import { darkFantasy } from "./themes/dark-fantasy";
 import type { Hex, Theme } from "./themes/theme";
@@ -34,7 +47,7 @@ import { THEMES } from "./themes/themes";
 
 const date = new Date(2026, 11, 19);
 
-/** The suggested answers: no rule on the build, and the scrolls shown small. */
+/** The suggested answers: no rule on the build, and the six currencies at their suggestion. */
 const profile = DEFAULT_PROFILE;
 
 /** A build: two weapons of one hand each, one of two classes of the base, and two families. */
@@ -44,22 +57,45 @@ const BUILD: Profile = {
   defences: ["evasion", "armour-evasion"],
 };
 
-/** A file with no block of Filtersmith's: a base that doesn't name the scroll. */
+/** A file with no block of Filtersmith's: a base that names none of the six currencies. */
 const NO_RULE: OwnRules = {
   highlight: false,
   hide: false,
   craft: false,
   ssfShards: false,
   ssfRares: false,
-  scrolls: undefined,
+  currencies: {},
   items: 0,
 };
 
-/** The file of the suggested answers on NeverSink's base: the scrolls shown small. */
-const SUGGESTED: OwnRules = { ...NO_RULE, scrolls: "discreet" };
+/** The six at the level a function gives. */
+const levels = (
+  levelFor: (currency: Currency) => CurrencyLevel,
+): CurrencyLevels =>
+  Object.fromEntries(CURRENCIES.map((one) => [one, levelFor(one)]));
 
-/** What a short text that doesn't name the scroll leaves out of its rule. */
-const NO_SCROLL = [{ keyword: "BaseType", name: "Scroll of Wisdom" }] as const;
+/**
+ * The levels suggested (specs.md, Scrolls and quality), written a second time: the scroll shown in
+ * the two softest files, the five others in the four softest, all discreet in the next ones.
+ */
+const SHOWN_IN = (currency: Currency): readonly Severity[] =>
+  currency === "scroll-of-wisdom"
+    ? ["soft", "regular"]
+    : ["soft", "regular", "semi-strict", "strict"];
+const suggestedIn = (severity: Severity): CurrencyLevels =>
+  levels((one) => (SHOWN_IN(one).includes(severity) ? "shown" : "discreet"));
+
+/** The loot level of the short texts, where everything is suggested discreet. */
+const severity: Severity = "very-strict";
+
+/** The file of the suggested answers at that level. */
+const SUGGESTED: OwnRules = { ...NO_RULE, currencies: suggestedIn(severity) };
+
+/** What a short text that names none of the six leaves out of their rule. */
+const NO_CURRENCY = CURRENCIES.map((one) => ({
+  keyword: "BaseType" as const,
+  name: CURRENCY_BASES[one],
+}));
 
 /** The lines of the header of a file, its empty line included. */
 function headerLines(
@@ -113,18 +149,23 @@ const rgb = (hex: Hex): string =>
   [1, 3, 5].map((at) => parseInt(hex.slice(at, at + 2), 16)).join(" ");
 
 /**
- * The block of the scrolls of an answer, in the common currency of a theme, with the empty line
- * after it (specs.md, Scrolls of Wisdom), written here without the rule.
+ * The block of a currency at a level, in the colours of a theme, with the empty line after it
+ * (specs.md, Scrolls and quality), written here without the rule.
  */
-function scrollsBlock(scrolls: Scrolls, theme: Theme): string[] {
-  const { text, background, border } = theme.rows.commonCurrency;
+function currencyBlock(
+  currency: Currency,
+  level: CurrencyLevel,
+  { rows }: Theme,
+): string[] {
+  const { text, background, border } =
+    level === "imposing" ? rows.usefulCurrency : rows.commonCurrency;
   const names = [
     '\tClass == "Stackable Currency"',
-    '\tBaseType == "Scroll of Wisdom"',
+    `\tBaseType == "${CURRENCY_BASES[currency]}"`,
   ];
-  if (scrolls === "hide")
+  if (level === "hidden")
     return [
-      "Hide # Filtersmith: Scrolls of Wisdom (hide)",
+      `Hide # Filtersmith: ${CURRENCY_BASES[currency]} (hidden)`,
       ...names,
       "\tSetFontSize 18",
       "\tSetBorderColor 0 0 0 0",
@@ -133,12 +174,20 @@ function scrollsBlock(scrolls: Scrolls, theme: Theme): string[] {
       "",
     ];
   return [
-    `Show # Filtersmith: Scrolls of Wisdom (${scrolls})`,
+    `Show # Filtersmith: ${CURRENCY_BASES[currency]} (${level})`,
     ...names,
-    `\tSetFontSize ${scrolls === "show" ? 32 : 26}`,
+    `\tSetFontSize ${{ discreet: 26, shown: 32, imposing: 40 }[level]}`,
     `\tSetTextColor ${rgb(text)}`,
-    `\tSetBorderColor ${scrolls === "show" ? rgb(border) : "0 0 0 0"}`,
-    `\tSetBackgroundColor ${rgb(background)}`,
+    `\tSetBorderColor ${level === "discreet" ? "0 0 0 0" : rgb(border)}`,
+    // Opaque when it is imposing, as NeverSink's tier `c` (the default of the game is 240).
+    `\tSetBackgroundColor ${rgb(background)}${level === "imposing" ? " 255" : ""}`,
+    ...(level === "imposing"
+      ? [
+          "\tPlayAlertSound 2 300",
+          "\tPlayEffect White Temp",
+          "\tMinimapIcon 1 Yellow Circle",
+        ]
+      : []),
     "",
   ];
 }
@@ -167,13 +216,14 @@ describe("generateFilter", () => {
   it("writes the header, then NeverSink's file with the look of the theme", () => {
     const { text, leftOut } = generateFilter({
       base,
+      severity,
       profile,
       date,
       table: undefined,
     });
-    // The text doesn't name the scroll: its rule isn't written, and the header says so.
-    expect(leftOut).toEqual(NO_SCROLL);
-    const header = headerLines({ rules: NO_RULE, leftOut: NO_SCROLL });
+    // The text names none of the six: their rule isn't written, and the header says so.
+    expect(leftOut).toEqual(NO_CURRENCY);
+    const header = headerLines({ rules: NO_RULE, leftOut: NO_CURRENCY });
     expect(header.join("\n")).toContain(
       "# They change nothing in this file.\n#\n# Left out of these rules, since NeverSink's base no longer names them:\n" +
         '# - BaseType "Scroll of Wisdom"',
@@ -197,7 +247,7 @@ describe("generateFilter", () => {
     ]);
   });
 
-  it("adds the scrolls of the suggested answers, and says so in the header", () => {
+  it("adds the six currencies of the suggested answers, and says so in the header", () => {
     const scroll = [
       "Show # $type->currency->leveling $tier->wisdom !currency_supply4",
       '\tClass == "Stackable Currency"',
@@ -207,8 +257,17 @@ describe("generateFilter", () => {
       "\tSetTextColor 170 158 130",
       "",
     ];
+    const quality = [
+      "Show # $type->currency $tier->c !currency_c",
+      `\tBaseType == ${CURRENCIES.slice(1)
+        .map((one) => `"${CURRENCY_BASES[one]}"`)
+        .join(" ")}`,
+      "\tSetFontSize 42",
+      "",
+    ];
     const { text, leftOut } = generateFilter({
-      base: scroll.join("\n"),
+      base: [...scroll, ...quality].join("\n"),
+      severity,
       profile,
       date,
       table: undefined,
@@ -216,11 +275,10 @@ describe("generateFilter", () => {
     expect(leftOut).toEqual([]);
     const { header, body } = split(text);
     expect(header).toEqual(headerLines({ rules: SUGGESTED }));
-    expect(header).toContain(
-      "# - the Scrolls of Wisdom are shown small, everywhere.",
-    );
+    expect(header).toContain("# - the Scroll of Wisdom is shown small;");
+    expect(header).toContain("# - the currency of quality is shown small.");
     expect(body).toEqual([
-      "Show # Filtersmith: Scrolls of Wisdom (discreet)",
+      "Show # Filtersmith: Scroll of Wisdom (discreet)",
       '\tClass == "Stackable Currency"',
       '\tBaseType == "Scroll of Wisdom"',
       "\tSetFontSize 26",
@@ -235,12 +293,48 @@ describe("generateFilter", () => {
       "\tSetBorderColor 74 64 48",
       "\tSetBackgroundColor 28 24 20",
       "",
+      ...CURRENCIES.slice(1).flatMap((one) =>
+        currencyBlock(one, "discreet", darkFantasy),
+      ),
+      ...quality.slice(0, 2),
+      "\tSetFontSize 40",
+      // The useful currency.
+      "\tSetTextColor 217 189 130",
+      "\tSetBorderColor 143 114 64",
+      "\tSetBackgroundColor 43 33 20",
+      "",
     ]);
+  });
+
+  it("follows the loot level it is given, for the lines the player hasn't touched", () => {
+    const named = [
+      "Show # $type->currency $tier->c !currency_c",
+      `\tBaseType == ${CURRENCIES.map((one) => `"${CURRENCY_BASES[one]}"`).join(" ")}`,
+      "",
+    ].join("\n");
+    const chosen: Profile = {
+      ...profile,
+      currencies: { "armourers-scrap": "imposing" },
+    };
+    for (const level of ["regular", "strict", "uber-strict"] as const) {
+      const { text } = generateFilter({
+        base: named,
+        severity: level,
+        profile: chosen,
+        date,
+        table: undefined,
+      });
+      expect(ownRulesOf(parseFilter(text)).currencies, level).toEqual({
+        ...suggestedIn(level),
+        "armourers-scrap": "imposing",
+      });
+    }
   });
 
   it("writes the header with the line ends of the base", () => {
     const { text } = generateFilter({
       base: base.replaceAll("\n", "\r\n"),
+      severity,
       profile,
       date,
       table: undefined,
@@ -248,6 +342,7 @@ describe("generateFilter", () => {
     expect(text).toBe(
       generateFilter({
         base,
+        severity,
         profile,
         date,
         table: undefined,
@@ -259,6 +354,7 @@ describe("generateFilter", () => {
   it("keeps a base that doesn't end with a line end as it is", () => {
     const { text } = generateFilter({
       base: base.trimEnd(),
+      severity,
       profile,
       date,
       table: undefined,
@@ -269,6 +365,7 @@ describe("generateFilter", () => {
   it("writes the date it is given and the theme of the profile", () => {
     const [, , , , generated, theme] = generateFilter({
       base,
+      severity,
       profile: { ...profile, theme: "grimoire" },
       date: new Date(2027, 1, 3),
       table: undefined,
@@ -281,6 +378,7 @@ describe("generateFilter", () => {
     expect(() =>
       generateFilter({
         base,
+        severity,
         profile,
         date: new Date(NaN),
         table: undefined,
@@ -291,10 +389,10 @@ describe("generateFilter", () => {
 
 describe("generateFilter, with the player's items", () => {
   const table = readBaseTable(data as unknown as BaseTableData);
-  const scroll = [
-    "Show # $type->currency->leveling $tier->wisdom !currency_supply4",
+  const named = [
+    "Show # $type->currency $tier->c !currency_c",
     '\tClass == "Stackable Currency"',
-    '\tBaseType == "Scroll of Wisdom"',
+    `\tBaseType == ${CURRENCIES.map((one) => `"${CURRENCY_BASES[one]}"`).join(" ")}`,
     "",
   ].join("\n");
   const staff: PastedItem = { bases: ["Gothic Quarterstaff"], rarity: "rare" };
@@ -303,7 +401,8 @@ describe("generateFilter, with the player's items", () => {
 
   it("writes the items first of every block, and says them and those left out in the header", () => {
     const generated = generateFilter({
-      base: scroll,
+      base: named,
+      severity,
       profile: withItems,
       date,
       table,
@@ -327,8 +426,10 @@ describe("generateFilter, with the player's items", () => {
     );
     expect(body.filter((line) => line.startsWith("Show"))).toEqual([
       "Show # Filtersmith: your item (rare Gothic Quarterstaff)",
-      "Show # Filtersmith: Scrolls of Wisdom (discreet)",
-      "Show # $type->currency->leveling $tier->wisdom !currency_supply4",
+      ...CURRENCIES.map(
+        (one) => `Show # Filtersmith: ${CURRENCY_BASES[one]} (discreet)`,
+      ),
+      "Show # $type->currency $tier->c !currency_c",
     ]);
   });
 
@@ -344,7 +445,8 @@ describe("generateFilter, with the player's items", () => {
       bases: [["Iron Ring", "Anneau de fer"]],
     });
     const generated = generateFilter({
-      base: scroll,
+      base: named,
+      severity,
       profile: { ...DEFAULT_PROFILE, items: stored },
       date,
       table: bases,
@@ -364,7 +466,8 @@ describe("generateFilter, with the player's items", () => {
   it("needs the table only for a profile with items", () => {
     expect(() =>
       generateFilter({
-        base: scroll,
+        base: named,
+        severity,
         profile: withItems,
         date,
         table: undefined,
@@ -372,7 +475,8 @@ describe("generateFilter, with the player's items", () => {
     ).toThrow(TypeError);
     expect(
       generateFilter({
-        base: scroll,
+        base: named,
+        severity,
         profile,
         date,
         table: undefined,
@@ -395,14 +499,15 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
   it("adds the gear to hide and the rares of the build in front of NeverSink's block", () => {
     const { text, leftOut } = generateFilter({
       base,
+      severity,
       profile: { ...profile, weapons: ["bow"], defences: ["evasion"] },
       date,
       table: undefined,
     });
     // The short text names 6 of the 24 item classes of the gear: the 18 others can't be hidden.
-    // It doesn't name the scroll either.
-    expect(leftOut).toHaveLength(18 + 1);
-    expect(leftOut.slice(18)).toEqual(NO_SCROLL);
+    // It names none of the six currencies either.
+    expect(leftOut).toHaveLength(18 + 6);
+    expect(leftOut.slice(18)).toEqual(NO_CURRENCY);
     // The header says that the file holds blocks that aren't NeverSink's, and what they do.
     const build = { ...profile, weapons: ["bow"], defences: ["evasion"] };
     const { header, body } = split(text);
@@ -499,14 +604,15 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
     ].join("\n");
     const { text, leftOut } = generateFilter({
       base: `${tier}\n${base}`,
+      severity,
       profile: { ...profile, weapons: ["bow", "quiver"] },
       date,
       table: undefined,
     });
     // The weapon of the build the base doesn't name, then the 17 weapons to hide it doesn't
-    // name either: of the 18 the build leaves, it names the wands alone; then the scroll.
+    // name either: of the 18 the build leaves, it names the wands alone; then the six currencies.
     expect(leftOut[0]).toEqual({ keyword: "Class", name: "Quivers" });
-    expect(leftOut).toHaveLength(1 + 17 + 1);
+    expect(leftOut).toHaveLength(1 + 17 + 6);
     expect(leftOut.map(({ name }) => name)).not.toContain("Wands");
     expect(
       text.split("\n").filter((line) => line.startsWith("\tClass")),
@@ -545,12 +651,14 @@ describe("generateFilter, given a tree that doesn't read back", () => {
       }),
     }));
     const broken = await import("./generate");
-    // The header of a text that doesn't name the scroll, then its one comment and the one the
+    // The header of a text that names none of the six currencies, then its one comment and the one the
     // broken theme adds.
-    const last = headerLines({ rules: NO_RULE, leftOut: NO_SCROLL }).length + 2;
+    const last =
+      headerLines({ rules: NO_RULE, leftOut: NO_CURRENCY }).length + 2;
     expect(() =>
       broken.generateFilter({
         base: "# NeverSink's header\n",
+        severity,
         profile,
         date,
         table: undefined,
@@ -564,12 +672,12 @@ describe("generateFilter, given a tree that doesn't read back", () => {
 describe("the lines of a generated file", () => {
   /** Answers that write, together, every rule and every line a rule can write. */
   const EVERY_RULE: readonly Profile[] = [
-    // The two places of the gear left unticked, the craft bases and the scrolls hidden, and an
+    // The two places of the gear left unticked, the craft bases and the six currencies hidden, and an
     // item of each rarity.
     {
       ...BUILD,
       craft: false,
-      scrolls: "hide",
+      currencies: levels(() => "hidden"),
       items: [
         { bases: ["Gemini Bow"], rarity: "normal-magic" },
         { bases: ["Chain Vestments", "Mail Vestments"], rarity: "rare" },
@@ -579,26 +687,28 @@ describe("the lines of a generated file", () => {
         { bases: ["Bronze Key"], rarity: "quest" },
       ],
     },
-    // Every class and family but one hidden, the scrolls small.
+    // Every class and family but one hidden, the six on their suggestions: shown, then small.
     { ...DEFAULT_PROFILE, weapons: ["wand"], defences: ["energy-shield"] },
-    // SSF, with every tier of rares a strict file turns off.
+    // SSF, with every tier of rares a strict file turns off, and the six imposing.
     {
       ...DEFAULT_PROFILE,
       weapons: WEAPONS,
       defences: DEFENCES,
       economy: "ssf",
-      scrolls: "show",
+      currencies: levels(() => "imposing"),
     },
   ];
-  const bases = Object.keys(version.files).map((name) =>
-    readFileSync(new URL(`./base/${name}`, import.meta.url), "utf8"),
-  );
+  const bases = Object.keys(version.files).map((name) => ({
+    base: readFileSync(new URL(`./base/${name}`, import.meta.url), "utf8"),
+    severity: severityOf(name),
+  }));
   const table = readBaseTable(data as unknown as BaseTableData);
-  const files = bases.flatMap((base) =>
+  const files = bases.flatMap(({ base, severity: level }) =>
     THEMES.flatMap((theme) =>
       EVERY_RULE.map((answers) => {
         const { text, leftOut, itemsLeftOut } = generateFilter({
           base,
+          severity: level,
           profile: { ...answers, theme: theme.id },
           date,
           table,
@@ -623,9 +733,11 @@ describe("the lines of a generated file", () => {
         rules.some((written) => written[rule]),
         rule,
       ).toBe(true);
-    expect(new Set(rules.map(({ scrolls }) => scrolls))).toEqual(
-      new Set(SCROLLS),
-    );
+    for (const one of CURRENCIES)
+      expect(
+        new Set(rules.map(({ currencies }) => currencies[one])),
+        one,
+      ).toEqual(new Set(CURRENCY_LEVELS));
     expect(new Set(EVERY_RULE[0]!.items.map(({ rarity }) => rarity))).toEqual(
       new Set(ITEM_RARITIES),
     );
@@ -654,7 +766,7 @@ describe("the lines of a generated file", () => {
     // its shape (testing/neversink.ts), is first loaded in the game (specs.md, The lines the
     // game reads). The four were, on 2026-12-24. Each is held with what writes it: a rule that
     // starts to write one of them fails too.
-    const read = shapesReadIn(bases.map((base) => parseFilter(base)));
+    const read = shapesReadIn(bases.map(({ base }) => parseFilter(base)));
     const unread: Record<string, string[]> = {};
     for (const block of files.flatMap(({ file }) => blocksOf(file))) {
       if (block.disabled) continue;
@@ -683,6 +795,8 @@ describe.each(Object.keys(version.files))("%s", (name) => {
   const source = readFileSync(new URL(`./base/${name}`, import.meta.url));
   const base = source.toString("utf8");
   const baseLines = base.split("\n");
+  const fileSeverity = severityOf(name);
+  const currenciesHere = suggestedIn(fileSeverity);
 
   describe.each(THEMES)("with the theme $id", (theme) => {
     /** The suggested answers and the build, in this theme. */
@@ -690,17 +804,23 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     const build: Profile = { ...BUILD, theme: theme.id };
     const { text, leftOut } = generateFilter({
       base,
+      severity: fileSeverity,
       profile: suggested,
       date,
       table: undefined,
     });
     const { header, body } = split(text);
-    // The file without its one block of Filtersmith's, the scrolls of the suggested answers.
+    // The file without its six blocks of Filtersmith's, those of the suggested answers.
     const { kept: themed, own } = withoutOwn(body);
 
     it("starts with the header of this theme, then NeverSink's own header", () => {
       expect(leftOut).toEqual([]);
-      expect(header).toEqual(headerLines({ theme, rules: SUGGESTED }));
+      expect(header).toEqual(
+        headerLines({
+          theme,
+          rules: { ...NO_RULE, currencies: currenciesHere },
+        }),
+      );
       // NeverSink's header: the lines of the base before its first block.
       const first = baseLines.findIndex((line) =>
         /^#?(Show|Hide)\b/.test(line),
@@ -711,22 +831,44 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       expect(header[6]).toContain(`version ${version.version}`);
     });
 
-    it("holds one block of Filtersmith's with the suggested answers: the scrolls shown small", () => {
-      expect(own).toEqual(["Show # Filtersmith: Scrolls of Wisdom (discreet)"]);
-      // 7 lines and the empty one after them, right before NeverSink's first block of the
-      // scrolls, turned on or off.
-      expect(body).toHaveLength(themed.length + 8);
-      const at = body.indexOf(own[0]);
-      expect(body[at + 7]).toBe("");
-      expect(body[at + 8]).toMatch(
-        /^#?Show # %D3 \$type->currency->leveling \$tier->wisdomstart$/,
+    /** The headers of NeverSink's first block of the scroll, turned on or off, and of his tier c. */
+    const FIRST_BLOCKS = {
+      scroll: /^#?Show # %D3 \$type->currency->leveling \$tier->wisdomstart$/,
+      quality: /^Show # %H\d \$type->currency \$tier->c !currency_c$/,
+    };
+
+    /** The two places of the six blocks in a file, line by line, in the row of this theme. */
+    function expectBlocks(
+      lines: readonly string[],
+      written: CurrencyLevels,
+    ): void {
+      const [scroll, ...quality] = CURRENCIES.map((one) =>
+        currencyBlock(one, written[one]!, theme),
       );
+      for (const [block, next] of [
+        [scroll!, FIRST_BLOCKS.scroll],
+        [quality.flat(), FIRST_BLOCKS.quality],
+      ] as const) {
+        const at = lines.indexOf(block[0]!);
+        expect(lines.slice(at, at + block.length)).toEqual(block);
+        expect(lines[at + block.length]).toMatch(next);
+      }
+      expect(lines).toHaveLength(
+        themed.length + scroll!.length + quality.flat().length,
+      );
+    }
+
+    it("holds six blocks of Filtersmith's with the suggested answers", () => {
+      expect(own).toHaveLength(6);
+      expectBlocks(body, currenciesHere);
     });
 
-    it.each(SCROLLS)("writes the scrolls as asked: %s", (scrolls) => {
+    it.each(CURRENCY_LEVELS)("writes the six as asked: %s", (level) => {
+      const currencies = levels(() => level);
       const asked = generateFilter({
         base,
-        profile: { ...suggested, scrolls },
+        severity: fileSeverity,
+        profile: { ...suggested, currencies },
         date,
         table: undefined,
       });
@@ -735,23 +877,15 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       expect(file.header).toEqual(
         headerLines({
           theme,
-          profile: { ...suggested, scrolls },
-          rules: { ...NO_RULE, scrolls },
+          profile: { ...suggested, currencies },
+          rules: { ...NO_RULE, currencies },
         }),
       );
-      const block = scrollsBlock(scrolls, theme);
-      expect(withoutOwn(file.body)).toEqual({ kept: themed, own: [block[0]] });
-      // The block line by line, in the row of this theme, right before NeverSink's first block
-      // of the scrolls, turned on or off.
-      const at = file.body.indexOf(block[0]);
-      expect(file.body.slice(at, at + block.length)).toEqual(block);
-      expect(file.body[at + block.length]).toMatch(
-        /^#?Show # %D3 \$type->currency->leveling \$tier->wisdomstart$/,
-      );
-      expect(file.body).toHaveLength(themed.length + block.length);
+      expect(withoutOwn(file.body).kept).toEqual(themed);
+      expectBlocks(file.body, currencies);
     });
 
-    it("is NeverSink's file, line for line, but the lines a theme may write and the block of the scrolls", () => {
+    it("is NeverSink's file, line for line, but the lines a theme may write and the blocks of the six", () => {
       // On the text, without the parser nor the theme: every condition, `Continue`, sound,
       // minimap icon, `Show`/`Hide`, comment and empty line of the base, in its order, and
       // nothing more.
@@ -762,7 +896,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       expect(kept).toEqual(expected);
     });
 
-    it("is the base with the theme applied, and nothing else after the header but the scrolls", () => {
+    it("is the base with the theme applied, and nothing else after the header but the six", () => {
       expect(themed.join("\n")).toBe(
         writeFilter(applyTheme(parseFilter(base), theme)),
       );
@@ -772,6 +906,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     describe("and the rules of a build", () => {
       const built = generateFilter({
         base,
+        severity: fileSeverity,
         profile: build,
         date,
         table: undefined,
@@ -798,7 +933,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
               ...NO_RULE,
               highlight: rareGear > 0,
               hide: true,
-              scrolls: "discreet",
+              currencies: currenciesHere,
             },
           }),
         );
@@ -817,11 +952,9 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         expect(count("Hide # Filtersmith: gear the build doesn't use (")).toBe(
           3 * 5,
         );
-        expect(count("Show # Filtersmith: Scrolls of Wisdom (discreet)")).toBe(
-          1,
-        );
+        expect(blocks.filter((line) => own.includes(line))).toHaveLength(6);
         expect(blocks).toHaveLength(
-          count("Show # Filtersmith: rare of the build (") + 3 * 5 + 1,
+          count("Show # Filtersmith: rare of the build (") + 3 * 5 + 6,
         );
         expect(kept).toEqual(themed);
       });
@@ -858,7 +991,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         expect(rareGear > 0).toBe(name !== "6-uber-plus-strict.filter");
         for (const line of named)
           expect(line).toMatch(
-            /^(Show # Filtersmith: rare of the build \((weapons|evasion|armour-evasion)\)|Hide # Filtersmith: gear the build doesn't use \((weapons|armour|energy-shield|armour-energy-shield|evasion-energy-shield)\)|Show # Filtersmith: Scrolls of Wisdom \(discreet\))$/,
+            /^(Show # Filtersmith: rare of the build \((weapons|evasion|armour-evasion)\)|Hide # Filtersmith: gear the build doesn't use \((weapons|armour|energy-shield|armour-energy-shield|evasion-energy-shield)\)|Show # Filtersmith: (Scroll of Wisdom|Arcanist's Etcher|Armourer's Scrap|Blacksmith's Whetstone|Glassblower's Bauble|Gemcutter's Prism) \((shown|discreet)\))$/,
           );
         expect(base).not.toContain("Filtersmith");
       });

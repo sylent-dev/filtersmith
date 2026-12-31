@@ -10,6 +10,7 @@
   import { lootLevelOf } from "../../lib/profile/stages";
   import { fill } from "../../lib/text";
   import { whenNear } from "../../scripts/near-screen";
+  import DropLabel from "./drop-label.svelte";
   import { gameImage } from "./game-images";
   import type { ForgeTexts } from "./texts";
 
@@ -33,17 +34,7 @@
 {#snippet label(drop: Drop, more = 0)}
   {const note = $derived(drop.note && texts.preview.notes[drop.note])}
   <li class={{ hidden: drop.hidden, counted: more > 0 }}>
-    <span
-      class="label"
-      style:--text={drop.text}
-      style:--back={drop.background}
-      style:--line={drop.border ?? "transparent"}
-      style:--size={drop.size}
-      style:--letters={drop.name.length + (note?.length ?? 0)}
-    >
-      {drop.name}
-      {#if note}<small>{note}</small>{/if}
-    </span>
+    <DropLabel {drop} {note} />
     {#if drop.hidden}<span class="said">{texts.preview.hidden}</span>{/if}
     {#if more > 0}
       <span class="said">
@@ -121,6 +112,8 @@
   }
 
   ul {
+    --scale: var(--drop-scale);
+
     display: grid;
     gap: var(--space-2);
     justify-items: center;
@@ -137,38 +130,9 @@
     max-width: 100%;
   }
 
-  /* The size of the filter at the scale of the page; the longest names shrink rather than leave
-     the preview, with the word beside them (`--beside`). */
-  .label {
-    --beside: 0px;
-
-    padding: 0.08em 0.5em 0.16em;
-    border: 1.5px solid var(--line);
-    background: var(--back);
-    color: var(--text);
-    font-family: var(--font-drop);
-    font-size: min(
-      calc(var(--size) * var(--drop-scale) * 1px),
-      calc((100cqi - var(--beside)) / (var(--letters) * 0.56 + 1))
-    );
-    font-weight: 500;
-    line-height: var(--line-title);
-    white-space: nowrap;
-    forced-color-adjust: none;
-  }
-
-  small {
-    font-size: 0.78em;
-    opacity: 0.85;
-  }
-
-  .hidden .label {
-    /* The gap, then « hidden ». */
+  /* What stands beside the name (drop-label.svelte): the gap, then « hidden ». */
+  .hidden {
     --beside: calc(var(--space-2) + 3.6 * var(--size-caption));
-
-    border: 1.5px dashed var(--color-hidden-line);
-    background: color-mix(in srgb, var(--color-background) 60%, transparent);
-    color: var(--color-hidden);
   }
 
   /* The count goes under a name too long for both: beside it, it would shrink the name until

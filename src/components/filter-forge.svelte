@@ -123,7 +123,7 @@
   {#if restored}
     <p class="welcome">{texts.welcome}</p>
   {/if}
-  <Questionnaire {texts} {profile} onanswer={answer} />
+  <Questionnaire {texts} {profile} {namesOf} onanswer={answer} />
   <YourItems
     bind:this={yourItems}
     title={texts.groups.items}

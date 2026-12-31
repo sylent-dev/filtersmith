@@ -30,7 +30,7 @@
 # Defence:           evasion
 # Trade or SSF:      trade
 # Crafting:          no
-# Scrolls of Wisdom: hide
+# Scrolls, quality:  as suggested, but Scroll of Wisdom (hidden), Gemcutter's Prism (imposing)
 # Your items:        rare Gemini Bow
 #                    unique Gothic Quarterstaff
 #                    Omen of Chance
@@ -40,7 +40,10 @@
 # - the rares of your build are highlighted;
 # - the gear your build doesn't use is hidden from act 2 (rares in maps only);
 # - the bases worth crafting on, of a high item level, are hidden;
-# - the Scrolls of Wisdom are hidden, everywhere;
+# - the Scroll of Wisdom is hidden, everywhere;
+# - the Arcanist's Etcher, the Armourer's Scrap,
+#   the Blacksmith's Whetstone and the Glassblower's Bauble are shown;
+# - the Gemcutter's Prism is shown large, with a sound and a beam;
 # - your 4 items stand out, every item of their base and rarity, at every loot level,
 #   whatever your other answers.
 #
@@ -73,7 +76,7 @@
 # SOFTWARE.
 #
 
-#### 1-regular: blocks of Filtersmith's: 69
+#### 1-regular: blocks of Filtersmith's: 74
 Show # Filtersmith: your item (rare Gemini Bow)
 	Rarity Rare
 	BaseType == "Gemini Bow"
@@ -824,7 +827,7 @@ Show # Filtersmith: rare of the build (evasion)
 	SetBorderColor 106 122 42
 	SetBackgroundColor 230 224 168 240
 #### in front of: Show # %D3 $type->rr $tier->t5_other !gear_weakrare1
-Hide # Filtersmith: Scrolls of Wisdom (hide)
+Hide # Filtersmith: Scroll of Wisdom (hidden)
 	Class == "Stackable Currency"
 	BaseType == "Scroll of Wisdom"
 	SetFontSize 18
@@ -832,6 +835,49 @@ Hide # Filtersmith: Scrolls of Wisdom (hide)
 	SetBackgroundColor 20 20 0 0
 	DisableDropSound True
 #### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
+Show # Filtersmith: Arcanist's Etcher (shown)
+	Class == "Stackable Currency"
+	BaseType == "Arcanist's Etcher"
+	SetFontSize 32
+	SetTextColor 200 184 144
+	SetBorderColor 90 76 48
+	SetBackgroundColor 42 36 24
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Armourer's Scrap (shown)
+	Class == "Stackable Currency"
+	BaseType == "Armourer's Scrap"
+	SetFontSize 32
+	SetTextColor 200 184 144
+	SetBorderColor 90 76 48
+	SetBackgroundColor 42 36 24
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Blacksmith's Whetstone (shown)
+	Class == "Stackable Currency"
+	BaseType == "Blacksmith's Whetstone"
+	SetFontSize 32
+	SetTextColor 200 184 144
+	SetBorderColor 90 76 48
+	SetBackgroundColor 42 36 24
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Glassblower's Bauble (shown)
+	Class == "Stackable Currency"
+	BaseType == "Glassblower's Bauble"
+	SetFontSize 32
+	SetTextColor 200 184 144
+	SetBorderColor 90 76 48
+	SetBackgroundColor 42 36 24
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Gemcutter's Prism (imposing)
+	Class == "Stackable Currency"
+	BaseType == "Gemcutter's Prism"
+	SetFontSize 40
+	SetTextColor 42 31 16
+	SetBorderColor 138 106 42
+	SetBackgroundColor 224 207 160 255
+	PlayAlertSound 2 300
+	PlayEffect White Temp
+	MinimapIcon 1 Yellow Circle
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
 Show # Filtersmith: rare of the build (evasion)
 	BaseEnergyShield 0
 	BaseEvasion > 0

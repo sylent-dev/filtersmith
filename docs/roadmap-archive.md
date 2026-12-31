@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 18b. The S tier apart
+
+Pull request [#68](https://github.com/sylent-dev/filtersmith/pull/68), merged on 2026-12-31 (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected, 1 opened).
+
+- NeverSink's S tier (`apex_stier`: Divine Orb, Orb of Annulment, Mirror, Omen of Light, the best uniques, runes and gems) has a row of its own in the themes, where it had the one of his A tier (Greater Chaos Orb…): a white background, a text and a border proper to each theme.
+- A lasting white beam that no other drop has; his other lasting white beams flash, then go out.
+- What only the game shows (the S tier beside the A tier, its beam on a light ground, its label among those of grimoire) is a line of its own in `roadmap.md`, which blocks nothing.
+
 ## 18a. The S tier and the currency of quality: mock-up and specifications
 
 Pull request [#67](https://github.com/sylent-dev/filtersmith/pull/67), merged on 2026-12-31 (model: Opus 5.6; mock-up, specifications; 1 pull request expected, 1 opened).

@@ -7,9 +7,9 @@
 //   npm run generate:filters -- '{"items":[{"bases":["Gothic Quarterstaff"],"rarity":"rare"}]}'
 //
 // With no argument, the files are those of the suggested answers: NeverSink's with a theme, but
-// for the Scrolls of Wisdom, shown small. The argument is a profile in JSON
-// (src/lib/profile/profile.ts), whose rules are added to the 21 files; an answer left out takes
-// its suggestion, and one the questionnaire doesn't have stops the run, as does an item the
+// for the scrolls and the currency of quality, at their suggested level. The argument is a
+// profile in JSON (src/lib/profile/profile.ts), whose rules are added to the 21 files; an answer
+// left out takes its suggestion, and one the questionnaire doesn't have stops the run, as does an item the
 // table of the bases doesn't hold. Its theme isn't read: each file is written in its own.
 //
 // The files are named `filtersmith-<theme>-<severity>.filter`, so that the list of the game
@@ -55,20 +55,27 @@ function profileOf(
   const read = profile as unknown as Record<string, unknown>;
   for (const [question, answer] of Object.entries(given)) {
     const kept = read[question];
-    // The items are objects: compared as JSON, in the order of the list.
+    // Objects: compared as JSON, the items in the order of the list, the currencies in any.
     const same =
       question === "items"
         ? JSON.stringify(kept) === JSON.stringify(answer)
-        : Array.isArray(answer)
-          ? Array.isArray(kept) &&
-            answer.every((one: unknown) => kept.includes(one))
-          : kept === answer;
+        : question === "currencies"
+          ? sorted(kept) === sorted(answer)
+          : Array.isArray(answer)
+            ? Array.isArray(kept) &&
+              answer.every((one: unknown) => kept.includes(one))
+            : kept === answer;
     if (!same)
       throw new Error(
         `Not an answer of the questionnaire: ${JSON.stringify({ [question]: answer })}`,
       );
   }
   return profile;
+}
+
+/** The answers of an object as one text, whatever their order. */
+function sorted(answers: unknown): string {
+  return JSON.stringify(Object.entries(answers ?? {}).sort());
 }
 
 async function main(): Promise<void> {
@@ -94,14 +101,13 @@ async function main(): Promise<void> {
     const { countPlaces, PLACE_COUNT } = (await vite.ssrLoadModule(
       "/src/lib/rules/hide.ts",
     )) as typeof import("../src/lib/rules/hide.ts");
-    // Without an argument, the suggested answers: no rule of a build, the scrolls shown small.
+    // Without an argument, the suggested answers: no rule of a build, the six currencies as suggested.
     const build = profileOf(process.argv[2], readProfile);
     const profile = build ?? DEFAULT_PROFILE;
     // Loaded only for a profile with items, as the page does.
     const table = profile.items.length > 0 ? await loadBaseTable() : undefined;
 
     const date = new Date();
-    const names = SEVERITIES.map(baseFileOf);
     // Every file is generated before any is written: a file the generator refuses stops the run
     // and leaves the folder as it was.
     const files: { name: string; text: string }[] = [];
@@ -110,7 +116,8 @@ async function main(): Promise<void> {
     // The files of the base that don't hold every place of the rule that hides: nothing in a
     // generated file says that a place is missing (src/lib/rules/hide.ts).
     const placesMissing: string[] = [];
-    for (const name of names) {
+    for (const severity of SEVERITIES) {
+      const name = baseFileOf(severity);
       const base = await readFile(new URL(name, BASE_DIRECTORY), "utf8");
       const places = countPlaces(parseFilter(base));
       if (places !== PLACE_COUNT)
@@ -120,6 +127,7 @@ async function main(): Promise<void> {
         try {
           const generated = generateFilter({
             base,
+            severity,
             profile: { ...profile, theme: theme.id },
             date,
             table,
@@ -165,12 +173,18 @@ async function main(): Promise<void> {
     console.log(
       `  crafting: ${profile.economy === "ssf" ? "yes (always in SSF)" : profile.craft ? "yes" : "no"}`,
     );
-    console.log(`  Scrolls of Wisdom: ${profile.scrolls}`);
+    console.log(
+      `  scrolls and quality: ${
+        Object.entries(profile.currencies)
+          .map(([currency, level]) => `${currency} ${level}`)
+          .join(", ") || "as suggested"
+      }`,
+    );
     console.log(
       `  your items: ${profile.items.map((item) => `${item.rarity} ${item.bases.join(" or ")}`).join(", ") || "none"}`,
     );
-    // With or without a build: the rule of the scrolls is one of the suggested answers, and
-    // trade or SSF and the craft are answered too.
+    // With or without a build: the rule of the scrolls and the quality is one of the suggested
+    // answers, and trade or SSF and the craft are answered too.
     console.log(
       leftOut.size === 0
         ? "  no name left out of a rule"

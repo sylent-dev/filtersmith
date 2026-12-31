@@ -14,10 +14,14 @@ import { ITEM_RARITIES, type PastedItem } from "../items/list";
 import type { BaseTableData } from "../items/table";
 import { parseFilter } from "../parser/parse";
 import {
+  CURRENCIES,
+  CURRENCY_LEVELS,
+  type CurrencyLevels,
+} from "../profile/currencies";
+import {
   DEFAULT_PROFILE,
   DEFENCES,
   ECONOMIES,
-  SCROLLS,
   WEAPONS,
   type Economy,
   type Profile,
@@ -41,6 +45,7 @@ import {
 import {
   GAME_TEXT,
   GEM_LEVELS,
+  currencyDropOf,
   previewOf,
   UNSIZED,
   WAYSTONE_TIERS,
@@ -153,7 +158,12 @@ function itemOf({ id, name, note }: Drop, stage: StageId): Item {
     case "top-tier":
     case "useful-currency":
     case "shard":
-    case "scroll":
+    case "scroll-of-wisdom":
+    case "arcanists-etcher":
+    case "armourers-scrap":
+    case "blacksmiths-whetstone":
+    case "glassblowers-bauble":
+    case "gemcutters-prism":
       return { ...item, ...CURRENCY };
     case "gem":
       return {
@@ -230,6 +240,10 @@ const dropsOf = (profile: Profile): Drop[] => {
   return [...items, ...examples];
 };
 
+/** The labels of question 7, one for each of the six currencies. */
+const labelsOf = (profile: Profile): Drop[] =>
+  CURRENCIES.map((one) => currencyDropOf(one, profile));
+
 /** The shift that gives a stage a loot level, the ones beyond the slider too. */
 const shiftTo = (stage: StageId, level: Severity): number =>
   notchesBetween(lootLevelOf(stage, 0), level);
@@ -244,17 +258,18 @@ function wrongDrops(answers: Partial<Answers>, theme: Theme): string[] {
       ...answers,
       theme: theme.id,
     };
-    const see = seeIn(applyRules(themed(rank, theme), profile, theme).file);
-    return STAGES.flatMap(({ id: stage }) =>
-      dropsOf({ ...profile, stage, lootShift: shiftTo(stage, level) }).flatMap(
-        (drop) => {
-          const item = itemOf(drop, stage);
-          return disagreements(drop, item, see(item)).map(
-            (wrong) => `${stage}, ${level}: ${drop.id} (${drop.name}) ${wrong}`,
-          );
-        },
-      ),
+    const see = seeIn(
+      applyRules(themed(rank, theme), profile, theme, level).file,
     );
+    return STAGES.flatMap(({ id: stage }) => {
+      const here = { ...profile, stage, lootShift: shiftTo(stage, level) };
+      return [...dropsOf(here), ...labelsOf(here)].flatMap((drop) => {
+        const item = itemOf(drop, stage);
+        return disagreements(drop, item, see(item)).map(
+          (wrong) => `${stage}, ${level}: ${drop.id} (${drop.name}) ${wrong}`,
+        );
+      });
+    });
   });
 }
 
@@ -351,15 +366,18 @@ describe("the preview and the filter agree", () => {
     expect(wrongDrops({ craft: unsaid }, DEFAULT_THEME)).toEqual([]);
   });
 
-  it.each(SCROLLS)("on the scrolls: %s", (scrolls) => {
-    expect(wrongDrops({ scrolls }, DEFAULT_THEME)).toEqual([]);
-  });
-
   it.each(THEMES.map((theme) => [theme.id, theme] as const))(
     "on the colours of %s",
     (_, theme) => {
       const build = { weapons: ["bow"], defences: ["evasion"] } as const;
       expect(wrongDrops(build, theme)).toEqual([]);
+      // The labels of question 7 too, at each level.
+      for (const level of CURRENCY_LEVELS) {
+        const currencies: CurrencyLevels = Object.fromEntries(
+          CURRENCIES.map((one) => [one, level]),
+        );
+        expect(wrongDrops({ currencies }, theme), level).toEqual([]);
+      }
     },
   );
 });
@@ -433,7 +451,7 @@ describe("the drops of the preview", () => {
       "craft",
       "shard",
       "ordinary",
-      "scroll",
+      "scroll-of-wisdom",
     ]);
   });
 
@@ -524,6 +542,7 @@ describe("the items of the player", () => {
         };
         const { text } = generateFilter({
           base: TEXTS[rank]!,
+          severity: level,
           profile,
           date: new Date(2026, 11, 23, 12),
           table: TABLE,
@@ -557,6 +576,7 @@ describe("the items of the player", () => {
     const profile = { ...DEFAULT_PROFILE, ...answers, items: [pasted] };
     const { text, itemsLeftOut } = generateFilter({
       base: TEXTS[SEVERITIES.indexOf(LEVEL)]!,
+      severity: LEVEL,
       profile,
       date: DATE,
       table: TABLE,

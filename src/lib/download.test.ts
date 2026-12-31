@@ -33,6 +33,7 @@ const onDisk = (severity: Severity) =>
 const generated = async (profile: Profile, severity: Severity) =>
   generateFilter({
     base: onDisk(severity).toString(),
+    severity,
     profile,
     date,
     table: await loadBaseTable(),

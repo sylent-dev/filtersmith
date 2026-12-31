@@ -12,7 +12,6 @@ import {
   OFF_HAND_WEAPONS,
   parseProfile,
   readProfile,
-  SCROLLS,
   showsCraftBases,
   themeOf,
   WEAPONS,
@@ -30,7 +29,7 @@ const FILLED: Profile = {
   defences: ["armour", "armour-energy-shield"],
   economy: "ssf",
   craft: false,
-  scrolls: "hide",
+  currencies: { "scroll-of-wisdom": "hidden", "gemcutters-prism": "imposing" },
   lootShift: -2,
   theme: "grimoire",
   items: [
@@ -96,10 +95,6 @@ describe("the answers of the questionnaire", () => {
   it("are trade and SSF", () => {
     expect(ECONOMIES).toEqual(["trade", "ssf"]);
   });
-
-  it("are the three ways of the Scrolls of Wisdom", () => {
-    expect(SCROLLS).toEqual(["show", "discreet", "hide"]);
-  });
 });
 
 describe("the suggested answers", () => {
@@ -111,16 +106,17 @@ describe("the suggested answers", () => {
       defences: [],
       economy: "trade",
       craft: true,
-      scrolls: "discreet",
+      currencies: {},
       lootShift: 0,
       theme: "dark-fantasy",
       items: [],
     });
   });
 
-  it("hide nothing: the craft bases and the scrolls stay shown", () => {
+  it("hide nothing: the craft bases stay shown, and no currency is touched", () => {
     expect(showsCraftBases(DEFAULT_PROFILE)).toBe(true);
-    expect(DEFAULT_PROFILE.scrolls).not.toBe("hide");
+    // Their suggestions never hide (currencies.test.ts).
+    expect(DEFAULT_PROFILE.currencies).toEqual({});
   });
 
   it("come back from JSON as they are", () => {
@@ -157,6 +153,7 @@ describe("readProfile", () => {
     expect(read.weapons).not.toBe(DEFAULT_PROFILE.weapons);
     expect(read.defences).not.toBe(DEFAULT_PROFILE.defences);
     expect(read.items).not.toBe(DEFAULT_PROFILE.items);
+    expect(read.currencies).not.toBe(DEFAULT_PROFILE.currencies);
     // What holds the profile may change it.
     (read.classes as string[]).push("warrior");
     expect(readProfile(undefined).classes).toEqual([]);
@@ -168,6 +165,7 @@ describe("readProfile", () => {
     expect(Object.isFrozen(DEFAULT_PROFILE.weapons)).toBe(true);
     expect(Object.isFrozen(DEFAULT_PROFILE.defences)).toBe(true);
     expect(Object.isFrozen(DEFAULT_PROFILE.items)).toBe(true);
+    expect(Object.isFrozen(DEFAULT_PROFILE.currencies)).toBe(true);
   });
 
   it("keeps the answers it knows next to one it doesn't", () => {
@@ -178,7 +176,14 @@ describe("readProfile", () => {
       defences: ["armour", null, {}],
       economy: ["SSF", "hardcore", true, null],
       craft: ["yes", 1, 0, null, "true"],
-      scrolls: ["Show", "auto", "always", false, null, ["hide"]],
+      currencies: [
+        "hidden",
+        null,
+        3,
+        ["scroll-of-wisdom"],
+        { "scroll-of-wisdom": "burn" },
+        { "chaos-orb": "hidden" },
+      ],
       lootShift: [0.5, "1", null, [1], true],
       theme: ["Grimoire", "aura", 3, null],
       items: [
@@ -249,6 +254,23 @@ describe("readProfile", () => {
     expect(
       Object.is(readProfile(JSON.parse('{"lootShift":-0}')).lootShift, 0),
     ).toBe(true);
+  });
+
+  it("reads the answer about the scrolls version 1.0.0 kept, and drops its field", () => {
+    const others = { ...FILLED, currencies: undefined };
+    for (const [scrolls, currencies] of [
+      ["show", { "scroll-of-wisdom": "shown" }],
+      ["discreet", {}],
+      ["hide", { "scroll-of-wisdom": "hidden" }],
+    ] as const)
+      expect(readProfile({ ...others, scrolls }), scrolls).toEqual({
+        ...FILLED,
+        currencies,
+      });
+    // The new field alone counts, once there.
+    expect(
+      readProfile({ ...others, scrolls: "hide", currencies: {} }).currencies,
+    ).toEqual({});
   });
 
   it("drops what the questionnaire doesn't ask", () => {

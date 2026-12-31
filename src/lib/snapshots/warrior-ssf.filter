@@ -30,14 +30,15 @@
 # Defence:           armour
 # Trade or SSF:      SSF
 # Crafting:          yes (always in SSF)
-# Scrolls of Wisdom: show
+# Scrolls, quality:  as suggested, but Scroll of Wisdom (shown)
 #
 # What they change:
 # - the rares of your build are highlighted;
 # - the gear your build doesn't use is hidden from act 2 (rares in maps only);
 # - SSF: the four currency shards stay shown;
 # - SSF: the rares of your build stay shown in maps, small where NeverSink hides them;
-# - the Scrolls of Wisdom are shown, everywhere.
+# - the Scroll of Wisdom is shown;
+# - the currency of quality is shown.
 #
 #------------------------------------
 # CREDIT AND LICENCE
@@ -68,7 +69,7 @@
 # SOFTWARE.
 #
 
-#### 2-semi-strict: blocks of Filtersmith's: 62
+#### 2-semi-strict: blocks of Filtersmith's: 67
 Show # Filtersmith: rare of the build (weapons)
 	UnidentifiedItemTier >= 2
 	Rarity Rare
@@ -737,7 +738,7 @@ Show # Filtersmith: rare of the build (armour)
 	SetBorderColor 158 148 102
 	SetBackgroundColor 38 35 26 240
 #### in front of: Show # %D3 $type->rr $tier->t5_other !gear_weakrare1
-Show # Filtersmith: Scrolls of Wisdom (show)
+Show # Filtersmith: Scroll of Wisdom (shown)
 	Class == "Stackable Currency"
 	BaseType == "Scroll of Wisdom"
 	SetFontSize 32
@@ -745,6 +746,46 @@ Show # Filtersmith: Scrolls of Wisdom (show)
 	SetBorderColor 77 69 55
 	SetBackgroundColor 28 25 21
 #### in front of: Show # %D3 $type->currency->leveling $tier->wisdomstart
+Show # Filtersmith: Arcanist's Etcher (shown)
+	Class == "Stackable Currency"
+	BaseType == "Arcanist's Etcher"
+	SetFontSize 32
+	SetTextColor 181 168 142
+	SetBorderColor 77 69 55
+	SetBackgroundColor 28 25 21
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Armourer's Scrap (shown)
+	Class == "Stackable Currency"
+	BaseType == "Armourer's Scrap"
+	SetFontSize 32
+	SetTextColor 181 168 142
+	SetBorderColor 77 69 55
+	SetBackgroundColor 28 25 21
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Blacksmith's Whetstone (shown)
+	Class == "Stackable Currency"
+	BaseType == "Blacksmith's Whetstone"
+	SetFontSize 32
+	SetTextColor 181 168 142
+	SetBorderColor 77 69 55
+	SetBackgroundColor 28 25 21
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Glassblower's Bauble (shown)
+	Class == "Stackable Currency"
+	BaseType == "Glassblower's Bauble"
+	SetFontSize 32
+	SetTextColor 181 168 142
+	SetBorderColor 77 69 55
+	SetBackgroundColor 28 25 21
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
+Show # Filtersmith: Gemcutter's Prism (shown)
+	Class == "Stackable Currency"
+	BaseType == "Gemcutter's Prism"
+	SetFontSize 32
+	SetTextColor 181 168 142
+	SetBorderColor 77 69 55
+	SetBackgroundColor 28 25 21
+#### in front of: Show # %H6 $type->currency $tier->c !currency_c
 Show # Filtersmith: SSF (currency shards)
 	Class == "Incubators" "Stackable Currency"
 	BaseType == "Alchemy Shard" "Artificer's Shard" "Regal Shard" "Transmutation Shard"

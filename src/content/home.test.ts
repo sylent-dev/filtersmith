@@ -28,6 +28,8 @@ describe("the texts of the island", () => {
 
   it("hold in braces the names the page replaces, and no other", () => {
     expect(namesIn(home.forge)).toEqual({
+      "currencies.back": ["level", "currency"],
+      "currencies.changed": ["count"],
       "preview.moreItems": ["count"],
       "download.pack": ["archive", "count"],
       "download.next.pack": ["steps"],

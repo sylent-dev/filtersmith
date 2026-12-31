@@ -101,14 +101,29 @@
         "no": "No"
       }
     },
-    "scrolls": {
-      "title": "Scrolls of Wisdom",
-      "hint": "Your choice holds everywhere, at every loot level.",
-      "answers": {
-        "show": "Show",
+    "currencies": {
+      "title": "Scrolls and quality",
+      "hint": "Set how each one shows on the ground. Until you do, it follows the loot level of each filter.",
+      "serves": {
+        "scroll-of-wisdom": "Identifies an item",
+        "arcanists-etcher": "Quality of wands, staves and sceptres",
+        "armourers-scrap": "Quality of armour",
+        "blacksmiths-whetstone": "Quality of martial weapons",
+        "glassblowers-bauble": "Quality of flasks",
+        "gemcutters-prism": "Quality of gems"
+      },
+      "levels": {
+        "hidden": "Hidden",
         "discreet": "Discreet",
-        "hide": "Hide"
-      }
+        "shown": "Shown",
+        "imposing": "Imposing"
+      },
+      "suggested": "Suggested",
+      "yours": "Your choice",
+      "back": "Back to the suggestion ({level}), {currency}",
+      "changed": "{count} changed by you, the same in all six filters.",
+      "changedOne": "1 changed by you, the same in all six filters.",
+      "backAll": "Back to the suggestions"
     },
     "lootLevel": {
       "title": "How much loot to show, in all six filters",

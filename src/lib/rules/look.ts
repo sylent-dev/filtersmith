@@ -1,4 +1,4 @@
-// The look of what Filtersmith hides, shared by its rules that hide (hide.ts, scrolls.ts).
+// The look of what Filtersmith hides, shared by its rules that hide (hide.ts, currencies.ts).
 import { bare, buildRule } from "../parser/build";
 import type { RuleLine } from "../parser/syntax";
 

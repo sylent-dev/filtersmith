@@ -79,6 +79,15 @@ const PATIENCE = 10_000;
 const MOST_TABS = 100;
 
 const SLIDER = "loot-level";
+/** The six lines of « Scrolls and quality », in the order of the page: a slider each. */
+const CURRENCIES = [
+  "scroll-of-wisdom",
+  "arcanists-etcher",
+  "armourers-scrap",
+  "blacksmiths-whetstone",
+  "glassblowers-bauble",
+  "gemcutters-prism",
+];
 /** The questions, in the order of the page, by the name of their fields. */
 const QUESTIONS = [
   "stage",
@@ -88,7 +97,7 @@ const QUESTIONS = [
   "defences",
   "economy",
   "craft",
-  "scrolls",
+  ...CURRENCIES,
   "theme",
   "item",
 ];
@@ -202,6 +211,20 @@ class Tool {
     await this.page
       .locator("label", { has: this.field(question, answer) })
       .click();
+  }
+
+  /** The slider of a line of « Scrolls and quality ». */
+  currency(name) {
+    return this.page.locator(`input[name="${name}"]`);
+  }
+
+  /** The level of each of the six, as a screen reader says it: `Shown, Suggested`. */
+  currencies() {
+    return Promise.all(
+      CURRENCIES.map((name) =>
+        this.currency(name).getAttribute("aria-valuetext"),
+      ),
+    );
   }
 
   /** The answers ticked, in the order of the page. */
@@ -394,7 +417,7 @@ describe("the answers", () => {
     withTool(COMPUTER, async (tool) => {
       const answers = {};
       const asked = QUESTIONS.filter(
-        (name) => ![SLIDER, "item"].includes(name),
+        (name) => ![SLIDER, "item", ...CURRENCIES].includes(name),
       );
       for (const question of asked)
         answers[question] = await tool.chosen(question);
@@ -405,10 +428,13 @@ describe("the answers", () => {
         defences: [],
         economy: ["trade"],
         craft: ["yes"],
-        scrolls: ["discreet"],
         theme: ["dark-fantasy"],
       });
       assert.equal(await tool.level(), "Suggested, Soft");
+      assert.deepEqual(
+        await tool.currencies(),
+        CURRENCIES.map(() => "Shown, Suggested"),
+      );
       assert.equal(await tool.kept(), null);
       assert.equal(await tool.scriptNeeded.isVisible(), false);
     }));
@@ -670,6 +696,180 @@ describe("the slider of the loot level", () => {
     }));
 });
 
+describe("the scrolls and the currency of quality", () => {
+  const SCROLL = "scroll-of-wisdom";
+  const ETCHER = "arcanists-etcher";
+  const PRISM = "gemcutters-prism";
+  const isFocused = (field) => field === document.activeElement;
+  /** What is said under the six lines. */
+  const count = (tool) => tool.page.getByText(/^\d+ changed by you/);
+
+  it("follow the loot level until a line is touched, which then holds", () =>
+    withTool(COMPUTER, async (tool) => {
+      const quality = (says) => CURRENCIES.slice(1).map(() => says);
+      await tool.pick("stage", "maps-tier-1-to-5");
+      assert.deepEqual(await tool.currencies(), [
+        "Discreet, Suggested",
+        ...quality("Shown, Suggested"),
+      ]);
+      await tool.currency(PRISM).press("End");
+      assert.deepEqual((await tool.kept()).currencies, { [PRISM]: "imposing" });
+      await tool.pick("stage", "maps-tier-15-up");
+      assert.deepEqual(await tool.currencies(), [
+        ...CURRENCIES.slice(0, -1).map(() => "Discreet, Suggested"),
+        "Imposing, Your choice",
+      ]);
+      assert.match(await count(tool).innerText(), /^1 changed/);
+      await tool.reload();
+      assert.equal((await tool.currencies()).at(-1), "Imposing, Your choice");
+    }));
+
+  it("are given back to their suggestions, one or all, the keyboard staying there", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.currency(SCROLL).press("Home");
+      await tool.currency(ETCHER).press("ArrowRight");
+      assert.match(await count(tool).innerText(), /^2 changed/);
+      await tool.page
+        .getByRole("button", {
+          name: "Back to the suggestion (Shown), Arcanist's Etcher",
+        })
+        .press("Enter");
+      assert.equal((await tool.currencies())[1], "Shown, Suggested");
+      assert.equal(await tool.currency(ETCHER).evaluate(isFocused), true);
+      const all = tool.page.getByRole("button", {
+        name: "Back to the suggestions",
+        exact: true,
+      });
+      await all.press("Enter");
+      assert.deepEqual((await tool.kept()).currencies, {});
+      assert.equal(await tool.currency(SCROLL).evaluate(isFocused), true);
+      assert.equal(await all.count(), 0);
+      assert.equal(await count(tool).count(), 0);
+    }));
+
+  // The bar suggested first: a finger there changes nothing in the field, which sends no event.
+  for (const [device, press, by] of [
+    [COMPUTER, "click", "a click"],
+    [PHONE, "tap", "a finger"],
+  ])
+    it(`are set by ${by} on a bar, the one suggested too`, () =>
+      withTool(device, async (tool) => {
+        const field = tool.currency(ETCHER);
+        const { width, height } = await field.boundingBox();
+        for (const [bar, level] of [
+          [2, "shown"],
+          [0, "hidden"],
+          [1, "discreet"],
+          [3, "imposing"],
+        ]) {
+          await field[press]({
+            position: { x: (width * (bar + 0.5)) / 4, y: height / 2 },
+          });
+          assert.deepEqual((await tool.kept()).currencies, { [ETCHER]: level });
+        }
+      }));
+
+  it("read the answer about the scrolls kept by version 1.0.0", () =>
+    withTool(COMPUTER, async (tool) => {
+      for (const [scrolls, says] of [
+        ["show", "Shown, Your choice"],
+        ["discreet", "Discreet, Suggested"],
+        ["hide", "Hidden, Your choice"],
+      ]) {
+        await tool.comeBackWith({ stage: "maps-tier-15-up", scrolls });
+        assert.equal((await tool.currencies())[0], says);
+      }
+      await tool.pick("theme", "grimoire");
+      const kept = await tool.kept();
+      assert.deepEqual(kept.currencies, { [SCROLL]: "hidden" });
+      assert.equal("scrolls" in kept, false);
+    }));
+
+  it("stay where they were when a finger scrolls the page from their bars", () =>
+    withTool(PHONE, async (tool) => {
+      const field = tool.currency(ETCHER);
+      await field.evaluate((element) =>
+        element.scrollIntoView({ block: "center", behavior: "instant" }),
+      );
+      const { x, y, width, height } = await field.boundingBox();
+      const touch = await tool.page.context().newCDPSession(tool.page);
+      const at = { x: x + width * 0.1, y: y + height / 2 };
+      const send = (type, touchPoints) =>
+        touch.send("Input.dispatchTouchEvent", { type, touchPoints });
+      const from = await tool.page.evaluate(() => window.scrollY);
+      await send("touchStart", [at]);
+      for (let step = 1; step <= 10; step++)
+        await send("touchMove", [{ ...at, y: at.y - step * 15 }]);
+      await send("touchEnd", []);
+      await tool.page.waitForFunction((top) => window.scrollY > top, from);
+      assert.equal((await tool.currencies())[1], "Shown, Suggested");
+      assert.equal(await count(tool).count(), 0);
+    }));
+
+  it("show whole, in a tip, what a line cuts, until Escape", () =>
+    withTool(COMPUTER, async (tool) => {
+      const tips = tool.page.locator(".tip");
+      const shown = () =>
+        tips.evaluateAll((all) =>
+          all
+            .filter((tip) => tip.checkVisibility({ visibilityProperty: true }))
+            .map((tip) => tip.textContent),
+        );
+      const waitFor = (number) =>
+        tool.page.waitForFunction(
+          (wanted) =>
+            [...document.querySelectorAll(".tip")].filter((tip) =>
+              tip.checkVisibility({ visibilityProperty: true }),
+            ).length === wanted,
+          number,
+        );
+      // One that isn't cut has no tip.
+      await tool.currency(PRISM).press("Shift");
+      assert.deepEqual(await shown(), []);
+      await tool.currency(ETCHER).press("Shift");
+      await waitFor(1);
+      assert.deepEqual(await shown(), [
+        "Quality of wands, staves and sceptres",
+      ]);
+      await tool.page.keyboard.press("Escape");
+      await waitFor(0);
+      await tool.page.getByText("Arcanist's Etcher").first().hover();
+      await waitFor(1);
+    }));
+
+  // All imposing, the largest labels, on both sides of the widths where the scale changes (360) and
+  // where a line folds in two (695).
+  for (const [lang, width] of inEach([320, 359, 360, 390, 694, 695, 1366]))
+    it(`draw the six labels whole, at one scale, ${width} px wide (${lang})`, () =>
+      withTool({ lang, viewport: { width, height: 800 } }, async (tool) => {
+        await tool.comeBackWith({
+          currencies: Object.fromEntries(
+            CURRENCIES.map((name) => [name, "imposing"]),
+          ),
+        });
+        const lines = await tool.page.locator(".drawn").evaluateAll((all) =>
+          all.map((drawn) => {
+            const label = drawn.querySelector(".label");
+            const name = drawn.parentElement.querySelector(".what > span");
+            return {
+              size: window.getComputedStyle(label).fontSize,
+              isWhole:
+                label.getBoundingClientRect().right <=
+                drawn.getBoundingClientRect().right + 0.5,
+              // The name stays clear of the label beside it.
+              isClear:
+                name.getBoundingClientRect().right <=
+                name.closest(".what").getBoundingClientRect().right + 0.5,
+            };
+          }),
+        );
+        assert.equal(lines.length, 6);
+        assert.equal(new Set(lines.map(({ size }) => size)).size, 1);
+        for (const { isWhole, isClear } of lines)
+          assert.deepEqual([isWhole, isClear], [true, true]);
+      }));
+});
+
 describe("the preview", () => {
   it("follows every answer at once", () =>
     withTool(COMPUTER, async (tool) => {
@@ -707,7 +907,7 @@ describe("the preview", () => {
       drops = await tool.drops();
       for (const kept of [`${BEST_WEAPON.bow} rare`, "Regal Shard"])
         assert.ok(drops.includes(kept), kept);
-      await tool.pick("scrolls", "hide");
+      await tool.currency("scroll-of-wisdom").press("Home");
       assert.ok((await tool.drops()).includes("Scroll of Wisdom hidden"));
 
       const colour = () =>
@@ -1236,6 +1436,8 @@ describe("the download", () => {
         );
         const { text } = generateFilter({
           base: await readFile(base, "utf8"),
+          // `2-semi-strict` → `semi-strict`.
+          severity: severity.slice(2),
           profile,
           date: NOW,
           table,
@@ -2464,11 +2666,11 @@ function levelsOutOfPlace(mostLines) {
 /**
  * Runs in the page: what has the focus, how much of what is drawn for it is on the screen, and
  * whether an outline shows it. The field itself is hidden from the eye, its outline with it: the
- * one to see is on its card, on its words or on the bar of the slider.
+ * one to see is on its card, on its words, on the bar of the slider or around the four bars of a currency.
  */
 function focused() {
   const field = document.activeElement;
-  const drawn = field.closest("label") ?? field;
+  const drawn = field.closest("label, .bars") ?? field;
   const tool = field.closest("form, #install");
   const { top, bottom, height } = drawn.getBoundingClientRect();
   // On a phone, the download covers the foot of the screen.
