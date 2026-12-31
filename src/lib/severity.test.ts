@@ -1,11 +1,14 @@
-// The seven severities: the files of the base they name, and a severity moved by notches.
+// The seven severities, the files of the base they name, and the eight loot levels, moved by notches.
 import { describe, expect, it } from "vitest";
 import neversink from "./base/version.json";
 import {
   baseFileOf,
+  LOOT_LEVELS,
   notchesBetween,
   SEVERITIES,
-  shiftSeverity,
+  severityFor,
+  shiftLevel,
+  type LootLevel,
   type Severity,
 } from "./severity";
 
@@ -19,6 +22,21 @@ const EXPECTED: readonly Severity[] = [
   "uber-strict",
   "uber-plus-strict",
 ];
+
+const EXPECTED_LEVELS: readonly LootLevel[] = [...EXPECTED, "pinnacle-strict"];
+
+describe("the loot levels", () => {
+  it("are NeverSink's seven, then Filtersmith's own", () => {
+    expect(LOOT_LEVELS).toEqual(EXPECTED_LEVELS);
+  });
+
+  it("start from the severity of their name, the last one from the strictest", () => {
+    expect(EXPECTED_LEVELS.map(severityFor)).toEqual([
+      ...EXPECTED,
+      "uber-plus-strict",
+    ]);
+  });
+});
 
 describe("the severities", () => {
   it("are NeverSink's seven, from the softest to the strictest", () => {
@@ -37,36 +55,37 @@ describe("the severities", () => {
   });
 });
 
-describe("shiftSeverity", () => {
+describe("shiftLevel", () => {
   it("moves towards « Less loot » by a positive number of notches", () => {
-    expect(shiftSeverity("soft", 1)).toBe("regular");
-    expect(shiftSeverity("regular", 2)).toBe("strict");
-    expect(shiftSeverity("soft", 6)).toBe("uber-plus-strict");
+    expect(shiftLevel("soft", 1)).toBe("regular");
+    expect(shiftLevel("regular", 2)).toBe("strict");
+    expect(shiftLevel("soft", 6)).toBe("uber-plus-strict");
+    expect(shiftLevel("uber-plus-strict", 1)).toBe("pinnacle-strict");
   });
 
   it("moves towards « More loot » by a negative one", () => {
-    expect(shiftSeverity("strict", -1)).toBe("semi-strict");
-    expect(shiftSeverity("uber-plus-strict", -6)).toBe("soft");
+    expect(shiftLevel("strict", -1)).toBe("semi-strict");
+    expect(shiftLevel("pinnacle-strict", -7)).toBe("soft");
   });
 
-  it("leaves a severity as it is for no notch", () => {
-    for (const severity of EXPECTED) {
-      expect(shiftSeverity(severity, 0)).toBe(severity);
+  it("leaves a level as it is for no notch", () => {
+    for (const level of EXPECTED_LEVELS) {
+      expect(shiftLevel(level, 0)).toBe(level);
     }
   });
 
   it("stops at the softest and at the strictest", () => {
-    expect(shiftSeverity("soft", -1)).toBe("soft");
-    expect(shiftSeverity("regular", -6)).toBe("soft");
-    expect(shiftSeverity("uber-plus-strict", 1)).toBe("uber-plus-strict");
-    expect(shiftSeverity("very-strict", 6)).toBe("uber-plus-strict");
-    expect(shiftSeverity("strict", 1000)).toBe("uber-plus-strict");
-    expect(shiftSeverity("strict", -1000)).toBe("soft");
+    expect(shiftLevel("soft", -1)).toBe("soft");
+    expect(shiftLevel("regular", -6)).toBe("soft");
+    expect(shiftLevel("pinnacle-strict", 1)).toBe("pinnacle-strict");
+    expect(shiftLevel("very-strict", 6)).toBe("pinnacle-strict");
+    expect(shiftLevel("strict", 1000)).toBe("pinnacle-strict");
+    expect(shiftLevel("strict", -1000)).toBe("soft");
   });
 
   it("refuses a move that isn't a whole number", () => {
     for (const notches of [0.5, -1.5, Number.NaN, Infinity, -Infinity]) {
-      expect(() => shiftSeverity("strict", notches)).toThrow(RangeError);
+      expect(() => shiftLevel("strict", notches)).toThrow(RangeError);
     }
   });
 });
@@ -77,24 +96,24 @@ describe("a text that isn't a severity", () => {
 
   it("is refused rather than read as the softest severity or written in a file name", () => {
     expect(() => baseFileOf(forced)).toThrow(RangeError);
-    expect(() => shiftSeverity(forced, 0)).toThrow(RangeError);
+    expect(() => shiftLevel(forced, 0)).toThrow(RangeError);
     expect(() => notchesBetween(forced, "soft")).toThrow(RangeError);
     expect(() => notchesBetween("soft", forced)).toThrow(RangeError);
   });
 });
 
 describe("notchesBetween", () => {
-  it("counts the notches from a severity to another", () => {
+  it("counts the notches from a level to another", () => {
     expect(notchesBetween("soft", "soft")).toBe(0);
     expect(notchesBetween("soft", "strict")).toBe(3);
     expect(notchesBetween("strict", "soft")).toBe(-3);
-    expect(notchesBetween("soft", "uber-plus-strict")).toBe(6);
+    expect(notchesBetween("soft", "pinnacle-strict")).toBe(7);
   });
 
-  it("is the move shiftSeverity makes, for every pair", () => {
-    for (const from of EXPECTED) {
-      for (const to of EXPECTED) {
-        expect(shiftSeverity(from, notchesBetween(from, to))).toBe(to);
+  it("is the move shiftLevel makes, for every pair", () => {
+    for (const from of EXPECTED_LEVELS) {
+      for (const to of EXPECTED_LEVELS) {
+        expect(shiftLevel(from, notchesBetween(from, to))).toBe(to);
       }
     }
   });

@@ -1,13 +1,13 @@
 # The generated filter, in Path of Exile 2 on PC: the tests (step 4d)
 
-The generator writes NeverSink's filter with the look of a Filtersmith theme: 3 themes on 7 severities, 21 files. The unit tests prove that each file is NeverSink's but for the style lines and six blocks of Filtersmith's, the Scroll of Wisdom and the five currencies of quality at the level suggested for each loot level (the suggested answer); only the game says whether it loads, and only the eye says whether a theme reads well on the ground. Test 9 checks the pack the site gives, its archive and its six names. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
+The generator writes NeverSink's filter with the look of a Filtersmith theme: 3 themes at 8 loot levels, 24 files. The unit tests prove that each file is NeverSink's but for the style lines and six blocks of Filtersmith's, the Scroll of Wisdom and the five currencies of quality at the level suggested for each loot level (the suggested answer); only the game says whether it loads, and only the eye says whether a theme reads well on the ground. Test 9 checks the pack the site gives, its archive and its six names. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
 
 About 40 minutes, one map included. It needs a character that runs maps (an area of level 65 or more).
 
 ## Before
 
-1. In the folder of the project, on the branch of the step: `npm ci` if the dependencies changed, then `npm run generate:filters`. It ends with `21 filters written to <the project>/outputs/filters/`.
-2. Copy the 21 files to the folder of the game, next to its `poe2_production_Config.ini`:
+1. In the folder of the project, on the branch of the step: `npm ci` if the dependencies changed, then `npm run generate:filters`. It ends with `24 filters written to <the project>/outputs/filters/`.
+2. Copy the 24 files to the folder of the game, next to its `poe2_production_Config.ini`:
    - on Windows: `%userprofile%\Documents\My Games\Path of Exile 2`;
    - on Linux with Steam (Proton): `<Steam library>/steamapps/compatdata/2694490/pfx/drive_c/users/steamuser/Documents/My Games/Path of Exile 2`, where `2694490` is the number of the game in Steam: `cp outputs/filters/filtersmith-*.filter "<that folder>/"`.
 3. Open the page of the themes, the reference of the look of each row: `python3 docs/mockups/serve.py 8747`, then `http://127.0.0.1:8747/docs/mockups/theme.html`.
@@ -17,14 +17,14 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
    - a unique, a rare weapon or armour, a rare ring or amulet;
    - an uncut gem, a waystone, a splinter or a fragment, a jewel, a charm.
 5. The screenshots are taken with the key of the game (F8 unless you changed it) and land in the `Screenshots` folder of the folder of the game. One is asked where a 📷 is: they are how the colours are compared with the themes afterwards.
-6. When the tests are done, remove the files of the test alone: `rm "<the folder of the game>"/filtersmith-{dark-fantasy,ink-and-vellum,grimoire}-[0-6]-*.filter`, never every `filtersmith-*`, which would take your own filters too, and pick your own filter again in the game.
+6. When the tests are done, remove the files of the test alone: `rm "<the folder of the game>"/filtersmith-{dark-fantasy,ink-and-vellum,grimoire}-[0-7]-*.filter`, never every `filtersmith-*`, which would take your own filters too, and pick your own filter again in the game.
 
 ## The tests
 
 1. **The install text**: follow the text the site will show. In **Options > Game > Item Filter**, press the **folder** button, then the **reload** button, then open the list of the filters.
-   ✅ The folder button opens the folder of step 2 of Before; after the reload, the list holds the 21 files named `filtersmith-<theme>-<severity>`, sorted by theme, then from `0-soft` to `6-uber-plus-strict`. In a client that isn't in English, note the name of each of the three menus and of the two buttons.
+   ✅ The folder button opens the folder of step 2 of Before; after the reload, the list holds the 24 files named `filtersmith-<theme>-<rank>-<level>`, sorted by theme, then from `0-soft` to `7-pinnacle-strict`. In a client that isn't in English, note the name of each of the three menus and of the two buttons.
 
-2. **The 21 files load**: pick each of the 21 files in the list, one after the other, down to the last (`filtersmith-ink-and-vellum-6-uber-plus-strict`).
+2. **The 24 files load**: pick each of the 24 files in the list, one after the other, down to the last (`filtersmith-ink-and-vellum-7-pinnacle-strict`).
    ✅ None shows an error, in the chat or in a window, and each stays picked in the list. For an error: the name of the file and the whole message (it names the line).
 
 3. **The rows, one theme after the other**: pick `filtersmith-dark-fantasy-1-regular`, open a map, and drop the kit on the ground next to the entrance. 📷 Then, without moving, pick `filtersmith-ink-and-vellum-1-regular` 📷, then `filtersmith-grimoire-1-regular` 📷.
@@ -55,7 +55,7 @@ About 40 minutes, one map included. It needs a character that runs maps (an area
 | Test | Result | Remark |
 |---|---|---|
 | 1. The install text | | |
-| 2. The 21 files load | | |
+| 2. The 24 files load | | |
 | 3. The rows, one theme after the other | | |
 | 4. The beams | | |
 | 5. A map with grimoire | | |

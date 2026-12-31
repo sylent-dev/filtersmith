@@ -158,8 +158,9 @@ export function withAnswer<Answer extends string>(
 /**
  * What the card of the loot level adds in SSF (specs.md, The loot levels): what an answer keeps
  * shown though the level of the card says it hides it. The shards, from Semi-Strict, the first
- * severity that hides them; with them the rares of the build, once a weapon or a family is
- * ticked. Nothing in trade, nor at a softer level.
+ * level that hides them; with them the rares of the build, once a weapon or a family is ticked,
+ * but in Pinnacle Strict, which shows those of tier 5 alone (rules/pinnacle.ts). Nothing in
+ * trade, nor at a softer level.
  */
 export function keptInSsf(
   profile: Profile,
@@ -167,7 +168,8 @@ export function keptInSsf(
   const level = lootLevelOf(profile.stage, profile.lootShift);
   if (profile.economy !== "ssf" || notchesBetween("semi-strict", level) < 0)
     return null;
-  return profile.weapons.length + profile.defences.length > 0
+  const hasBuild = profile.weapons.length + profile.defences.length > 0;
+  return hasBuild && level !== "pinnacle-strict"
     ? "shards-and-rares"
     : "shards";
 }

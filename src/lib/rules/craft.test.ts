@@ -495,7 +495,7 @@ describe("the craft through the generator, for every theme", () => {
   it.each(THEMES)("hides the craft bases with the same look in %s", (theme) => {
     const { text } = generateFilter({
       base: regular,
-      severity: "regular",
+      level: "regular",
       profile: { ...DEFAULT_PROFILE, theme: theme.id, craft: false },
       date: new Date("2026-12-22T12:00:00Z"),
       table: undefined,

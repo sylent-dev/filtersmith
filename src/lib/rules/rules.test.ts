@@ -21,7 +21,12 @@ import {
   type Profile,
   type Weapon,
 } from "../profile/profile";
-import { SEVERITIES, type Severity } from "../severity";
+import {
+  LOOT_LEVELS,
+  SEVERITIES,
+  severityFor,
+  type LootLevel,
+} from "../severity";
 import { seeIn, type Item } from "../testing/evaluator";
 import { severityOf } from "../testing/neversink";
 import { applyTheme } from "../themes/apply";
@@ -74,7 +79,7 @@ const CURRENCY_BLOCK = [
 ];
 
 /** The loot level of the short texts, where the six are suggested discreet. */
-const LEVEL: Severity = "very-strict";
+const LEVEL: LootLevel = "very-strict";
 
 /**
  * The last blocks of a file: the one of the six currencies, then one that names the classes of the
@@ -149,19 +154,19 @@ describe("applyRules", () => {
 
   it("writes each currency as the profile asks, the others as the loot level suggests", () => {
     const file = parseFilter(CURRENCY_BLOCK.join("\n"));
-    const levelsAt = (severity: Severity) =>
+    const levelsAt = (level: LootLevel) =>
       ownRulesOf(
         applyRules(
           file,
           { ...DEFAULT_PROFILE, currencies: { "gemcutters-prism": "hidden" } },
           darkFantasy,
-          severity,
+          level,
         ).file,
       ).currencies;
-    for (const severity of SEVERITIES)
-      expect(levelsAt(severity), severity).toEqual({
+    for (const level of LOOT_LEVELS)
+      expect(levelsAt(level), level).toEqual({
         ...Object.fromEntries(
-          CURRENCIES.map((one) => [one, suggestedLevelOf(one, severity)]),
+          CURRENCIES.map((one) => [one, suggestedLevelOf(one, level)]),
         ),
         "gemcutters-prism": "hidden",
       });
@@ -551,7 +556,7 @@ describe("trade or SSF, and the craft", () => {
     expect(tampered).not.toBe(semiStrict);
     const { text, leftOut } = generateFilter({
       base: tampered,
-      severity: "semi-strict",
+      level: "semi-strict",
       profile: { ...DEFAULT_PROFILE, economy: "ssf" },
       date: new Date("2026-12-22T12:00:00Z"),
       table: undefined,
@@ -608,14 +613,11 @@ describe("an exceptional base is worth a lot, and always shown", () => {
   it.each(answers.map((one) => [JSON.stringify(one), one] as const))(
     "with %s, at every loot level",
     (_, given) => {
-      const hidden = files.flatMap((file, rank) => {
+      const hidden = LOOT_LEVELS.flatMap((level) => {
+        const file = files[SEVERITIES.indexOf(severityFor(level))]!;
         const see = seeIn(
-          applyRules(
-            file,
-            { ...DEFAULT_PROFILE, ...given },
-            darkFantasy,
-            SEVERITIES[rank]!,
-          ).file,
+          applyRules(file, { ...DEFAULT_PROFILE, ...given }, darkFantasy, level)
+            .file,
         );
         return exceptional.flatMap((piece) =>
           families.flatMap((family) =>
@@ -632,7 +634,7 @@ describe("an exceptional base is worth a lot, and always shown", () => {
                 return see(item).shown
                   ? []
                   : [
-                      `${rank}: ${rarity} ${piece.class}, area ${areaLevel}, quality ${piece.quality}, ${piece.sockets} sockets`,
+                      `${level}: ${rarity} ${piece.class}, area ${areaLevel}, quality ${piece.quality}, ${piece.sockets} sockets`,
                     ];
               }),
             ),

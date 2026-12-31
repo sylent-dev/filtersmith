@@ -1,7 +1,7 @@
 // « Scrolls and quality »: the levels suggested, those the player chose, and what is read back from
 // what a browser stored.
 import { describe, expect, it } from "vitest";
-import { SEVERITIES } from "../severity";
+import { LOOT_LEVELS } from "../severity";
 import {
   CURRENCIES,
   CURRENCY_BASES,
@@ -39,7 +39,7 @@ describe("the currencies and their levels", () => {
 describe("the level suggested", () => {
   it("follows the loot level: the scroll shown up to Regular, the others up to Strict", () => {
     const shownIn = (currency: Currency) =>
-      SEVERITIES.filter((one) => suggestedLevelOf(currency, one) === "shown");
+      LOOT_LEVELS.filter((one) => suggestedLevelOf(currency, one) === "shown");
     const [scroll, ...quality] = CURRENCIES;
     expect(shownIn(scroll)).toEqual(["soft", "regular"]);
     for (const one of quality)
@@ -53,7 +53,7 @@ describe("the level suggested", () => {
 
   it("is discreet elsewhere, never hidden nor imposing", () => {
     const levels = CURRENCIES.flatMap((one) =>
-      SEVERITIES.map((severity) => suggestedLevelOf(one, severity)),
+      LOOT_LEVELS.map((severity) => suggestedLevelOf(one, severity)),
     );
     expect(new Set(levels)).toEqual(new Set(["shown", "discreet"]));
   });
@@ -62,7 +62,7 @@ describe("the level suggested", () => {
 describe("levelOf", () => {
   it("gives the level chosen at every loot level, and the suggestion of the others", () => {
     const chosen: CurrencyLevels = { "armourers-scrap": "imposing" };
-    for (const severity of SEVERITIES)
+    for (const severity of LOOT_LEVELS)
       for (const one of CURRENCIES)
         expect(levelOf(chosen, one, severity), `${one}, ${severity}`).toBe(
           one === "armourers-scrap"

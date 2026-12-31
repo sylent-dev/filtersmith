@@ -1,5 +1,5 @@
-// Writes the filter of each theme on each severity of NeverSink's base to outputs/filters/
-// (3 themes × 7 severities: 21 files), for the test in the game (docs/technical-choices.md,
+// Writes the filter of each theme at each loot level to outputs/filters/ (3 themes × 8 levels, on
+// NeverSink's 7 files: 24 files), for the test in the game (docs/technical-choices.md,
 // Generator):
 //
 //   npm run generate:filters
@@ -8,12 +8,12 @@
 //
 // With no argument, the files are those of the suggested answers: NeverSink's with a theme, but
 // for the scrolls and the currency of quality, at their suggested level. The argument is a
-// profile in JSON (src/lib/profile/profile.ts), whose rules are added to the 21 files; an answer
+// profile in JSON (src/lib/profile/profile.ts), whose rules are added to the 24 files; an answer
 // left out takes its suggestion, and one the questionnaire doesn't have stops the run, as does an item the
 // table of the bases doesn't hold. Its theme isn't read: each file is written in its own.
 //
-// The files are named `filtersmith-<theme>-<severity>.filter`, so that the list of the game
-// sorts them by theme, then by severity. The files of that name already in the folder are
+// The files are named `filtersmith-<theme>-<rank>-<level>.filter`, so that the list of the
+// game sorts them by theme, then by loot level. The files of that name already in the folder are
 // removed first: after a theme is renamed, no file of an earlier run stays next to the new ones.
 //
 // The logic of src/lib/ is loaded through Vite (scripts/vite.ts).
@@ -89,7 +89,7 @@ async function main(): Promise<void> {
     const { DEFAULT_PROFILE, readProfile } = (await vite.ssrLoadModule(
       "/src/lib/profile/profile.ts",
     )) as typeof import("../src/lib/profile/profile.ts");
-    const { baseFileOf, SEVERITIES } = (await vite.ssrLoadModule(
+    const { baseFileOf, LOOT_LEVELS, severityFor } = (await vite.ssrLoadModule(
       "/src/lib/severity.ts",
     )) as typeof import("../src/lib/severity.ts");
     const { parseFilter } = (await vite.ssrLoadModule(
@@ -116,18 +116,20 @@ async function main(): Promise<void> {
     // The files of the base that don't hold every place of the rule that hides: nothing in a
     // generated file says that a place is missing (src/lib/rules/hide.ts).
     const placesMissing: string[] = [];
-    for (const severity of SEVERITIES) {
+    for (const [rank, level] of LOOT_LEVELS.entries()) {
+      const severity = severityFor(level);
       const name = baseFileOf(severity);
       const base = await readFile(new URL(name, BASE_DIRECTORY), "utf8");
       const places = countPlaces(parseFilter(base));
-      if (places !== PLACE_COUNT)
+      // Each file of the base once: the last one serves two levels.
+      if (places !== PLACE_COUNT && level === severity)
         placesMissing.push(`${name} (${places} of ${PLACE_COUNT})`);
       for (const theme of THEMES) {
-        const target = `filtersmith-${theme.id}-${name}`;
+        const target = `filtersmith-${theme.id}-${rank}-${level}.filter`;
         try {
           const generated = generateFilter({
             base,
-            severity,
+            level,
             profile: { ...profile, theme: theme.id },
             date,
             table,

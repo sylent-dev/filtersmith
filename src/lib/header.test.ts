@@ -49,6 +49,8 @@ const NO_RULE: OwnRules = {
   craft: false,
   ssfShards: false,
   ssfRares: false,
+  pinnacle: false,
+  bestTier: false,
   currencies: {},
   items: 0,
 };
@@ -495,6 +497,15 @@ describe("headerOf", () => {
         "# What they change:",
         "# - SSF: the rares of your build stay shown in maps, small where NeverSink hides them.",
       ]);
+      expect(changed({ ...NO_RULE, pinnacle: true })).toEqual([
+        "# What they change:",
+        "# - Pinnacle Strict: the magic and rare gear under tier 5 is hidden in maps,",
+        "#   the jewellery under tier 3.",
+      ]);
+      expect(changed({ ...NO_RULE, bestTier: true })).toEqual([
+        "# What they change:",
+        "# - the tier 5 gear of your build is shown in maps, on every base.",
+      ]);
     });
 
     it("lists the rules in the order of the questionnaire", () => {
@@ -506,6 +517,8 @@ describe("headerOf", () => {
         craft: true,
         ssfShards: true,
         ssfRares: true,
+        pinnacle: true,
+        bestTier: true,
         currencies: { "scroll-of-wisdom": "shown", ...quality("imposing") },
         items: 2,
       };
@@ -518,6 +531,9 @@ describe("headerOf", () => {
         "# - the bases worth crafting on, of a high item level, are hidden;",
         "# - the Scroll of Wisdom is shown;",
         "# - the currency of quality is shown large, with a sound and a beam;",
+        "# - Pinnacle Strict: the magic and rare gear under tier 5 is hidden in maps,",
+        "#   the jewellery under tier 3;",
+        "# - the tier 5 gear of your build is shown in maps, on every base;",
         "# - your 2 items stand out, every item of their base and rarity, at every loot level,",
         "#   whatever your other answers.",
       ]);

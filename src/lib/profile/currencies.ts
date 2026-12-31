@@ -1,7 +1,7 @@
 // « Scrolls and quality », question 7 (specs.md, Scrolls and quality): six currencies, each on one
 // of four levels. Until the player touches a line, its level follows the loot level of each filter;
 // once touched, it holds in the six. The profile keeps the lines touched alone.
-import { notchesBetween, type Severity } from "../severity";
+import { notchesBetween, type LootLevel } from "../severity";
 
 /** The six currencies, in the order of the page: the scroll, then the five of quality. */
 export const CURRENCIES = [
@@ -37,7 +37,7 @@ export type CurrencyLevel = (typeof CURRENCY_LEVELS)[number];
 export type CurrencyLevels = Readonly<Partial<Record<Currency, CurrencyLevel>>>;
 
 /** The first loot level where each currency is suggested discreet: shown before it. */
-const DISCREET_FROM: Readonly<Record<Currency, Severity>> = {
+const DISCREET_FROM: Readonly<Record<Currency, LootLevel>> = {
   "scroll-of-wisdom": "semi-strict",
   "arcanists-etcher": "very-strict",
   "armourers-scrap": "very-strict",
@@ -49,9 +49,9 @@ const DISCREET_FROM: Readonly<Record<Currency, Severity>> = {
 /** The level suggested for a currency in a filter of a loot level: it never hides. */
 export function suggestedLevelOf(
   currency: Currency,
-  severity: Severity,
+  lootLevel: LootLevel,
 ): CurrencyLevel {
-  return notchesBetween(DISCREET_FROM[currency], severity) < 0
+  return notchesBetween(DISCREET_FROM[currency], lootLevel) < 0
     ? "shown"
     : "discreet";
 }
@@ -63,11 +63,11 @@ export function suggestedLevelOf(
 export function levelOf(
   chosen: CurrencyLevels,
   currency: Currency,
-  severity: Severity,
+  lootLevel: LootLevel,
 ): CurrencyLevel {
   return (
     CURRENCY_LEVELS.find((level) => level === chosen[currency]) ??
-    suggestedLevelOf(currency, severity)
+    suggestedLevelOf(currency, lootLevel)
   );
 }
 

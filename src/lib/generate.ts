@@ -1,4 +1,4 @@
-// The generation of a filter: NeverSink's file of the chosen severity and the answers of the
+// The generation of a filter: NeverSink's file for the loot level and the answers of the
 // player, their theme among them → the text of the `.filter` they download (specs.md, Generation
 // pipeline).
 //
@@ -18,14 +18,14 @@ import { showItems } from "./rules/items";
 import type { LeftOut } from "./rules/names";
 import { ownRulesOf } from "./rules/own";
 import { applyRules } from "./rules/rules";
-import type { Severity } from "./severity";
+import type { LootLevel } from "./severity";
 import { applyTheme } from "./themes/apply";
 
 export interface GenerateOptions {
-  /** The text of NeverSink's file of the severity (src/lib/base/). */
+  /** The text of NeverSink's file the loot level starts from (severity.ts, `severityFor`). */
   readonly base: string;
-  /** The severity of the base, the loot level of the file: some suggestions follow it. */
-  readonly severity: Severity;
+  /** The loot level of the file: some suggestions follow it, and one has rules of its own. */
+  readonly level: LootLevel;
   /** The answers of the player: the theme the file is drawn in, and the rules added to it. */
   readonly profile: Profile;
   /** The day the file is generated, written in its header. */
@@ -62,7 +62,7 @@ export interface GeneratedFilter {
  */
 export function generateFilter({
   base,
-  severity,
+  level,
   profile,
   date,
   table,
@@ -73,7 +73,7 @@ export function generateFilter({
     );
   const theme = themeOf(profile);
   const themed = applyTheme(parseFilter(base), theme);
-  const ruled = applyRules(themed, profile, theme, severity);
+  const ruled = applyRules(themed, profile, theme, level);
   // The items last, at the top: no rule places a block in front of them.
   const {
     file,

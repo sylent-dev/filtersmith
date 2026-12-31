@@ -15,7 +15,7 @@ import {
   packOf,
   type PackFile,
 } from "./profile/stages";
-import type { Severity } from "./severity";
+import { severityFor, type Severity } from "./severity";
 import { zip } from "./zip";
 
 /** The two downloads of the page: the pack, or the filter of the stage alone. */
@@ -103,7 +103,7 @@ export async function buildFilters(
   }
   try {
     [bases, table] = await Promise.all([
-      Promise.all(files.map(({ severity }) => load.base(severity))),
+      Promise.all(files.map(({ level }) => load.base(severityFor(level)))),
       profile.items.length > 0 ? load.table() : undefined,
     ]);
   } catch (cause) {
@@ -111,10 +111,10 @@ export async function buildFilters(
   }
   try {
     const filters: GeneratedFilter[] = [];
-    for (const [index, { severity }] of files.entries()) {
+    for (const [index, { level }] of files.entries()) {
       await breathe();
       const base = bases[index]!;
-      filters.push(generateFilter({ base, severity, profile, date, table }));
+      filters.push(generateFilter({ base, level, profile, date, table }));
     }
     // Each name once: the six filters of the pack leave out much the same.
     const names = new Map(

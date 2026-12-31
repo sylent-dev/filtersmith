@@ -170,6 +170,11 @@
           "name": "Uber Plus Strict",
           "hides": "Masque presque tout l’équipement, la plupart des gemmes, la petite monnaie, la plupart des tas d’or.",
           "forWhom": "Pour farmer vite, tout en haut."
+        },
+        "pinnacle-strict": {
+          "name": "Pinnacle Strict",
+          "hides": "Masque l’équipement magique et rare sous le tier 5, et les bijoux sous le tier 3 ; les bases exceptionnelles restent affichées.",
+          "forWhom": "Pour farmer les dernières maps, quand seul le meilleur peut encore t’améliorer."
         }
       }
     },

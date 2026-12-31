@@ -5,7 +5,6 @@
 // is shown, with the size and the colours the filter writes.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import version from "../base/version.json";
 import { generateFilter } from "../generate";
 import { basesNamed, readBaseTable, RUNE_WORDS } from "../items/bases";
 import data from "../items/exiled-exchange-2/bases.json";
@@ -30,7 +29,13 @@ import { lootLevelOf, STAGES, type StageId } from "../profile/stages";
 import { WEAPON_CLASSES } from "../rules/gear";
 import { ITEM_ICON } from "../rules/items";
 import { applyRules } from "../rules/rules";
-import { notchesBetween, SEVERITIES, type Severity } from "../severity";
+import {
+  baseFileOf,
+  LOOT_LEVELS,
+  notchesBetween,
+  severityFor,
+  type LootLevel,
+} from "../severity";
 import { seeIn, type Item, type Seen } from "../testing/evaluator";
 import { applyTheme } from "../themes/apply";
 import { colourOf, type Hex, type Theme } from "../themes/theme";
@@ -53,9 +58,12 @@ import {
 } from "./drops";
 import { GEAR_DRAWN, type RealBase } from "./real-bases";
 
-/** NeverSink's files, from Soft to Uber Plus Strict. */
-const TEXTS = Object.keys(version.files).map((name) =>
-  readFileSync(new URL(`../base/${name}`, import.meta.url), "utf8"),
+/** NeverSink's file for each loot level, from Soft to Pinnacle Strict. */
+const TEXTS = LOOT_LEVELS.map((level) =>
+  readFileSync(
+    new URL(`../base/${baseFileOf(severityFor(level))}`, import.meta.url),
+    "utf8",
+  ),
 );
 
 /**
@@ -245,14 +253,14 @@ const labelsOf = (profile: Profile): Drop[] =>
   CURRENCIES.map((one) => currencyDropOf(one, profile));
 
 /** The shift that gives a stage a loot level, the ones beyond the slider too. */
-const shiftTo = (stage: StageId, level: Severity): number =>
+const shiftTo = (stage: StageId, level: LootLevel): number =>
   notchesBetween(lootLevelOf(stage, 0), level);
 
 type Answers = Omit<Profile, "stage" | "lootShift" | "theme">;
 
 /** The drops of the preview the filters don't agree with, at every stage and loot level. */
 function wrongDrops(answers: Partial<Answers>, theme: Theme): string[] {
-  return SEVERITIES.flatMap((level, rank) => {
+  return LOOT_LEVELS.flatMap((level, rank) => {
     const profile: Profile = {
       ...DEFAULT_PROFILE,
       ...answers,
@@ -409,7 +417,7 @@ describe("the drops of the preview", () => {
 
   it("always show an exceptional base, whatever the answers", () => {
     for (const { id: stage } of STAGES)
-      for (const level of SEVERITIES)
+      for (const level of LOOT_LEVELS)
         expect(
           dropOf("exceptional", {
             stage,
@@ -531,7 +539,7 @@ describe("the items of the player", () => {
       item("rare", "Cavalry Bow"),
     ];
     for (const theme of THEMES)
-      for (const [rank, level] of SEVERITIES.entries()) {
+      for (const [rank, level] of LOOT_LEVELS.entries()) {
         const profile: Profile = {
           ...DEFAULT_PROFILE,
           stage: "maps-tier-15-up",
@@ -542,7 +550,7 @@ describe("the items of the player", () => {
         };
         const { text } = generateFilter({
           base: TEXTS[rank]!,
-          severity: level,
+          level,
           profile,
           date: new Date(2026, 11, 23, 12),
           table: TABLE,
@@ -575,8 +583,8 @@ describe("the items of the player", () => {
   function wrongWith(pasted: PastedItem, answers: Partial<Answers>): string[] {
     const profile = { ...DEFAULT_PROFILE, ...answers, items: [pasted] };
     const { text, itemsLeftOut } = generateFilter({
-      base: TEXTS[SEVERITIES.indexOf(LEVEL)]!,
-      severity: LEVEL,
+      base: TEXTS[LOOT_LEVELS.indexOf(LEVEL)]!,
+      level: LEVEL,
       profile,
       date: DATE,
       table: TABLE,

@@ -2,12 +2,12 @@
 // six files of the pack, each with a loot level of its own (specs.md, The pack of filters).
 //
 // A loot level is never tied to the level of the character: NeverSink's file follows the level
-// of the area by itself, so a stage only says which of his seven files a filter starts from.
+// of the area by itself, so a stage only says which loot level its filter has.
 //
-// Two words, one a layer: a « severity » names a file of NeverSink (`Severity`, `baseFileOf`,
-// `PackFile.severity`); a « loot level » is what the player sets with the slider, the severity
-// of the file of a stage (`lootLevelOf`, `Profile.lootShift`).
-import { shiftSeverity, type Severity } from "../severity";
+// Two words, one a layer: a « severity » names a file of NeverSink (`Severity`, `baseFileOf`); a
+// « loot level » is what the player sets with the slider (`LootLevel`, `lootLevelOf`,
+// `PackFile.level`, `Profile.lootShift`), and starts from one of his files (`severityFor`).
+import { shiftLevel, type LootLevel } from "../severity";
 
 /** Where a stage is played: the campaign has areas and flasks of its own, the maps waystones. */
 export type Place = "campaign" | "maps";
@@ -21,7 +21,8 @@ export const MAX_SHIFT = 3;
 /**
  * The stages in the order the player goes through them, each with the loot level suggested for
  * it. No two stages suggest the same level, none of the campaign suggests Very Strict or above
- * (NeverSink's README), and Uber Plus Strict is never suggested: the tests hold the three.
+ * (NeverSink's README), and neither Uber Plus Strict nor Pinnacle Strict is ever suggested: the
+ * tests hold the three.
  */
 const STAGE_LIST = [
   { id: "acts-1-to-3", place: "campaign", suggested: "soft" },
@@ -39,7 +40,7 @@ export interface Stage {
   readonly id: StageId;
   readonly place: Place;
   /** The loot level of its file when the player hasn't moved the slider. */
-  readonly suggested: Severity;
+  readonly suggested: LootLevel;
 }
 
 export const STAGES: readonly Stage[] = STAGE_LIST;
@@ -66,8 +67,8 @@ export function placeOf(id: StageId): Place {
  * The loot level of the file of a stage, for a player who moved the slider by `shift` notches
  * (0: the suggestion). The same shift moves every file of the pack.
  */
-export function lootLevelOf(id: StageId, shift: number): Severity {
-  return shiftSeverity(stageOf(id).suggested, shift);
+export function lootLevelOf(id: StageId, shift: number): LootLevel {
+  return shiftLevel(stageOf(id).suggested, shift);
 }
 
 /**
@@ -85,22 +86,22 @@ export function fileNameOf(id: StageId): string {
   return `${filterNameOf(id)}.filter`;
 }
 
-/** A file of the pack: its stage, the severity of the base it starts from, its name. */
+/** A file of the pack: its stage, its loot level, its name. */
 export interface PackFile {
   readonly stage: StageId;
-  readonly severity: Severity;
+  readonly level: LootLevel;
   readonly fileName: string;
 }
 
 /**
  * The six files of the pack for a shift of the slider, in the order of the stages. The pack
  * always holds the six under the same names: at the ends of the slider, the files stopped by
- * the softest or the strictest severity share it.
+ * the softest or the strictest level share it.
  */
 export function packOf(shift: number): readonly PackFile[] {
   return STAGES.map(({ id }) => ({
     stage: id,
-    severity: lootLevelOf(id, shift),
+    level: lootLevelOf(id, shift),
     fileName: fileNameOf(id),
   }));
 }

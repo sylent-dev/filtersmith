@@ -184,6 +184,14 @@ function changedBy(rules: OwnRules): string[] {
       "the bases worth crafting on, of a high item level, are hidden",
     );
   changes.push(...currencyChanges(rules.currencies));
+  if (rules.pinnacle)
+    changes.push(
+      "Pinnacle Strict: the magic and rare gear under tier 5 is hidden in maps, the jewellery under tier 3",
+    );
+  if (rules.bestTier)
+    changes.push(
+      "the tier 5 gear of your build is shown in maps, on every base",
+    );
   if (rules.items === 1)
     changes.push(
       "your item stands out, every item of its base and rarity, at every loot level, whatever your other answers",

@@ -21,7 +21,7 @@ import { CURRENCY_BASES, levelOf, type Currency } from "../profile/currencies";
 import { lootLevelOf, STAGES, type StageId } from "../profile/stages";
 import { LEVEL_SIZES } from "../rules/currencies";
 import { ITEM_SIZE, RARITY_CONDITION } from "../rules/items";
-import { notchesBetween, type Severity } from "../severity";
+import { notchesBetween, type LootLevel } from "../severity";
 import type { Row } from "../themes/rows";
 import type { GearRarity, Hex } from "../themes/theme";
 import {
@@ -105,7 +105,7 @@ export const GAME_TEXT = {
 } as const satisfies Partial<Record<GearRarity, Hex>>;
 
 /** What the loot levels do of a drop at a stage: its size, and the first level that hides it. */
-type Reach = readonly [size: number, hiddenFrom: Severity | "never"];
+type Reach = readonly [size: number, hiddenFrom: LootLevel | "never"];
 
 /**
  * The same drop at the six stages, in their order: where NeverSink's file follows the level of
@@ -207,8 +207,8 @@ export function currencyDropOf<One extends Currency>(
   namesOf: NamesOf = inEnglish,
 ): Drop & { readonly id: One } {
   const { rows } = themeOf(profile);
-  const severity = lootLevelOf(profile.stage, profile.lootShift);
-  const level = levelOf(profile.currencies, currency, severity);
+  const lootLevel = lootLevelOf(profile.stage, profile.lootShift);
+  const level = levelOf(profile.currencies, currency, lootLevel);
   return {
     id: currency,
     name: namesOf([CURRENCY_BASES[currency]])[0]!,
@@ -239,18 +239,22 @@ export function previewOf(
   const weapon = WEAPONS.find((one) => profile.weapons.includes(one));
   const defence = DEFENCES.find((one) => profile.defences.includes(one));
 
-  const isHiddenFrom = (severity: Severity | "never") =>
-    severity !== "never" && notchesBetween(severity, level) >= 0;
+  const isHiddenFrom = (first: LootLevel | "never") =>
+    first !== "never" && notchesBetween(first, level) >= 0;
   const reachOf = (drop: keyof typeof REACH) => {
     const [size, hiddenFrom] = REACH[drop][rank]!;
     return { size, hidden: isHiddenFrom(hiddenFrom) };
   };
   const inRow = (row: Row) => theme.rows[row];
 
-  // In SSF, the rares of the build stay shown in the maps, smaller where the level hides them.
+  // In SSF, the rares of the build stay shown in the maps, smaller where the level hides them, but
+  // in Pinnacle Strict, where they need the tier too: the one drawn has none.
   const buildRare = () => {
     const reach = reachOf("build");
-    return reach.hidden && isSsf && place === "maps"
+    return reach.hidden &&
+      isSsf &&
+      place === "maps" &&
+      level !== "pinnacle-strict"
       ? { size: SSF_RARE_SIZE, hidden: false }
       : reach;
   };

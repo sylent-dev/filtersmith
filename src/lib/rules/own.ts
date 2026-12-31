@@ -23,6 +23,8 @@ const RULE_NAMES = {
   hide: "gear the build doesn't use",
   craft: "bases worth crafting on",
   ssf: "SSF",
+  pinnacle: "Pinnacle Strict",
+  bestTier: "tier 5 of the build",
   ...CURRENCY_BASES,
   items: "your item",
 } as const;
@@ -73,6 +75,10 @@ export interface OwnRules {
   readonly ssfShards: boolean;
   /** SSF: the rares of the build are shown in the maps where his level hides them. */
   readonly ssfRares: boolean;
+  /** Pinnacle Strict: the magic and rare gear of the lower tiers is hidden in the maps. */
+  readonly pinnacle: boolean;
+  /** Pinnacle Strict: the pieces of tier 5 of the build are shown on every base. */
+  readonly bestTier: boolean;
   /** The level of each of the six currencies; none for one the file leaves to NeverSink. */
   readonly currencies: CurrencyLevels;
   /** How many of the player's items stand out: one block each. */
@@ -93,6 +99,8 @@ export function ownRulesOf(file: FilterFile): OwnRules {
   let craft = false;
   let ssfShards = false;
   let ssfRares = false;
+  let pinnacle = false;
+  let bestTier = false;
   const currencies: Partial<Record<Currency, CurrencyLevel>> = {};
   let items = 0;
   for (const entry of file.entries) {
@@ -108,6 +116,8 @@ export function ownRulesOf(file: FilterFile): OwnRules {
       ssfShards = true;
     else if (read?.rule === "ssf" && read.detail.startsWith(SSF_RARES))
       ssfRares = true;
+    else if (read?.rule === "pinnacle") pinnacle = true;
+    else if (read?.rule === "bestTier") bestTier = true;
     else if (currency && level) currencies[currency] = level;
     else if (read?.rule === "items" && read.detail !== "") items++;
     else
@@ -115,5 +125,15 @@ export function ownRulesOf(file: FilterFile): OwnRules {
         `Not a block of a rule of Filtersmith: ${entry.keyword}${entry.tail}`,
       );
   }
-  return { highlight, hide, craft, ssfShards, ssfRares, currencies, items };
+  return {
+    highlight,
+    hide,
+    craft,
+    ssfShards,
+    ssfRares,
+    pinnacle,
+    bestTier,
+    currencies,
+    items,
+  };
 }

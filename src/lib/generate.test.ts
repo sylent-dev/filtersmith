@@ -33,7 +33,12 @@ import {
   type Profile,
 } from "./profile/profile";
 import { isOwnBlock, ownRulesOf, type OwnRules } from "./rules/own";
-import type { Severity } from "./severity";
+import {
+  baseFileOf,
+  LOOT_LEVELS,
+  severityFor,
+  type Severity,
+} from "./severity";
 import {
   blocksOf,
   severityOf,
@@ -64,6 +69,8 @@ const NO_RULE: OwnRules = {
   craft: false,
   ssfShards: false,
   ssfRares: false,
+  pinnacle: false,
+  bestTier: false,
   currencies: {},
   items: 0,
 };
@@ -216,7 +223,7 @@ describe("generateFilter", () => {
   it("writes the header, then NeverSink's file with the look of the theme", () => {
     const { text, leftOut } = generateFilter({
       base,
-      severity,
+      level: severity,
       profile,
       date,
       table: undefined,
@@ -267,7 +274,7 @@ describe("generateFilter", () => {
     ];
     const { text, leftOut } = generateFilter({
       base: [...scroll, ...quality].join("\n"),
-      severity,
+      level: severity,
       profile,
       date,
       table: undefined,
@@ -319,7 +326,7 @@ describe("generateFilter", () => {
     for (const level of ["regular", "strict", "uber-strict"] as const) {
       const { text } = generateFilter({
         base: named,
-        severity: level,
+        level,
         profile: chosen,
         date,
         table: undefined,
@@ -334,7 +341,7 @@ describe("generateFilter", () => {
   it("writes the header with the line ends of the base", () => {
     const { text } = generateFilter({
       base: base.replaceAll("\n", "\r\n"),
-      severity,
+      level: severity,
       profile,
       date,
       table: undefined,
@@ -342,7 +349,7 @@ describe("generateFilter", () => {
     expect(text).toBe(
       generateFilter({
         base,
-        severity,
+        level: severity,
         profile,
         date,
         table: undefined,
@@ -354,7 +361,7 @@ describe("generateFilter", () => {
   it("keeps a base that doesn't end with a line end as it is", () => {
     const { text } = generateFilter({
       base: base.trimEnd(),
-      severity,
+      level: severity,
       profile,
       date,
       table: undefined,
@@ -365,7 +372,7 @@ describe("generateFilter", () => {
   it("writes the date it is given and the theme of the profile", () => {
     const [, , , , generated, theme] = generateFilter({
       base,
-      severity,
+      level: severity,
       profile: { ...profile, theme: "grimoire" },
       date: new Date(2027, 1, 3),
       table: undefined,
@@ -378,7 +385,7 @@ describe("generateFilter", () => {
     expect(() =>
       generateFilter({
         base,
-        severity,
+        level: severity,
         profile,
         date: new Date(NaN),
         table: undefined,
@@ -402,7 +409,7 @@ describe("generateFilter, with the player's items", () => {
   it("writes the items first of every block, and says them and those left out in the header", () => {
     const generated = generateFilter({
       base: named,
-      severity,
+      level: severity,
       profile: withItems,
       date,
       table,
@@ -446,7 +453,7 @@ describe("generateFilter, with the player's items", () => {
     });
     const generated = generateFilter({
       base: named,
-      severity,
+      level: severity,
       profile: { ...DEFAULT_PROFILE, items: stored },
       date,
       table: bases,
@@ -467,7 +474,7 @@ describe("generateFilter, with the player's items", () => {
     expect(() =>
       generateFilter({
         base: named,
-        severity,
+        level: severity,
         profile: withItems,
         date,
         table: undefined,
@@ -476,7 +483,7 @@ describe("generateFilter, with the player's items", () => {
     expect(
       generateFilter({
         base: named,
-        severity,
+        level: severity,
         profile,
         date,
         table: undefined,
@@ -499,7 +506,7 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
   it("adds the gear to hide and the rares of the build in front of NeverSink's block", () => {
     const { text, leftOut } = generateFilter({
       base,
-      severity,
+      level: severity,
       profile: { ...profile, weapons: ["bow"], defences: ["evasion"] },
       date,
       table: undefined,
@@ -604,7 +611,7 @@ describe("generateFilter, with the weapons and the defences of a build", () => {
     ].join("\n");
     const { text, leftOut } = generateFilter({
       base: `${tier}\n${base}`,
-      severity,
+      level: severity,
       profile: { ...profile, weapons: ["bow", "quiver"] },
       date,
       table: undefined,
@@ -658,7 +665,7 @@ describe("generateFilter, given a tree that doesn't read back", () => {
     expect(() =>
       broken.generateFilter({
         base: "# NeverSink's header\n",
-        severity,
+        level: severity,
         profile,
         date,
         table: undefined,
@@ -698,17 +705,20 @@ describe("the lines of a generated file", () => {
       currencies: levels(() => "imposing"),
     },
   ];
-  const bases = Object.keys(version.files).map((name) => ({
-    base: readFileSync(new URL(`./base/${name}`, import.meta.url), "utf8"),
-    severity: severityOf(name),
+  const bases = LOOT_LEVELS.map((level) => ({
+    base: readFileSync(
+      new URL(`./base/${baseFileOf(severityFor(level))}`, import.meta.url),
+      "utf8",
+    ),
+    level,
   }));
   const table = readBaseTable(data as unknown as BaseTableData);
-  const files = bases.flatMap(({ base, severity: level }) =>
+  const files = bases.flatMap(({ base, level }) =>
     THEMES.flatMap((theme) =>
       EVERY_RULE.map((answers) => {
         const { text, leftOut, itemsLeftOut } = generateFilter({
           base,
-          severity: level,
+          level,
           profile: { ...answers, theme: theme.id },
           date,
           table,
@@ -728,6 +738,8 @@ describe("the lines of a generated file", () => {
       "craft",
       "ssfShards",
       "ssfRares",
+      "pinnacle",
+      "bestTier",
     ] as const)
       expect(
         rules.some((written) => written[rule]),
@@ -783,7 +795,7 @@ describe("the lines of a generated file", () => {
     for (const writers of Object.values(unread)) writers.sort();
     const hiding = ["bases worth crafting on", "gear the build doesn't use"];
     expect(unread).toEqual({
-      "AlwaysShow False": hiding,
+      "AlwaysShow False": ["Pinnacle Strict", ...hiding],
       "MinimapIcon 0 Red Moon": ["your item"],
       "PlayEffect Brown Temp": ["the theme"],
       "Sockets 0": hiding,
@@ -804,7 +816,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     const build: Profile = { ...BUILD, theme: theme.id };
     const { text, leftOut } = generateFilter({
       base,
-      severity: fileSeverity,
+      level: fileSeverity,
       profile: suggested,
       date,
       table: undefined,
@@ -867,7 +879,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       const currencies = levels(() => level);
       const asked = generateFilter({
         base,
-        severity: fileSeverity,
+        level: fileSeverity,
         profile: { ...suggested, currencies },
         date,
         table: undefined,
@@ -906,7 +918,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     describe("and the rules of a build", () => {
       const built = generateFilter({
         base,
-        severity: fileSeverity,
+        level: fileSeverity,
         profile: build,
         date,
         table: undefined,

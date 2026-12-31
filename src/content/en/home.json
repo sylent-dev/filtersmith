@@ -170,6 +170,11 @@
           "name": "Uber Plus Strict",
           "hides": "Hides nearly all gear, most gems, low currency, most piles of gold.",
           "forWhom": "For fast farming at the very top."
+        },
+        "pinnacle-strict": {
+          "name": "Pinnacle Strict",
+          "hides": "Hides the magic and rare gear under tier 5, and the jewellery under tier 3; exceptional bases stay shown.",
+          "forWhom": "For farming the last maps, when only the best can be an upgrade."
         }
       }
     },
