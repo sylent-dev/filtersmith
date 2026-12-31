@@ -47,7 +47,7 @@ const OFF_HAND = {
 const EXAMPLE_BASES = { ...MAIN_HAND, ...OFF_HAND };
 
 const DEFENCES = ["armour", "evasion", "es", "armour-evasion", "armour-es", "evasion-es"];
-const LEVELS = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict", "Tier 5 Only"];
+const LEVELS = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict", "Pinnacle Strict"];
 const THEMES = ["dark-fantasy", "ink-and-vellum", "grimoire"];
 
 // The folder of the filters. The one of the Mac client is written nowhere by Grinding Gear Games
