@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 18d. An eighth loot level, stricter than Uber Plus Strict
+
+Pull request [#70](https://github.com/sylent-dev/filtersmith/pull/70), merged on 2026-12-31 (model: Opus 5.6, its two code reviews on Fable 5.2: a rule that hides; build; 1 pull request expected, 1 opened).
+
+- « Pinnacle Strict » ([specs.md](../specs.md#pinnacle-strict)), on NeverSink's strictest file: in the maps, the magic and rare weapons and armour of tier 5 alone, the jewellery from tier 3, and the tier 5 of the build on every base.
+- The first review had three high findings, on tests that were missing; the owner asked for a second one, which had none.
+- What only the game shows (the Chayula filters of the owner made again with it; the test 14 of [filter-rules-in-game.md](tests/filter-rules-in-game.md), an identified ring dropped) is a line of its own in `roadmap.md`, which blocks nothing.
+
 ## 18c. « Scrolls and quality »
 
 Pull request [#69](https://github.com/sylent-dev/filtersmith/pull/69), merged on 2026-12-31 (model: Opus 5.6, its code review on Fable 5.2; build; 1 pull request expected, 1 opened).
