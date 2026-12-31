@@ -10,7 +10,7 @@ const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 16 16"><pat
 // dark fantasy filter draws them. One image for both languages: the name and the address, no sentence.
 // What matters stays in the square of 630 px at the middle, which some applications keep alone.
 const drops = [
-  ["Divine Orb", "majorCurrency", 44, 70, 84], ["Exalted Orb", "usefulCurrency", 38, 905, 70],
+  ["Divine Orb", "topTier", 44, 70, 84], ["Exalted Orb", "usefulCurrency", 38, 905, 70],
   ["Cavalry Bow", "buildRare", 38, 40, 262], ["Waystone (Tier 15)", "waystone", 36, 836, 236],
   ["Uncut Skill Gem", "gem", 36, 66, 430], ["Regal Shard", "commonCurrency", 30, 968, 400],
   ["Scroll of Wisdom", "commonCurrency", 26, 104, 556], ["Gothic Sword", "craftBase", 34, 896, 530],
