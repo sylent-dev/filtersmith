@@ -31,7 +31,8 @@ export type LootLevel = (typeof LOOT_LEVELS)[number];
  */
 function rankOf<Name extends string>(names: readonly Name[], name: Name) {
   const rank = names.indexOf(name);
-  if (rank === -1) throw new RangeError(`No loot level is named ${name}.`);
+  if (rank === -1)
+    throw new RangeError(`${name} is none of ${names.join(", ")}.`);
   return rank;
 }
 

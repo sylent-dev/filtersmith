@@ -43,18 +43,14 @@ const BEST_TIER = 5;
  */
 const HIDDEN_RARITIES = ["Magic", "Rare"] as const;
 
-/** The classes the blocks hide, and the last tier they hide (the owner, on 2026-12-31). */
-const HIDDEN_TIERS = [
+/** The gear the blocks hide, and the first tier the level shows of it (the owner, on 2026-12-31). */
+const SHOWN_FROM = [
   {
-    label: `weapons and armour under tier ${BEST_TIER}`,
+    gear: "weapons and armour",
     classes: [...weaponClassesOf(WEAPONS), ...ARMOUR_CLASSES],
-    last: BEST_TIER - 1,
+    tier: BEST_TIER,
   },
-  {
-    label: "jewellery under tier 3",
-    classes: ["Amulets", "Belts", "Rings"],
-    last: 2,
-  },
+  { gear: "jewellery", classes: ["Amulets", "Belts", "Rings"], tier: 3 },
 ] as const;
 
 /** A block of NeverSink's that sorts the gear by its tier, turned on or off. */
@@ -68,7 +64,8 @@ function isTiered(entry: Entry): entry is Block {
 
 /**
  * The same filter with the magic and rare gear of the lower tiers hidden in the maps, but an item
- * the game always shows, which NeverSink shows for that alone. The file it is given is left as it
+ * the game always shows, which NeverSink shows for that alone. Whether an identified item
+ * has a tier, only the game says (specs.md, Pinnacle Strict). The file it is given is left as it
  * was; one that doesn't sort the gear by its tier is returned as it is, and the tests fail on it.
  */
 export function hideLowerTiers(
@@ -77,23 +74,29 @@ export function hideLowerTiers(
 ): RuledFilter {
   const place = file.entries.findIndex(isTiered);
   if (place === -1) return { file, leftOut: [] };
-  const checked = HIDDEN_TIERS.map(({ label, classes, last }) => ({
-    label,
-    last,
+  const checked = SHOWN_FROM.map(({ gear, classes, tier }) => ({
+    gear,
+    tier,
     ...checkClasses(classes, names),
   }));
   const blocks = checked
     // A block with no class would hide the gear of every class.
     .filter(({ known }) => known.length > 0)
-    .flatMap(({ label, last, known }) =>
+    .flatMap(({ gear, tier, known }) =>
       HIDDEN_RARITIES.map((rarity): Block => ({
         kind: "block",
         keyword: "Hide",
         disabled: false,
-        tail: ownTail("pinnacle", `${rarity.toLowerCase()} ${label}`),
+        tail: ownTail(
+          "pinnacle",
+          `${rarity.toLowerCase()} ${gear} under tier ${tier}`,
+        ),
         lines: [
           buildRule("AlwaysShow", [bare("False")]),
-          buildRule("UnidentifiedItemTier", [bare("<="), bare(String(last))]),
+          buildRule("UnidentifiedItemTier", [
+            bare("<="),
+            bare(String(tier - 1)),
+          ]),
           buildRule("Rarity", [bare(rarity)]),
           buildRule("Class", [bare("=="), ...known.map(quoted)]),
           buildRule("AreaLevel", [

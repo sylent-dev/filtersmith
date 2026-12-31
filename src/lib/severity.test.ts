@@ -96,6 +96,10 @@ describe("a text that isn't a severity", () => {
 
   it("is refused rather than read as the softest severity or written in a file name", () => {
     expect(() => baseFileOf(forced)).toThrow(RangeError);
+    // A loot level that is no file of NeverSink's: the message lists his seven.
+    expect(() => baseFileOf("pinnacle-strict" as Severity)).toThrow(
+      `pinnacle-strict is none of ${EXPECTED.join(", ")}.`,
+    );
     expect(() => shiftLevel(forced, 0)).toThrow(RangeError);
     expect(() => notchesBetween(forced, "soft")).toThrow(RangeError);
     expect(() => notchesBetween("soft", forced)).toThrow(RangeError);

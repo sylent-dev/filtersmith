@@ -15,6 +15,7 @@ import {
 import {
   DEFAULT_PROFILE,
   DEFENCES,
+  keptInSsf,
   WEAPONS,
   type Defence,
   type Economy,
@@ -22,7 +23,9 @@ import {
   type Weapon,
 } from "../profile/profile";
 import {
+  baseFileOf,
   LOOT_LEVELS,
+  notchesBetween,
   SEVERITIES,
   severityFor,
   type LootLevel,
@@ -644,4 +647,37 @@ describe("an exceptional base is worth a lot, and always shown", () => {
       expect(hidden).toEqual([]);
     },
   );
+});
+
+describe("what the card says SSF keeps, against the file of each loot level", () => {
+  const answers: readonly Partial<Profile>[] = [
+    { economy: "ssf" },
+    { economy: "ssf", weapons: ["bow"] },
+    { economy: "ssf", defences: ["armour"] },
+    { economy: "trade", weapons: ["bow"] },
+  ];
+  it.each(LOOT_LEVELS)("%s", (level) => {
+    const base = parseFilter(
+      readFileSync(
+        new URL(`../base/${baseFileOf(severityFor(level))}`, import.meta.url),
+        "utf8",
+      ),
+    );
+    const themed = applyTheme(base, darkFantasy);
+    for (const given of answers) {
+      const profile: Profile = {
+        ...DEFAULT_PROFILE,
+        ...given,
+        stage: "maps-tier-15-up",
+        // Beyond the slider for the softest levels, which this stage doesn't reach.
+        lootShift: notchesBetween("uber-strict", level),
+      };
+      const { ssfShards, ssfRares } = ownRulesOf(
+        applyRules(themed, profile, darkFantasy, level).file,
+      );
+      expect(keptInSsf(profile), JSON.stringify(given)).toBe(
+        ssfRares ? "shards-and-rares" : ssfShards ? "shards" : null,
+      );
+    }
+  });
 });

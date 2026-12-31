@@ -11,6 +11,7 @@ import type { FilterFile } from "../parser/syntax";
 import {
   DEFENCES,
   showsCraftBases,
+  showsEveryBuildRare,
   WEAPONS,
   type Profile,
 } from "../profile/profile";
@@ -74,19 +75,17 @@ export function applyRules(
   };
   const highlighted = highlightBuild(crafted, build, theme.rows.buildRare);
   // SSF: the rares of the build its level hides, after the highlight, so that each copy stands
-  // right before its tier; then the shards. Pinnacle Strict shows the rares of the build at tier 5
-  // alone, in SSF too: the level wouldn't do what its card says otherwise.
-  const isPinnacle = level === "pinnacle-strict";
-  const rares =
-    isSsf && !isPinnacle
-      ? showBuildRares(highlighted, build, theme.rows.buildRare)
-      : highlighted;
+  // right before its tier; then the shards.
+  const rares = showsEveryBuildRare(profile, level)
+    ? showBuildRares(highlighted, build, theme.rows.buildRare)
+    : highlighted;
   const shards = isSsf
     ? showShards(rares, theme, names)
     : { file: rares, leftOut: [] };
-  const tiers = isPinnacle
-    ? hideLowerTiers(showBestOfBuild(shards.file, build), names)
-    : { file: shards.file, leftOut: [] };
+  const tiers =
+    level === "pinnacle-strict"
+      ? hideLowerTiers(showBestOfBuild(shards.file, build), names)
+      : { file: shards.file, leftOut: [] };
   const currencies = showCurrencies(
     tiers.file,
     (currency) => levelOf(profile.currencies, currency, level),

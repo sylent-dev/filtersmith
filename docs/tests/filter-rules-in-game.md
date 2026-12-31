@@ -1,4 +1,4 @@
-# The rules of a profile, in Path of Exile 2 on PC: the tests (step 6c-3, first run at 6c-4; test 12 since step 6d-3b, test 13 since step 10b)
+# The rules of a profile, in Path of Exile 2 on PC: the tests (step 6c-3, first run at 6c-4; test 12 since step 6d-3b, test 13 since step 10b, test 14 since step 18d)
 
 Since the first test in the game, the filter holds the rules of the player's answers: the gear the build doesn't use hidden, the bases worth crafting on hidden for a player who doesn't craft, more shown in SSF, the scrolls and the currency of quality as the player chose. The unit tests prove what each item meets in the file; only the game says whether it reads the lines Filtersmith writes that NeverSink's files never hold (`AlwaysShow False`, `Sockets 0`; one file that holds them has loaded, on 2026-12-24), whether it loads the largest file, and how the labels look. Two profiles, one after the other: their files have the same names in the folder of the game. Run the tests in a row. A ✅ is enough when it works; detail only what goes wrong.
 
@@ -86,6 +86,13 @@ NeverSink writes no size on his ordinary gear, and the reference of the game doe
 13. **The default size**: copy [`label-size.filter`](label-size.filter) to the folder of the game as `filtersmith-label-size.filter`, reload the list of the filters and pick it. In any area, drop the bow, the mace and the scroll next to each other. 📷
     ✅ Compare the height of the letters, never the width: the mace is at 30, the scroll at 32, and the bow has no size. Say which of the two the bow is like, or whether it is smaller or larger than both. Then remove the file and pick your own filter again.
 
+## An identified ring in Pinnacle Strict
+
+Pinnacle Strict hides the jewellery under tier 3, and the reference of the game doesn't say which tier an identified item has, if any ([specs.md, Pinnacle Strict](../../specs.md#pinnacle-strict)). Five minutes in a map, with the files of either profile and, from the stash, a rare ring, identified, not corrupted, of item level 65 or more, of one of these bases: Amethyst Ring, Breach Ring, Prismatic Ring.
+
+14. **The identified ring**: in a map, pick `filtersmith-dark-fantasy-6-uber-plus-strict` and drop the ring. Then pick `filtersmith-dark-fantasy-7-pinnacle-strict`. 📷
+    ✅ With the first file, the ring has its label. With the second, say which: the label stays (the game reads no tier on an identified item), or it shows only with the highlight key held (the game reads a tier under 3, and the level hides the ring).
+
 ## Results
 
 | Test | Result | Remark |
@@ -103,3 +110,4 @@ NeverSink writes no size on his ordinary gear, and the reference of the game doe
 | 11. Your own scenarios | | |
 | 12. A base the game doesn't know | | |
 | 13. The size of a label without one | | |
+| 14. The identified ring | | |

@@ -639,6 +639,18 @@ describe("the slider of the loot level", () => {
       assert.deepEqual(await tool.levels(), SUGGESTED);
     }));
 
+  it("ends on Pinnacle Strict, which the last two filters share", () =>
+    withTool(COMPUTER, async (tool) => {
+      await tool.slider.press("End");
+      assert.equal(await tool.level(), "Less loot 3, Strict");
+      assert.deepEqual(await tool.levels(), [
+        ...SUGGESTED.slice(3),
+        "Uber Plus Strict",
+        "Pinnacle Strict",
+        "Pinnacle Strict",
+      ]);
+    }));
+
   // On both sides of the widths where the row of the six takes over from the two rows of three.
   for (const [lang, width] of inEach([320, 640, 1000]))
     it(`gives the longest level its place under a stage, ${width} px wide (${lang})`, () =>

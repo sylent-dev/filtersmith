@@ -12,6 +12,7 @@ import { inEnglish, type NamesOf } from "../items/names";
 import {
   DEFENCES,
   showsCraftBases,
+  showsEveryBuildRare,
   themeOf,
   WEAPONS,
   type Defence,
@@ -248,13 +249,12 @@ export function previewOf(
   const inRow = (row: Row) => theme.rows[row];
 
   // In SSF, the rares of the build stay shown in the maps, smaller where the level hides them, but
-  // in Pinnacle Strict, where they need the tier too: the one drawn has none.
+  // in Pinnacle Strict, which asks for their tier: the one drawn is of none.
   const buildRare = () => {
     const reach = reachOf("build");
     return reach.hidden &&
-      isSsf &&
       place === "maps" &&
-      level !== "pinnacle-strict"
+      showsEveryBuildRare(profile, level)
       ? { size: SSF_RARE_SIZE, hidden: false }
       : reach;
   };

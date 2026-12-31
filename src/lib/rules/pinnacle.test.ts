@@ -9,12 +9,18 @@ import { readMarkers } from "../parser/markers";
 import { parseFilter } from "../parser/parse";
 import type { Block } from "../parser/syntax";
 import { writeFilter } from "../parser/write";
-import { DEFAULT_PROFILE, type Profile } from "../profile/profile";
+import {
+  DEFAULT_PROFILE,
+  DEFENCES,
+  WEAPONS,
+  type Profile,
+} from "../profile/profile";
 import { baseFileOf } from "../severity";
 import { seeIn, type Item } from "../testing/evaluator";
 import {
   blocksOf,
   placementOf,
+  soughtModifiersOf,
   typeOf,
   VALUE_CATEGORIES,
 } from "../testing/neversink";
@@ -110,6 +116,17 @@ describe("hideLowerTiers, on a short text", () => {
     ]);
   });
 
+  it("takes no decorator for the place: an item goes on after it", () => {
+    const decorator = [...TIER_4.slice(0, -1), "\tContinue", ""];
+    expect(hide([...NAMED, ...decorator, ...TIER_4]).lines).toEqual([
+      ...NAMED,
+      ...decorator,
+      ...GEAR_BLOCKS,
+      ...JEWELLERY_BLOCKS,
+      ...TIER_4,
+    ]);
+  });
+
   it("returns a file that doesn't sort by the tier as it is", () => {
     const { file, ruled, leftOut } = hide(NAMED);
     expect(ruled).toBe(file);
@@ -163,6 +180,11 @@ describe("showBestOfBuild, on a short text", () => {
     ]);
   });
 
+  it("leaves a decorator turned off", () => {
+    const decorator = [...tier(">= 5").slice(0, -1), "#\tContinue", ""];
+    expect(show(decorator, BUILD)).toEqual(decorator);
+  });
+
   it("leaves a block turned on, a lower tier, and a file without a build", () => {
     for (const lines of [tier(">= 5", ""), tier(">= 4"), tier("<= 5")])
       expect(show(lines, BUILD)).toEqual(lines);
@@ -190,6 +212,8 @@ const WEAPONS_AND_ARMOUR = [
   ...Object.values(WEAPON_CLASSES).flat(),
   ...ARMOUR_CLASSES,
 ];
+
+const GEAR = [...WEAPONS_AND_ARMOUR, ...JEWELLERY];
 
 /** A base of each group NeverSink sorts the gear in, and one he names nowhere. */
 const BASES: readonly string[] = [
@@ -241,24 +265,49 @@ const VARIANTS: readonly Partial<Item>[] = [
   { corrupted: true },
   { corrupted: true, twiceCorrupted: true },
   { alwaysShow: true },
+  // An identified item, read at a tier under 3 or at none it can name (testing/evaluator.ts).
+  { identified: true },
+  { identified: true, unidentifiedTier: 0 },
 ];
-const SAMPLES: readonly Item[] = [...WEAPONS_AND_ARMOUR, ...JEWELLERY].flatMap(
-  (itemClass) =>
-    BASES.flatMap((baseType) =>
-      (["Normal", "Magic", "Rare", "Unique"] as const).flatMap((rarity) =>
-        [1, 2, 3, 4, 5].flatMap((unidentifiedTier) =>
-          VARIANTS.map((variant) => ({
+/**
+ * The identified gear he shows for a modifier: a piece for each class and each modifier of a block. He
+ * shows waystones the same way, which are none of the classes of the level.
+ */
+const SOUGHT: readonly Item[] = soughtModifiersOf(themed).flatMap(
+  ({ classes, modifiers }) =>
+    classes
+      .filter((one) => GEAR.includes(one))
+      .flatMap((itemClass) =>
+        modifiers.flatMap((modifier) =>
+          (["Magic", "Rare"] as const).map((rarity) => ({
             ...ITEM,
             class: itemClass,
-            baseType,
+            baseType: "A base NeverSink doesn't name",
             rarity,
-            unidentifiedTier,
-            ...variant,
+            identified: true,
+            explicitMods: [modifier],
           })),
         ),
       ),
-    ),
 );
+const SWEPT: readonly Item[] = GEAR.flatMap((itemClass) =>
+  BASES.flatMap((baseType) =>
+    (["Normal", "Magic", "Rare", "Unique"] as const).flatMap((rarity) =>
+      [1, 2, 3, 4, 5].flatMap((unidentifiedTier) =>
+        VARIANTS.map((variant) => ({
+          ...ITEM,
+          class: itemClass,
+          baseType,
+          rarity,
+          unidentifiedTier,
+          ...variant,
+        })),
+      ),
+    ),
+  ),
+);
+
+const SAMPLES: readonly Item[] = [...SWEPT, ...SOUGHT];
 
 /** Whether the level hides an item no value of its own keeps, written from specs.md. */
 const isUnderItsTier = (item: Item): boolean =>
@@ -281,6 +330,23 @@ describe("Pinnacle Strict, on NeverSink's strictest file", () => {
     expect(placementOf(themed, isTiered).before).toEqual(
       VALUE_CATEGORIES.slice(0, at),
     );
+    // After the place, of what he shows for its value: his tiers, the flasks and the charms alone.
+    // Any other block moved there would be hidden by the level.
+    expect(
+      placementOf(themed, isTiered).late.filter(
+        (one) => !one.startsWith("ut->"),
+      ),
+    ).toEqual([
+      "endgame->flasks toplevelqualityflasks",
+      "endgame->flasks toplevelflasks",
+      "endgame->flasks earlymappinglifemana",
+      "endgame->charms topqualitycharms",
+      "endgame->charms hight1charms",
+      "endgame->charms highothercharms",
+      "endgame->charms qualitycharms",
+      "endgame->charms earlymappingcharms",
+      "endgame->charms anycharm",
+    ]);
     const blocks = blocksOf(pinnacle.file);
     const own = blocks.filter(({ tail }) => tail.includes("Pinnacle Strict"));
     expect(own.map(({ keyword }) => keyword)).toEqual(Array(4).fill("Hide"));
@@ -312,7 +378,63 @@ describe("Pinnacle Strict, on NeverSink's strictest file", () => {
       "exotic->exceptional",
       "exotic->state",
       "exoticbases",
+      "exoticmods",
     ]);
+  });
+
+  it("takes from him only the tiers and the jewellery the specifications name", () => {
+    // A closed list, so that a block an update turns on after the place fails the test until it is
+    // read. The class and the base are swept apart: a weapon on a base of a ring reaches `ut->rare j`.
+    const taken = new Set<string>();
+    for (const item of SAMPLES.filter(isUnderItsTier)) {
+      const { shown, block } = before(item);
+      if (shown && block && !after(item).shown)
+        taken.add(`${typeOf(block)} ${readMarkers(block.tail).tier}`);
+    }
+    expect([...taken].sort()).toEqual([
+      "endgame->jewellery jt1ideallevel",
+      "rr->jewellery t1",
+      "rr->jewelleryeg t1",
+      "rr->jewelleryeg t2",
+      "ut->magic gear3a",
+      "ut->magic gear4a",
+      "ut->magic gear4b",
+      "ut->magic j2a",
+      "ut->magic j3a",
+      "ut->magic j3b",
+      "ut->magic j4a",
+      "ut->magic j4b",
+      "ut->magic j4c",
+      "ut->rare j2a",
+      "ut->rare j3a",
+      "ut->rare j4a",
+      "ut->rare j4b",
+      "ut->rare j4c",
+    ]);
+  });
+
+  it("shows every identified item he shows for a modifier", () => {
+    const shown = SOUGHT.filter((item) => before(item).shown);
+    expect(shown.length).toBeGreaterThan(0);
+    for (const item of shown)
+      expect(after(item).block, nameOf(item, undefined)).toBe(
+        before(item).block,
+      );
+  });
+
+  it("hides an identified ring read at a tier under 3, which the game may not read", () => {
+    // Accepted by the owner on 2026-12-31 (specs.md, Pinnacle Strict).
+    const ring: Item = {
+      ...ITEM,
+      class: "Rings",
+      baseType: "Amethyst Ring",
+      identified: true,
+      evasion: 0,
+    };
+    for (const unidentifiedTier of [0, 1]) {
+      expect(before({ ...ring, unidentifiedTier }).shown).toBe(true);
+      expect(after({ ...ring, unidentifiedTier }).shown).toBe(false);
+    }
   });
 
   it("shows the jewellery of tier 3 and more as he does, in part", () => {
@@ -387,6 +509,30 @@ describe("Pinnacle Strict, on NeverSink's strictest file", () => {
         expect(see(item).shown, nameOf(item, undefined)).toBe(
           after(item).shown,
         );
+    });
+
+    it("writes only names that a block of his turned on names", () => {
+      // A block turned off is a comment to the game: a name an update leaves there alone would make
+      // it refuse the whole file (specs.md, Generation pipeline, step 6).
+      const read = listNamesRead(themed);
+      const { file } = fileAt("pinnacle-strict", {
+        weapons: [...WEAPONS],
+        defences: [...DEFENCES],
+      });
+      const copies = blocksOf(file).filter(({ tail }) =>
+        tail.includes("tier 5 of the build"),
+      );
+      let names = 0;
+      for (const block of copies)
+        for (const line of block.lines) {
+          if (line.keyword !== "Class" && line.keyword !== "BaseType") continue;
+          const held = line.keyword === "Class" ? read.classes : read.baseTypes;
+          for (const named of readNames(line.tail)?.names ?? []) {
+            expect(held.has(named), `${line.keyword} "${named}"`).toBe(true);
+            names++;
+          }
+        }
+      expect(names).toBeGreaterThan(112);
     });
 
     it("draws each piece as the theme draws the block of his that is turned off", () => {

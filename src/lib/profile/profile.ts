@@ -5,7 +5,7 @@
 // The suggested answers add no rule that hides an item: what the profile hides is always
 // something the player asked for.
 import { readItems, type PastedItem } from "../items/list";
-import { notchesBetween } from "../severity";
+import { notchesBetween, type LootLevel } from "../severity";
 import { THEME_IDS, type Theme, type ThemeId } from "../themes/theme";
 import { DEFAULT_THEME, THEMES } from "../themes/themes";
 import {
@@ -143,6 +143,18 @@ export function showsCraftBases(profile: Profile): boolean {
 }
 
 /**
+ * Whether the rares of the build stay shown in the maps where a loot level hides their tier: in
+ * SSF (specs.md, Trade or SSF), but in Pinnacle Strict, which shows them at tier 5 alone
+ * (rules/pinnacle.ts). The file, the card and the preview read it here.
+ */
+export function showsEveryBuildRare(
+  profile: Profile,
+  level: LootLevel,
+): boolean {
+  return profile.economy === "ssf" && level !== "pinnacle-strict";
+}
+
+/**
  * The answers of a question with several, once one of them is ticked or unticked: each one once,
  * in the order of the questionnaire (`answers`), as a profile holds them.
  */
@@ -159,8 +171,8 @@ export function withAnswer<Answer extends string>(
  * What the card of the loot level adds in SSF (specs.md, The loot levels): what an answer keeps
  * shown though the level of the card says it hides it. The shards, from Semi-Strict, the first
  * level that hides them; with them the rares of the build, once a weapon or a family is ticked,
- * but in Pinnacle Strict, which shows those of tier 5 alone (rules/pinnacle.ts). Nothing in
- * trade, nor at a softer level.
+ * where the level lets SSF show them (`showsEveryBuildRare`). Nothing in trade, nor at a softer
+ * level.
  */
 export function keptInSsf(
   profile: Profile,
@@ -169,7 +181,7 @@ export function keptInSsf(
   if (profile.economy !== "ssf" || notchesBetween("semi-strict", level) < 0)
     return null;
   const hasBuild = profile.weapons.length + profile.defences.length > 0;
-  return hasBuild && level !== "pinnacle-strict"
+  return hasBuild && showsEveryBuildRare(profile, level)
     ? "shards-and-rares"
     : "shards";
 }
