@@ -596,35 +596,40 @@ describe("the items of the player", () => {
     ["trade", { weapons: ["bow"], defences: ["evasion"] }],
     // The ordinary piece is an armour, which a runeforged one names too.
     ["ssf", { weapons: [], defences: ["armour", "energy-shield"] }],
-  ] as const)("take the examples the filter does, in %s", (economy, build) => {
-    const answers = { ...build, economy };
-    const names = new Set(
-      STAGES.flatMap(({ id: stage }) =>
-        previewOf({ ...DEFAULT_PROFILE, ...answers, stage })
-          .examples.map(({ name }) => name)
-          .filter(
-            (name) => basesNamed(TABLE, "en", name)[0]?.kind === "accepted",
-          ),
-      ),
-    );
-    const runeforged = [...names].flatMap((name) =>
-      RUNE_WORDS.map((word) => word + name).filter(
-        (one) => basesNamed(TABLE, "en", one).length > 0,
-      ),
-    );
-    expect(runeforged.length).toBeGreaterThan(0);
-    const pasted = [
-      ...[...names, ...runeforged].map((name) => [name]),
-      ...[...names].map((name) => ["Chain Vestments", name.toUpperCase()]),
-    ];
-    expect(
-      pasted.flatMap((bases) =>
-        ITEM_RARITIES.flatMap((rarity) =>
-          wrongWith({ bases, rarity }, answers),
+  ] as const)(
+    "take the examples the filter does, in %s",
+    // Three to four seconds alone: over the five of Vitest when the machine is busy.
+    { timeout: 20_000 },
+    (economy, build) => {
+      const answers = { ...build, economy };
+      const names = new Set(
+        STAGES.flatMap(({ id: stage }) =>
+          previewOf({ ...DEFAULT_PROFILE, ...answers, stage })
+            .examples.map(({ name }) => name)
+            .filter(
+              (name) => basesNamed(TABLE, "en", name)[0]?.kind === "accepted",
+            ),
         ),
-      ),
-    ).toEqual([]);
-  });
+      );
+      const runeforged = [...names].flatMap((name) =>
+        RUNE_WORDS.map((word) => word + name).filter(
+          (one) => basesNamed(TABLE, "en", one).length > 0,
+        ),
+      );
+      expect(runeforged.length).toBeGreaterThan(0);
+      const pasted = [
+        ...[...names, ...runeforged].map((name) => [name]),
+        ...[...names].map((name) => ["Chain Vestments", name.toUpperCase()]),
+      ];
+      expect(
+        pasted.flatMap((bases) =>
+          ITEM_RARITIES.flatMap((rarity) =>
+            wrongWith({ bases, rarity }, answers),
+          ),
+        ),
+      ).toEqual([]);
+    },
+  );
 
   it("are read in the table under the names of the examples", () => {
     // The page has no table: a runeforged base takes the example the table would name.
