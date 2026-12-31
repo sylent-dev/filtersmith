@@ -35,6 +35,43 @@ function themed(filter: string, theme: Theme = darkFantasy): string {
   return writeFilter(applyTheme(parseFilter(filter), theme));
 }
 
+describe("a block of the S tier", () => {
+  it("is white, with the text and the border of the theme and a lasting white beam", () => {
+    const block = (...look: string[]) =>
+      text(
+        "Show # $type->currency $tier->s !apex_stier",
+        '\tClass == "Stackable Currency"',
+        '\tBaseType == "Divine Orb"',
+        "\tSetFontSize 45",
+        ...look,
+        "\tMinimapIcon 0 Red Star",
+      );
+    const neverSinks = block(
+      "\tSetTextColor 255 0 0 255",
+      "\tSetBorderColor 255 0 0 255",
+      "\tSetBackgroundColor 255 255 255 255",
+      "\tPlayAlertSound 6 300",
+      "\tPlayEffect Red",
+    );
+    const drawn = (textColour: string, border: string) =>
+      block(
+        `\tSetTextColor ${textColour} 255`,
+        `\tSetBorderColor ${border} 255`,
+        "\tSetBackgroundColor 255 255 255 255",
+        "\tPlayAlertSound 6 300",
+        "\tPlayEffect White",
+      );
+    // #8c1712 and #c9a45c, #8a4a14 and #a0703c, #7a0f2a and #d09a10 (specs.md, The rows).
+    expect(themed(neverSinks, darkFantasy)).toBe(
+      drawn("140 23 18", "201 164 92"),
+    );
+    expect(themed(neverSinks, inkAndVellum)).toBe(
+      drawn("138 74 20", "160 112 60"),
+    );
+    expect(themed(neverSinks, grimoire)).toBe(drawn("122 15 42", "208 154 16"));
+  });
+});
+
 describe("a block of a row", () => {
   it("gets the colours of its row in place of NeverSink's, with his alpha", () => {
     const block = text(
@@ -67,8 +104,8 @@ describe("a block of a row", () => {
 
   it.each([
     [darkFantasy, "240 223 180", "201 164 92", "74 26 22"],
-    [inkAndVellum, "29 23 18", "107 74 43", "230 216 184"],
-    [grimoire, "58 10 10", "184 134 11", "242 226 184"],
+    [inkAndVellum, "243 230 200", "208 168 120", "107 68 38"],
+    [grimoire, "247 230 184", "217 165 32", "110 22 22"],
   ])("gets the colours of the theme $id", (theme, colour, border, ground) => {
     const block = text(
       "Show # $type->currency $tier->a !currency_a",
@@ -731,9 +768,9 @@ describe("what a theme leaves as it is", () => {
       text(
         "Show # $type->currency $tier->a !currency_a",
         "\tSetFontSize 40",
-        "\tSetTextColor 58 10 10 255",
-        "\tSetBorderColor 184 134 11",
-        "\tSetBackgroundColor 242 226 184",
+        "\tSetTextColor 247 230 184 255",
+        "\tSetBorderColor 217 165 32",
+        "\tSetBackgroundColor 110 22 22",
         "\tPlayEffect Blue Temp",
       ),
     );
@@ -786,21 +823,31 @@ function expected(hex: Hex, replaced: RuleLine | undefined): Colour {
   return { ...colourOf(hex), alpha };
 }
 
-/** The lasting red beams of the `Show` blocks of a text, counted without the parser. */
-function redBeamsShown(source: string): number {
+/**
+ * The beams of a text of NeverSink's the theme leaves lasting, counted without the parser: in the
+ * `Show` blocks, every beam of the S tier, whatever its colour, and the lasting red ones elsewhere.
+ */
+function lastingBeamsOf(source: string): number {
   let shown = false;
+  let isTop = false;
   let beams = 0;
   for (const line of source.split("\n")) {
     const header = /^#?(Show|Hide)\b/.exec(line);
-    if (header) shown = header[1] === "Show";
-    else if (shown && /^#?\tPlayEffect Red$/.test(line)) beams++;
+    if (header) {
+      shown = header[1] === "Show";
+      isTop = / !apex_stier( |$)/.test(line);
+    } else if (
+      shown &&
+      (isTop ? /^#?\tPlayEffect (?!None)/ : /^#?\tPlayEffect Red$/).test(line)
+    )
+      beams++;
   }
   return beams;
 }
 
-it("counts the red beams of the Show blocks alone", () => {
+it("counts the beams that last in the Show blocks alone", () => {
   expect(
-    redBeamsShown(
+    lastingBeamsOf(
       [
         "Show # one",
         "\tPlayEffect Red",
@@ -812,9 +859,15 @@ it("counts the red beams of the Show blocks alone", () => {
         "\tPlayEffect Red",
         "#Hide # four",
         "#\tPlayEffect Red",
+        "Show # five !apex_stier",
+        "\tPlayEffect Blue Temp",
+        "Show # six !apex_stier",
+        "\tPlayEffect None",
+        "Show # seven",
+        "\tPlayEffect Blue",
       ].join("\n"),
     ),
-  ).toBe(2);
+  ).toBe(3);
 });
 
 it("has the one see-through background the themes know, in the softest file", () => {
@@ -1119,18 +1172,35 @@ describe.each(BASE)("NeverSink's $name", ({ source, file }) => {
       expect(all.filter(([size, themedSize]) => themedSize > size)).toEqual([]);
     });
 
-    it("keeps a lasting beam only where NeverSink's is red", () => {
-      const beams = pairs.flatMap(({ block, themed }) =>
+    it("gives the S tier alone a white ground and a lasting white beam", () => {
+      // Read on the text, without the parser nor the rows; the `Hide` blocks count too.
+      const written = writeFilter(themedFile)
+        .split(/^(?=#?(?:Show|Hide)\b)/m)
+        .slice(1);
+      const isTop = (block: string) => / !apex_stier( |$)/m.test(block);
+      const isWhite = (block: string) =>
+        /^#?\tSetBackgroundColor 255 255 255( \d+)?$/m.test(block);
+      const hasBeam = (block: string) => /^#?\tPlayEffect White$/m.test(block);
+      const top = written.filter(isTop);
+      expect(top.length).toBeGreaterThan(10);
+      expect(written.filter(isWhite)).toEqual(top);
+      expect(written.filter(hasBeam)).toEqual(top);
+    });
+
+    it("keeps a lasting beam only where NeverSink's is red, white on the S tier", () => {
+      const beams = pairs.flatMap(({ block, themed, row }) =>
         linesOf(block, "PlayEffect").map((line, index) => ({
           before: readPlayEffect(line.tail),
           after: readPlayEffect(linesOf(themed, "PlayEffect")[index].tail),
+          isTop: row === "topTier",
         })),
       );
       const lasting = (beam: ReturnType<typeof readPlayEffect>) =>
         beam !== undefined && beam !== "off" && !beam.temporary;
-      const wrong = beams.filter(({ before, after }) => {
+      const wrong = beams.filter(({ before, after, isTop }) => {
         if (before === undefined || after === undefined) return true;
         if (before === "off" || after === "off") return before !== after;
+        if (isTop) return after.colour !== "White" || after.temporary;
         const red = before.colour === "Red";
         return (
           after.colour !== before.colour ||
@@ -1138,14 +1208,14 @@ describe.each(BASE)("NeverSink's $name", ({ source, file }) => {
         );
       });
       expect(wrong).toEqual([]);
-      // NeverSink's top tier, 44 blocks in each file of 1.0.1a, turned on or off: counted on
+      // 43 blocks in each file of 1.0.3a, 17 of them of the S tier, turned on or off: counted on
       // the text, in the `Show` blocks alone.
-      const red = beams.filter(({ after }) => lasting(after));
-      expect(red.length).toBeGreaterThan(0);
-      expect(red).toHaveLength(redBeamsShown(source));
+      const lastingAfter = beams.filter(({ after }) => lasting(after));
+      expect(lastingAfter.length).toBeGreaterThan(0);
+      expect(lastingAfter).toHaveLength(lastingBeamsOf(source));
       expect(
         beams.filter(({ before }) => lasting(before)).length,
-      ).toBeGreaterThan(red.length);
+      ).toBeGreaterThan(lastingAfter.length);
     });
 
     it("writes every style action so that it is read", () => {

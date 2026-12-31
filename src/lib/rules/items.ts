@@ -32,8 +32,8 @@ export const ITEM_SIZE = 45;
 const ITEM_SOUND = ["1", "300"] as const;
 
 /**
- * A lasting red beam, as NeverSink's top drops: orange, green and red were compared in the game by
- * the owner, who chose red on 2026-12-24. The crescent of the icon tells the item apart.
+ * A lasting red beam, as NeverSink's best drops under the S tier, whose red the theme keeps:
+ * orange, green and red were compared in the game by the owner, who chose red on 2026-12-24. The crescent of the icon tells the item apart.
  */
 const ITEM_BEAM: Beam = { colour: "Red", temporary: false };
 

@@ -77,14 +77,19 @@ export function themedFontSize(size: number): number | undefined {
   return FONT_SCALE.get(size);
 }
 
-/** The colour of the one beam that lasts: NeverSink's top tier. */
+/** The beam of the row `topTier`, which nothing else has: white, and it lasts. */
+export const TOP_TIER_BEAM: Beam = { colour: "White", temporary: false };
+
+/** The colour of the one beam of NeverSink's that lasts in the other rows: his best drops. */
 export const LASTING_BEAM: EffectColour = "Red";
 
 /**
- * The beam the theme writes in place of NeverSink's: a lasting beam stays only where his is
- * red, every other one becomes temporary (it flashes when the item drops, then goes out). The
- * colour stays his: the game imposes the colours of the beams.
+ * The beam the theme writes in place of NeverSink's, on a block of a row. The top tier has its
+ * own. Elsewhere, a lasting beam stays only where his is red, every other one becomes temporary
+ * (it flashes when the item drops, then goes out), his lasting white ones included; the colour
+ * stays his.
  */
-export function themedBeam(beam: Beam): Beam {
+export function themedBeam(beam: Beam, row: Row): Beam {
+  if (row === "topTier") return TOP_TIER_BEAM;
   return beam.colour === LASTING_BEAM ? beam : { ...beam, temporary: true };
 }

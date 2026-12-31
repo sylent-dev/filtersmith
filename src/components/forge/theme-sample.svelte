@@ -7,7 +7,7 @@
   import { whenNear } from "../../scripts/near-screen";
   import { gameImage } from "./game-images";
 
-  type SampleRow = "majorCurrency" | "unique" | "gem" | "waystone";
+  type SampleRow = "topTier" | "unique" | "gem" | "waystone";
 
   interface Props {
     theme: Theme;
@@ -17,7 +17,7 @@
 
   const { theme, drops }: Props = $props();
 
-  const ROWS = ["majorCurrency", "unique", "gem", "waystone"] as const;
+  const ROWS = ["topTier", "unique", "gem", "waystone"] as const;
 
   let near = $state(false);
 </script>

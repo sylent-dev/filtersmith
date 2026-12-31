@@ -78,9 +78,9 @@ Show # Filtersmith: your item (rare Gemini Bow)
 	Rarity Rare
 	BaseType == "Gemini Bow"
 	SetFontSize 45
-	SetTextColor 58 10 10
-	SetBorderColor 184 134 11
-	SetBackgroundColor 242 226 184
+	SetTextColor 247 230 184
+	SetBorderColor 217 165 32
+	SetBackgroundColor 110 22 22
 	PlayAlertSound 1 300
 	PlayEffect Red
 	MinimapIcon 0 Red Moon
@@ -89,9 +89,9 @@ Show # Filtersmith: your item (unique Gothic Quarterstaff)
 	Rarity Unique
 	BaseType == "Gothic Quarterstaff"
 	SetFontSize 45
-	SetTextColor 58 10 10
-	SetBorderColor 184 134 11
-	SetBackgroundColor 242 226 184
+	SetTextColor 247 230 184
+	SetBorderColor 217 165 32
+	SetBackgroundColor 110 22 22
 	PlayAlertSound 1 300
 	PlayEffect Red
 	MinimapIcon 0 Red Moon
@@ -99,9 +99,9 @@ Show # Filtersmith: your item (unique Gothic Quarterstaff)
 Show # Filtersmith: your item (Omen of Chance)
 	BaseType == "Omen of Chance"
 	SetFontSize 45
-	SetTextColor 58 10 10
-	SetBorderColor 184 134 11
-	SetBackgroundColor 242 226 184
+	SetTextColor 247 230 184
+	SetBorderColor 217 165 32
+	SetBackgroundColor 110 22 22
 	PlayAlertSound 1 300
 	PlayEffect Red
 	MinimapIcon 0 Red Moon
@@ -110,9 +110,9 @@ Show # Filtersmith: your item (normal or magic Runeforged Divine Crown)
 	Rarity Normal Magic
 	BaseType == "Runeforged Divine Crown" "Divine Crown"
 	SetFontSize 45
-	SetTextColor 58 10 10
-	SetBorderColor 184 134 11
-	SetBackgroundColor 242 226 184
+	SetTextColor 247 230 184
+	SetBorderColor 217 165 32
+	SetBackgroundColor 110 22 22
 	PlayAlertSound 1 300
 	PlayEffect Red
 	MinimapIcon 0 Red Moon

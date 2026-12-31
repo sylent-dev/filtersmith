@@ -12,6 +12,7 @@ import {
   THEME_IDS,
   themedBeam,
   themedFontSize,
+  TOP_TIER_BEAM,
   type Hex,
 } from "./theme";
 import { DEFAULT_THEME, THEMES } from "./themes";
@@ -40,6 +41,7 @@ function luminance(hex: Hex): number {
  */
 const SPECIFIED: Record<string, string> = {
   "dark-fantasy": `
+    topTier #8c1712 #ffffff #c9a45c
     majorCurrency #f0dfb4 #4a1a16 #c9a45c
     usefulCurrency #d9bd82 #2b2114 #8f7240
     commonCurrency #ab9a78 #1c1814 #4a4030
@@ -55,7 +57,8 @@ const SPECIFIED: Record<string, string> = {
     gearText #b8b2a2 #8e9cc0 #d2bd6a
   `,
   "ink-and-vellum": `
-    majorCurrency #1d1712 #e6d8b8 #6b4a2b
+    topTier #8a4a14 #ffffff #a0703c
+    majorCurrency #f3e6c8 #6b4426 #d0a878
     usefulCurrency #e9dcc0 #2a241c #a08a64
     commonCurrency #b5a88e #1c1915 #4d4537
     unique #e0a670 #2b1c12 #9a6a42
@@ -70,7 +73,8 @@ const SPECIFIED: Record<string, string> = {
     gearText #c4bba8 #9aa8c8 #dcc87a
   `,
   grimoire: `
-    majorCurrency #3a0a0a #f2e2b8 #b8860b
+    topTier #7a0f2a #ffffff #d09a10
+    majorCurrency #f7e6b8 #6e1616 #d9a520
     usefulCurrency #2a1f10 #e0cfa0 #8a6a2a
     commonCurrency #c8b890 #2a2418 #5a4c30
     unique #5a1e00 #f0c898 #a0501a
@@ -114,14 +118,14 @@ describe("the themes", () => {
     );
     const [, Normal, Magic, Rare] =
       cells.find(([name]) => name === "gearText") ?? [];
-    expect(lines).toHaveLength(13);
+    expect(lines).toHaveLength(14);
     expect(theme.rows).toEqual(rows);
     expect(theme.gearText).toEqual({ Normal, Magic, Rare });
   });
 });
 
 describe.each(THEMES)("the theme $id", (theme) => {
-  it("has the 12 rows and the three texts of the gear", () => {
+  it("has the 13 rows and the three texts of the gear", () => {
     expect(Object.keys(theme.rows)).toEqual([...ROWS]);
     expect(Object.keys(theme.gearText)).toEqual(["Normal", "Magic", "Rare"]);
   });
@@ -131,7 +135,7 @@ describe.each(THEMES)("the theme $id", (theme) => {
       ...Object.values(theme.rows).flatMap((row) => Object.values(row)),
       ...Object.values(theme.gearText),
     ];
-    expect(colours).toHaveLength(12 * 3 + 3);
+    expect(colours).toHaveLength(13 * 3 + 3);
     expect(colours.filter((colour) => !/^#[0-9a-f]{6}$/.test(colour))).toEqual(
       [],
     );
@@ -226,28 +230,44 @@ describe("the font scale", () => {
 });
 
 describe("the beams", () => {
-  it("keeps a lasting beam only where NeverSink's is red", () => {
+  const OTHER_ROWS = ROWS.filter((row) => row !== "topTier");
+
+  it("keeps a lasting beam only where NeverSink's is red, outside the S tier", () => {
     expect(LASTING_BEAM).toBe("Red");
-    expect(themedBeam({ colour: "Red", temporary: false })).toEqual({
-      colour: "Red",
-      temporary: false,
-    });
+    for (const row of OTHER_ROWS)
+      expect(themedBeam({ colour: "Red", temporary: false }, row)).toEqual({
+        colour: "Red",
+        temporary: false,
+      });
   });
 
   it.each(EFFECT_COLOURS.filter((colour) => colour !== "Red"))(
     "makes a lasting %s beam temporary, in its colour",
     (colour) => {
-      expect(themedBeam({ colour, temporary: false })).toEqual({
-        colour,
-        temporary: true,
-      });
+      for (const row of OTHER_ROWS)
+        expect(themedBeam({ colour, temporary: false }, row)).toEqual({
+          colour,
+          temporary: true,
+        });
     },
   );
 
   it.each(EFFECT_COLOURS)("leaves a temporary %s beam as it is", (colour) => {
-    expect(themedBeam({ colour, temporary: true })).toEqual({
-      colour,
-      temporary: true,
-    });
+    for (const row of OTHER_ROWS)
+      expect(themedBeam({ colour, temporary: true }, row)).toEqual({
+        colour,
+        temporary: true,
+      });
   });
+
+  it.each(EFFECT_COLOURS)(
+    "gives the S tier a lasting white beam in place of a %s one",
+    (colour) => {
+      expect(TOP_TIER_BEAM).toEqual({ colour: "White", temporary: false });
+      for (const temporary of [false, true])
+        expect(themedBeam({ colour, temporary }, "topTier")).toEqual(
+          TOP_TIER_BEAM,
+        );
+    },
+  );
 });

@@ -631,6 +631,23 @@ describe("the lines of a generated file", () => {
     );
   });
 
+  it("keep the white ground and the lasting white beam for the S tier alone", () => {
+    // Filtersmith's own blocks count too, which the test of the themes doesn't read.
+    const blocks = files.flatMap(({ file }) => blocksOf(file));
+    const thatWrite = (keyword: string, value: RegExp) =>
+      blocks.filter((block) =>
+        block.lines.some(
+          (line) => line.keyword === keyword && value.test(line.tail),
+        ),
+      );
+    const top = blocks.filter(({ tail }) => / !apex_stier( |$)/.test(tail));
+    expect(top.length).toBeGreaterThan(files.length * 10);
+    expect(thatWrite("SetBackgroundColor", /^ 255 255 255( \d+)?$/)).toEqual(
+      top,
+    );
+    expect(thatWrite("PlayEffect", /^ White$/)).toEqual(top);
+  });
+
   it("are read by the game in a block of NeverSink's turned on, but four", () => {
     // The game refuses a whole file for one line it can't read. This list is closed: a line a
     // rule or a theme writes that no block turned on of his 7 files holds, by its keyword and

@@ -72,7 +72,7 @@ function themeBlock(block: Block, theme: Theme): Block {
   if (look === undefined || look === NEVERSINK) return block;
   const colours = coloursOf(block, look, theme);
 
-  const lines = block.lines.flatMap((line) => themeLine(line, colours));
+  const lines = block.lines.flatMap((line) => themeLine(line, look, colours));
   // A decorator (a block with `Continue`) only marks an item on its way to the block that shows
   // it: the theme replaces what NeverSink writes on it and adds nothing. A text added there
   // would stay on the item under a block of the gear that writes none, on a background it
@@ -137,7 +137,11 @@ function gearTextOf(block: Block, theme: Theme): Hex | undefined {
 }
 
 /** A line of a themed block: itself, the line with the value of the theme, or no line. */
-function themeLine(line: RuleLine, colours: BlockColours): RuleLine[] {
+function themeLine(
+  line: RuleLine,
+  row: Row,
+  colours: BlockColours,
+): RuleLine[] {
   if (line.keyword === "SetFontSize") {
     const size = readFontSize(line.tail);
     const themed = size === undefined ? undefined : themedFontSize(size);
@@ -147,8 +151,9 @@ function themeLine(line: RuleLine, colours: BlockColours): RuleLine[] {
   if (line.keyword === "PlayEffect") {
     const beam = readPlayEffect(line.tail);
     if (beam === undefined || beam === "off") return [line];
-    const themed = themedBeam(beam);
-    if (themed.temporary === beam.temporary) return [line];
+    const themed = themedBeam(beam, row);
+    if (themed.colour === beam.colour && themed.temporary === beam.temporary)
+      return [line];
     return [withValues(line, playEffectValues(themed))];
   }
   if (isColourKeyword(line.keyword)) return colourLine(line, colours);

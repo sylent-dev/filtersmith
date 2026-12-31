@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 18a. The S tier and the currency of quality: mock-up and specifications
+
+Pull request [#67](https://github.com/sylent-dev/filtersmith/pull/67), merged on 2026-12-31 (model: Opus 5.6; mock-up, specifications; 1 pull request expected, 1 opened).
+
+- The look of the S tier in each theme, then the control of the four levels of « Scrolls and quality », compared on the mock-up; the decisions in `docs/branding.md` and `specs.md`.
+- With the white of the S tier, a stronger ground for the major currency of ink and vellum and of grimoire, whose parchment came close to it.
+- « Pinnacle Strict », the eighth loot level, specified and added to the step as 18d (3 pull requests expected at first, then 4).
+
 ## 13b. First retrospective: the shared skills and agents
 
 Pull requests [claude-skills#8](https://github.com/sylent-dev/claude-skills/pull/8), [claude-skills#9](https://github.com/sylent-dev/claude-skills/pull/9) and [#66](https://github.com/sylent-dev/filtersmith/pull/66), the last merged on 2026-12-30 (model: Opus 5.6; retrospective; 2 pull requests expected, 3 opened: the agent got a review of its own).
