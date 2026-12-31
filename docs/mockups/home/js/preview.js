@@ -22,8 +22,10 @@ function exampleDrops(state) {
   drops.push({ name: "Freebooter Cap", note: "exceptional", row: "craftBase", size: 40 });
   if (known.length < 1) drops.push({ name: "Exalted Orb", row: "usefulCurrency", size: 40 });
   const buildHidden = level >= 5;
-  if (build) drops.push({ name: EXAMPLE_BASES[build], note: "rare", row: "buildRare", size: buildHidden && ssf && maps ? 30 : 36, hidden: buildHidden && !(ssf && maps) });
-  if (state.defences.length) drops.push({ name: "Slipstrike Vest", note: "rare", row: "buildRare", size: buildHidden && ssf && maps ? 30 : 36, hidden: buildHidden && !(ssf && maps) });
+  // SSF shows the rares of the build in the maps, but in « Tier 5 Only », where they need the tier too.
+  const ssfShows = ssf && maps && level < 7;
+  if (build) drops.push({ name: EXAMPLE_BASES[build], note: "rare", row: "buildRare", size: buildHidden && ssfShows ? 30 : 36, hidden: buildHidden && !ssfShows });
+  if (state.defences.length) drops.push({ name: "Slipstrike Vest", note: "rare", row: "buildRare", size: buildHidden && ssfShows ? 30 : 36, hidden: buildHidden && !ssfShows });
   if (maps) drops.push({ name: `Waystone (Tier ${stage.tier})`, row: "waystone", size: stage.tier === 15 ? 40 : 36, hidden: level >= 5 && stage.tier < 14 });
   drops.push({ name: "Uncut Skill Gem", row: "gem", size: 40, hidden: level > 5 });
   drops.push({ name: "Ruby Ring", note: "magic", row: "gear", rarity: "Magic", size: maps ? 36 : 40, hidden: level >= 5 });

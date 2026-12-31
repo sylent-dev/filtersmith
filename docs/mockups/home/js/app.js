@@ -261,6 +261,7 @@ function draw() {
   scrollTo({ top: place, behavior: "instant" });
   drawHeadings();
   watchImages();
+  watchCuts();
 }
 // An answer changed after a download: the files no longer hold it, so the button offers them again.
 function answered() {

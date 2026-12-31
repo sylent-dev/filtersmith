@@ -25,11 +25,26 @@ const rankedDrop = (name, state) => {
 
 const rankLines = () => `<div class="fs-ranks">${Object.entries(RANKED).map(([name, file]) => `<div class="fs-rank" data-rank="${name}">
   <span class="fs-rank-art">${image(file)}</span>
-  <span class="fs-rank-name">${text.items[name] ?? name}<small>${text.rankedFor[name]}</small></span>
+  <span class="fs-rank-name">${text.items[name] ?? name}<small>${text.rankedFor[name]}</small><span class="fs-tip" aria-hidden="true">${text.rankedFor[name]}</span></span>
   <ul class="fs-drops fs-rank-label" aria-hidden="true"></ul>
-  <span class="fs-bars"><input type="range" name="rank" min="0" max="3" step="1" aria-label="${text.items[name] ?? name}">${[0, 1, 2, 3].map((bar) => `<i style="--bar:${bar}"></i>`).join("")}</span>
+  <span class="fs-bars"><input type="range" name="rank" min="0" max="3" step="1" aria-label="${text.items[name] ?? name}" aria-description="${text.rankedFor[name]}">${[0, 1, 2, 3].map((bar) => `<i style="--bar:${bar}"></i>`).join("")}</span>
   <span class="fs-rank-says"><span><b class="fs-rank-word" aria-hidden="true"></b><small></small></span><button type="button" class="fs-rank-back" data-rank-back title="${text.back}">↺</button></span></div>`).join("")}</div>
   <p class="fs-ranks-foot"><span id="ranks-count" aria-live="polite"></span> <button type="button" class="fs-link" id="reset-ranks">${text.backAll}</button></p>`;
+
+// What a currency serves holds on one line, cut with an ellipsis: the whole of it is in a tip, under the
+// pointer and when the keyboard is on the line, only where it is cut; Escape closes it.
+const watchCuts = () => {
+  const cuts = new ResizeObserver((entries) => {
+    for (const { target } of entries) target.parentElement.classList.toggle("is-cut", target.scrollWidth > target.clientWidth);
+  });
+  for (const words of document.querySelectorAll(".fs-rank-name small")) cuts.observe(words);
+};
+document.addEventListener("keydown", ({ key }) => {
+  if (key === "Escape") document.querySelector(".fs-ranks")?.classList.add("is-quiet");
+});
+for (const event of ["pointerover", "focusin"]) document.addEventListener(event, ({ target }) => {
+  if (target.closest?.(".fs-rank-name, .fs-bars")) document.querySelector(".fs-ranks").classList.remove("is-quiet");
+});
 
 /** Moves the six lines to their levels, without drawing them again. */
 function drawRanks(state) {
