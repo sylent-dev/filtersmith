@@ -7,7 +7,8 @@
 //   npm run generate:filters -- '{"items":[{"bases":["Gothic Quarterstaff"],"rarity":"rare"}]}'
 //
 // With no argument, the files are those of the suggested answers: NeverSink's with a theme, but
-// for the scrolls and the currency of quality, at their suggested level. The argument is a
+// for the scrolls and the currency of quality, at their suggested level, and for what Pinnacle
+// Strict hides at that level. The argument is a
 // profile in JSON (src/lib/profile/profile.ts), whose rules are added to the 24 files; an answer
 // left out takes its suggestion, and one the questionnaire doesn't have stops the run, as does an item the
 // table of the bases doesn't hold. Its theme isn't read: each file is written in its own.

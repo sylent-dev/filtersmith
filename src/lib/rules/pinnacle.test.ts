@@ -265,9 +265,11 @@ const VARIANTS: readonly Partial<Item>[] = [
   { corrupted: true },
   { corrupted: true, twiceCorrupted: true },
   { alwaysShow: true },
-  // An identified item, read at a tier under 3 or at none it can name (testing/evaluator.ts).
+  { mirrored: true },
+  { corrupted: true, enchanted: true },
+  // An identified item, at each tier the game may read on it, 0 included (NO_TIER below); that it
+  // reads none isn't modelled (testing/evaluator.ts).
   { identified: true },
-  { identified: true, unidentifiedTier: 0 },
 ];
 /**
  * The identified gear he shows for a modifier: a piece for each class and each modifier of a block. He
@@ -307,7 +309,21 @@ const SWEPT: readonly Item[] = GEAR.flatMap((itemClass) =>
   ),
 );
 
-const SAMPLES: readonly Item[] = [...SWEPT, ...SOUGHT];
+/** A piece of each class, base and rarity, identified and read at the tier 0. */
+const NO_TIER: readonly Item[] = GEAR.flatMap((itemClass) =>
+  BASES.flatMap((baseType) =>
+    (["Normal", "Magic", "Rare", "Unique"] as const).map((rarity) => ({
+      ...ITEM,
+      class: itemClass,
+      baseType,
+      rarity,
+      identified: true,
+      unidentifiedTier: 0,
+    })),
+  ),
+);
+
+const SAMPLES: readonly Item[] = [...SWEPT, ...NO_TIER, ...SOUGHT];
 
 /** Whether the level hides an item no value of its own keeps, written from specs.md. */
 const isUnderItsTier = (item: Item): boolean =>
@@ -415,7 +431,8 @@ describe("Pinnacle Strict, on NeverSink's strictest file", () => {
 
   it("shows every identified item he shows for a modifier", () => {
     const shown = SOUGHT.filter((item) => before(item).shown);
-    expect(shown.length).toBeGreaterThan(0);
+    // Every one today: a block of his turned off here by an update is read before this changes.
+    expect(shown).toHaveLength(SOUGHT.length);
     for (const item of shown)
       expect(after(item).block, nameOf(item, undefined)).toBe(
         before(item).block,
@@ -522,17 +539,16 @@ describe("Pinnacle Strict, on NeverSink's strictest file", () => {
       const copies = blocksOf(file).filter(({ tail }) =>
         tail.includes("tier 5 of the build"),
       );
-      let names = 0;
+      expect(copies.length).toBeGreaterThan(0);
       for (const block of copies)
         for (const line of block.lines) {
           if (line.keyword !== "Class" && line.keyword !== "BaseType") continue;
           const held = line.keyword === "Class" ? read.classes : read.baseTypes;
-          for (const named of readNames(line.tail)?.names ?? []) {
+          const written = readNames(line.tail)?.names;
+          expect(written, line.keyword).toBeDefined();
+          for (const named of written!)
             expect(held.has(named), `${line.keyword} "${named}"`).toBe(true);
-            names++;
-          }
         }
-      expect(names).toBeGreaterThan(112);
     });
 
     it("draws each piece as the theme draws the block of his that is turned off", () => {
@@ -555,6 +571,13 @@ describe("Pinnacle Strict, on NeverSink's strictest file", () => {
         "anyremaining5gear",
         "anyremaining5gear",
       ]);
+      // The bases whose rares of tier 5 he hides and whose magic ones he shows (specs.md).
+      const bases = off[0]!.lines.filter(
+        ({ keyword }) => keyword === "BaseType",
+      );
+      expect(bases.flatMap(({ tail }) => readNames(tail)!.names)).toHaveLength(
+        112,
+      );
       const look = (block: Block) =>
         block.lines.filter(({ kind }) => kind !== "condition");
       expect(copies.map(look)).toEqual(

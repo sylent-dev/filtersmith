@@ -90,8 +90,8 @@ NeverSink writes no size on his ordinary gear, and the reference of the game doe
 
 Pinnacle Strict hides the jewellery under tier 3, and the reference of the game doesn't say which tier an identified item has, if any ([specs.md, Pinnacle Strict](../../specs.md#pinnacle-strict)). Five minutes in a map, with the files of either profile and, from the stash, a rare ring, identified, not corrupted, of item level 65 or more, of one of these bases: Amethyst Ring, Breach Ring, Prismatic Ring.
 
-14. **The identified ring**: in a map, pick `filtersmith-dark-fantasy-6-uber-plus-strict` and drop the ring. Then pick `filtersmith-dark-fantasy-7-pinnacle-strict`. 📷
-    ✅ With the first file, the ring has its label. With the second, say which: the label stays (the game reads no tier on an identified item), or it shows only with the highlight key held (the game reads a tier under 3, and the level hides the ring).
+14. **The identified ring**: in a map, pick `filtersmith-dark-fantasy-6-uber-plus-strict` and drop the ring. 📷 Then pick `filtersmith-dark-fantasy-7-pinnacle-strict`. 📷
+    ✅ With the first file, the ring has its label, and a diamond on the minimap: say its colour. White, and the label stays with the second file: the game reads no tier on an identified item. White, and with the second file the ring shows only with the highlight key held: the game reads a tier of 0 or 1 on it, and the level hides the ring. Yellow or blue: the game reads a tier on an identified ring as on an unidentified one, 2 (yellow) or 3 and more (blue); the second file then only confirms it, the ring hidden after yellow and shown after blue.
 
 ## Results
 

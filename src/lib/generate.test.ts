@@ -1,6 +1,7 @@
 // The generator: on short texts, what a generated file is made of; then on NeverSink's base, each
-// theme on each of the 7 severities, the 21 files the local command writes (specs.md, Generation
-// pipeline), then the same with the rules of a build. What the file must keep of NeverSink's is
+// theme on each of the 7 severities, 21 of the 24 files the local command writes (specs.md,
+// Generation pipeline), then the same with the rules of a build; the last three, at Pinnacle Strict,
+// have a suite of their own. What the file must keep of NeverSink's is
 // checked on its text, line by line, without the parser: the last check before the game reads it.
 //
 // The file of the suggested answers holds six blocks of Filtersmith's, the scrolls and the currency
@@ -801,6 +802,37 @@ describe("the lines of a generated file", () => {
       "Sockets 0": hiding,
     });
   });
+});
+
+describe("Pinnacle Strict, on the text", () => {
+  // The level is no file of NeverSink's: the suites below, one for each of his files, don't read it.
+  const base = readFileSync(
+    new URL(`./base/${baseFileOf("uber-plus-strict")}`, import.meta.url),
+    "utf8",
+  );
+  const ssf: Profile = { ...BUILD, economy: "ssf" };
+
+  it.each(THEMES)(
+    "is NeverSink's strictest file with the theme $id, but for Filtersmith's blocks",
+    (theme) => {
+      const themed = writeFilter(applyTheme(parseFilter(base), theme));
+      for (const answers of [profile, BUILD, ssf]) {
+        const { text, leftOut } = generateFilter({
+          base,
+          level: "pinnacle-strict",
+          profile: { ...answers, theme: theme.id },
+          date,
+          table: undefined,
+        });
+        expect(leftOut).toEqual([]);
+        const { kept, own } = withoutOwn(split(text).body);
+        expect(
+          own.filter((line) => line.includes("Pinnacle Strict")),
+        ).toHaveLength(4);
+        expect(kept.join("\n")).toBe(themed);
+      }
+    },
+  );
 });
 
 describe.each(Object.keys(version.files))("%s", (name) => {
