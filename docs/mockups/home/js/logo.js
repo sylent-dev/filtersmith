@@ -1,8 +1,13 @@
+// SPDX-FileCopyrightText: 2026 Sylent
+// SPDX-License-Identifier: CC-BY-NC-ND-4.0 (LICENSE-BRAND.md)
+
 // The logo, « The ring » (owner, 2026-12-30): the mark the owner drew for Pathweaver, its P turned
 // into an F. Two rings of a triangle pointing down, every edge flat or at 60°: the outer one in three
 // bars, in --accent, the inner one the F, in --ink, the colour of the text. The centre is at 0 0, y
 // down; a bar and a gap give every point: the outer ring is at two steps (a bar and a gap) of the
-// centre, the inner one at one step, and all is cut half a gap past the outer ring.
+// centre, the inner one at one step. The arms of the F end on the inner ring, the right bar one gap
+// before its stem; the other ends of the bars and the foot of the F are cut half a gap past the outer
+// ring.
 const point = (x, y) => `${+x.toFixed(2)} ${+y.toFixed(2)}`;
 const shape = (points) => `M${points.join("L")}z`;
 // Where a line at 60°, at a distance of the centre, crosses a height: the side of a ring.
