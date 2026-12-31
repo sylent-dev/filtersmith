@@ -2,6 +2,14 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 13b. First retrospective: the shared skills and agents
+
+Pull requests [claude-skills#8](https://github.com/sylent-dev/claude-skills/pull/8), [claude-skills#9](https://github.com/sylent-dev/claude-skills/pull/9) and [#66](https://github.com/sylent-dev/filtersmith/pull/66), the last merged on 2026-12-30 (model: Opus 5.6; retrospective; 2 pull requests expected, 3 opened: the agent got a review of its own).
+
+- **13b-1a. The agent**: one `code-reviewer` for every project, from the copies of the templates, with a file of rules per stack (`agent-references/code-reviewer/`: `rust`, `svelte-ts`, `web`), what belongs to a project read in its `docs/agents.md`, and the section Priorities the `refactoring-pass` skill needs; no mutation without the owner's go (the owner, on 2026-12-30). Tried on the branch of step 17, against the review the former agent wrote.
+- **13b-1b. The lessons** sent to the skills and to `i18n-reviewer`.
+- **13b-2. Filtersmith on the shared agent**: its copy removed, its own lines moved to `docs/agents.md`.
+
 ## 13a. First retrospective: this project
 
 Pull request [#64](https://github.com/sylent-dev/filtersmith/pull/64), merged on 2026-12-30 (model: Opus 5.6; retrospective; 1 pull request expected, 1 opened).

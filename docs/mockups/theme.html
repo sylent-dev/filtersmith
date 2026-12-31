@@ -94,13 +94,14 @@
 
   // The rows of a theme: the 9 of specs.md, and 3 proposed for the categories outside it.
   const ROW_TITLES = {
+    top: "S tier (white in every theme kept, step 18)",
     major: "Major currency", useful: "Useful currency", common: "Common currency", unique: "Unique",
     buildrare: "Rare of the build (rules of step 6)", rare: "Other rare and gear", craft: "Base to craft",
     gem: "Gem", waystone: "Waystone", fragment: "Fragment and splinter", gold: "Gold", flask: "Flask and charm",
     neversink: "NeverSink’s style kept",
   };
-  const ROW_KEYS = Object.keys(ROW_TITLES).filter((key) => key !== "neversink");
-  const NEW_ROWS = ["fragment", "gold", "flask"];
+  const ROW_KEYS = Object.keys(ROW_TITLES).filter((key) => key !== "neversink" && key !== "top");
+  const NEW_ROWS = ["top", "fragment", "gold", "flask"];
   // The themes: each row as "text background border", in the order of ROW_KEYS.
   const THEMES = {
     darkfantasy: { group: "Default", kept: true, title: "Dark fantasy", text: "Old gold, bronze, blood red and verdigris: the theme of specs.md.", rows: [
@@ -109,8 +110,8 @@
     slate: { group: "Normal", title: "Slate", text: "Cool blue greys, like wet stone; only the uniques keep a warm hint.", rows: [
       "#e8edf2 #2b3a4a #9fb3c8", "#c9d3dc #1f2730 #6c7f92", "#9aa4ad #171b1f #3b444d", "#d6a77a #2a1f17 #8a6a4c", "#d9d2a8 #22231d #8a855f", "#9c9e94 #18191a #3a3c3d",
       "#b8c7d6 #1b2430 #5a7088", "#8fc0b4 #142320 #4f7d72", "#c4bdb2 #24221f #6f675c", "#b4a9c9 #1e1b28 #6a5f86", "#cdb57a #1f1c14 #77693f", "#a9b8a0 #181c17 #4e5a48"] },
-    vellum: { group: "Normal", kept: true, title: "Ink and vellum", text: "Sepia and bone; the major currency alone on a light vellum, the rest in ink.", rows: [
-      "#1d1712 #e6d8b8 #6b4a2b", "#e9dcc0 #2a241c #a08a64", "#b5a88e #1c1915 #4d4537", "#e0a670 #2b1c12 #9a6a42", "#ede1b8 #26231a #9e9466", "#aaa190 #1a1816 #403b33",
+    vellum: { group: "Normal", kept: true, title: "Ink and vellum", text: "Sepia and bone; the S tier alone in white, the rest in ink.", rows: [
+      "#f3e6c8 #6b4426 #d0a878", "#e9dcc0 #2a241c #a08a64", "#b5a88e #1c1915 #4d4537", "#e0a670 #2b1c12 #9a6a42", "#ede1b8 #26231a #9e9466", "#aaa190 #1a1816 #403b33",
       "#d8d4c8 #22221f #7d7a70", "#9cc2b5 #16211e #557a6e", "#d2c3a8 #29231c #7f6d55", "#c3b0cc #211b25 #75628a", "#d6b46a #221c10 #806637", "#b0bb9c #1a1d16 #55604a"] },
     moss: { group: "Normal", title: "Moss", text: "Deep greens and bark: a forest floor, the valuable in pale lichen.", rows: [
       "#eef0d8 #2f4a2a #b3c48a", "#d3d9b4 #232b1c #7d8c5c", "#a2a68e #191c16 #424835", "#d49a62 #2c1d12 #8f603a", "#e0d79a #26251a #8f8656", "#9fa18c #181a15 #3b3e33",
@@ -134,7 +135,7 @@
       "#000000 #ffffff #ff0000", "#000000 #ffd400 #000000", "#d0d0d0 #000000 #606060", "#000000 #ff8a00 #000000", "#000000 #a8ff00 #000000", "#e0e0e0 #000000 #808080",
       "#000000 #00d0ff #000000", "#000000 #00ff9a #000000", "#ffffff #5a2aa0 #ffffff", "#ffffff #b000c0 #ffffff", "#000000 #ffe040 #806000", "#000000 #8ad04a #000000"] },
     grimoire: { group: "Fun", kept: true, title: "Grimoire", text: "An illuminated manuscript: what has value is drawn on parchment with gold leaf, the rest stays in the dark.", rows: [
-      "#3a0a0a #f2e2b8 #b8860b", "#2a1f10 #e0cfa0 #8a6a2a", "#c8b890 #2a2418 #5a4c30", "#5a1e00 #f0c898 #a0501a", "#1e2a10 #e6e0a8 #6a7a2a", "#b0a888 #1e1c16 #4a4636",
+      "#f7e6b8 #6e1616 #d9a520", "#2a1f10 #e0cfa0 #8a6a2a", "#c8b890 #2a2418 #5a4c30", "#5a1e00 #f0c898 #a0501a", "#1e2a10 #e6e0a8 #6a7a2a", "#b0a888 #1e1c16 #4a4636",
       "#1a2430 #d8dce0 #4a5a6a", "#0a3028 #c8e8dc #2a6a5a", "#2a2018 #d8c8b0 #6a5640", "#2a1438 #e0d0ec #6a4a8a", "#3a2800 #f0d888 #a07a10", "#1a2a10 #d8e4c0 #5a7a3a"] },
     abyss: { group: "Fun", title: "Abyss", text: "The deep sea at night: the drops glow like bioluminescent creatures.", rows: [
       "#eaffff #00505a #5affff", "#8affd8 #002a24 #2ac0a0", "#5a8a88 #050f10 #183a3a", "#ffb0ff #2a0a2a #d050d0", "#e0ff8a #142000 #9ad02a", "#6a8888 #070f10 #1e3434",
@@ -152,15 +153,19 @@
   };
   const themeName = (key) => `${THEMES[key].kept ? "Kept" : "Set aside"} · ${THEMES[key].group} · ${THEMES[key].title}`;
   const THEME_ORDER = [...Object.keys(THEMES).filter((key) => THEMES[key].kept), ...Object.keys(THEMES).filter((key) => !THEMES[key].kept)];
-  const rowsOf = (themeKey) => Object.fromEntries(ROW_KEYS.map((key, index) => {
-    const [text, bg, border] = THEMES[themeKey].rows[index].split(" ");
-    return [key, { text, bg, border }];
-  }));
+  // The S tier of the themes kept (owner, 2026-12-31): white, the text and the border of the theme.
+  const TOP = { darkfantasy: "#8c1712 #ffffff #c9a45c", vellum: "#8a4a14 #ffffff #a0703c", grimoire: "#7a0f2a #ffffff #d09a10" };
+  const colours = (row) => { const [text, bg, border] = row.split(" "); return { text, bg, border }; };
+  const rowsOf = (themeKey) => ({
+    top: colours(TOP[themeKey] ?? THEMES[themeKey].rows[0]),
+    ...Object.fromEntries(ROW_KEYS.map((key, index) => [key, colours(THEMES[themeKey].rows[index])])),
+  });
 
   // Each style of NeverSink to its row (question 4, settled on 2026-12-19). A style written after a patch would
   // have no row: the test of the theme (step 4b) would fail on it before any deployment.
   const ROW_OF = (style) => {
-    if (["apex_stier", "currency_a", "fragments_a", "fragments_splinter1", "fragments_splinter2", "xeno_a"].includes(style)) return "major";
+    if (style === "apex_stier") return "top";
+    if (["currency_a", "fragments_a", "fragments_splinter1", "fragments_splinter2", "xeno_a"].includes(style)) return "major";
     if (["currency_b", "currency_c", "xeno_b", "xeno_c", "typebased_quest"].includes(style)) return "useful";
     if (/^currency_|^xeno_|currency>leveling/.test(style)) return "common";
     if (/^uniques_/.test(style)) return "unique";
@@ -237,7 +242,7 @@
         size: size && (SCALES[chosen.scale].map[size] ?? size),
         text: key === "rare" ? (gear ?? (rarities.length > 1 ? null : row.text)) : row.text, bg: row.bg,
         border: { raritywritten: write(s.border, row.border), rarity: row.border, noborder: null }[chosen.fill],
-        beam: lasting(s.beam), icon: s.icon,
+        beam: key === "top" && TOP[themeKey] ? { colour: "White", temporary: false } : lasting(s.beam), icon: s.icon,
       };
     }
     const beam = lasting(s.beam);
@@ -307,7 +312,7 @@
       text: "NeverSink writes 9 sizes, almost all at 40 or 42: the major currency at 45 stands out little. The theme keeps NeverSink’s order of the tiers, and only pulls the lower ones down, so that rarity reads through size. 45 (the top) and 18 (minimised) never change; a block without a size keeps the game’s.",
       html: () => `<div class="app-scale">${[45, 42, 40, 38, 35, 32, 30, 26, 18].map((n) => `<span>${n} → <b>${SCALES[chosen.scale].map[n] ?? n}</b></span>`).join("")}</div>` },
     { id: "beams", title: "Beams and minimap icons (question 3): lasting for red only",
-      text: "NeverSink lights a beam on 266 blocks of Regular, a lasting one on 214 of them, a red one on 44. «&nbsp;Lasting for red only&nbsp;»: the lasting beam stays for his top tier (red: apex, currency A, uniques A, fragments A, chancing A), every other beam flashes only at the drop (Temp). «&nbsp;Red only&nbsp;»: the others are taken off. The colours stay those of the game, and the minimap icons stay as NeverSink writes them in every case: they show where a drop is, and the game imposes their colours." },
+      text: "Since 2026-12-31, the S tier alone has a lasting white beam, and the red one stays to the A tier. NeverSink lights a beam on 266 blocks of Regular, a lasting one on 214 of them, a red one on 44. «&nbsp;Lasting for red only&nbsp;»: the lasting beam stays for his top tier (red: apex, currency A, uniques A, fragments A, chancing A), every other beam flashes only at the drop (Temp). «&nbsp;Red only&nbsp;»: the others are taken off. The colours stay those of the game, and the minimap icons stay as NeverSink writes them in every case: they show where a drop is, and the game imposes their colours." },
     { id: "fill", title: "The actions a block doesn’t write: rarity kept, borders everywhere",
       text: "Of the 547 blocks, 100 write no size and 282 no text colour. NeverSink leaves them out on purpose: the gear keeps the colour of its rarity (white, blue, yellow) from the game, and the decorators (blocks with <code>Continue</code>, 52 of them, such as the 16 that mark a waystone of a higher tier) give a border or a size that a later block doesn’t overwrite. «&nbsp;Left to the game&nbsp;» replaces only what is written: a light background (grimoire, the major currency of ink and vellum) then meets the game’s text, or a dark text the game’s dark background, and the label can’t be read (try grimoire). «&nbsp;Text and background together&nbsp;», kept: a block that writes one of the two gets both from the theme, but the gear (row «&nbsp;Other rare and gear&nbsp;»), which keeps the colour of its rarity, and whose background stays dark in every theme; the size and the border are replaced only where written. «&nbsp;All written by the theme&nbsp;»: every label in the colours of its row, the most even look, but a rare and a magic item of the same row share their text, and the border and size of the decorators are overwritten by the block that follows them. «&nbsp;Rarity kept&nbsp;»: every block gets the text and background of its row, the gear gets a muted white, blue or yellow of the theme from its rarity (the game’s colour when a block names several rarities, as NeverSink’s normal and magic craft bases), and the size stays where NeverSink writes it; the border three ways: where NeverSink writes it (the decorators keep their mark), on every block (kept on 2026-12-19: the most even look; the decorators that give only a border, such as the 16 of the waystones of a higher tier, lose their mark), or on none (a test: every label as a plain block of colour)." },
   ];

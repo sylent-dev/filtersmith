@@ -2,7 +2,7 @@
 // sample here, enough to see the page react: the real ones are in
 // src/lib/preview/ (specs.md, The preview).
 const stageIndex = (state) => STAGES.findIndex((stage) => stage.id === state.stage);
-const levelOf = (state) => Math.min(6, Math.max(0, stageIndex(state) + state.shift));
+const levelOf = (state) => Math.min(LEVELS.length - 1, Math.max(0, stageIndex(state) + state.shift));
 
 function exampleDrops(state) {
   const level = levelOf(state);
@@ -18,19 +18,21 @@ function exampleDrops(state) {
   // The two last pasted, the count of the others beside them. They take the place of the two orbs,
   // which no answer changes, so that the preview keeps its height.
   if (known.length > 2) drops[1].beside = known.length - 2;
-  if (known.length < 2) drops.push({ name: "Divine Orb", row: "majorCurrency", size: 45 });
+  if (known.length < 2) drops.push({ name: "Divine Orb", row: "topTier", size: 45 });
   drops.push({ name: "Freebooter Cap", note: "exceptional", row: "craftBase", size: 40 });
   if (known.length < 1) drops.push({ name: "Exalted Orb", row: "usefulCurrency", size: 40 });
   const buildHidden = level >= 5;
-  if (build) drops.push({ name: EXAMPLE_BASES[build], note: "rare", row: "buildRare", size: buildHidden && ssf && maps ? 30 : 36, hidden: buildHidden && !(ssf && maps) });
-  if (state.defences.length) drops.push({ name: "Slipstrike Vest", note: "rare", row: "buildRare", size: buildHidden && ssf && maps ? 30 : 36, hidden: buildHidden && !(ssf && maps) });
+  // SSF shows the rares of the build in the maps, but in « Pinnacle Strict », where they need the tier too.
+  const ssfShows = ssf && maps && level < 7;
+  if (build) drops.push({ name: EXAMPLE_BASES[build], note: "rare", row: "buildRare", size: buildHidden && ssfShows ? 30 : 36, hidden: buildHidden && !ssfShows });
+  if (state.defences.length) drops.push({ name: "Slipstrike Vest", note: "rare", row: "buildRare", size: buildHidden && ssfShows ? 30 : 36, hidden: buildHidden && !ssfShows });
   if (maps) drops.push({ name: `Waystone (Tier ${stage.tier})`, row: "waystone", size: stage.tier === 15 ? 40 : 36, hidden: level >= 5 && stage.tier < 14 });
   drops.push({ name: "Uncut Skill Gem", row: "gem", size: 40, hidden: level > 5 });
   drops.push({ name: "Ruby Ring", note: "magic", row: "gear", rarity: "Magic", size: maps ? 36 : 40, hidden: level >= 5 });
   if (stage.tier === 15) drops.push({ name: "Gemini Bow", note: "craft", row: "gear", rarity: "Magic", size: 30, hidden: level > 5 || (state.craft === "no" && !ssf) });
   drops.push({ name: "Regal Shard", row: "commonCurrency", size: 32, hidden: level >= 2 && !ssf });
   drops.push({ name: EXAMPLE_BASES[other], note: "normal", row: "gear", rarity: "Normal", size: maps ? 26 : 30, hidden: state.weapons.length > 0 || (maps && level >= 1) });
-  drops.push({ name: "Scroll of Wisdom", row: "commonCurrency", size: state.scrolls === "discreet" ? 26 : 32, plain: state.scrolls === "discreet", hidden: state.scrolls === "hide" });
+  drops.push(rankedDrop(SCROLL, state));
   return drops;
 }
 

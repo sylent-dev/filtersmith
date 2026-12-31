@@ -120,7 +120,7 @@ The answers are stored in a typed `Profile` object, serialisable to JSON (so tha
 | 4 | **Defensive layer** | One or more of the six families of armour bases: armour, evasion, energy shield, armour / evasion, armour / energy shield, evasion / energy shield. It is about the four pieces of armour (body armour, boots, gloves, helmet), not about the shields, which are weapons of question 3. Its line: “Pick one or more: their rares stand out, and armour of the other families is hidden from act 2 (rare pieces in maps only). Pick none and nothing is hidden.” (the two lines were approved by the owner on 2026-12-21). |
 | 5 | **Trade or SSF** (solo self-found) | One answer; suggested: trade. SSF only shows more, and never hides more ([Trade or SSF](#trade-or-ssf)). |
 | 6 | **Do you craft?** | Yes / no; suggested: yes. Its line says what is at stake: “Yes shows the bases worth crafting on (high item level, the best types). No hides them: fewer drops to sort.” In SSF, the question is turned off on « Yes », with the line “In SSF, you craft your own gear: the bases stay shown.” |
-| 7 | **Scrolls of Wisdom** | Show / discreet / hide; suggested: discreet. The answer holds everywhere, at every loot level ([Scrolls of Wisdom](#scrolls-of-wisdom)). |
+| 7 | **Scrolls and quality** | Six currencies, each on one of four levels: hidden, discreet, shown, imposing. Until the player touches a line, it follows the loot level of each filter; once touched, its level holds in the six ([Scrolls and quality](#scrolls-and-quality)). |
 | 8 | **How much loot to show, in all six filters** | In the block of question 1, right under the stages (decided by the owner on 2026-12-27: seven questions lower, nothing showed that the two go together). A slider of seven notches, from « More loot » to « Less loot », its middle « Suggested »: it moves the six filters together ([The pack of filters](#the-pack-of-filters)), and doesn’t move when another stage is chosen. A card under it gives the level of the stage chosen and what it hides ([The loot levels](#the-loot-levels)). |
 | 9 | **Theme** | Dark fantasy (default), ink and vellum or grimoire, seen on the live preview ([The themes](#the-themes)). |
 
@@ -130,7 +130,7 @@ After the questions, the optional group « Add your items » ([Your items](#your
 
 **The level of the character isn’t asked** (decided by the owner on 2026-12-20, open question 6). NeverSink’s file already follows the progression by itself, through the level of the area (273 `AreaLevel` lines in each file, 112 to 235 of them in blocks turned on), so a rule tied to the player’s level would make the file go out of date as they progress; and where the player plays is enough to suggest the loot level. The class only fills in the weapons and the defence.
 
-**The suggested answers add no rule that hides an item** (decided by the owner on 2026-12-20): no class, no weapon and no defence, trade, craft on, the scrolls shown small, the slider on its suggestion. A visitor who downloads at once gets NeverSink’s choices with a theme, but for the Scrolls of Wisdom, shown small everywhere ([Scrolls of Wisdom](#scrolls-of-wisdom)); what the profile hides is always something the player asked for.
+**The suggested answers add no rule that hides an item** (decided by the owner on 2026-12-20): no class, no weapon and no defence, trade, craft on, the scrolls and the currency of quality on their suggestions, the slider on its own. A visitor who downloads at once gets NeverSink’s choices with a theme, but for these six currencies, shown at every loot level and small in the strict ones ([Scrolls and quality](#scrolls-and-quality)); what the profile hides is always something the player asked for.
 
 ### What each class fills in
 
@@ -179,20 +179,30 @@ Decided by the owner on 2026-12-21 and 2026-12-22, from the base measured on 1.0
 
 - **An exceptional base is always shown** (asked by the owner on 2026-12-23: it is worth a lot): a base with a quality of 21 or more, or one socket more than its kind drops with, not corrupted, whatever the answers and the loot level. No rule is needed: NeverSink shows them in the 7 files (`$type->exotic->exceptional`), before every block of Filtersmith that hides gear, and these blocks take no item with a socket or some quality. A test holds it on every kind of gear.
 
-### Scrolls of Wisdom
+### Scrolls and quality
 
-Decided by the owner on 2026-12-20 (open question 8): the player chooses, whatever the loot level; Filtersmith isn’t a copy of NeverSink’s filter with a theme, it adds what its owner wants of a filter. NeverSink shows the scrolls in the campaign (large in the areas of level 17 or less, then smaller) and, in the maps, only with Soft and Regular; from Very Strict, he hides them everywhere. The answer replaces this, in every area and at every loot level:
+Decided by the owner on 2026-12-31 (step 18), in place of the question « Scrolls of Wisdom » of 2026-12-20 (open question 8; show, discreet or hide, the scroll alone). The principle stays: the player chooses, whatever NeverSink’s file does. Six currencies: the **Scroll of Wisdom**, the **Arcanist’s Etcher** (quality of wands, staves and sceptres), the **Armourer’s Scrap** (armour), the **Blacksmith’s Whetstone** (martial weapons), the **Glassblower’s Bauble** (flasks) and the **Gemcutter’s Prism** (gems).
 
-- **Show**: the scrolls are shown as a common currency of the theme, at the size NeverSink gives them in the campaign after the first areas.
-- **Discreet** (suggested): shown, with a smaller label: the text of the same row at a small size of the font scale, with no border; no sound, no beam and no icon on the minimap, as in NeverSink’s file. The size is tuned in the game (the second test in the game, step 6c).
-- **Hide**: hidden everywhere, the campaign included.
+| Level | What the filter writes |
+|---|---|
+| Hidden | The look NeverSink gives what his layers hide ([The gear the build doesn’t use, hidden](#the-gear-the-build-doesnt-use-hidden)), everywhere, the campaign included. |
+| Discreet | The text and the background of the row Common currency, the size 26, the smallest of the scale over the size of what is hidden, no border (`SetBorderColor 0 0 0 0`); no sound, no beam, no icon on the minimap. |
+| Shown | The three colours of the row Common currency, the size 32; no sound, no beam, no icon. |
+| Imposing | The row Useful currency, the size 40, with the sound, the beam that flashes and the icon of NeverSink’s tier `c` of the currency. |
 
-Built at the first pull request of step 6c:
+- **The level suggested follows the loot level of each filter**, and never hides: the scroll is shown in Soft and Regular, then discreet; the five others are shown up to Strict, then discreet, Pinnacle Strict included. NeverSink shows the five the same way in his 7 files (`$type->currency $tier->c`, the size 42, a sound and a beam), Uber Plus Strict included.
+- **A line the player touches holds in the six filters**, whatever their loot level; the others keep following it. The `Profile` keeps the lines touched only, so that a player who changes their loot level keeps the suggestions for the rest.
+- **On the page**, each line shows the image of the currency, its name, what it serves, its label as the filter draws it in the theme chosen, and four rising bars that set the level (a native slider: the arrows of the keyboard move it, and a screen reader hears the level by its name). The label is the one of the stage chosen, and follows the loot level as the preview does. The six labels are drawn at one scale, so that their sizes compare.
+- **A line changed says so**: a line on its left, « Your choice » in place of « Suggested », and an arrow that gives it back to its suggestion. Under the six lines, how many the player changed, and « Back to the suggestions », which clears them all.
+- **On a computer, each name and what it serves hold on one line**: a longer text ends with an ellipsis, and the whole of it shows in a tip, under the pointer and when the keyboard is on the line; Escape closes it. On a phone, the texts wrap, and nothing is cut.
+- **An answer kept in the browser in its former form** (`scrolls`) is read: « show » becomes shown and « hide » hidden, as lines touched; « discreet », the former suggestion, becomes the suggestion.
 
-- **One block of Filtersmith’s, in front of the first block of NeverSink that names the scroll**, turned on or off (`Show # Filtersmith: Scrolls of Wisdom (discreet)`, then `Class == "Stackable Currency"` and `BaseType == "Scroll of Wisdom"`, as he writes them): no scroll reaches his blocks any more, in any area, and none of his lines changes ([Where the rules go](#where-the-rules-go)). Measured on 1.0.1a with sample scrolls through the 7 files (ten areas, four sizes of stack): a scroll meets three of his blocks and no other, the two of the campaign (`$type->currency->leveling`: `wisdomstart` in the areas of level 17 or less, at the size 40 with a border; `wisdom` up to the level 64, at the size 35), both turned off from Very Strict, then the block of the supplies (`$type->currency $tier->supplieslow`), which also names the four shards, `Show` in Soft and Regular and `Hide` from Semi-Strict. The block takes the scroll alone: the shards stay with his block.
-- **Show** writes the size 32 (his 35 on the font scale of the themes) and the three colours of the row Common currency. **Discreet** writes the size 26, the smallest of the scale over the size of what is hidden (the one he gives the gear of the maps that his softest file alone still shows, `utility_unremarkabledrop`), the text and the background of the same row, and no border (`SetBorderColor 0 0 0 0`, the line of his layers that hide). **Hide** writes the look he gives what his layers hide ([The gear the build doesn’t use, hidden](#the-gear-the-build-doesnt-use-hidden)).
-- **The suggested answers therefore add this one block**: the file of a visitor who downloads at once is NeverSink’s with a theme and the scrolls shown small, and its header says so ([Generation pipeline](#generation-pipeline)).
-- A base that no longer names the scroll gets no block, and the name is reported like any name left out (step 6 of the pipeline): his blocks then decide. Every line of the block has the keyword and the shape of a line the game reads in a block of his turned on, in each of the 7 files (held by a test).
+What the filter writes (step 18c; until then, the block of the scroll alone, built at step 6c):
+
+- **One block of Filtersmith’s for each currency, in front of the first block of NeverSink that names it**, turned on or off (`Show # Filtersmith: Scroll of Wisdom (discreet)`, then `Class == "Stackable Currency"` and `BaseType == "Scroll of Wisdom"`, as he writes them): the currency no longer reaches his blocks, in any area, and none of his lines changes ([Where the rules go](#where-the-rules-go)). The block takes its currency alone: the four shards, which one of his blocks names with the scroll, stay with it.
+- **The scroll.** Measured on 1.0.1a with sample scrolls through the 7 files (ten areas, four sizes of stack): a scroll meets three of his blocks and no other, the two of the campaign (`$type->currency->leveling`: `wisdomstart` in the areas of level 17 or less, at the size 40 with a border; `wisdom` up to the level 64, at the size 35), both turned off from Very Strict, then the block of the supplies (`$type->currency $tier->supplieslow`), which also names the four shards, `Show` in Soft and Regular and `Hide` from Semi-Strict.
+- **The suggested answers therefore add these blocks**: the file of a visitor who downloads at once is NeverSink’s with a theme and these six currencies at their level, and its header says so ([Generation pipeline](#generation-pipeline)).
+- A base that no longer names one of the six gets no block for it, and the name is reported like any name left out (step 6 of the pipeline): his blocks then decide. Every line of a block has the keyword and the shape of a line the game reads in a block of his turned on, in each of the 7 files (held by a test).
 
 ## The pack of filters
 
@@ -207,11 +217,11 @@ Decided by the owner on 2026-12-19 and 2026-12-20 (open questions 5 and 20). The
 | 5 | Maps, waystones of tier 11 to 14 | Very Strict | `filtersmith-5-maps-tier-11-to-14.filter` |
 | 6 | Maps, waystones of tier 15 and up | Uber Strict | `filtersmith-6-maps-tier-15-up.filter` |
 
-- **Why these levels.** NeverSink recommends Semi-Strict to beginners and says that Very Strict or above should not be used while levelling (his README). Compared block by block in 1.0.1a, each notch of this table changes something where its stage plays, little in the campaign: from Soft to Regular, in the campaign, the life and mana flasks only, those outgrown (Lesser and Medium from an area of level 15, then in steps up to 62) and those no flask rule shows; all the gear stays shown in both files, and Regular hides the gear no rule singles out in the maps only; from Regular to Semi-Strict, in the campaign only four currency shards (Alchemy, Artificer’s, Regal and Transmutation Shard), and everything else in the maps (by the level of the area, or of the item); Strict then Very Strict turn off what NeverSink shows only in the first maps (areas of level 65 to 70, then 65 to 75). Uber Plus Strict is never suggested: the player reaches it by hand. The two files of the campaign therefore differ by the flasks alone: every flask in the first acts, the outgrown ones hidden from the fourth; kept by the owner on 2026-12-20, once the review of step 6a had measured it. Set aside: Regular then Semi-Strict in the campaign and Strict from the first maps, whose two campaign files would differ by four shards, and which sends a beginner to Strict on their first map; and one file for the whole campaign, since the owner wants a file every three acts.
-- **The slider of question 8 moves the whole pack.** Its middle is the suggestion, with three notches on each side (decided by the owner on 2026-12-27; until then it stood on the loot level of the stage chosen, and jumped with it). Moving it shifts **every file by the same number of notches**, within Soft and Uber Plus Strict: one notch towards « Less loot » gives Regular, Semi-Strict, Strict, Very Strict, Uber Strict, Uber Plus Strict. The `Profile` keeps the shift, not a level: a player who changes their stage keeps their taste for more or less loot. A change kept to the file of the current stage would leave it equal to its neighbour. At the ends, the files stopped by Soft or by Uber Plus Strict share a loot level (a shift of one notch towards « More loot »: Soft for both files of the campaign): the pack keeps its six files under the same names, so that the player always finds the file of their stage. **Three notches at most**: « Acts 1–3 » goes up to Strict, and « Tier 15+ » down to Semi-Strict; the levels beyond, which the former slider reached, are the ones NeverSink advises against for the campaign (Very Strict and above) and the softest for the last maps. A shift kept in the browser beyond three notches is read as three.
+- **Why these levels.** NeverSink recommends Semi-Strict to beginners and says that Very Strict or above should not be used while levelling (his README). Compared block by block in 1.0.1a, each notch of this table changes something where its stage plays, little in the campaign: from Soft to Regular, in the campaign, the life and mana flasks only, those outgrown (Lesser and Medium from an area of level 15, then in steps up to 62) and those no flask rule shows; all the gear stays shown in both files, and Regular hides the gear no rule singles out in the maps only; from Regular to Semi-Strict, in the campaign only four currency shards (Alchemy, Artificer’s, Regal and Transmutation Shard), and everything else in the maps (by the level of the area, or of the item); Strict then Very Strict turn off what NeverSink shows only in the first maps (areas of level 65 to 70, then 65 to 75). Uber Plus Strict and Pinnacle Strict are never suggested: the player reaches them by hand. The two files of the campaign therefore differ by the flasks alone: every flask in the first acts, the outgrown ones hidden from the fourth; kept by the owner on 2026-12-20, once the review of step 6a had measured it. Set aside: Regular then Semi-Strict in the campaign and Strict from the first maps, whose two campaign files would differ by four shards, and which sends a beginner to Strict on their first map; and one file for the whole campaign, since the owner wants a file every three acts.
+- **The slider of question 8 moves the whole pack.** Its middle is the suggestion, with three notches on each side (decided by the owner on 2026-12-27; until then it stood on the loot level of the stage chosen, and jumped with it). Moving it shifts **every file by the same number of notches**, within Soft and [Pinnacle Strict](#pinnacle-strict): one notch towards « Less loot » gives Regular, Semi-Strict, Strict, Very Strict, Uber Strict, Uber Plus Strict. The `Profile` keeps the shift, not a level: a player who changes their stage keeps their taste for more or less loot. A change kept to the file of the current stage would leave it equal to its neighbour. At the ends, the files stopped by Soft or by Pinnacle Strict share a loot level (a shift of one notch towards « More loot »: Soft for both files of the campaign): the pack keeps its six files under the same names, so that the player always finds the file of their stage. **Three notches at most**: « Acts 1–3 » goes up to Strict, and « Tier 15+ » down to Semi-Strict; the levels beyond, which the former slider reached, are the ones NeverSink advises against for the campaign (Very Strict and above) and the softest for the last maps. A shift kept in the browser beyond three notches is read as three. **Pinnacle Strict is reached by the last two stages alone**, at three notches for « Tier 11–14 » and from two for « Tier 15+ »; a player who had already moved the slider to its end gets it too at their next download (told to the owner on 2026-12-31).
 - **Always the whole pack**, in one archive, `filtersmith-filters.zip`: six downloads in a row make the browser ask for a permission. A second link, “Only the filter of this stage”, gives the one `.filter` of the stage of question 1, under the name it has in the pack, so that the player knows which file it replaces. The browser doesn’t replace it: next to the former one, it saves the new one as `… (1).filter`, and the game lists both (review of step 10c-1).
 - **The names** are in small letters with hyphens (decided by the owner on 2026-12-20): no character a system or an archive may treat differently, and no two names that differ by their capitals alone, which Linux tells apart; the ranges are written with `to`, since `1-acts-1-3` reads as a row of numbers. The number in front keeps the stages in order in the list of the game, to check there with the pack ([docs/tests/filter-in-game.md](docs/tests/filter-in-game.md), test 9): how the list sorts and shows them.
-- **The base files**: the pack needs NeverSink’s file of each of its loot levels, six of the seven at most, loaded when the player downloads, never with the page ([Constraints](#constraints)).
+- **The base files**: the pack needs NeverSink’s file of each of its loot levels, six of the seven at most (Pinnacle Strict is built on the one of Uber Plus Strict), loaded when the player downloads, never with the page ([Constraints](#constraints)).
 
 ## The loot levels
 
@@ -226,8 +236,23 @@ The card under the slider of question 8 names the level of the stage chosen and 
 | Very Strict | Small piles of gold and most gear under the top tiers; in maps, common runes and Orbs of Transmutation and of Augmentation. | Maps from tier 11. Not for the campaign. |
 | Uber Strict | Most rare gear, the levelling gear, waystones under tier 14 and the least valuable uniques. | Maps from tier 15. |
 | Uber Plus Strict | Nearly all gear, most gems, low currency, most piles of gold and more uniques. | Fast farming at the very top; never suggested. |
+| Pinnacle Strict | The magic and rare gear under tier 5, jewellery included; exceptional bases stay shown. | Farming the last maps, when only the best can be an upgrade; never suggested. |
 
-A card says what NeverSink’s level hides, and never names what an answer of the player decides: the Scrolls of Wisdom (question 7) are in no card, though his levels treat them differently. Where an answer keeps shown what the card names, the card gets a line of its own rather than another wording (decided by the owner on 2026-12-22): in SSF, from Semi-Strict, “In SSF, the currency shards stay shown, and so do your build’s rares in maps.”, the part about the rares only with a weapon or a family ticked (“In SSF, the currency shards stay shown.” otherwise).
+A card says what the level hides, and never names what an answer of the player decides: the scrolls and the currency of quality (question 7) are in no card, though the levels treat them differently. Where an answer keeps shown what the card names, the card gets a line of its own rather than another wording (decided by the owner on 2026-12-22): in SSF, from Semi-Strict, “In SSF, the currency shards stay shown, and so do your build’s rares in maps.”, the part about the rares only with a weapon or a family ticked (“In SSF, the currency shards stay shown.” otherwise).
+
+### Pinnacle Strict
+
+Asked by the owner on 2026-12-31, for the very late game (step 18d): an eighth loot level, Filtersmith’s own, over NeverSink’s seven. Its name, chosen by the owner the same day, follows his (« … Strict ») and the pinnacle bosses of the game, the last ones; set aside: Tier 5 Only, which left the series, Apex Strict, Mythic Strict, Uber Max Strict and Ultra Strict. The game gives an unidentified magic or rare item a tier, up to 5 for the best (`UnidentifiedItemTier`); this level shows, in the maps, the gear of tier 5 alone.
+
+**What NeverSink does** (measured on 1.0.3a): no file of his does this. Uber Plus Strict, his strictest, shows in the maps the rare weapons and armour of tier 5 on his two best groups of bases alone (`gear5a`, `gear5b`), but still 15 blocks of `$type->ut` of a lower tier: 6 of rares, all jewellery, from tier 2 (`j4a`, `j3a`, `j2a`, `j4b`, `j4c`, `anyremaining4j`), and 9 of magic items, the jewellery from tier 2 and the weapons and armour from tier 3 (`gear4a`, `gear3a`, `gear4b`, `j4a`, `j3a`, `j2a`, `j4b`, `j3b`, `j4c`). It also shows some jewellery whatever its tier: the rares of `$type->rr->jewelleryeg` (`t1`, `t2`) and `$type->rr->jewellery` (`t1`), and the magic items of `$type->endgame->jewellery` (`jt1ideallevel`).
+
+The level is his Uber Plus Strict, with these rules more:
+
+- **The 15 blocks and the jewellery without a tier are hidden**; the normal items of `jt1ideallevel`, bases to craft on, stay shown.
+- **A piece of tier 5 on an ordinary base stays hidden, as he hides it, unless it fits the build**: with a weapon or a family ticked, their magic and rare pieces of tier 5 are shown on every base.
+- **In SSF, the rares of the build are shown at tier 5 alone** at this level, where the other levels show them at every tier ([Trade or SSF](#trade-or-ssf)): the level would otherwise not do what its card says. The currency shards stay shown.
+- **What has a value without its tier stays shown**, as in Uber Plus Strict: the exceptional bases (sockets, quality), the exotic ones, the items corrupted twice, the identified items with a sought-after modifier, the bases to chance, the uniques, the currency, the waystones and the gems.
+- **The player’s items stay first** ([Your items](#your-items)), and the campaign is left as Uber Plus Strict has it: no stage of the campaign reaches this level.
 
 ## The NeverSink base
 
@@ -299,7 +324,8 @@ Each cell: text, background, border.
 
 | Row | Dark fantasy | Ink and vellum | Grimoire |
 |---|---|---|---|
-| Major currency | `#f0dfb4` `#4a1a16` `#c9a45c` | `#1d1712` `#e6d8b8` `#6b4a2b` | `#3a0a0a` `#f2e2b8` `#b8860b` |
+| S tier | `#8c1712` `#ffffff` `#c9a45c` | `#8a4a14` `#ffffff` `#a0703c` | `#7a0f2a` `#ffffff` `#d09a10` |
+| Major currency | `#f0dfb4` `#4a1a16` `#c9a45c` | `#f3e6c8` `#6b4426` `#d0a878` | `#f7e6b8` `#6e1616` `#d9a520` |
 | Useful currency | `#d9bd82` `#2b2114` `#8f7240` | `#e9dcc0` `#2a241c` `#a08a64` | `#2a1f10` `#e0cfa0` `#8a6a2a` |
 | Common currency | `#ab9a78` `#1c1814` `#4a4030` | `#b5a88e` `#1c1915` `#4d4537` | `#c8b890` `#2a2418` `#5a4c30` |
 | Unique | `#cf8a58` `#2a170e` `#8c4f2b` | `#e0a670` `#2b1c12` `#9a6a42` | `#5a1e00` `#f0c898` `#a0501a` |
@@ -312,10 +338,11 @@ Each cell: text, background, border.
 | Gold | `#c2a468` `#1d1810` `#6b5a35` | `#d6b46a` `#221c10` `#806637` | `#3a2800` `#f0d888` `#a07a10` |
 | Flask and charm | `#a8b39a` `#181d17` `#4c5a44` | `#b0bb9c` `#1a1d16` `#55604a` | `#1a2a10` `#d8e4c0` `#5a7a3a` |
 
+- **S tier** (decided by the owner on 2026-12-31, written by step 18b with the new major currency of ink and vellum and of grimoire): white in every theme, so that a Divine Orb is never taken for the tier under it, which had the same colours, the same size and the same beam.
 - **Dark fantasy**: old gold, bronze, blood red and verdigris, thin borders; only the major currency has a real blood-red background.
-- **Ink and vellum**: sepia and bone; the major currency alone on a light vellum, the rest in ink.
-- **Grimoire**: an illuminated manuscript; what has value is drawn on parchment with gold leaf, the common currency and the gear stay in the dark.
-- The first 9 rows come from the brief; the last 3 cover what it didn't (decided on 2026-12-19).
+- **Ink and vellum**: sepia and bone; the S tier alone on a light ground, the major currency on a saddle brown, the rest in ink.
+- **Grimoire**: an illuminated manuscript; what has value is drawn on parchment with gold leaf, the major currency on a deep red, the common currency and the gear stay in the dark.
+- Nine rows come from the brief; the last 3 cover what it didn't (decided on 2026-12-19), and the S tier came with step 18.
 - The text of **Other rare and gear** follows the rarity of the item, in muted tones of each theme ([What the theme writes](#what-the-theme-writes)): its background stays dark in every theme, so that these colours, and the game's when a block names several rarities, stay readable on it.
 
   | Gear text | Dark fantasy | Ink and vellum | Grimoire |
@@ -331,7 +358,8 @@ The theme reads the `!style` of each block (NeverSink's style: one size and one 
 
 | Row | NeverSink's styles |
 |---|---|
-| Major currency | `apex_stier`, `currency_a`, `fragments_a`, `fragments_splinter1`, `fragments_splinter2`, `xeno_a` |
+| S tier | `apex_stier` |
+| Major currency | `currency_a`, `fragments_a`, `fragments_splinter1`, `fragments_splinter2`, `xeno_a` |
 | Useful currency | `currency_b`, `currency_c`, `xeno_b`, `xeno_c`, `typebased_quest` |
 | Common currency | `currency_d`, `currency_e`, `currency_supply2`, `currency_supply4`, `xeno_d`, `xeno_e`; without a style, `$type->currency->leveling` |
 | Unique | `uniques_a`, `uniques_b`, `uniques_c`, `uniques_exceptional`, `uniques_x`, `uniques_xbossdrop` |
@@ -361,7 +389,7 @@ The `Hide` blocks are kept as they are, with NeverSink's colours: the strict fil
   |---|---|---|---|---|---|---|---|---|---|
   | Theme | 45 | 40 | 36 | 34 | 32 | 30 | 28 | 26 | 18 |
 
-- **The beams** (`PlayEffect`): in the blocks of a row, a lasting beam stays only where NeverSink's is red (his top tier: 43 blocks in Regular, turned on or off); every other lasting beam becomes `Temp` (it flashes when the item drops, then goes out); a `Temp` beam and `PlayEffect None` stay. The brown beam of some of his uniques and of his lineage gems thus becomes `PlayEffect Brown Temp`, a line he never writes ([The lines the game reads](#the-lines-the-game-reads)). The colours stay NeverSink's: the game imposes them. The warning on an unknown item, which keeps NeverSink's look, keeps its lasting pink beam (11 blocks).
+- **The beams** (`PlayEffect`): the S tier has a lasting **white** beam, which nothing else has (`PlayEffect White`; decided by the owner on 2026-12-31, step 18b); in the blocks of the other rows, a lasting beam stays only where NeverSink's is red (43 blocks in Regular, turned on or off, those of the S tier included); every other lasting beam becomes `Temp` (it flashes when the item drops, then goes out); a `Temp` beam and `PlayEffect None` stay. The brown beam of some of his uniques and of his lineage gems thus becomes `PlayEffect Brown Temp`, a line he never writes ([The lines the game reads](#the-lines-the-game-reads)). The colours stay NeverSink's: the game imposes them. The warning on an unknown item, which keeps NeverSink's look, keeps its lasting pink beam (11 blocks).
 - **The minimap icons** (`MinimapIcon`) stay as NeverSink writes them: they show where a drop is, and the game imposes their colours.
 - The preview of the site is indicative: the exact font and frame come from the game.
 
@@ -504,7 +532,7 @@ A block names the base with `BaseType ==` (the exact name, or the two above) and
 ### The look
 
 - **The size 45, the three colours of the row « Major currency » of the theme** ([The rows](#the-rows)).
-- **A lasting red beam** (`PlayEffect Red`), chosen by the owner on 2026-12-24 after comparing orange, green and red in the game; **a minimap icon of its own**; and **the sound NeverSink gives most of his drops of a red beam** (`PlayAlertSound 1 300`). Red is also NeverSink’s top tier, the one lasting beam the theme keeps (43 blocks in Regular), so a pasted item stands out as one of his top drops, which is why Claude Code had recommended orange. The icon tells the item apart: **`MinimapIcon 0 Red Moon`**, the largest size, as NeverSink’s drops of a red beam, red as the beam, and a crescent (the shape decided by the owner on 2026-12-23), which he doesn’t use in 1.0.1a, the least like his diamonds (601 icons of his 7 files) and kites, where a raindrop could be taken for one on a small minimap.
+- **A lasting red beam** (`PlayEffect Red`), chosen by the owner on 2026-12-24 after comparing orange, green and red in the game; **a minimap icon of its own**; and **the sound NeverSink gives most of his drops of a red beam** (`PlayAlertSound 1 300`). Red is also the lasting beam of NeverSink’s best drops under the S tier, so a pasted item stands out as one of them, which is why Claude Code had recommended orange. The icon tells the item apart: **`MinimapIcon 0 Red Moon`**, the largest size, as NeverSink’s drops of a red beam, red as the beam, and a crescent (the shape decided by the owner on 2026-12-23), which he doesn’t use in 1.0.1a, the least like his diamonds (601 icons of his 7 files) and kites, where a raindrop could be taken for one on a small minimap.
 
 ### The table of the bases
 
@@ -516,10 +544,10 @@ A block names the base with `BaseType ==` (the exact name, or the two above) and
 
 ### In the header and the preview
 
-- The section « YOUR ANSWERS » of the header ([Generation pipeline](#generation-pipeline), step 5) lists the items the file writes after the Scrolls of Wisdom, one a line, as their blocks name them (the names of the table), with no line when there is none (the group is optional); what they change, read from the blocks, comes last; and the items left out, since the table no longer holds their base, have a part of their own, the reason not being that of a name NeverSink no longer has (approved by the owner on 2026-12-23):
+- The section « YOUR ANSWERS » of the header ([Generation pipeline](#generation-pipeline), step 5) lists the items the file writes after the scrolls and the quality, one a line, as their blocks name them (the names of the table), with no line when there is none (the group is optional); what they change, read from the blocks, comes last; and the items left out, since the table no longer holds their base, have a part of their own, the reason not being that of a name NeverSink no longer has (approved by the owner on 2026-12-23):
 
   ```
-  # Scrolls of Wisdom: discreet
+  # Scrolls, quality:  as suggested
   # Your items:        rare Gothic Quarterstaff
   #                    unique Gothic Quarterstaff
   #                    normal or magic Gemini Bow
@@ -527,7 +555,7 @@ A block names the base with `BaseType ==` (the exact name, or the two above) and
   #                    Omen of Chance
   #
   # What they change:
-  # - the Scrolls of Wisdom are shown small, everywhere;
+  # - the Scrolls of Wisdom and the currency of quality are shown small;
   # - your 5 items stand out, every item of their base and rarity, at every loot level,
   #   whatever your other answers.
   #
@@ -536,11 +564,11 @@ A block names the base with `BaseType ==` (the exact name, or the two above) and
   ```
 
   One item says “- your item stands out, every item of its base and rarity, at every loot level, whatever your other answers.”: an item stands out also where an answer hides its kind (the scrolls hidden, the gear the build doesn't use; the words decided by the owner on 2026-12-23, after the review of step 6d-3b). An item left out is written as the profile holds it: a name that isn't printable ASCII with `?`, and one past the width of an answer cut with `...`. Two items that are the same once read in the table (the same name in other capitals, which only a profile changed by hand holds) write one block.
-- **The live preview shows the player’s items first**, with their look (decided by the owner on 2026-12-22; built at step 10b): the two last pasted, the count of the others beside them (“+ 2 other items”, under a name too long for both), so that the preview and its button stay whole on the screen (owner, 2026-12-23). **They take the place of the Exalted Orb, then of the Divine Orb** (owner, 2026-12-24), on every screen, so that the preview keeps its height: no answer changes these two, and the Divine Orb has the look of the items. An item that is an example already has its place.
+- **The live preview shows the player’s items first**, with their look (decided by the owner on 2026-12-22; built at step 10b): the two last pasted, the count of the others beside them (“+ 2 other items”, under a name too long for both), so that the preview and its button stay whole on the screen (owner, 2026-12-23). **They take the place of the Exalted Orb, then of the Divine Orb** (owner, 2026-12-24), on every screen, so that the preview keeps its height: no answer changes these two. An item that is an example already has its place.
 
 ## The preview
 
-Built at step 10b, decided by the owner on 2026-12-23. The preview shows what the filter of the stage chosen in question 1 does of a few example drops, with the colours and the sizes that filter writes. It comes from a small table in the page, not from the filter itself, whose base file is loaded for the download only; **a test compares each drop with the real filter**, at the six stages, the seven loot levels, in trade and in SSF, for each weapon, each family and a few builds: an update of the base that makes the preview wrong fails it.
+Built at step 10b, decided by the owner on 2026-12-23. The preview shows what the filter of the stage chosen in question 1 does of a few example drops, with the colours and the sizes that filter writes. It comes from a small table in the page, not from the filter itself, whose base file is loaded for the download only; **a test compares each drop with the real filter**, at the six stages, the eight loot levels, in trade and in SSF, for each weapon, each family and a few builds: an update of the base that makes the preview wrong fails it.
 
 | Drop, in the order of the preview | When | Hidden |
 |---|---|---|
@@ -548,14 +576,14 @@ Built at step 10b, decided by the owner on 2026-12-23. The preview shows what th
 | Divine Orb | Until the player has two items, which take its place | Never |
 | An exceptional helmet, of the first family ticked | Always | Never |
 | Exalted Orb | Until the player has an item, which takes its place | Never |
-| A rare weapon, of the first weapon ticked; a rare body armour, of the first family ticked | When one is ticked | From Uber Strict; in SSF, in the campaign only |
+| A rare weapon, of the first weapon ticked; a rare body armour, of the first family ticked | When one is ticked | From Uber Strict; in SSF, in the campaign, and in the maps in Pinnacle Strict |
 | The waystone of the stage (tier 4, 8, 12 or 15) | In the maps | From Uber Strict; tier 15, never |
-| The uncut skill gem of the stage (level 6, 12, 15, 16, 17 or 18), its level said | Always | In Uber Plus Strict |
+| The uncut skill gem of the stage (level 6, 12, 15, 16, 17 or 18), its level said | Always | From Uber Plus Strict |
 | Ruby Ring, magic | Always | From Uber Strict |
-| A base to craft on, of item level 82 | At tier 15 and up, since the level of an item follows its area | When the player doesn’t craft, and in Uber Plus Strict |
+| A base to craft on, of item level 82 | At tier 15 and up, since the level of an item follows its area | When the player doesn’t craft, and from Uber Plus Strict |
 | Regal Shard | Always | From Semi-Strict; in SSF, never |
 | A normal piece of gear, of a weapon or a family the build doesn’t use | Always | With a build, always; without one, from Very Strict in the campaign, from Regular in the maps |
-| Scroll of Wisdom | Always | When the player asked for it |
+| Scroll of Wisdom, at its level; the five currencies of quality show their label in question 7 | Always | When the player asked for it |
 
 - **The gear of the build is drawn on NeverSink’s best tier of bases**, which a strict level hides last. At tier 15 and up, in trade, the suggested Uber Strict hides even these in the areas of level 79 to 81, and shows them in those of level 82: the preview says « hidden » (accepted by the owner on 2026-12-23).
 - **Each stage is read in a typical area**, since NeverSink’s file follows its level: 30, 55, 68, 72, 76 and 79. In the other areas of a stage, the filter may show a drop the preview says hidden, never the reverse (measured on every area from 1 to 82 with NeverSink’s 1.0.1a, review of step 10b, then with 1.0.3, step 11b, and 1.0.3a, step 17: the same): in act 1, the gear the build doesn’t use up to Strict and its rares in Uber Strict; in areas 1 to 3, the ordinary piece and the ring in the strictest files; in areas of level 82, the rares of the build and the ring in Uber Strict. The gems of level 19 and 20 stay shown in Uber Plus Strict, which is why the preview says the level of its own.
@@ -567,7 +595,7 @@ Built at step 10b, decided by the owner on 2026-12-23. The preview shows what th
 1. For each file of [the pack](#the-pack-of-filters), choose the base file of its loot level; the steps that follow are run for each one.
 2. **Parse** it into blocks, keeping the comments and the lines not understood as they are.
 3. **Apply the theme** chosen: change only the style actions (the colours, `SetFontSize`, `PlayEffect`) from the `!style` marker, as [What the theme writes](#what-the-theme-writes) says. **Never touch** the conditions, `Continue`, `Show`/`Hide`, nor the order.
-4. **Add the player’s items** at the top of the file, before every other block ([Your items](#your-items)). **Add the rules of the profile**, each in front of the blocks of NeverSink it takes over from ([The rules of the build](#the-rules-of-the-build)): highlight the weapons and the defence type of the build, hide the useless weapons and armours (without hiding what has value: uniques, high-level craft bases, etc.), the Scrolls of Wisdom, the bases to craft if the player crafts or plays SSF, etc.
+4. **Add the player’s items** at the top of the file, before every other block ([Your items](#your-items)). **Add the rules of the profile**, each in front of the blocks of NeverSink it takes over from ([The rules of the build](#the-rules-of-the-build)): highlight the weapons and the defence type of the build, hide the useless weapons and armours (without hiding what has value: uniques, high-level craft bases, etc.), the scrolls and the currency of quality, the bases to craft if the player crafts or plays SSF, etc.
 5. **Add a header** at the top, above NeverSink's own, which stays as he writes it (his credit, his links, his version and severity): Filtersmith and its version, the address of the site, the date, the theme, NeverSink's version and repository, the disclaimer, what Filtersmith changed (the look of a theme; without a block of its own, “What the filter shows and hides is NeverSink's work”; with some, the same “but for the blocks marked "# Filtersmith:", which follow your answers below”), where to report a problem (to Filtersmith, not to NeverSink, whose file this no longer is), **the answers of the player** (below), then **the whole text of NeverSink's `LICENSE`**: the MIT license asks that its copyright and permission notices go with every copy of a substantial part of the work, and a generated file is one, downloaded alone. The header is in English whatever the language of the site, like NeverSink's, and in plain ASCII (straight apostrophes), whatever the player opens the file with. The whole license, the line that sends the problems to Filtersmith and the header in English and in ASCII were confirmed by the owner on 2026-12-19.
 
    The section of the answers (approved by the owner on 2026-12-21, in place of a sentence that named each rule) lists the answers a rule reads, in the order of the questionnaire, then what Filtersmith's blocks do in this file, one rule a line, and the names a rule was written without:
@@ -581,14 +609,15 @@ Built at step 10b, decided by the owner on 2026-12-23. The preview shows what th
    # Defence:           evasion
    # Trade or SSF:      SSF
    # Crafting:          yes (always in SSF)
-   # Scrolls of Wisdom: discreet
+   # Scrolls, quality:  as suggested, but Scroll of Wisdom (hidden)
    #
    # What they change:
    # - the rares of your build are highlighted;
    # - the gear your build doesn't use is hidden from act 2 (rares in maps only);
    # - SSF: the four currency shards stay shown;
    # - SSF: the rares of your build stay shown in maps, small where NeverSink hides them;
-   # - the Scrolls of Wisdom are shown small, everywhere.
+   # - the Scroll of Wisdom is hidden, everywhere;
+   # - the currency of quality is shown small.
    #
    # Left out of these rules, since NeverSink's base no longer names them:
    # - Class "Bows"
@@ -608,12 +637,15 @@ With Vitest, on `src/lib/`:
 - **Round trip of the parser**: parse then write back the base without a theme → identical file, for each of the 7 severities.
 - **The theme only changes the style**: conditions, `Continue`, `Show`/`Hide` and order identical before and after, for each theme on each of the 7 severities; the themed file reads back from its text as the same tree.
 - **Every style has a row**: each `!style` of the `Show` blocks of the 7 files (and each `$type` of a block without one) is listed in the mapping of the themes.
-- **The generated file**: for each theme on each of the 7 severities, the file of the suggested answers is NeverSink's line for line but the lines a theme may write (the size, the three colours, the beam) and its one block of Filtersmith's, the Scrolls of Wisdom, compared on the text without the parser; its header says what the pipeline lists and holds the whole `LICENSE`; a tree that doesn't read back from its text, or that holds a character the game may read as a line end, is refused.
+- **The generated file**: for each theme on each of the 7 severities, the file of the suggested answers is NeverSink's line for line but the lines a theme may write (the size, the three colours, the beam) and its blocks of Filtersmith's, the scrolls and the currency of quality (one block, the scroll, until step 18c), compared on the text without the parser; its header says what the pipeline lists and holds the whole `LICENSE`; a tree that doesn't read back from its text, or that holds a character the game may read as a line end, is refused.
 - **The lines the game reads**: on each of the 7 severities, with each theme, for answers that write every rule, each line of a block turned on has the keyword and the shape of one NeverSink turns on, but [the four of the closed list](#the-lines-the-game-reads).
 - **Valid names**: every `Class` / `BaseType` of Filtersmith's rules exists in the base, in each of the 7 files; a name the file doesn't hold is left out and reported.
 - **The rules only add blocks**: for each theme on each of the 7 severities and a few builds, the file without Filtersmith's blocks is the themed file, entry for entry, and on the text the generated file without them is the file of the suggested answers without its own; each copy stands right before its block, with the conditions of that block, those of the build and the row of the theme, what a copy must hold being worked out from the text of its block.
 - **What an item sees**: an evaluator reads a filter the way the official reference describes it (the blocks from the top, every condition of a block, `Continue`) and refuses a condition it doesn't know. About 134,000 sample items (every weapon class and the pieces of armour of every family, on a base of each tier of NeverSink, of each rarity, through the campaign and the maps, plain or with a socket, some quality, a higher unidentified tier, corrupted, always shown…) go through each of the 7 files with and without the rules of three builds: an item of the gear the build doesn't use is hidden where one of the tiers of ordinary gear of NeverSink decides, a closed list read on the 7 files, and only there; nothing is hidden in act 1, no rare in the campaign; every other item stops at the block of NeverSink it had, or at a copy of it that changes its three colours alone (shown or hidden, size, sound, beam, icon). **Whatever the order of his file**: the categories he writes before each of the two places of the maps are a closed list, which also opens what comes before the place of the campaign; those he shows for their value have no block after a place, but his decorators, which stop no item; and no other block of his turned on would show a sample item the rule can hide, but his last one, which shows the rest. So a block he shows for its value that an update moves after a place fails the test, as one of sought modifiers it adds there does; a new block there on a base no sample item has would go unseen (review of step 6e).
 - **What a scroll sees**: sample Scrolls of Wisdom (ten areas, four sizes of stack) go through each of the 7 files: without the rule, the three blocks of NeverSink the specifications name decide, shown and hidden as they say; with each of the three answers, every scroll stops at Filtersmith's block, with its look alone, and the other currency (the four shards among them) stops at the block of NeverSink it had. The blocks of his that name the scroll are a closed list, so that one an update adds in front fails the test.
+- **What the currency of quality sees** (step 18c): the same for the five others, on each loot level and each of the four levels, with the suggestion of each loot level.
+- **What Pinnacle Strict shows** (step 18d): in the maps, no sample magic or rare piece of gear under tier 5 is shown, but those the list of [the level](#pinnacle-strict) keeps; every piece Uber Plus Strict shows at tier 5 stays shown, and nothing that isn’t gear changes.
+- **The S tier apart** (step 18b): in each theme, every block of `apex_stier` has the white ground and the lasting white beam, and no other block has either.
 - **What a craft base sees**: sample normal and magic items (the bases of his two tiers of item level 82 that no economy block names, an economy base where he turns some on, the wands, through the maps, at the item levels 79 to 84, plain or with a socket, some quality, a higher unidentified tier, corrupted, mirrored, always shown) go through each of the 7 files with « No »: an item is hidden only where one of his blocks of the craft bases of a high item level decided of it, a closed list read on the 7 files, and never with a socket, some quality or always shown; every other item stops at the block of NeverSink it had. **Whatever the order of his file**: each block of his turned on is read alone, and a hidden item may be taken only by a closed list of categories (the craft bases, the ordinary gear, his layers that show what is left), so that a block he shows for its value (a high unidentified tier, an exotic modifier) that an update moves after the craft bases fails the test (review of step 6c-2, checked on a copy of Regular with his magic items of a high unidentified tier moved there).
 - **What SSF shows**: through each of the 7 files, every sample shard stops at Filtersmith's block where his block hides it, with the look it has in Regular, and at his block in Soft and Regular; every sample rare of the build in the maps that Soft shows is shown, at the size of its tier where the tier is turned on and at the smallest size where it is off, and every other item stops at the block of NeverSink it had, but a rare of the build with some quality or a socket that his block of salvage showed; SSF adds no block of the craft rule; every name a copy writes is named by a block turned on of one of his 7 files (a copy of a tier turned off holds names the game reads only where a block turned on holds them).
 - **The facts of the cards**: what each card of the loot levels states ([The loot levels](#the-loot-levels)) is held on the 7 files, so that an update of NeverSink that makes a card wrong fails the test, to read again with the base (accepted by the owner on 2026-12-20). Sample items go through each file with the evaluator, for what it reads (the flasks, the gear no tier names, the shards, the gold, the runes, the Orbs of Transmutation and of Augmentation, the charms, the uniques, the low currency); his blocks are read turned on or off for what it doesn't (the waystones, the gems) and for the tiers a card counts (his 15 tiers of the rares of the maps, turned on 15, 15, 13, 10, 5, 1 and 0 from Soft to Uber Plus Strict; his normal and magic bases of the maps; his gear of the campaign). Measured on 1.0.1a: the card of Very Strict said “common runes” for the whole game, while the campaign shows them up to Very Strict; it now says them in maps; the card of Uber Plus Strict said nothing of the piles of gold under 2,000 it hides in the maps (under about 500 to 1,000 in the campaign, by the area), and now says “most piles of gold” (both decided by the owner on 2026-12-22).
@@ -727,7 +759,7 @@ What the brief left open, to settle with the owner in the step that needs it (ro
 5. **The suggested severity**: settled on 2026-12-20 ([The pack of filters](#the-pack-of-filters)).
 6. **The level and the class**: settled on 2026-12-20 ([The questionnaire](#the-questionnaire)).
 7. **Trade or SSF**: settled on 2026-12-20 ([Trade or SSF](#trade-or-ssf)).
-8. **Scrolls of Wisdom « discreet »**: settled on 2026-12-20 ([Scrolls of Wisdom](#scrolls-of-wisdom)).
+8. **Scrolls of Wisdom « discreet »**: settled on 2026-12-20, then extended to the currency of quality on 2026-12-31 ([Scrolls and quality](#scrolls-and-quality)).
 9. **What the profile rules hide**, and from which progression: settled on 2026-12-20 ([The rules of the build](#the-rules-of-the-build)).
 10. **The budget of the page**: settled on 2026-12-18 ([Constraints](#constraints)).
 11. **The browsers supported**: settled on 2026-12-18 ([Constraints](#constraints)).

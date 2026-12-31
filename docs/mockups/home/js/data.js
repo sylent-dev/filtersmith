@@ -47,7 +47,7 @@ const OFF_HAND = {
 const EXAMPLE_BASES = { ...MAIN_HAND, ...OFF_HAND };
 
 const DEFENCES = ["armour", "evasion", "es", "armour-evasion", "armour-es", "evasion-es"];
-const LEVELS = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict"];
+const LEVELS = ["Soft", "Regular", "Semi-Strict", "Strict", "Very Strict", "Uber Strict", "Uber Plus Strict", "Pinnacle Strict"];
 const THEMES = ["dark-fantasy", "ink-and-vellum", "grimoire"];
 
 // The folder of the filters. The one of the Mac client is written nowhere by Grinding Gear Games
@@ -59,7 +59,7 @@ const FOLDERS = {
 };
 
 // The answers of a visitor who hasn't touched anything, and a sample to see the tiles chosen.
-const SUGGESTED = { stage: "acts-1-3", classes: [], weapons: [], defences: [], league: "trade", craft: "yes", scrolls: "discreet", shift: 0, theme: "dark-fantasy", items: [] };
+const SUGGESTED = { stage: "acts-1-3", classes: [], weapons: [], defences: [], league: "trade", craft: "yes", ranks: {}, shift: 0, theme: "dark-fantasy", items: [] };
 const SAMPLE = { ...SUGGESTED, stage: "tier-1-5", classes: ["ranger", "mercenary"], weapons: ["bow", "crossbow", "quiver"], defences: ["evasion", "armour-evasion"], items: [{ rarity: "Rare", base: "Gothic Quarterstaff" }, { rarity: "Currency", base: "Omen of Chance" }, { rarity: "Unique", base: "Gothic Quarterstaff" }, { rarity: "Normal or magic", base: "Gemini Bow" }] };
 // The answers that fill the preview the most: the last maps, a build, more items than it draws.
 const FULLEST = { ...SAMPLE, stage: "tier-15-up" };
