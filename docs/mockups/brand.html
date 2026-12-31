@@ -27,7 +27,8 @@
   .bar.is-dark { background: #1c1b22; color: #fbfbfe; } .bar.is-dark span:first-child { background: #42414d; }
   .bar.is-light { background: #dee1e6; color: #202124; } .bar.is-light span:first-child { background: #fff; }
   .zoom { width: 256px; height: 256px; image-rendering: pixelated; }
-  .phone { width: 90px; height: 90px; border-radius: 20px; }
+  .phone { width: 90px; height: 90px; border-radius: 20px; background: #ece0c8; }
+  .sizes { padding: 16px; } .sizes.is-dark { background: #1c1b22; } .sizes.is-light { background: #fff; } .sizes.is-light figcaption { color: #55585e; }
   .frame { width: 1200px; max-width: 100%; overflow: hidden; }
   .chat { display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start; }
   .embed { width: 432px; max-width: 100%; padding: 12px 16px 16px; border-left: 4px solid #ece0c8; border-radius: 4px; background: #2b2d31; font: 14px/1.35 system-ui, sans-serif; }
@@ -54,17 +55,24 @@
 <script>
   const $ = (selector) => document.querySelector(selector);
   const drawIcon = async () => {
-    const url = `data:image/svg+xml,${encodeURIComponent(ICON)}`;
-    const image = (size, extra = "") => `<img src="${url}" width="${size}" height="${size}" alt="" ${extra}>`;
-    const bar = (kind) => `<div class="bar is-${kind}"><span>${image(16)}Filtersmith · Loot filter</span><span><i></i>Path of Exile 2</span><span><i></i>Reddit</span></div>`;
-    $("#icon").innerHTML = `<h3>In the tabs of a browser, at its real size (16 px)</h3><div class="row">${bar("dark")}${bar("light")}</div>
-      <h3>Its pixels, and its other sizes</h3><div class="row"><figure><canvas class="zoom" width="16" height="16"></canvas><figcaption>16 px, each pixel × 16</figcaption></figure>
-      ${[32, 48, 128].map((size) => `<figure>${image(size)}<figcaption>${size} px</figcaption></figure>`).join("")}<figure>${image(90, 'class="phone"')}<figcaption>Home screen of an iPhone</figcaption></figure></div>`;
-    document.querySelector("link[rel=icon]").href = url;
-    const picture = new Image(16, 16);
-    picture.src = url;
-    await picture.decode();
-    $(".zoom").getContext("2d").drawImage(picture, 0, 0, 16, 16);
+    const url = (scheme) => `data:image/svg+xml,${encodeURIComponent(icon(scheme))}`;
+    const image = (scheme, size, extra = "") => `<img src="${url(scheme)}" width="${size}" height="${size}" alt="" ${extra}>`;
+    const bar = (scheme) => `<div class="bar is-${scheme}"><span>${image(scheme, 16)}Filtersmith · Loot filter</span><span><i></i>Path of Exile 2</span><span><i></i>Reddit</span></div>`;
+    const sizes = (scheme) => `<div class="row sizes is-${scheme}"><figure><canvas class="zoom" width="16" height="16" data-scheme="${scheme}"></canvas><figcaption>16 px, each pixel × 16</figcaption></figure>
+      ${[32, 48, 128].map((size) => `<figure>${image(scheme, size)}<figcaption>${size} px</figcaption></figure>`).join("")}</div>`;
+    $("#icon").innerHTML = `<h3>In the tabs of a browser, at its real size (16 px): a dark one, then a light one</h3><div class="row">${bar("dark")}${bar("light")}</div>
+      <h3>Its pixels, and its other sizes</h3><div class="row">${sizes("dark")}${sizes("light")}</div>
+      <h3>On the home screen of an iPhone, which shows no transparency: the negative on Cream</h3>${image("light", 90, 'class="phone"')}`;
+    const scheme = matchMedia("(prefers-color-scheme: dark)");
+    const drawTab = () => { document.querySelector("link[rel=icon]").href = url(scheme.matches ? "dark" : "light"); };
+    scheme.addEventListener("change", drawTab);
+    drawTab();
+    for (const canvas of document.querySelectorAll(".zoom")) {
+      const picture = new Image(16, 16);
+      picture.src = url(canvas.dataset.scheme);
+      await picture.decode();
+      canvas.getContext("2d").drawImage(picture, 0, 0, 16, 16);
+    }
   };
   // The card is always drawn at 1200 px, then scaled, as the applications do with the image.
   const fit = () => {

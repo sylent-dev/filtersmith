@@ -1,10 +1,16 @@
-// The icon and the preview card (docs/branding.md, Logo): shown in every place where they will be seen (docs/mockups/brand.html).
+// SPDX-FileCopyrightText: 2026 Sylent
+// SPDX-License-Identifier: CC-BY-NC-ND-4.0 (LICENSE-BRAND.md)
+
+// The icon and the preview card (docs/branding.md, Logo): shown in every place where they will be
+// seen (docs/mockups/brand.html).
 
 // The icon « The small ring » (owner, 2026-12-30): the logo with bars of 2 and gaps of 1 on a grid of
-// 16, on a square of #0a0a0a, so that every flat edge falls on a pixel in a browser tab, but for the
-// foot; with the proportions of the logo, they would fall between two.
+// 16, so that every flat edge falls on a pixel in a browser tab, but for the foot; with the
+// proportions of the logo, they would fall between two. No ground (owner, 2027-01-01): the colours of
+// the logo on a dark browser, their negative on a light one.
 const small = ringPaths(2, 1);
-const ICON = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 16 16"><path fill="#0a0a0a" d="M-8 -8h16v16h-16z"/><path fill="#ece0c8" d="${small.frame}"/><path fill="#fff" d="${small.letter}"/></svg>`;
+const ICON_COLOURS = { dark: { frame: "#ece0c8", letter: "#fff" }, light: { frame: "#8a7443", letter: "#15141a" } };
+const icon = (scheme) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-8 -8 16 16"><path fill="${ICON_COLOURS[scheme].frame}" d="${small.frame}"/><path fill="${ICON_COLOURS[scheme].letter}" d="${small.letter}"/></svg>`;
 
 // The card « The loot », 1200 × 630 px: the name on the ground of the game, among drops drawn as the
 // dark fantasy filter draws them. One image for both languages: the name and the address, no sentence.
