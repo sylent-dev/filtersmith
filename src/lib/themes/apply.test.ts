@@ -823,21 +823,31 @@ function expected(hex: Hex, replaced: RuleLine | undefined): Colour {
   return { ...colourOf(hex), alpha };
 }
 
-/** The lasting red beams of the `Show` blocks of a text, counted without the parser. */
-function redBeamsShown(source: string): number {
+/**
+ * The beams of a text of NeverSink's the theme leaves lasting, counted without the parser: in the
+ * `Show` blocks, every beam of the S tier, whatever its colour, and the lasting red ones elsewhere.
+ */
+function lastingBeamsOf(source: string): number {
   let shown = false;
+  let isTop = false;
   let beams = 0;
   for (const line of source.split("\n")) {
     const header = /^#?(Show|Hide)\b/.exec(line);
-    if (header) shown = header[1] === "Show";
-    else if (shown && /^#?\tPlayEffect Red$/.test(line)) beams++;
+    if (header) {
+      shown = header[1] === "Show";
+      isTop = / !apex_stier( |$)/.test(line);
+    } else if (
+      shown &&
+      (isTop ? /^#?\tPlayEffect (?!None)/ : /^#?\tPlayEffect Red$/).test(line)
+    )
+      beams++;
   }
   return beams;
 }
 
-it("counts the red beams of the Show blocks alone", () => {
+it("counts the beams that last in the Show blocks alone", () => {
   expect(
-    redBeamsShown(
+    lastingBeamsOf(
       [
         "Show # one",
         "\tPlayEffect Red",
@@ -849,9 +859,15 @@ it("counts the red beams of the Show blocks alone", () => {
         "\tPlayEffect Red",
         "#Hide # four",
         "#\tPlayEffect Red",
+        "Show # five !apex_stier",
+        "\tPlayEffect Blue Temp",
+        "Show # six !apex_stier",
+        "\tPlayEffect None",
+        "Show # seven",
+        "\tPlayEffect Blue",
       ].join("\n"),
     ),
-  ).toBe(2);
+  ).toBe(3);
 });
 
 it("has the one see-through background the themes know, in the softest file", () => {
@@ -1192,14 +1208,14 @@ describe.each(BASE)("NeverSink's $name", ({ source, file }) => {
         );
       });
       expect(wrong).toEqual([]);
-      // NeverSink's red beams, 43 blocks in each file of 1.0.3a, 17 of them of the S tier,
-      // turned on or off: counted on the text, in the `Show` blocks alone.
-      const last = beams.filter(({ after }) => lasting(after));
-      expect(last.length).toBeGreaterThan(0);
-      expect(last).toHaveLength(redBeamsShown(source));
+      // 43 blocks in each file of 1.0.3a, 17 of them of the S tier, turned on or off: counted on
+      // the text, in the `Show` blocks alone.
+      const lastingAfter = beams.filter(({ after }) => lasting(after));
+      expect(lastingAfter.length).toBeGreaterThan(0);
+      expect(lastingAfter).toHaveLength(lastingBeamsOf(source));
       expect(
         beams.filter(({ before }) => lasting(before)).length,
-      ).toBeGreaterThan(last.length);
+      ).toBeGreaterThan(lastingAfter.length);
     });
 
     it("writes every style action so that it is read", () => {

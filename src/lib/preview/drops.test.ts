@@ -598,7 +598,7 @@ describe("the items of the player", () => {
     ["ssf", { weapons: [], defences: ["armour", "energy-shield"] }],
   ] as const)(
     "take the examples the filter does, in %s",
-    // Three to four seconds alone: over the five of Vitest when the machine is busy.
+    // Two to four seconds alone: over the five of Vitest when the machine is busy.
     { timeout: 20_000 },
     (economy, build) => {
       const answers = { ...build, economy };

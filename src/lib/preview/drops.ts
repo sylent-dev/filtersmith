@@ -31,7 +31,7 @@ import {
   ORDINARY_ARMOUR,
   ORDINARY_WEAPONS,
   SHARD,
-  TOP_TIER,
+  TOP_TIER_CURRENCY,
   USEFUL_CURRENCY,
 } from "./bases";
 
@@ -237,7 +237,7 @@ export function previewOf(
   const examples: (Drop & { readonly id: ExampleId })[] = [
     {
       id: "top-tier",
-      name: TOP_TIER,
+      name: TOP_TIER_CURRENCY,
       ...inRow("topTier"),
       ...reachOf("top-tier"),
     },

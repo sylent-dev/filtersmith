@@ -47,7 +47,7 @@ export const BEST_HELMET: Readonly<Record<Defence, string>> = {
 };
 
 /** The currencies: one of the greatest value, one of use every day, and a shard. */
-export const TOP_TIER = "Divine Orb";
+export const TOP_TIER_CURRENCY = "Divine Orb";
 export const USEFUL_CURRENCY = "Exalted Orb";
 export const SHARD = "Regal Shard";
 
