@@ -52,6 +52,7 @@ npm run check          # format, lint, tests, build, links and addresses, width 
 npm run brand:images   # favicon and preview card, from src/assets/brand/
 npm run update:neversink -- latest   # NeverSink's base at its latest release (or a tag, a commit)
 npm run update:bases -- latest       # the names of the bases, English and French, from Exiled Exchange 2 (or a commit) and the RePoE fork
+npm run compare:base -- main         # what this update changes, block by block and item by item
 npm run generate:filters             # every theme at every loot level, to outputs/filters/, for the test in the game
 npm run generate:filters -- '{"weapons":["bow","quiver"],"defences":["evasion"]}'   # the same files with the rules of a build
 ```

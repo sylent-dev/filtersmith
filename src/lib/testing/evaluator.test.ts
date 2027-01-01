@@ -4,7 +4,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import version from "../base/version.json";
 import { parseFilter } from "../parser/parse";
-import { seeIn, type Item } from "./evaluator";
+import type { ConditionLine } from "../parser/syntax";
+import { cutsOf, seeIn, type Item } from "./evaluator";
 
 const BOW: Item = {
   class: "Bows",
@@ -39,6 +40,25 @@ function see(lines: readonly string[], item: Partial<Item> = {}) {
 function takes(condition: string, item: Partial<Item> = {}): boolean {
   return see(["Hide", `\t${condition}`], item).block !== undefined;
 }
+
+describe("cutsOf", () => {
+  it.each([
+    [">= 65", [65]],
+    ["> 65", [66]],
+    ["< 65", [65]],
+    ["<= 65", [66]],
+    ["65", [65, 66]],
+    ["== 65", [65, 66]],
+  ])("gives the numbers from which %s changes its answer", (value, cuts) => {
+    const line: ConditionLine = {
+      kind: "condition",
+      indent: "\t",
+      keyword: "AreaLevel",
+      tail: ` ${value}`,
+    };
+    expect(cutsOf(line)).toEqual(cuts);
+  });
+});
 
 describe("seeIn, the conditions", () => {
   it("reads a number with its operator, none meaning equal", () => {
