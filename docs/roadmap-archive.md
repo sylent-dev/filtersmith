@@ -2,6 +2,29 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## 13c. First retrospective: the templates
+
+Six pull requests in three repositories, the last merged on 2027-01-01 (model: Opus 5.6; retrospective; 5 pull requests expected, 6 opened: an update of zbus came with three advisories). On hold from 2026-12-31 for step 18 and the logo, which the players gained from at once.
+
+- **13c-1. The rules of the website template**: [ts-astro-static-website-template#27](https://github.com/sylent-dev/ts-astro-static-website-template/pull/27).
+- **13c-2. Its rules of the code and of refactoring**: `docs/code-quality.md`, 40 lines, which the `refactoring-pass` skill needs; shortened from 99 by the findings of the reviews of step 18, without what the linters and the stack files of `code-reviewer` already hold. [#28](https://github.com/sylent-dev/ts-astro-static-website-template/pull/28).
+- **13c-3. Its code**: the fonts from Fontsource, the checks of the fonts, of `noindex` and of `robots.txt`, from the `scripts/` of Filtersmith. [#29](https://github.com/sylent-dev/ts-astro-static-website-template/pull/29).
+- **13c-4. The Rust desktop template**: [rust-desktop-template#30](https://github.com/sylent-dev/rust-desktop-template/pull/30) and [#31](https://github.com/sylent-dev/rust-desktop-template/pull/31).
+- **13c-5. The Rust CLI template**: [rust-cli-template#48](https://github.com/sylent-dev/rust-cli-template/pull/48).
+
+## 19. Verisium at every loot level
+
+Pull request [#72](https://github.com/sylent-dev/filtersmith/pull/72), merged on 2027-01-01 (model: Opus 5.6, its code review too: a small rule that only shows more; specifications, build; 1 pull request expected, 1 opened; asked by the owner from the game, and put before 13c).
+
+- Every stack of Verisium shown, those under 30 that NeverSink hides in Uber Plus Strict included, and so in Pinnacle Strict ([specs.md](../specs.md#verisium)): one block in front of his, with the look of Uber Strict.
+- The Greater orbs, runes and essences stay hidden there until players ask for them (`backlog.md`).
+
+## The logo of Pathweaver, as an F
+
+Pull request [#71](https://github.com/sylent-dev/filtersmith/pull/71), merged on 2026-12-31 (model: Opus 5.6; asked by the owner on 2026-12-30, in place of « The labels »).
+
+- The logo of the header and its watermark in the footer, the icon and the preview card ([branding.md](branding.md#logo)); the name and the logo reserved, the drawing under CC BY-NC-ND 4.0 (`LICENSE-BRAND.md`).
+
 ## 18d. An eighth loot level, stricter than Uber Plus Strict
 
 Pull request [#70](https://github.com/sylent-dev/filtersmith/pull/70), merged on 2026-12-31 (model: Opus 5.6, its two code reviews on Fable 5.2: a rule that hides; build; 1 pull request expected, 1 opened).
