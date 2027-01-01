@@ -16,7 +16,7 @@ Filtersmith is not an official tool of Grinding Gear Games or of NeverSink, and 
 | Interactive island (questionnaire, preview, download) | [Svelte](https://svelte.dev/) 5 with runes, through [`@astrojs/svelte`](https://docs.astro.build/en/guides/integrations-guide/svelte/), `client:load` | Svelte 5, `@astrojs/svelte` 9 |
 | Language | TypeScript, strict; the business logic in `src/lib/`, plain TypeScript with no Svelte dependency | 6 |
 | Unit tests | [Vitest](https://vitest.dev/) | 5 |
-| Checks | Prettier, ESLint, Stylelint, `astro check`, `svelte-check`, linkinator, Playwright (page width) | Prettier 3, ESLint 10, Stylelint 18 |
+| Checks | Prettier, ESLint, Stylelint, `astro check`, `svelte-check`, linkinator, Playwright (page width and weight) | Prettier 3, ESLint 10, Stylelint 18 |
 | Runtime | Node.js, npm | 24 LTS |
 
 The reasons for each choice are in [docs/technical-choices.md](docs/technical-choices.md).
@@ -48,7 +48,7 @@ npx playwright install --only-shell chromium   # once, for the width check
 npm run dev            # http://localhost:4321
 npm test               # unit tests of src/lib/ (Vitest)
 npm run lint           # astro check, svelte-check, ESLint, Stylelint
-npm run check          # format, lint, tests, build, links and addresses, width on a phone, the tool in a browser
+npm run check          # format, lint, tests, build, links and addresses, width and weight of the pages, the tool in a browser
 npm run brand:images   # favicon and preview card, from src/assets/brand/
 npm run update:neversink -- latest   # NeverSink's base at its latest release (or a tag, a commit)
 npm run update:bases -- latest       # the names of the bases, English and French, from Exiled Exchange 2 (or a commit) and the RePoE fork

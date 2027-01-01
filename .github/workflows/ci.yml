@@ -1,7 +1,7 @@
 # The checks run before every commit (docs/technical-choices.md, Commands), on every pull
 # request: format, lint and types, the unit tests (Vitest), production build, internal links,
-# addresses and tags of the pages, on the domain and under a base as the preview, then the width of
-# the pages and the tool of the home page in the Chromium of Playwright.
+# addresses and tags of the pages, on the domain and under a base as the preview, then the width and
+# the weight of the pages and the tool of the home page in the Chromium of Playwright.
 name: CI
 
 on:
