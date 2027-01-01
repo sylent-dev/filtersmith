@@ -498,7 +498,7 @@ describe.each(Object.keys(version.files))("applyRules on %s", (name) => {
     }
   });
 
-  it("adds six blocks for the suggested answers, one for each currency", () => {
+  it("adds one block for each currency for the suggested answers, and one for the Verisium he hides", () => {
     const { file, leftOut } = applyRules(
       themed,
       DEFAULT_PROFILE,
@@ -510,9 +510,14 @@ describe.each(Object.keys(version.files))("applyRules on %s", (name) => {
     expect(
       own.map((entry) => entry.kind === "block" && entry.tail).sort(),
     ).toEqual(
-      CURRENCIES.map((one) =>
-        ownTail(one, suggestedLevelOf(one, severity)),
-      ).sort(),
+      [
+        ...CURRENCIES.map((one) =>
+          ownTail(one, suggestedLevelOf(one, severity)),
+        ),
+        ...(severity === "uber-plus-strict"
+          ? [ownTail("verisium", "small stacks")]
+          : []),
+      ].sort(),
     );
     // The file without the blocks and the empty line after each is the themed file, entry for
     // entry.

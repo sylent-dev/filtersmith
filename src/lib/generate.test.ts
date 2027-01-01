@@ -72,6 +72,7 @@ const NO_RULE: OwnRules = {
   ssfRares: false,
   pinnacle: false,
   bestTier: false,
+  verisium: false,
   currencies: {},
   items: 0,
 };
@@ -199,6 +200,23 @@ function currencyBlock(
     "",
   ];
 }
+
+/**
+ * The block of the small stacks of Verisium in the colours of a theme, with the empty line after it
+ * (specs.md, Verisium), written here without the rule.
+ */
+const verisiumBlock = ({ rows: { commonCurrency } }: Theme): string[] => [
+  "Show # Filtersmith: Verisium (small stacks)",
+  '\tBaseType == "Verisium"',
+  "\tSetFontSize 36",
+  `\tSetTextColor ${rgb(commonCurrency.text)} 255`,
+  `\tSetBorderColor ${rgb(commonCurrency.border)} 255`,
+  `\tSetBackgroundColor ${rgb(commonCurrency.background)}`,
+  "\tPlayAlertSound 2 300",
+  "\tPlayEffect Yellow Temp",
+  "\tMinimapIcon 2 White UpsideDownHouse",
+  "",
+];
 
 /**
  * A line a theme may write, in a block turned on or off: the size, the three colours and the
@@ -829,6 +847,9 @@ describe("Pinnacle Strict, on the text", () => {
         expect(
           own.filter((line) => line.includes("Pinnacle Strict")),
         ).toHaveLength(4);
+        expect(own.filter((line) => line.includes("Verisium"))).toEqual([
+          "Show # Filtersmith: Verisium (small stacks)",
+        ]);
         expect(kept.join("\n")).toBe(themed);
       }
     },
@@ -841,6 +862,9 @@ describe.each(Object.keys(version.files))("%s", (name) => {
   const baseLines = base.split("\n");
   const fileSeverity = severityOf(name);
   const currenciesHere = suggestedIn(fileSeverity);
+  // His strictest file alone hides the small stacks of Verisium: one block more there.
+  const hidesVerisium = name === "6-uber-plus-strict.filter";
+  const rulesHere: OwnRules = { ...NO_RULE, verisium: hidesVerisium };
 
   describe.each(THEMES)("with the theme $id", (theme) => {
     /** The suggested answers and the build, in this theme. */
@@ -854,7 +878,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       table: undefined,
     });
     const { header, body } = split(text);
-    // The file without its six blocks of Filtersmith's, those of the suggested answers.
+    // The file without its blocks of Filtersmith's, those of the suggested answers.
     const { kept: themed, own } = withoutOwn(body);
 
     it("starts with the header of this theme, then NeverSink's own header", () => {
@@ -862,7 +886,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       expect(header).toEqual(
         headerLines({
           theme,
-          rules: { ...NO_RULE, currencies: currenciesHere },
+          rules: { ...rulesHere, currencies: currenciesHere },
         }),
       );
       // NeverSink's header: the lines of the base before its first block.
@@ -879,9 +903,10 @@ describe.each(Object.keys(version.files))("%s", (name) => {
     const FIRST_BLOCKS = {
       scroll: /^#?Show # %D3 \$type->currency->leveling \$tier->wisdomstart$/,
       quality: /^Show # %H\d \$type->currency \$tier->c !currency_c$/,
+      verisium: /^Hide # %H\d \$type->verisium \$tier->any !xeno_d$/,
     };
 
-    /** The two places of the six blocks in a file, line by line, in the row of this theme. */
+    /** The places of the six blocks and of Verisium's in a file, line by line, in this theme. */
     function expectBlocks(
       lines: readonly string[],
       written: CurrencyLevels,
@@ -892,18 +917,24 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       for (const [block, next] of [
         [scroll!, FIRST_BLOCKS.scroll],
         [quality.flat(), FIRST_BLOCKS.quality],
+        ...(hidesVerisium
+          ? ([[verisiumBlock(theme), FIRST_BLOCKS.verisium]] as const)
+          : []),
       ] as const) {
         const at = lines.indexOf(block[0]!);
         expect(lines.slice(at, at + block.length)).toEqual(block);
         expect(lines[at + block.length]).toMatch(next);
       }
       expect(lines).toHaveLength(
-        themed.length + scroll!.length + quality.flat().length,
+        themed.length +
+          scroll!.length +
+          quality.flat().length +
+          (hidesVerisium ? verisiumBlock(theme).length : 0),
       );
     }
 
-    it("holds six blocks of Filtersmith's with the suggested answers", () => {
-      expect(own).toHaveLength(6);
+    it("holds a block for each of the six with the suggested answers, and one for the Verisium he hides", () => {
+      expect(own).toHaveLength(hidesVerisium ? 7 : 6);
       expectBlocks(body, currenciesHere);
     });
 
@@ -922,14 +953,14 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         headerLines({
           theme,
           profile: { ...suggested, currencies },
-          rules: { ...NO_RULE, currencies },
+          rules: { ...rulesHere, currencies },
         }),
       );
       expect(withoutOwn(file.body).kept).toEqual(themed);
       expectBlocks(file.body, currencies);
     });
 
-    it("is NeverSink's file, line for line, but the lines a theme may write and the blocks of the six", () => {
+    it("is NeverSink's file, line for line, but the lines a theme may write and the blocks of Filtersmith's", () => {
       // On the text, without the parser nor the theme: every condition, `Continue`, sound,
       // minimap icon, `Show`/`Hide`, comment and empty line of the base, in its order, and
       // nothing more.
@@ -940,7 +971,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
       expect(kept).toEqual(expected);
     });
 
-    it("is the base with the theme applied, and nothing else after the header but the six", () => {
+    it("is the base with the theme applied, and nothing else after the header but Filtersmith's blocks", () => {
       expect(themed.join("\n")).toBe(
         writeFilter(applyTheme(parseFilter(base), theme)),
       );
@@ -974,7 +1005,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
             theme,
             profile: build,
             rules: {
-              ...NO_RULE,
+              ...rulesHere,
               highlight: rareGear > 0,
               hide: true,
               currencies: currenciesHere,
@@ -996,9 +1027,9 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         expect(count("Hide # Filtersmith: gear the build doesn't use (")).toBe(
           3 * 5,
         );
-        expect(blocks.filter((line) => own.includes(line))).toHaveLength(6);
+        expect(blocks.filter((line) => own.includes(line))).toEqual(own);
         expect(blocks).toHaveLength(
-          count("Show # Filtersmith: rare of the build (") + 3 * 5 + 6,
+          count("Show # Filtersmith: rare of the build (") + 3 * 5 + own.length,
         );
         expect(kept).toEqual(themed);
       });
@@ -1035,7 +1066,7 @@ describe.each(Object.keys(version.files))("%s", (name) => {
         expect(rareGear > 0).toBe(name !== "6-uber-plus-strict.filter");
         for (const line of named)
           expect(line).toMatch(
-            /^(Show # Filtersmith: rare of the build \((weapons|evasion|armour-evasion)\)|Hide # Filtersmith: gear the build doesn't use \((weapons|armour|energy-shield|armour-energy-shield|evasion-energy-shield)\)|Show # Filtersmith: (Scroll of Wisdom|Arcanist's Etcher|Armourer's Scrap|Blacksmith's Whetstone|Glassblower's Bauble|Gemcutter's Prism) \((shown|discreet)\))$/,
+            /^(Show # Filtersmith: rare of the build \((weapons|evasion|armour-evasion)\)|Hide # Filtersmith: gear the build doesn't use \((weapons|armour|energy-shield|armour-energy-shield|evasion-energy-shield)\)|Show # Filtersmith: (Scroll of Wisdom|Arcanist's Etcher|Armourer's Scrap|Blacksmith's Whetstone|Glassblower's Bauble|Gemcutter's Prism) \((shown|discreet)\)|Show # Filtersmith: Verisium \(small stacks\))$/,
           );
         expect(base).not.toContain("Filtersmith");
       });
