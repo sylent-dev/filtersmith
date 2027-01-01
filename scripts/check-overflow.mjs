@@ -5,10 +5,13 @@
 // the bottom, since some blocks move with the scroll. It also fails on an element marked
 // `data-one-line` (a large title) that takes more than one line, and on a font of the site that no
 // page draws: a name written wrong in the styles shows the font of the system without a word.
+// Then each page is weighed as it first loads, before any scroll, against its budget (specs.md,
+// Constraints).
 // Run after `npm run build`: `node scripts/check-overflow.mjs [dist]`. Install the browser once
 // with `npx playwright install --only-shell chromium`.
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, sep } from "node:path";
+import { gzipSync } from "node:zlib";
 import { chromium } from "playwright";
 import { serveSite } from "./static-server.mjs";
 
@@ -18,6 +21,17 @@ const [dist = "dist"] = process.argv.slice(2);
 // and a large computer screen.
 const phones = [320, 360, 412];
 const desktops = [1024, 1440];
+
+// The screens each page is weighed on, with the most it may load there, in KB of 1,024 bytes. The
+// larger screens show more images at once, and may go over (specs.md, Constraints).
+const budgets = [
+  { screen: "phone", width: 360, height: 740, isMobile: true, budget: 200 },
+  { screen: "laptop", width: 1440, height: 900, isMobile: false, budget: 300 },
+];
+
+// What a page loads from elsewhere, never reached here: its compressed weight in bytes, measured
+// by hand (2027-01-01). The version of the counter never changes.
+const outside = new Map([["https://gc.zgo.at/count.v5.js", 3314]]);
 
 /**
  * Every page of the site, as its URL path, the not-found page (404.html) included: the redirect
@@ -79,6 +93,60 @@ const fontsOf = async () => {
     .filter(({ family }) => !family.includes(" fallback: "));
 };
 
+/** What GitHub Pages compresses; the images and the fonts already are. */
+const isText = (type) => /^text\/|javascript|json|xml/.test(type);
+
+const inKb = (bytes) => (bytes / 1024).toFixed(0);
+
+/**
+ * Loads a page in a context of its own, without scrolling, until nothing is left to load.
+ * @returns {Promise<Map<string, number>>} The bytes transferred, by type of file.
+ */
+const weigh = async (browser, path, { width, height, isMobile }) => {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    deviceScaleFactor: isMobile ? 3 : 1,
+    isMobile,
+    hasTouch: isMobile,
+  });
+  try {
+    const files = [];
+    const unknown = [];
+    await context.route(
+      (url) => url.origin !== origin,
+      (route) => {
+        const url = route.request().url();
+        if (outside.has(url)) files.push(["elsewhere", outside.get(url)]);
+        else unknown.push(url);
+        return route.abort();
+      },
+    );
+    const page = await context.newPage();
+    page.on("response", (response) => {
+      const type = response.headers()["content-type"] ?? "";
+      files.push(
+        response
+          .body()
+          .then((body) => [
+            type,
+            isText(type) ? gzipSync(body).length : body.length,
+          ]),
+      );
+    });
+    await page.goto(`${origin}${path}`, { waitUntil: "networkidle" });
+    const weights = new Map();
+    for (const [type, bytes] of await Promise.all(files)) {
+      weights.set(type, (weights.get(type) ?? 0) + bytes);
+    }
+    if (unknown.length > 0) {
+      throw new Error(`no weight is known for ${unknown.join(", ")}`);
+    }
+    return weights;
+  } finally {
+    await context.close();
+  }
+};
+
 const pages = pagesOf(dist);
 if (pages.length === 0) {
   console.error(`No page in ${dist}/: build the site first.`);
@@ -88,8 +156,40 @@ const browser = await chromium.launch();
 const errors = [];
 /** The fonts of the site, each with whether a page draws it: the labels are on the home page alone. */
 const fonts = new Map();
+/** The heaviest page on each screen, for the last line of the check. */
+const heaviest = [];
 
 try {
+  for (const screen of budgets) {
+    const weighed = await Promise.all(
+      pages.map(async (path) => {
+        try {
+          const weights = await weigh(browser, path, screen);
+          const total = [...weights.values()].reduce((sum, n) => sum + n, 0);
+          if (total > screen.budget * 1024) {
+            const detail = [...weights]
+              .sort(([, a], [, b]) => b - a)
+              .map(([type, bytes]) => `${type} ${inKb(bytes)}`)
+              .join(", ");
+            errors.push(
+              `${path}: ${inKb(total)} KB on a ${screen.screen}, over its ${screen.budget} KB (${detail})`,
+            );
+          }
+          return { path, total };
+        } catch (error) {
+          errors.push(
+            `${path}: not weighed on a ${screen.screen}, ${error.message}`,
+          );
+          return { path, total: 0 };
+        }
+      }),
+    );
+    const { path, total } = weighed.sort((a, b) => b.total - a.total)[0];
+    heaviest.push(
+      `${inKb(total)} KB of ${screen.budget} on a ${screen.screen} (${path})`,
+    );
+  }
+
   for (const width of [...phones, ...desktops]) {
     const phone = phones.includes(width);
     const context = await browser.newContext({
@@ -149,10 +249,10 @@ for (const [family, isDrawn] of fonts) {
 if (errors.length > 0) {
   const report = errors.sort().join("\n- ");
   console.error(
-    `Pages wider than the screen, elements on several lines, fonts not drawn, or pages not checked:\n- ${report}`,
+    `Pages wider than the screen, elements on several lines, fonts not drawn, pages too heavy, or pages not checked:\n- ${report}`,
   );
   process.exit(1);
 }
 console.log(
-  `${pages.length} pages fit a screen of ${[...phones, ...desktops].join(", ")} px, in their ${fonts.size} fonts.`,
+  `${pages.length} pages fit a screen of ${[...phones, ...desktops].join(", ")} px, in their ${fonts.size} fonts.\nThe heaviest first load: ${heaviest.join(", ")}.`,
 );

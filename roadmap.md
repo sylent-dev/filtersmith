@@ -144,7 +144,7 @@ Before the first retrospective (decided by the owner on 2026-12-27); the steps k
 - [x] **The logo of Pathweaver, as an F** (model: Opus 5.6). Pull request [#71](https://github.com/sylent-dev/filtersmith/pull/71).
 - [ ] **Polish** (model: Opus 5.6): the last touches, picked with the owner from `backlog.md`; the first two chosen on 2026-12-30, in this order:
   - [x] **Two versions of the base compared**: `npm run compare:base` ([technical-choices.md](docs/technical-choices.md#neversinks-base)). Pull request [#74](https://github.com/sylent-dev/filtersmith/pull/74).
-  - [ ] **The weight of the page checked**: a check of the weight of the first load, on a phone and on a laptop, in `scripts/check-overflow.mjs`, which already opens every page: it fails over the budget of 300 KB (`specs.md`, Constraints; 176 KB and 254 KB on 2026-12-28; the larger screens may go over, accepted by the owner). Twice the weight was more than thought, and a measure by hand alone said so (the lessons of 2026-12-23 and 2026-12-24). Goes to the website template too. Noted on 2026-12-28 (first retrospective).
+  - [x] **The weight of the page checked**: `npm run check:overflow` ([technical-choices.md](docs/technical-choices.md#width-check)); the same check goes to the website template next.
 - [ ] **Second retrospective** (model: Opus 5.6): right after the polish, the same sorting on the lessons written since the first one, with the players' feedback and the success criteria that needed time as well.
 
 The steps may be split into sub-steps when a pull request grows too large. When no step is left, Claude Code proposes the next items of the backlog to the owner.
