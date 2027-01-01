@@ -2,6 +2,13 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## Polish: two versions of the base compared
+
+Pull request [#74](https://github.com/sylent-dev/filtersmith/pull/74), merged on 2027-01-01 (model: Opus 5.6; build; the first line of the polish).
+
+- `npm run compare:base` ([technical-choices.md](technical-choices.md#neversinks-base)): a report of what an update of NeverSink's base changes, in his blocks and in what the items see at each loot level.
+- Tried on the two updates of the past: it found `Call of the Shadows`, which the measure of the day had missed, and `Sacred Bloom`, which has had the pink alert since 1.0.3a.
+
 ## 13c. First retrospective: the templates
 
 Six pull requests in three repositories, the last merged on 2027-01-01 (model: Opus 5.6; retrospective; 5 pull requests expected, 6 opened: an update of zbus came with three advisories). On hold from 2026-12-31 for step 18 and the logo, which the players gained from at once.
