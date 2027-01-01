@@ -1,7 +1,7 @@
 // The rules of the profile, written on a themed filter (specs.md, Generation pipeline): those of
 // the build (its rares highlighted, the gear it doesn't use hidden), the bases worth crafting on
 // hidden when the player doesn't craft, what SSF shows more, what Pinnacle Strict hides and shows,
-// then the scrolls and the currency of quality.
+// the small stacks of Verisium, then the scrolls and the currency of quality.
 //
 // Filtersmith only adds blocks, each in front of the blocks of NeverSink it takes over from:
 // what he places before them (what has value) stays out of their reach, and none of his lines
@@ -26,13 +26,15 @@ import { highlightBuild } from "./highlight";
 import { checkClasses, type RuledFilter } from "./names";
 import { hideLowerTiers, showBestOfBuild } from "./pinnacle";
 import { showBuildRares, showShards } from "./ssf";
+import { showVerisium } from "./verisium";
 
 /**
  * The themed filter with the rules of the profile. The file it is given is left as it was. A
  * profile with no weapon and no defence (the suggested answers) adds no rule on the build, and
  * trade with the craft on « Yes » adds none either: its one rule is the six currencies of
- * question 7, at the level suggested for `level`, the loot level of the file. Pinnacle Strict adds
- * its own to any profile, on NeverSink's strictest file.
+ * question 7, at the level suggested for `level`, the loot level of the file. Whatever the
+ * answers, Verisium is shown where NeverSink's file hides it, his strictest. Pinnacle Strict, a loot
+ * level on the same file, adds its own, and shows the tier 5 of the build when there is one.
  */
 export function applyRules(
   file: FilterFile,
@@ -87,7 +89,7 @@ export function applyRules(
       ? hideLowerTiers(showBestOfBuild(shards.file, build), names)
       : { file: shards.file, leftOut: [] };
   const currencies = showCurrencies(
-    tiers.file,
+    showVerisium(tiers.file),
     (currency) => levelOf(profile.currencies, currency, level),
     theme,
     names,

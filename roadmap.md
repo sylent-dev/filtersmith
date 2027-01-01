@@ -33,7 +33,7 @@ Since 2026-12-23, Opus 5.6 replaces Opus 5.5, and Fable 5.2 has quota again (the
 
 Here, the critical code is the generation of the filter: a parser that loses a line, a theme that touches a condition, or a rule of the profile that hides a valuable drop breaks the player's game quietly. Steps 3, 4b, 4c and 6 run on Fable 5.2. Steps 10b to 10d are written on Opus 5.6 and their code review runs on Fable 5.2: the preview tells the player what is hidden, and the download gives the files.
 
-The subagents (`code-reviewer`, `dependency-reviewer`) name no model and run on the model of the session, but a code review, whose model follows what it reads: Opus 5.6 for a pull request of tests alone or of moves alone; Fable 5.2 for critical code; the model of the session otherwise. Claude Code gives `code-reviewer` its model when it launches it, and says it with the cost of the review; the notes of a review name at their top the model that wrote them. If a step proves harder than its model (a review that keeps finding medium recommendations, a design that doesn't settle), say so and propose to switch.
+The subagents (`code-reviewer`, `dependency-reviewer`) name no model and run on the model of the session, but a code review, whose model follows what it reads: Opus 5.6 for a pull request of tests alone or of moves alone, and for a small rule that only shows more (the owner, on 2027-01-01); Fable 5.2 for the rest of the critical code: a rule that hides, the parser, what touches the whole file; the model of the session otherwise. Claude Code gives `code-reviewer` its model when it launches it, and says it with the cost of the review; the notes of a review name at their top the model that wrote them. If a step proves harder than its model (a review that keeps finding medium recommendations, a design that doesn't settle), say so and propose to switch.
 
 ## Steps
 
@@ -140,6 +140,8 @@ Before the first retrospective (decided by the owner on 2026-12-27); the steps k
   - [ ] **The scrolls and the quality by hand** (the owner, when they can; **it doesn't block the steps that follow**): on a phone, Safari included, a finger on the bar already lit makes the line « Your choice »; in the game, the test 5 of [docs/tests/filter-rules-in-game.md](docs/tests/filter-rules-in-game.md).
   - [x] **18d. An eighth loot level, stricter than Uber Plus Strict**: « Pinnacle Strict ». Pull request [#70](https://github.com/sylent-dev/filtersmith/pull/70).
   - [ ] **Pinnacle Strict in the game** (the owner, when they play; **it doesn't block the steps that follow**): their Chayula filters, made again with it: the file loads, and what it shows in the last maps is neither too little nor too much; then the test 14 of [docs/tests/filter-rules-in-game.md](docs/tests/filter-rules-in-game.md), an identified ring dropped.
+
+- [x] **19. Verisium at every loot level** (model: Opus 5.6, its code review too: a small rule that only shows more; specifications, build; 1 pull request expected; asked by the owner on 2027-01-01, from the game, and put before 13c): every stack of Verisium shown, those under 30 that NeverSink hides in Uber Plus Strict included, and so in Pinnacle Strict ([specs.md](specs.md#verisium)). Pull request [#72](https://github.com/sylent-dev/filtersmith/pull/72).
 
 ### After the launch
 

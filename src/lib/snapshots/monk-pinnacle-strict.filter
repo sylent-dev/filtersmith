@@ -37,6 +37,7 @@
 # - SSF: the four currency shards stay shown;
 # - the Scroll of Wisdom is shown small;
 # - the currency of quality is shown small;
+# - the small stacks of Verisium stay shown, though NeverSink's strictest file hides them;
 # - Pinnacle Strict: the magic and rare gear under tier 5 is hidden in maps,
 #   the jewellery under tier 3;
 # - the tier 5 gear of your build is shown in maps, on every base.
@@ -70,7 +71,7 @@
 # SOFTWARE.
 #
 
-#### 7-pinnacle-strict: blocks of Filtersmith's: 35
+#### 7-pinnacle-strict: blocks of Filtersmith's: 36
 Hide # Filtersmith: Pinnacle Strict (magic weapons and armour under tier 5)
 	AlwaysShow False
 	UnidentifiedItemTier <= 4
@@ -384,6 +385,16 @@ Hide # Filtersmith: gear the build doesn't use (armour-energy-shield)
 	SetBackgroundColor 20 20 0 0
 	DisableDropSound True
 #### in front of: #Show # %D5 $type->rr $tier->t1_top !gear_highlightedsize
+Show # Filtersmith: Verisium (small stacks)
+	BaseType == "Verisium"
+	SetFontSize 36
+	SetTextColor 171 154 120 255
+	SetBorderColor 74 64 48 255
+	SetBackgroundColor 28 24 20
+	PlayAlertSound 2 300
+	PlayEffect Yellow Temp
+	MinimapIcon 2 White UpsideDownHouse
+#### in front of: Hide # %H5 $type->verisium $tier->any !xeno_d
 Show # Filtersmith: Scroll of Wisdom (discreet)
 	Class == "Stackable Currency"
 	BaseType == "Scroll of Wisdom"

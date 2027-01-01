@@ -184,6 +184,10 @@ function changedBy(rules: OwnRules): string[] {
       "the bases worth crafting on, of a high item level, are hidden",
     );
   changes.push(...currencyChanges(rules.currencies));
+  if (rules.verisium)
+    changes.push(
+      "the small stacks of Verisium stay shown, though NeverSink's strictest file hides them",
+    );
   if (rules.pinnacle)
     changes.push(
       "Pinnacle Strict: the magic and rare gear under tier 5 is hidden in maps, the jewellery under tier 3",

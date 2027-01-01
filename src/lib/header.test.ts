@@ -51,6 +51,7 @@ const NO_RULE: OwnRules = {
   ssfRares: false,
   pinnacle: false,
   bestTier: false,
+  verisium: false,
   currencies: {},
   items: 0,
 };
@@ -506,6 +507,10 @@ describe("headerOf", () => {
         "# What they change:",
         "# - the tier 5 gear of your build is shown in maps, on every base.",
       ]);
+      expect(changed({ ...NO_RULE, verisium: true })).toEqual([
+        "# What they change:",
+        "# - the small stacks of Verisium stay shown, though NeverSink's strictest file hides them.",
+      ]);
     });
 
     it("lists the rules in the order of the questionnaire", () => {
@@ -519,6 +524,7 @@ describe("headerOf", () => {
         ssfRares: true,
         pinnacle: true,
         bestTier: true,
+        verisium: true,
         currencies: { "scroll-of-wisdom": "shown", ...quality("imposing") },
         items: 2,
       };
@@ -531,6 +537,7 @@ describe("headerOf", () => {
         "# - the bases worth crafting on, of a high item level, are hidden;",
         "# - the Scroll of Wisdom is shown;",
         "# - the currency of quality is shown large, with a sound and a beam;",
+        "# - the small stacks of Verisium stay shown, though NeverSink's strictest file hides them;",
         "# - Pinnacle Strict: the magic and rare gear under tier 5 is hidden in maps,",
         "#   the jewellery under tier 3;",
         "# - the tier 5 gear of your build is shown in maps, on every base;",

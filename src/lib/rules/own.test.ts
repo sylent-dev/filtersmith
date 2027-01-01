@@ -89,6 +89,7 @@ describe("ownRulesOf", () => {
     ssfRares: false,
     pinnacle: false,
     bestTier: false,
+    verisium: false,
     currencies: {},
     items: 0,
   };
@@ -146,6 +147,11 @@ describe("ownRulesOf", () => {
     const best = block("Show", ownTail("bestTier", "weapons"));
     expect(read(hidden)).toEqual({ ...NONE, pinnacle: true });
     expect(read(best)).toEqual({ ...NONE, bestTier: true });
+  });
+
+  it("reads the block of Verisium", () => {
+    const small = block("Show", ownTail("verisium", "small stacks"));
+    expect(read(small, HIDE)).toEqual({ ...NONE, hide: true, verisium: true });
   });
 
   it("counts the blocks of the player's items", () => {

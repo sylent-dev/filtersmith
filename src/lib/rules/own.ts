@@ -25,6 +25,7 @@ const RULE_NAMES = {
   ssf: "SSF",
   pinnacle: "Pinnacle Strict",
   bestTier: "tier 5 of the build",
+  verisium: "Verisium",
   ...CURRENCY_BASES,
   items: "your item",
 } as const;
@@ -79,6 +80,8 @@ export interface OwnRules {
   readonly pinnacle: boolean;
   /** Pinnacle Strict: the pieces of tier 5 of the build are shown on every base. */
   readonly bestTier: boolean;
+  /** The small stacks of Verisium are shown where NeverSink's level hides them. */
+  readonly verisium: boolean;
   /** The level of each of the six currencies; none for one the file leaves to NeverSink. */
   readonly currencies: CurrencyLevels;
   /** How many of the player's items stand out: one block each. */
@@ -101,6 +104,7 @@ export function ownRulesOf(file: FilterFile): OwnRules {
   let ssfRares = false;
   let pinnacle = false;
   let bestTier = false;
+  let verisium = false;
   const currencies: Partial<Record<Currency, CurrencyLevel>> = {};
   let items = 0;
   for (const entry of file.entries) {
@@ -118,6 +122,7 @@ export function ownRulesOf(file: FilterFile): OwnRules {
       ssfRares = true;
     else if (read?.rule === "pinnacle") pinnacle = true;
     else if (read?.rule === "bestTier") bestTier = true;
+    else if (read?.rule === "verisium") verisium = true;
     else if (currency && level) currencies[currency] = level;
     else if (read?.rule === "items" && read.detail !== "") items++;
     else
@@ -133,6 +138,7 @@ export function ownRulesOf(file: FilterFile): OwnRules {
     ssfRares,
     pinnacle,
     bestTier,
+    verisium,
     currencies,
     items,
   };
