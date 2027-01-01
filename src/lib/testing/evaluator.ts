@@ -1,5 +1,5 @@
 // What a piece of gear sees in a filter, for the tests of the rules of the profile (specs.md,
-// Tests): the blocks it goes through, the one that stops it, whether it is shown and how.
+// Tests) and for the comparison of two versions of the base (compare-items.ts): the blocks it goes through, the one that stops it, whether it is shown and how.
 //
 // The game is the only real validation (specs.md, Validation in the game). This reads a filter
 // the way the official reference describes it (https://www.pathofexile.com/item-filter/about,
@@ -106,6 +106,7 @@ const NUMBER = /^(<=|>=|==|=|<|>)?(\d+)?$/;
 /** `>= 65`, `0`, `>=1`: an operator, none meaning equal, and a number; then what follows. */
 function readComparison(line: ConditionLine): {
   readonly holds: (value: number) => boolean;
+  readonly number: number;
   readonly rest: readonly string[];
 } {
   const values = readValues(line.tail);
@@ -133,7 +134,20 @@ function readComparison(line: ConditionLine): {
     ">": (value) => value > number,
     ">=": (value) => value >= number,
   };
-  return { holds: holds[operator], rest: rest.map((value) => value.text) };
+  return {
+    holds: holds[operator],
+    number,
+    rest: rest.map((value) => value.text),
+  };
+}
+
+/**
+ * The numbers from which a comparison changes its answer: `>= 65` at 65, `<= 64` at 65 too, `19` at
+ * 19 and at 20. Between two of them, every number gets the same answer.
+ */
+export function cutsOf(line: ConditionLine): readonly number[] {
+  const { holds, number } = readComparison(line);
+  return [number, number + 1].filter((cut) => holds(cut) !== holds(cut - 1));
 }
 
 function numberTest(line: ConditionLine, read: (item: Item) => number): Test {
@@ -232,8 +246,8 @@ const TESTS: Partial<Record<ConditionKeyword, (line: ConditionLine) => Test>> =
     Width: (line) => numberTest(line, (item) => item.width),
   };
 
-/** What an item is, whatever its level, its state and where it drops. */
-const KIND: readonly string[] = ["Class", "BaseType", "Rarity"];
+/** The conditions on what an item is, whatever its level, its state and where it drops. */
+export const KIND: readonly string[] = ["Class", "BaseType", "Rarity"];
 
 interface Compiled {
   readonly block: Block;
@@ -264,11 +278,8 @@ function compile(block: Block): Compiled {
   };
 }
 
-/**
- * The filter, ready to be shown items: `seeIn(file)(item)`. The blocks turned off are comments
- * to the game. It throws on a condition it doesn't read, whatever the items it is shown.
- */
-export function seeIn(file: FilterFile): (item: Item) => Seen {
+/** The blocks turned on that can take a kind of item, in the order of the file. */
+function compiledIn(file: FilterFile): (item: Item) => readonly Compiled[] {
   const blocks = file.entries
     .filter((entry): entry is Block => entry.kind === "block")
     .filter((block) => !block.disabled)
@@ -276,7 +287,7 @@ export function seeIn(file: FilterFile): (item: Item) => Seen {
   // Most blocks name item classes, base types or rarities, and a sweep shows many items of
   // each kind: the blocks that can take a kind are sorted out once.
   const byKind = new Map<string, readonly Compiled[]>();
-  const blocksOf = (item: Item): readonly Compiled[] => {
+  return (item) => {
     const kind = `${item.rarity}\n${item.class}\n${item.baseType}`;
     let found = byKind.get(kind);
     if (!found) {
@@ -287,7 +298,26 @@ export function seeIn(file: FilterFile): (item: Item) => Seen {
     }
     return found;
   };
-  return (item) => {
+}
+
+/** A filter ready to be shown items. */
+export interface Reading {
+  /** What the filter does of an item. */
+  readonly see: (item: Item) => Seen;
+  /**
+   * The blocks that can take an item of this kind, in some state, at some level: no other block
+   * of the file says anything of it.
+   */
+  readonly blocksFor: (item: Item) => readonly Block[];
+}
+
+/**
+ * The filter, ready to be shown items. The blocks turned off are comments to the game. It throws
+ * on a condition it doesn't read, whatever the items it is shown.
+ */
+export function readingOf(file: FilterFile): Reading {
+  const blocksOf = compiledIn(file);
+  const see = (item: Item): Seen => {
     const actions = new Map<string, string>();
     let last: Block | undefined;
     for (const { block, continues, tests, actions: written } of blocksOf(
@@ -300,4 +330,9 @@ export function seeIn(file: FilterFile): (item: Item) => Seen {
     }
     return { block: last, shown: last?.keyword !== "Hide", actions };
   };
+  return { see, blocksFor: (item) => blocksOf(item).map(({ block }) => block) };
 }
+
+/** What the filter does of each item it is shown: `seeIn(file)(item)`. */
+export const seeIn = (file: FilterFile): ((item: Item) => Seen) =>
+  readingOf(file).see;

@@ -34,7 +34,8 @@
     "brand:images": "node scripts/brand-images.mjs",
     "update:neversink": "node scripts/update-neversink.ts",
     "update:bases": "node scripts/update-bases.ts",
-    "generate:filters": "node scripts/generate-filters.ts"
+    "generate:filters": "node scripts/generate-filters.ts",
+    "compare:base": "node scripts/compare-base.ts"
   },
   "dependencies": {
     "@astrojs/svelte": "^9.1.7",
