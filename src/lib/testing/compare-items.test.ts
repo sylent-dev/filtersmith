@@ -35,8 +35,13 @@ const compare = (
   );
 /** The changes as short lines: `Normal corrupted | areas 1 to 64 | shown → hidden`. */
 const lines = (...given: Parameters<typeof compare>): string[] =>
-  compare(...given).changes.map(({ rarity, state, areas, change }) =>
-    [`${rarity} ${state}`.trim(), areas, change].join(" | "),
+  compare(...given).changes.map(({ rarity, state, except, areas, change }) =>
+    [
+      `${rarity} ${state}`.trim(),
+      ...(except.length > 0 ? [`except ${except.join(", ")}`] : []),
+      areas,
+      change,
+    ].join(" | "),
   );
 
 const NAMED = 'BaseType == "Call of the Shadows"';
@@ -69,7 +74,16 @@ describe("compareItems", () => {
 
   it("leaves out the look of an item hidden in both files", () => {
     expect(compare([hide("SetFontSize 20")], [hide("SetFontSize 30")])).toEqual(
-      { changes: [], unseen: ["Call of the Shadows (Pinnacle Keys)"] },
+      {
+        changes: [],
+        unseen: [
+          {
+            item: "Call of the Shadows",
+            class: "Pinnacle Keys",
+            rarity: "Normal",
+          },
+        ],
+      },
     );
   });
 
@@ -86,13 +100,16 @@ describe("compareItems", () => {
     expect(lines([show()], [hide("ItemLevel 82"), show()])).toEqual([
       "Normal | area 82 | shown → hidden",
     ]);
+    expect(lines([show()], [hide("AreaLevel >= 90"), show()])).toEqual([
+      "Normal | areas 90 and more | shown → hidden",
+    ]);
   });
 
   it("tries the sizes of a stack, for what stacks alone", () => {
     const former = [show()];
     const latter = [show("StackSize >= 30"), hide()];
     expect(lines(former, latter)).toEqual([
-      "Normal | every area | shown → hidden",
+      "Normal | except stack of 30 and more | every area | shown → hidden",
     ]);
     expect(lines([hide()], [show("StackSize >= 30"), hide()])).toEqual([
       "Normal stack of 30 and more | every area | hidden → shown",
@@ -130,15 +147,78 @@ describe("compareItems", () => {
     ]);
   });
 
+  it("names the states a change of the plain item doesn't hold for, in few words", () => {
+    const exceptOf = (...kept: string[]) =>
+      lines(
+        [show("Rarity Rare")],
+        [...kept.map((line) => show("Rarity Rare", line)), hide("Rarity Rare")],
+        [BOOTS],
+      );
+    // The ranges that follow one another are one; the state that changes too isn't named.
+    expect(
+      exceptOf("Quality > 20", "Quality 10", "Quality 11", "Sockets 2"),
+    ).toEqual([
+      "Rare | except quality 10 to 11, quality 21 and more, sockets 2 | every area | shown → hidden",
+    ]);
+    expect(exceptOf("Mirrored True", "Corrupted True")).toEqual([
+      "Rare | except every other state | every area | shown → hidden",
+    ]);
+    expect(
+      exceptOf(`HasExplicitMod >=1 "Hellion's" "of War"`, "Sockets 2"),
+    ).toEqual([
+      "Rare | except sockets 2, identified with any modifier tried | every area | shown → hidden",
+    ]);
+  });
+
+  it("gives a state that changes otherwise a line of its own, and takes it out of the other", () => {
+    expect(
+      lines(
+        [show("SetFontSize 45")],
+        [show("StackSize >= 30", "SetFontSize 40"), hide()],
+      ),
+    ).toEqual([
+      "Normal | except stack of 30 and more | every area | shown → hidden",
+      "Normal stack of 30 and more | every area | size 45 → 40",
+    ]);
+    // It shares one of the two changes of the plain item: nothing of its own to say there.
+    expect(
+      lines(
+        [show()],
+        [hide("AreaLevel < 65"), show("Corrupted True"), hide()],
+        [{ ...BOOTS, gear: false }],
+      ),
+    ).toEqual([
+      "Normal | except corrupted | every area | shown → hidden",
+      "Normal corrupted | areas 1 to 64 | shown → hidden",
+    ]);
+  });
+
   it("names the items whose blocks changed and that no state shows changed", () => {
     // Only a corrupted item of a quality of 21 sees it: two states at once.
     expect(
       compare(
         [show()],
-        [hide("Corrupted True", "Quality > 20"), show()],
+        [hide("Rarity Magic", "Corrupted True", "Quality > 20"), show()],
         [BOOTS],
       ),
-    ).toEqual({ changes: [], unseen: ["Studded Boots (Boots)"] });
+    ).toEqual({
+      changes: [],
+      unseen: [{ item: "Studded Boots", class: "Boots", rarity: "Magic" }],
+    });
+  });
+
+  it("names them by rarity: one that changes doesn't silence another", () => {
+    const { changes, unseen } = compare(
+      [show()],
+      [
+        hide("Rarity Normal"),
+        hide("Rarity Magic", "Corrupted True", "Quality > 20"),
+        show(),
+      ],
+      [BOOTS],
+    );
+    expect(changes.map(({ rarity }) => rarity)).toEqual(["Normal"]);
+    expect(unseen.map(({ rarity }) => rarity)).toEqual(["Magic"]);
   });
 
   it("tells the actions with no word of their own by their keyword", () => {

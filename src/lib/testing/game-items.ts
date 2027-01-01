@@ -1,6 +1,8 @@
 // The items of the game as the RePoE fork exports them, with their class, their size and their
 // defences, for `npm run compare:base`: NeverSink's base doesn't say which class a base type belongs
 // to, nor does the table of the bases (items/table.ts).
+import { listNames } from "../parser/names";
+import type { FilterFile } from "../parser/syntax";
 import type { Item } from "./evaluator";
 
 /** An item of the game that hasn't dropped yet: no rarity, no area, no state. */
@@ -44,6 +46,26 @@ const GEAR_DOMAINS: readonly unknown[] = [
   "sanctum_relic",
 ];
 
+/**
+ * The other domains, whose items are tried as stacks: the currencies, the gems and the keys, most of
+ * them under `undefined`, the word the export writes, and what is left of the first game.
+ */
+const STACK_DOMAINS: readonly unknown[] = [
+  "undefined",
+  "map_device",
+  "vault_key",
+  "dummy",
+  "heist_area",
+  "heist_npc",
+  "watchstone",
+  "sanctified_relic",
+  "memory_line",
+  "ultimatum_key",
+  "incursion_limb",
+  "sentinel",
+  "assassin_coin",
+];
+
 /** Fewer items than this is an export cut short: 5,957 in the one of the game 1.0.1.2.2. */
 export const MINIMUM_ITEMS = 4000;
 
@@ -56,8 +78,8 @@ function numberIn(name: string, word: string): number | undefined {
 /**
  * The items of the game, from `base_items.json` and `item_classes.json`, which gives the name the
  * filter writes of each class (`Warstaff`: `Quarterstaves`). Without a name or a class with one, an
- * item is one no filter can name: left out. It throws on a class the second file doesn't hold, and
- * on an export cut short.
+ * item is one no filter can name: left out. It throws on a class the second file doesn't hold, on a
+ * domain neither list above holds, since its items may have rarities, and on an export cut short.
  */
 export function readGameItems(items: unknown, classes: unknown): GameItem[] {
   const names = classes as Readonly<
@@ -75,6 +97,11 @@ export function readGameItems(items: unknown, classes: unknown): GameItem[] {
       throw new Error(`The export has no class ${String(one.item_class)}.`);
     if (!one.name || !known.name) continue;
     const baseType = String(one.name);
+    const gear = GEAR_DOMAINS.includes(one.domain);
+    if (!gear && !STACK_DOMAINS.includes(one.domain))
+      throw new Error(
+        `The export has a domain not known here, ${String(one.domain)} (${baseType}): add it to the gear or to the stacks in game-items.ts.`,
+      );
     const defence = (name: string) => Number(one.properties?.[name]?.min ?? 0);
     const item: GameItem = {
       class: String(known.name),
@@ -87,9 +114,37 @@ export function readGameItems(items: unknown, classes: unknown): GameItem[] {
       energyShield: defence("energy_shield"),
       gemLevel: numberIn(baseType, "Level"),
       waystoneTier: numberIn(baseType, "Tier"),
-      gear: GEAR_DOMAINS.includes(one.domain),
+      gear,
     };
     read.set(JSON.stringify(item), item);
   }
   return [...read.values()];
+}
+
+/**
+ * The names the files write exactly and no item has, sorted: the base types, then the classes, told
+ * as such. What a block says of them is tried on nothing.
+ */
+export function namesNotIn(
+  items: readonly GameItem[],
+  files: readonly FilterFile[],
+): string[] {
+  const names = files.map(listNames);
+  const missing = (
+    written: readonly ReadonlySet<string>[],
+    held: ReadonlySet<string>,
+  ) =>
+    [...new Set(written.flatMap((some) => [...some]))]
+      .filter((name) => !held.has(name))
+      .sort();
+  return [
+    ...missing(
+      names.map(({ baseTypes }) => baseTypes),
+      new Set(items.map(({ baseType }) => baseType)),
+    ),
+    ...missing(
+      names.map(({ classes }) => classes),
+      new Set(items.map((item) => item.class)),
+    ).map((name) => `${name} (a class)`),
+  ];
 }

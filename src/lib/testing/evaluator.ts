@@ -1,5 +1,6 @@
 // What a piece of gear sees in a filter, for the tests of the rules of the profile (specs.md,
-// Tests) and for the comparison of two versions of the base (compare-items.ts): the blocks it goes through, the one that stops it, whether it is shown and how.
+// Tests) and for the comparison of two versions of the base (compare-items.ts): the blocks it goes
+// through, the one that stops it, whether it is shown and how.
 //
 // The game is the only real validation (specs.md, Validation in the game). This reads a filter
 // the way the official reference describes it (https://www.pathofexile.com/item-filter/about,

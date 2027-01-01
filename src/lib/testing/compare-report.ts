@@ -18,8 +18,10 @@ export interface Comparison {
   }[];
   /** The items in the file of each loot level. */
   readonly levels: readonly ({ readonly name: string } & ItemChanges)[];
-  /** The names the filters write exactly and the export of the game doesn't hold. */
+  /** The names the filters write exactly and the export of the game doesn't hold (`namesNotIn`). */
   readonly notInExport: readonly string[];
+  /** The names and the items of the profile the generator left out, with the version concerned. */
+  readonly leftOut: readonly string[];
 }
 
 const KINDS: readonly (readonly [BlockChange["kind"], string])[] = [
@@ -29,6 +31,9 @@ const KINDS: readonly (readonly [BlockChange["kind"], string])[] = [
   ["state", "Turned on or off"],
   ["line", "Lines changed"],
 ];
+
+/** What a player loses or gains: it comes first. */
+const SHOWN_OR_HIDDEN: readonly string[] = ["shown → hidden", "hidden → shown"];
 
 const code = (text: string): string => `\`${text}\``;
 
@@ -64,26 +69,62 @@ function blocksReport({ files }: Comparison): string[] {
   });
 }
 
+/** What tells a change of an item from the others, to find its exceptions in a merged line. */
+const keyOf = (...fields: readonly string[]): string => JSON.stringify(fields);
+
+/**
+ * The states a merged line doesn't hold for: `except corrupted twice`, or `except for some: …` with
+ * all of them when its items, its rarities or its loot levels don't have the same.
+ */
+function exceptText(all: readonly (readonly string[])[]): string[] {
+  const states = [...new Set(all.flat())];
+  if (states.length === 0) return [];
+  const same = new Set(all.map((some) => some.join("\n"))).size === 1;
+  return [
+    same
+      ? `except ${states.join(" or ")}`
+      : `except for some: ${states.join(", ")}`,
+  ];
+}
+
 function itemsReport({ levels }: Comparison): string[] {
   const all = levels.map(({ name }) => name);
+  const excepted = new Map<string, readonly string[]>();
   let records = levels.flatMap(({ name, changes }) =>
-    changes.map(({ item, class: itemClass, rarity, state, ...rest }) => ({
-      ...rest,
-      items: [`${item} (${itemClass})`],
-      rarities: [rarity as string],
-      states: [state],
-      levels: [name],
-    })),
+    changes.map((one) => {
+      const { rarity, state, areas, change, except } = one;
+      const item = `${one.item} (${one.class})`;
+      excepted.set(keyOf(item, rarity, state, name, areas, change), except);
+      return {
+        areas,
+        change,
+        items: [item],
+        rarities: [rarity as string],
+        states: [state],
+        levels: [name],
+      };
+    }),
   );
   for (const field of ["levels", "rarities", "states", "items"] as const)
     records = mergeBy(records, field);
   if (records.length === 0) return ["No item sees a change.", ""];
+  const exceptOf = ({ areas, change, ...of }: (typeof records)[number]) =>
+    exceptText(
+      of.items.flatMap((item) =>
+        of.rarities.flatMap((rarity) =>
+          of.states.flatMap((state) =>
+            of.levels.map((level) =>
+              excepted.get(keyOf(item, rarity, state, level, areas, change))!,
+            ),
+          ),
+        ),
+      ),
+    );
   const changes = [...new Set(records.map(({ change }) => change))];
-  // What a player loses or gains comes first, then the looks.
-  const first = ["shown → hidden", "hidden → shown"];
   changes.sort(
     (one, other) =>
-      (first.includes(other) ? 1 : 0) - (first.includes(one) ? 1 : 0),
+      Number(SHOWN_OR_HIDDEN.includes(other)) -
+      Number(SHOWN_OR_HIDDEN.includes(one)),
   );
   return changes.flatMap((change) => [
     `#### ${change}`,
@@ -91,10 +132,12 @@ function itemsReport({ levels }: Comparison): string[] {
     ...records
       .filter((record) => record.change === change)
       .map((record) => {
-        const states = record.states.filter((state) => state !== "");
+        // The plain item goes without saying when it is alone, never beside a state.
+        const states = record.states.map((state) => state || "plain");
         const where = [
           among(record.rarities, RARITIES, "rarities"),
-          ...(states.length > 0 ? [states.join(" or ")] : []),
+          ...(record.states.some(Boolean) ? [states.join(" or ")] : []),
+          ...exceptOf(record),
           record.areas,
           among(record.levels, all, "loot levels"),
         ].join("; ");
@@ -104,17 +147,28 @@ function itemsReport({ levels }: Comparison): string[] {
   ]);
 }
 
+/** The items no state showed changed, each with its rarities and its loot levels. */
+function unseenReport({ levels }: Comparison): string[] {
+  const all = levels.map(({ name }) => name);
+  let records = levels.flatMap(({ name, unseen }) =>
+    unseen.map(({ item, class: itemClass, rarity }) => ({
+      items: [`${item} (${itemClass})`],
+      rarities: [rarity as string],
+      levels: [name],
+    })),
+  );
+  for (const field of ["levels", "rarities", "items"] as const)
+    records = mergeBy(records, field);
+  return records.map(
+    (record) =>
+      `  - ${among(record.rarities, RARITIES, "rarities")}; ${among(record.levels, all, "loot levels")}: ${record.items.join(", ")}`,
+  );
+}
+
 /** The report, in Markdown. */
 export function writeReport(comparison: Comparison): string {
-  const { title, profile, levels, notInExport } = comparison;
-  const changed = new Set(
-    levels.flatMap(({ changes }) =>
-      changes.map(({ item, class: itemClass }) => `${item} (${itemClass})`),
-    ),
-  );
-  const unseen = [...new Set(levels.flatMap((level) => level.unseen))].filter(
-    (name) => !changed.has(name),
-  );
+  const { title, profile, notInExport, leftOut } = comparison;
+  const unseen = unseenReport(comparison);
   return [
     `## NeverSink ${title}`,
     "",
@@ -123,13 +177,15 @@ export function writeReport(comparison: Comparison): string {
     ...blocksReport(comparison),
     `### What the items see (${profile})`,
     "",
-    "Plain items, then the states that change otherwise, tried one at a time.",
+    "The states are tried one at a time. A line with no state holds for the plain item and for its other states but those after « except », which see another change, on a line of its own, or none.",
     "",
     ...itemsReport(comparison),
     "### To look at by hand",
     "",
     `- Names the export of the game doesn't hold, tried in no class: ${notInExport.join(", ") || "none"}.`,
-    `- Items whose blocks changed and that look the same in every state tried, one at a time: ${unseen.join(", ") || "none"}.`,
+    `- Names Filtersmith's rules were written without, or items of the profile left out: ${leftOut.join(", ") || "none"}.`,
+    `- Items whose blocks changed and that look the same in every state tried, one at a time${unseen.length > 0 ? ":" : ": none."}`,
+    ...unseen,
     "",
   ].join("\n");
 }

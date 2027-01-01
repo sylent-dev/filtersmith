@@ -7,7 +7,8 @@
 //
 // It writes a report in Markdown to outputs/: what changed in the blocks of his 7 files, then what
 // every item of the game sees change in the files of Filtersmith at the 8 loot levels, with the
-// suggested answers or the profile given. A day's second run on the same versions replaces it.
+// suggested answers or the profile given (`…-profile.md`). A day's second run on the same versions
+// replaces it.
 //
 // Both versions go through the rules and the themes of the code on the disk: what the report says
 // comes from NeverSink. The items and their classes are downloaded from the RePoE fork (9 MB), at
@@ -102,8 +103,6 @@ async function main(): Promise<void> {
       await load<typeof import("../src/lib/severity.ts")>("severity");
     const { parseFilter } =
       await load<typeof import("../src/lib/parser/parse.ts")>("parser/parse");
-    const { listNames } =
-      await load<typeof import("../src/lib/parser/names.ts")>("parser/names");
     const { loadBaseTable } =
       await load<typeof import("../src/lib/items/bases.ts")>("items/bases");
     const { compareBlocks } = await load<
@@ -112,7 +111,7 @@ async function main(): Promise<void> {
     const { compareItems } = await load<
       typeof import("../src/lib/testing/compare-items.ts")
     >("testing/compare-items");
-    const { readGameItems } =
+    const { namesNotIn, readGameItems } =
       await load<typeof import("../src/lib/testing/game-items.ts")>(
         "testing/game-items",
       );
@@ -140,12 +139,32 @@ async function main(): Promise<void> {
       before: parseFilter(before),
       after: parseFilter(after),
     }));
-    const named = new Set(
-      trees.flatMap(({ before, after }) =>
-        [before, after].flatMap((file) => [...listNames(file).baseTypes]),
-      ),
-    );
-    const held = new Set(items.map(({ baseType }) => baseType));
+    const leftOut = new Set<string>();
+    const levels = LOOT_LEVELS.map((level) => {
+      const base = texts.find(
+        ({ severity }) => severity === severityFor(level),
+      )!;
+      const [before, after] = (
+        [
+          [former, base.before],
+          [latter, base.after],
+        ] as const
+      ).map(([version, text]) => {
+        const made = generateFilter({
+          base: text,
+          level,
+          profile,
+          date,
+          table,
+        });
+        for (const { name } of made.leftOut)
+          leftOut.add(`${name} (${version})`);
+        for (const { bases } of made.itemsLeftOut)
+          leftOut.add(`${bases.join(" / ")} (${version})`);
+        return parseFilter(made.text);
+      });
+      return { name: level, ...compareItems(before, after, items) };
+    });
 
     const report = writeReport({
       title: `${former} → ${latter}`,
@@ -154,22 +173,16 @@ async function main(): Promise<void> {
         name,
         changes: compareBlocks(before, after),
       })),
-      levels: LOOT_LEVELS.map((level) => {
-        const base = texts.find(
-          ({ severity }) => severity === severityFor(level),
-        )!;
-        const [before, after] = [base.before, base.after].map((text) =>
-          parseFilter(
-            generateFilter({ base: text, level, profile, date, table }).text,
-          ),
-        );
-        return { name: level, ...compareItems(before, after, items) };
-      }),
-      notInExport: [...named].filter((name) => !held.has(name)).sort(),
+      levels,
+      notInExport: namesNotIn(
+        items,
+        trees.flatMap(({ before, after }) => [before, after]),
+      ),
+      leftOut: [...leftOut],
     });
     await mkdir(TARGET_DIRECTORY, { recursive: true });
     const target = new URL(
-      `${date.toISOString().slice(0, 10)}-base-${former}-to-${latter}.md`,
+      `${date.toISOString().slice(0, 10)}-base-${former}-to-${latter}${given ? "-profile" : ""}.md`,
       TARGET_DIRECTORY,
     );
     await writeFile(target, report);
