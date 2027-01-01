@@ -18,7 +18,7 @@ One entry per item, in the section of its kind: what it is in one sentence, what
 
 - `scripts/check-island.mjs` (2,444 lines) split by subject in `scripts/island/`, with its repeated steps in one place, so that one subject runs alone in some seconds: tried by the review (12 files, 94 checks, 49 s). Nothing changes for the player. Depends on: the launch. Noted on 2026-12-24 (step 11, `build`, 5).
 
-- The tests of the rules share their tools and their samples (the 7 files read in 15 test files, the plain item written six times, three lists of states that drifted apart), and the rules build their blocks in one place (`own.ts`) instead of seven. The counts written in the tests change with the samples: with an update of the base. Depends on: the launch. Noted on 2026-12-24 (step 11, `lib-filter`, 5 and 6).
+- The tests of the rules share their tools and their samples (the 7 files read in 15 test files, the plain item written in 11 of them on 2027-01-01, three lists of states that drifted apart), and the rules build their blocks in one place (`own.ts`) instead of seven. The counts written in the tests change with the samples: with an update of the base. Depends on: the launch. Noted on 2026-12-24 (step 11, `lib-filter`, 5 and 6).
 
 - A unit test that passes the items the guides of the tests in the game name (`docs/tests/`) through the generated files, so that an update of the base names the guide to correct: at 1.0.3, three expected results had become wrong without a word. One more test to keep up to date with the guides. Depends on: nothing. Noted on 2026-12-25 (review of step 11b).
 

@@ -32,9 +32,9 @@ import { showVerisium } from "./verisium";
  * The themed filter with the rules of the profile. The file it is given is left as it was. A
  * profile with no weapon and no defence (the suggested answers) adds no rule on the build, and
  * trade with the craft on « Yes » adds none either: its one rule is the six currencies of
- * question 7, at the level suggested for `level`, the loot level of the file. Two rules follow no
- * answer: Verisium is shown to any player where NeverSink's file hides it, his strictest, and Pinnacle
- * Strict adds its own on the same file.
+ * question 7, at the level suggested for `level`, the loot level of the file. Whatever the
+ * answers, Verisium is shown where NeverSink's file hides it, his strictest. Pinnacle Strict, a loot
+ * level on the same file, adds its own, and shows the tier 5 of the build when there is one.
  */
 export function applyRules(
   file: FilterFile,

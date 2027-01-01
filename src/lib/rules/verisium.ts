@@ -11,14 +11,13 @@
 import { EMPTY_LINE } from "../parser/build";
 import { readNames } from "../parser/names";
 import type { Block, Entry, FilterFile } from "../parser/syntax";
-import { isOwnBlock, ownTail } from "./own";
+import { ownTail } from "./own";
 
 const VERISIUM = "Verisium";
 
-/** Whether an entry is a block of NeverSink's turned on that decides of Verisium, and of it alone. */
+/** Whether an entry is a block turned on that decides of Verisium, and of it alone. */
 function decidesOfVerisium(entry: Entry): entry is Block {
-  if (entry.kind !== "block" || entry.disabled || isOwnBlock(entry))
-    return false;
+  if (entry.kind !== "block" || entry.disabled) return false;
   if (entry.lines.some((line) => line.kind === "continue")) return false;
   const baseTypes = entry.lines.filter((line) => line.keyword === "BaseType");
   if (baseTypes.length !== 1) return false;

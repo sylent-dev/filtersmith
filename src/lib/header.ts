@@ -186,7 +186,7 @@ function changedBy(rules: OwnRules): string[] {
   changes.push(...currencyChanges(rules.currencies));
   if (rules.verisium)
     changes.push(
-      "the small stacks of Verisium stay shown, though NeverSink hides them at this level",
+      "the small stacks of Verisium stay shown, though NeverSink's strictest file hides them",
     );
   if (rules.pinnacle)
     changes.push(

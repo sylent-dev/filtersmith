@@ -509,7 +509,7 @@ describe("headerOf", () => {
       ]);
       expect(changed({ ...NO_RULE, verisium: true })).toEqual([
         "# What they change:",
-        "# - the small stacks of Verisium stay shown, though NeverSink hides them at this level.",
+        "# - the small stacks of Verisium stay shown, though NeverSink's strictest file hides them.",
       ]);
     });
 
@@ -537,7 +537,7 @@ describe("headerOf", () => {
         "# - the bases worth crafting on, of a high item level, are hidden;",
         "# - the Scroll of Wisdom is shown;",
         "# - the currency of quality is shown large, with a sound and a beam;",
-        "# - the small stacks of Verisium stay shown, though NeverSink hides them at this level;",
+        "# - the small stacks of Verisium stay shown, though NeverSink's strictest file hides them;",
         "# - Pinnacle Strict: the magic and rare gear under tier 5 is hidden in maps,",
         "#   the jewellery under tier 3;",
         "# - the tier 5 gear of your build is shown in maps, on every base;",

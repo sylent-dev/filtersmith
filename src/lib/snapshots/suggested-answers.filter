@@ -373,7 +373,7 @@ Show # Filtersmith: Gemcutter's Prism (discreet)
 #### lines of its header the first file doesn't have:
 # - the Scroll of Wisdom is shown small;
 # - the currency of quality is shown small;
-# - the small stacks of Verisium stay shown, though NeverSink hides them at this level.
+# - the small stacks of Verisium stay shown, though NeverSink's strictest file hides them.
 Show # Filtersmith: Verisium (small stacks)
 	BaseType == "Verisium"
 	SetFontSize 36
@@ -436,7 +436,7 @@ Show # Filtersmith: Gemcutter's Prism (discreet)
 #### lines of its header the first file doesn't have:
 # - the Scroll of Wisdom is shown small;
 # - the currency of quality is shown small;
-# - the small stacks of Verisium stay shown, though NeverSink hides them at this level;
+# - the small stacks of Verisium stay shown, though NeverSink's strictest file hides them;
 # - Pinnacle Strict: the magic and rare gear under tier 5 is hidden in maps,
 #   the jewellery under tier 3.
 Hide # Filtersmith: Pinnacle Strict (magic weapons and armour under tier 5)

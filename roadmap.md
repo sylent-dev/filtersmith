@@ -141,7 +141,7 @@ Before the first retrospective (decided by the owner on 2026-12-27); the steps k
   - [x] **18d. An eighth loot level, stricter than Uber Plus Strict**: « Pinnacle Strict ». Pull request [#70](https://github.com/sylent-dev/filtersmith/pull/70).
   - [ ] **Pinnacle Strict in the game** (the owner, when they play; **it doesn't block the steps that follow**): their Chayula filters, made again with it: the file loads, and what it shows in the last maps is neither too little nor too much; then the test 14 of [docs/tests/filter-rules-in-game.md](docs/tests/filter-rules-in-game.md), an identified ring dropped.
 
-- [ ] **19. Verisium at every loot level** (model: Opus 5.6, its code review too: a small rule that only shows more; specifications, build; 1 pull request expected; asked by the owner on 2027-01-01, from the game, and put before 13c): every stack of Verisium shown, those under 30 that NeverSink hides in Uber Plus Strict included, and so in Pinnacle Strict ([specs.md](specs.md#verisium)).
+- [x] **19. Verisium at every loot level** (model: Opus 5.6, its code review too: a small rule that only shows more; specifications, build; 1 pull request expected; asked by the owner on 2027-01-01, from the game, and put before 13c): every stack of Verisium shown, those under 30 that NeverSink hides in Uber Plus Strict included, and so in Pinnacle Strict ([specs.md](specs.md#verisium)).
 
 ### After the launch
 

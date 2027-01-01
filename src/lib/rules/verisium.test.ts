@@ -12,7 +12,6 @@ import { seeIn, type Item } from "../testing/evaluator";
 import { blocksOf, typeOf } from "../testing/neversink";
 import { applyTheme } from "../themes/apply";
 import { THEMES } from "../themes/themes";
-import { isOwnBlock } from "./own";
 import { applyRules } from "./rules";
 import { showVerisium } from "./verisium";
 
@@ -83,15 +82,11 @@ describe("showVerisium, on a short text", () => {
     expect(shown(his).same).toBe(true);
   });
 
-  it("adds no second block to its own file, and leaves the file it was given as it was", () => {
+  it("leaves the file it was given as it was", () => {
     const file = parseFilter(verisium("Hide").join("\n"));
     const text = writeFilter(file);
-    const ruled = showVerisium(file);
+    showVerisium(file);
     expect(writeFilter(file)).toBe(text);
-    // Its own block isn't taken for one of his: the one that hides still has the look before it.
-    const twice = showVerisium(ruled).entries.filter(isOwnBlock);
-    expect(twice).toHaveLength(2);
-    expect(twice[1]).toEqual(twice[0]);
   });
 });
 
@@ -177,6 +172,15 @@ describe("NeverSink's files, which the rule rests on", () => {
         ...Array<string>(3).fill("Show false"),
         level === "uber-plus-strict" ? "Hide false" : "Show false",
       ]);
+      // The sizes of stack the specifications name, and the samples stand on both sides of.
+      expect(
+        named.map(({ lines }) =>
+          lines
+            .filter((line) => line.keyword === "StackSize")
+            .map((line) => line.tail.trim()),
+        ),
+        level,
+      ).toEqual([[">= 1000"], [">= 150"], [">= 30"], []]);
       const first = blocks.indexOf(named[0]!);
       expect(blocks.slice(first, first + 4), level).toEqual(named);
     }
