@@ -33,6 +33,7 @@ Read by `code-reviewer`, with the section NeverSink's base when the change touch
 - Critical code: the generation of the filter, in `src/lib/` (the parser, the themes, the rules of the profile, the generator), and what gives the files to the player (the download, the archive, the button that writes in the game folder).
 - The parser keeps every line of NeverSink's base (round trip); a theme changes only the style actions, never a condition, `Continue`, `Show`/`Hide` or the order of the blocks; a rule of the profile never hides what has value; NeverSink's licence and credit stay in the generated header (`specs.md`, Generation pipeline).
 - A rule that rests on NeverSink's file (its order, its names, its lines turned off) has a test that a changed copy of that file would fail. Trying such a copy is a mutation: ask first.
+- A new rule of the filter has the tests the rules beside it have: the closed list of what it hides or shows, its place in NeverSink's file, the names its copies turn on.
 - `src/lib/` imports neither Svelte nor Astro; the island takes its logic from there and its texts from the content files, as props.
 - Internal links go through `href()` (`src/lib/url.ts`), and the former addresses of `src/data/urls.json` still resolve.
 - A large title that must hold on one line is marked `data-one-line`; what may run past the screen stays inside `main`.
