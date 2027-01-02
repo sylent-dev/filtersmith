@@ -2,6 +2,13 @@
 
 The detail of the steps of [roadmap.md](../roadmap.md) whose pull request is merged, the most recent first. `roadmap.md` keeps one line per step done.
 
+## Polish: the weight of the page checked
+
+Pull request [#75](https://github.com/sylent-dev/filtersmith/pull/75), merged on 2027-01-01 (model: Opus 5.6; build; the second line of the polish).
+
+- `npm run check:overflow` ([technical-choices.md](technical-choices.md#width-check)) weighs the first load of every page too, without a scroll: 200 KB at most on a phone, a new limit, and 300 KB on a laptop. The heaviest page, `/fr/`, was at 183.7 and 259.9 KB.
+- A file missing, or an address outside the site whose weight isn't written in the script, fails the check.
+
 ## Polish: two versions of the base compared
 
 Pull request [#74](https://github.com/sylent-dev/filtersmith/pull/74), merged on 2027-01-01 (model: Opus 5.6; build; the first line of the polish).
